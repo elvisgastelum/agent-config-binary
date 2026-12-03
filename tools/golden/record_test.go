@@ -17,19 +17,27 @@ func TestCheckOut(t *testing.T) {
 		{"equal to home", func(t *testing.T, base string) string { return filepath.Join(base, "home") }, true},
 		{"empty dir", func(t *testing.T, base string) string {
 			p := filepath.Join(base, "out")
-			os.MkdirAll(p, 0o755)
+			if err := os.MkdirAll(p, 0o755); err != nil {
+				t.Fatal(err)
+			}
 			return p
 		}, false},
 		{"nonexistent", func(t *testing.T, base string) string { return filepath.Join(base, "nope", "out") }, false},
 		{"non-empty without _blobs", func(t *testing.T, base string) string {
 			p := filepath.Join(base, "out")
-			os.MkdirAll(p, 0o755)
-			os.WriteFile(filepath.Join(p, "file"), []byte("x"), 0o644)
+			if err := os.MkdirAll(p, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(p, "file"), []byte("x"), 0o644); err != nil {
+				t.Fatal(err)
+			}
 			return p
 		}, true},
 		{"with _blobs", func(t *testing.T, base string) string {
 			p := filepath.Join(base, "out")
-			os.MkdirAll(filepath.Join(p, "_blobs"), 0o755)
+			if err := os.MkdirAll(filepath.Join(p, "_blobs"), 0o755); err != nil {
+				t.Fatal(err)
+			}
 			return p
 		}, false},
 	}
@@ -37,8 +45,12 @@ func TestCheckOut(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			base := t.TempDir()
 			repo, home := filepath.Join(base, "repo"), filepath.Join(base, "home")
-			os.MkdirAll(repo, 0o755)
-			os.MkdirAll(home, 0o755)
+			if err := os.MkdirAll(repo, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.MkdirAll(home, 0o755); err != nil {
+				t.Fatal(err)
+			}
 			err := checkOut(tc.setup(t, base), repo, home)
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("err = %v, wantErr %v", err, tc.wantErr)

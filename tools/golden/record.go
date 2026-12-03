@@ -68,7 +68,7 @@ func Record(opts RecordOptions, log io.Writer) error {
 	if err != nil {
 		return err
 	}
-	defer os.RemoveAll(work)
+	defer func() { _ = os.RemoveAll(work) }()
 	tsDir, version, err := Checkout(opts.Repo, opts.TSDir, ref, work)
 	if err != nil {
 		return err
@@ -105,7 +105,7 @@ func Record(opts RecordOptions, log io.Writer) error {
 					errMu.Unlock()
 					continue
 				}
-				fmt.Fprintf(log, "recorded %s\n", sc.Name)
+				_, _ = fmt.Fprintf(log, "recorded %s\n", sc.Name)
 			}
 		}()
 	}
@@ -117,7 +117,7 @@ func Record(opts RecordOptions, log io.Writer) error {
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}
-	fmt.Fprintf(log, "recorded %d scenarios, %d blobs into %s\n", len(scenarios), len(r.blobs), out)
+	_, _ = fmt.Fprintf(log, "recorded %d scenarios, %d blobs into %s\n", len(scenarios), len(r.blobs), out)
 	return nil
 }
 
@@ -209,18 +209,18 @@ func (r *recorder) newSandbox() (*sandbox, error) {
 	sb := &sandbox{root: root, home: filepath.Join(root, "home"), project: filepath.Join(root, "project"), bin: filepath.Join(root, "bin")}
 	for _, d := range []string{sb.home, sb.project, sb.bin} {
 		if err := os.Mkdir(d, 0o755); err != nil {
-			os.RemoveAll(root)
+			_ = os.RemoveAll(root)
 			return nil, err
 		}
 	}
 	if err := os.Symlink(r.nodeBin, filepath.Join(sb.bin, "node")); err != nil {
-		os.RemoveAll(root)
+		_ = os.RemoveAll(root)
 		return nil, err
 	}
 	return sb, nil
 }
 
-func (sb *sandbox) close() { os.RemoveAll(sb.root) }
+func (sb *sandbox) close() { _ = os.RemoveAll(sb.root) }
 
 // run executes the TS CLI inside the sandbox with a controlled environment.
 func (r *recorder) run(sb *sandbox, args []string) (cliResult, error) {

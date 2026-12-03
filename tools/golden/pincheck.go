@@ -84,7 +84,7 @@ func PinCheck(repo, ref string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer os.RemoveAll(tmp)
+	defer func() { _ = os.RemoveAll(tmp) }()
 	dir := filepath.Join(tmp, "main")
 	if _, err := git("-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1", "--branch", "main", repo, dir); err != nil {
 		return "", err

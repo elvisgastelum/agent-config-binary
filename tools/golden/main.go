@@ -24,7 +24,7 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: golden <record|pin-check|list> [flags]")
+		_, _ = fmt.Fprintln(stderr, "usage: golden <record|pin-check|list> [flags]")
 		return 2
 	}
 	var err error
@@ -35,10 +35,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		err = cmdPinCheck(args[1:], stdout, stderr)
 	case "list":
 		for _, s := range Scenarios() {
-			fmt.Fprintln(stdout, s.Name)
+			_, _ = fmt.Fprintln(stdout, s.Name)
 		}
 	default:
-		fmt.Fprintf(stderr, "golden: unknown command %q\n", args[0])
+		_, _ = fmt.Fprintf(stderr, "golden: unknown command %q\n", args[0])
 		return 2
 	}
 	switch {
@@ -47,7 +47,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case errors.Is(err, errUsage):
 		return 2
 	default:
-		fmt.Fprintf(stderr, "golden: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "golden: %v\n", err)
 		return 1
 	}
 }
@@ -98,7 +98,7 @@ func cmdPinCheck(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintln(stdout, msg)
+	_, _ = fmt.Fprintln(stdout, msg)
 	return nil
 }
 
