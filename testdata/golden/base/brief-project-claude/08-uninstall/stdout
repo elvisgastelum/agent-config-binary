@@ -1,0 +1,3 @@
+removed       PreToolUse hook (^(?:Agent|Task|Bash|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard  <PROJECT>/.claude/settings.json
+removed       brief-guard hook script  <PROJECT>/.claude/hooks/agent-config/brief-guard.mjs
+removed       brief action  <PROJECT>/.claude/skills/brief/SKILL.md

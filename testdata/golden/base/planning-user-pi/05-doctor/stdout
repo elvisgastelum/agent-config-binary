@@ -1,0 +1,9 @@
+ok   node               <NODE_VERSION>
+warn claude             not installed
+warn opencode           not installed
+warn codex              not installed
+ok   pi                 cli not on PATH, ~/.pi/agent
+warn pi subagents       install a Pi subagent extension (for example gentle-pi) so Pi can call ladder agents
+ok   gentle-ai          not installed (review-models skips)
+ok   managed files      all as installed
+ok   installed version  all at <VERSION>

@@ -1,0 +1,11 @@
+HOME/.codex/	dir
+HOME/.codex/skills/	dir
+HOME/.codex/skills/fix-claude-code-permissions/	dir
+HOME/.codex/skills/fix-claude-code-permissions/SKILL.md	0644	25f3b052fbc9988f06bb04b6cbbdfd17321bc060dab326e8dce49f9e28c9f73b
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	48bc7d77baef3046256eb18d581a9346a16af5c637c6229d70acf8a7bce8b4f9
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	eb97ab0754bbe7bc0c24d4b0c70901533f439b7cf06a77f3c7ed5366f5501cee

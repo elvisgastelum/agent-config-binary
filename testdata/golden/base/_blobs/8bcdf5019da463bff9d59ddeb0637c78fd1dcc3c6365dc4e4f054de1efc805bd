@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-read-fast.toml",
+      "label": "ladder-read-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>/.codex/agents",
+        "<HOME>/.codex"
+      ],
+      "sha": "0ccb9eea70fd8a43cbef7f859d8ae60a8299e8361221d76d86adc2cb825ad46b",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-read-balanced.toml",
+      "label": "ladder-read-balanced (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "ce0e0e20df863b8d4a5320b9124a56fae800e53cdfa1b29b6ac4816ba73bbce5",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-read-deep.toml",
+      "label": "ladder-read-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "64ec443efde6f4aad5e1db154318816c44bf1a43e1247285efbbb76cafbf2acc",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-explorer-fast.toml",
+      "label": "ladder-explorer-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "6e08b9ff7333f735bcb2a10376caac917026a90aab602eb1fe27db3e857cdcce",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-explorer-balanced.toml",
+      "label": "ladder-explorer-balanced (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "2d5ad4f1f478c177c2fd80e5ebeec3ecb7ef2d60c74830875a7dfaa05a6eac9a",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-explorer-deep.toml",
+      "label": "ladder-explorer-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "88bfcc6ae20ec2137e8ad27875bc7f0722029a81827b293b0445fdcb387a376d",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-researcher-fast.toml",
+      "label": "ladder-researcher-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "90087b405c3cc2321ec806bb994069b1087af3bc4fbb096d16816599cde702f0",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-researcher-balanced.toml",
+      "label": "ladder-researcher-balanced (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "2f67c5de74a4c732bb49040489ad32514ea3c5ff34afc178d168628f3ada270b",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-researcher-deep.toml",
+      "label": "ladder-researcher-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "8f6e449df92d4b5ebfead6c6ad8acf0f0819215c10ececae56dbf8ee0bf1b6e1",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-designer-fast.toml",
+      "label": "ladder-designer-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "34cec6377cdc4de9baba98f2cc3ba5c2b1070a2e6c66dc8aee02e275dce26d0b",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-designer-balanced.toml",
+      "label": "ladder-designer-balanced (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "07f2006b72b560617e2f75c45c5d3a2f0317758ec1647b99eb60b078b8cdd4a0",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-designer-deep.toml",
+      "label": "ladder-designer-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "4df44d7ff7fb6873c4949b3aca176b56580bc38d13a8a1f44269cc83350af2b5",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-user-experience-fast.toml",
+      "label": "ladder-user-experience-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "e6eca0531d4f0f35cd4c3868cb16eb476263a2a2cf5ee0360f82ac6177723e8d",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-user-experience-balanced.toml",
+      "label": "ladder-user-experience-balanced (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "5a423a1f587785f622006a545e7afb01c91822a0aa95a1551bc06b8bebb888bf",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-user-experience-deep.toml",
+      "label": "ladder-user-experience-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "368de322d1eaecf8d4e13430e269e71c6e9d715df1a62a0c51e5667d3126915c",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-edit-fast.toml",
+      "label": "ladder-edit-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "41667bafb730cdadaed65e94f9e68c65c91b7a9cc5cfc8c0607745328defc394",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-edit-balanced.toml",
+      "label": "ladder-edit-balanced (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "713a21d0bd2d129d5a46c05aba3f1449a139fa3846f5732852efc7f52ef7dacc",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-edit-deep.toml",
+      "label": "ladder-edit-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "d8639c60b16785a7ed631d53f59a0647eb7f934bd9504c8663764ee0dc5f5216",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-reviewer-fast.toml",
+      "label": "ladder-reviewer-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "30e7dfc0412c7195ac7a4e1c3c315bc6e6b1c7c6b37286becc8b0381165a0f8e",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-reviewer-balanced.toml",
+      "label": "ladder-reviewer-balanced (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "f36ea0605290ffdfe06d7fb626bae1db062ccf6abf52d3cba53370f77b97e426",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-reviewer-deep.toml",
+      "label": "ladder-reviewer-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "2d78fd578968e40780db4528ba11e27416a8d02ab480733675b8008587553c36",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>/.codex/agents/ladder-orchestrator.toml",
+      "label": "ladder-orchestrator (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "c02d9d2b3a122fbbda59f96d6ddf039370a327ed789d72fa8b9ce472f60f6192",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "skill",
+      "path": "<HOME>/.codex/skills/model-ladder/SKILL.md",
+      "label": "skill model-ladder",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>/.codex/skills/model-ladder",
+        "<HOME>/.codex/skills"
+      ],
+      "sha": "165ec9033380f9dcac6fdbd709efed6ef3635fc440ceff0c168cf90f82d6ff82",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "codex",
+      "component": "instructions",
+      "path": "<HOME>/.codex/AGENTS.md",
+      "label": "instructions block",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "version": "<VERSION>"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "brief@<PROJECT>",
+      "label": "brief action",
+      "path": "<PROJECT>/.claude/skills/brief/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "brief@<PROJECT>",
+      "label": "brief-guard hook script",
+      "path": "<PROJECT>/.claude/hooks/agent-config/brief-guard.mjs",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "brief@<PROJECT>",
+      "label": "PreToolUse hook (^(?:Agent|Task|Bash|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard",
+      "path": "<PROJECT>/.claude/settings.json",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

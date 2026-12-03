@@ -1,0 +1,10 @@
+{
+  "name": "t3-code-integration-user-opencode",
+  "item": "t3-code-integration",
+  "scope": "user",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [],
+  "seed": []
+}

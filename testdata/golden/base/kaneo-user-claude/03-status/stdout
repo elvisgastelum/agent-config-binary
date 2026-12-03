@@ -1,0 +1,4 @@
+ok       claude    kaneo skill kaneo-work-tracking  ~/.claude/skills/kaneo-work-tracking/SKILL.md
+ok       claude    kaneo agent kaneo-scribe (claude-haiku-5-5)  ~/.claude/agents/kaneo-scribe.md
+ok       claude    kaneo instructions block  ~/.claude/CLAUDE.md
+ok       claude    kaneo MCP server https://kaneo.example.com/api/mcp  ~/.claude.json

@@ -1,0 +1,10 @@
+HOME/.claude/	dir
+HOME/.claude/settings.json	0644	918c0ff847bce81efe32b6a9be1e89b0a02479f682ccb241fa7570d6921c80b4
+HOME/.claude/statusline.sh	0755	1dd20920b8e0c14fc160ec359bf65b76c19cfcda029b69975dc4065459485f92
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	35746565f7e585d2d66aded5926ed56b37cc5d4eb6af808be8a91ac1a651f789
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	edd29a378c775e6a184bbe594fb65a2dcc7d82f535b73030c5f0ecfd166e0d52

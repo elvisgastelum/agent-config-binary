@@ -1,0 +1,81 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/skills/kaneo-work-tracking/SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@user",
+      "createdDirs": [
+        "<HOME>/.claude/skills/kaneo-work-tracking",
+        "<HOME>/.claude/skills",
+        "<HOME>/.claude"
+      ],
+      "sha": "acae953ba60d1078e9f2579fb15e2914c474ed1f64cf339e99876b89cb40ccc2",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/agents/kaneo-scribe.md",
+      "label": "kaneo agent kaneo-scribe (claude-haiku-5-5)",
+      "item": "kaneo@user",
+      "createdDirs": [
+        "<HOME>/.claude/agents"
+      ],
+      "sha": "31a0900c71a1003f34cf14ff5bf90a8d6d8a407815410a58f6de1aba44def33f",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "label": "kaneo instructions block",
+      "item": "kaneo@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:kaneo -->"
+        ],
+        [
+          "<!-- BEGIN kaneo-work-tracking-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END kaneo-work-tracking-skill -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude.json",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@user",
+      "createdDirs": [],
+      "pointer": [
+        "mcpServers",
+        "kaneo"
+      ],
+      "value": {
+        "type": "http",
+        "url": "https://kaneo.example.com/api/mcp"
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "brief-project-claude",
+  "item": "brief",
+  "scope": "project",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

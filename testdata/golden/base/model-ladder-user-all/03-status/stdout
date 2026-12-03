@@ -1,0 +1,99 @@
+ok       claude    ladder-read-fast (claude-haiku-5-5)  ~/.claude/agents/ladder-read-fast.md
+ok       claude    ladder-read-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-read-balanced.md
+ok       claude    ladder-read-deep (claude-opus-5-5)  ~/.claude/agents/ladder-read-deep.md
+ok       claude    ladder-explorer-fast (claude-haiku-5-5)  ~/.claude/agents/ladder-explorer-fast.md
+ok       claude    ladder-explorer-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-explorer-balanced.md
+ok       claude    ladder-explorer-deep (claude-opus-5-5)  ~/.claude/agents/ladder-explorer-deep.md
+ok       claude    ladder-researcher-fast (claude-haiku-5-5)  ~/.claude/agents/ladder-researcher-fast.md
+ok       claude    ladder-researcher-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-researcher-balanced.md
+ok       claude    ladder-researcher-deep (claude-opus-5-5)  ~/.claude/agents/ladder-researcher-deep.md
+ok       claude    ladder-designer-fast (claude-haiku-5-5)  ~/.claude/agents/ladder-designer-fast.md
+ok       claude    ladder-designer-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-designer-balanced.md
+ok       claude    ladder-designer-deep (claude-opus-5-5)  ~/.claude/agents/ladder-designer-deep.md
+ok       claude    ladder-user-experience-fast (claude-haiku-5-5)  ~/.claude/agents/ladder-user-experience-fast.md
+ok       claude    ladder-user-experience-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-user-experience-balanced.md
+ok       claude    ladder-user-experience-deep (claude-opus-5-5)  ~/.claude/agents/ladder-user-experience-deep.md
+ok       claude    ladder-edit-fast (claude-haiku-5-5)  ~/.claude/agents/ladder-edit-fast.md
+ok       claude    ladder-edit-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-edit-balanced.md
+ok       claude    ladder-edit-deep (claude-opus-5-5)  ~/.claude/agents/ladder-edit-deep.md
+ok       claude    ladder-reviewer-fast (claude-haiku-5-5)  ~/.claude/agents/ladder-reviewer-fast.md
+ok       claude    ladder-reviewer-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-reviewer-balanced.md
+ok       claude    ladder-reviewer-deep (claude-opus-5-5)  ~/.claude/agents/ladder-reviewer-deep.md
+ok       claude    ladder-orchestrator (claude-opus-5-5)  ~/.claude/agents/ladder-orchestrator.md
+ok       claude    skill model-ladder  ~/.claude/skills/model-ladder/SKILL.md
+ok       claude    instructions block  ~/.claude/CLAUDE.md
+ok       claude    read-guard hook script  ~/.claude/hooks/agent-config/read-guard.mjs
+ok       claude    PreToolUse hook (Read|Bash)  ~/.claude/settings.json
+ok       claude    env AGENT_CONFIG_MIN_LINES=350  ~/.claude/settings.json
+ok       opencode  ladder-read-fast (anthropic/claude-haiku-5-5)  ~/.config/opencode/agents/ladder-read-fast.md
+ok       opencode  ladder-read-balanced (anthropic/claude-sonnet-5-5)  ~/.config/opencode/agents/ladder-read-balanced.md
+ok       opencode  ladder-read-deep (anthropic/claude-opus-5-5)  ~/.config/opencode/agents/ladder-read-deep.md
+ok       opencode  ladder-explorer-fast (anthropic/claude-haiku-5-5)  ~/.config/opencode/agents/ladder-explorer-fast.md
+ok       opencode  ladder-explorer-balanced (anthropic/claude-sonnet-5-5)  ~/.config/opencode/agents/ladder-explorer-balanced.md
+ok       opencode  ladder-explorer-deep (anthropic/claude-opus-5-5)  ~/.config/opencode/agents/ladder-explorer-deep.md
+ok       opencode  ladder-researcher-fast (anthropic/claude-haiku-5-5)  ~/.config/opencode/agents/ladder-researcher-fast.md
+ok       opencode  ladder-researcher-balanced (anthropic/claude-sonnet-5-5)  ~/.config/opencode/agents/ladder-researcher-balanced.md
+ok       opencode  ladder-researcher-deep (anthropic/claude-opus-5-5)  ~/.config/opencode/agents/ladder-researcher-deep.md
+ok       opencode  ladder-designer-fast (anthropic/claude-haiku-5-5)  ~/.config/opencode/agents/ladder-designer-fast.md
+ok       opencode  ladder-designer-balanced (anthropic/claude-sonnet-5-5)  ~/.config/opencode/agents/ladder-designer-balanced.md
+ok       opencode  ladder-designer-deep (anthropic/claude-opus-5-5)  ~/.config/opencode/agents/ladder-designer-deep.md
+ok       opencode  ladder-user-experience-fast (anthropic/claude-haiku-5-5)  ~/.config/opencode/agents/ladder-user-experience-fast.md
+ok       opencode  ladder-user-experience-balanced (anthropic/claude-sonnet-5-5)  ~/.config/opencode/agents/ladder-user-experience-balanced.md
+ok       opencode  ladder-user-experience-deep (anthropic/claude-opus-5-5)  ~/.config/opencode/agents/ladder-user-experience-deep.md
+ok       opencode  ladder-edit-fast (anthropic/claude-haiku-5-5)  ~/.config/opencode/agents/ladder-edit-fast.md
+ok       opencode  ladder-edit-balanced (anthropic/claude-sonnet-5-5)  ~/.config/opencode/agents/ladder-edit-balanced.md
+ok       opencode  ladder-edit-deep (anthropic/claude-opus-5-5)  ~/.config/opencode/agents/ladder-edit-deep.md
+ok       opencode  ladder-reviewer-fast (anthropic/claude-haiku-5-5)  ~/.config/opencode/agents/ladder-reviewer-fast.md
+ok       opencode  ladder-reviewer-balanced (anthropic/claude-sonnet-5-5)  ~/.config/opencode/agents/ladder-reviewer-balanced.md
+ok       opencode  ladder-reviewer-deep (anthropic/claude-opus-5-5)  ~/.config/opencode/agents/ladder-reviewer-deep.md
+ok       opencode  ladder-orchestrator (anthropic/claude-opus-5-5)  ~/.config/opencode/agents/ladder-orchestrator.md
+ok       opencode  skill model-ladder  ~/.config/opencode/skills/model-ladder/SKILL.md
+ok       opencode  instructions block  ~/.config/opencode/AGENTS.md
+ok       codex     ladder-read-fast (session model, low)  ~/.codex/agents/ladder-read-fast.toml
+ok       codex     ladder-read-balanced (session model, medium)  ~/.codex/agents/ladder-read-balanced.toml
+ok       codex     ladder-read-deep (session model, high)  ~/.codex/agents/ladder-read-deep.toml
+ok       codex     ladder-explorer-fast (session model, low)  ~/.codex/agents/ladder-explorer-fast.toml
+ok       codex     ladder-explorer-balanced (session model, medium)  ~/.codex/agents/ladder-explorer-balanced.toml
+ok       codex     ladder-explorer-deep (session model, high)  ~/.codex/agents/ladder-explorer-deep.toml
+ok       codex     ladder-researcher-fast (session model, low)  ~/.codex/agents/ladder-researcher-fast.toml
+ok       codex     ladder-researcher-balanced (session model, medium)  ~/.codex/agents/ladder-researcher-balanced.toml
+ok       codex     ladder-researcher-deep (session model, high)  ~/.codex/agents/ladder-researcher-deep.toml
+ok       codex     ladder-designer-fast (session model, low)  ~/.codex/agents/ladder-designer-fast.toml
+ok       codex     ladder-designer-balanced (session model, medium)  ~/.codex/agents/ladder-designer-balanced.toml
+ok       codex     ladder-designer-deep (session model, high)  ~/.codex/agents/ladder-designer-deep.toml
+ok       codex     ladder-user-experience-fast (session model, low)  ~/.codex/agents/ladder-user-experience-fast.toml
+ok       codex     ladder-user-experience-balanced (session model, medium)  ~/.codex/agents/ladder-user-experience-balanced.toml
+ok       codex     ladder-user-experience-deep (session model, high)  ~/.codex/agents/ladder-user-experience-deep.toml
+ok       codex     ladder-edit-fast (session model, low)  ~/.codex/agents/ladder-edit-fast.toml
+ok       codex     ladder-edit-balanced (session model, medium)  ~/.codex/agents/ladder-edit-balanced.toml
+ok       codex     ladder-edit-deep (session model, high)  ~/.codex/agents/ladder-edit-deep.toml
+ok       codex     ladder-reviewer-fast (session model, low)  ~/.codex/agents/ladder-reviewer-fast.toml
+ok       codex     ladder-reviewer-balanced (session model, medium)  ~/.codex/agents/ladder-reviewer-balanced.toml
+ok       codex     ladder-reviewer-deep (session model, high)  ~/.codex/agents/ladder-reviewer-deep.toml
+ok       codex     ladder-orchestrator (session model, high)  ~/.codex/agents/ladder-orchestrator.toml
+ok       codex     skill model-ladder  ~/.codex/skills/model-ladder/SKILL.md
+ok       codex     instructions block  ~/.codex/AGENTS.md
+ok       pi        ladder-read-fast (anthropic/claude-haiku-5-5)  ~/.pi/agent/agents/ladder-read-fast.md
+ok       pi        ladder-read-balanced (anthropic/claude-sonnet-5-5)  ~/.pi/agent/agents/ladder-read-balanced.md
+ok       pi        ladder-read-deep (anthropic/claude-opus-5-5)  ~/.pi/agent/agents/ladder-read-deep.md
+ok       pi        ladder-explorer-fast (anthropic/claude-haiku-5-5)  ~/.pi/agent/agents/ladder-explorer-fast.md
+ok       pi        ladder-explorer-balanced (anthropic/claude-sonnet-5-5)  ~/.pi/agent/agents/ladder-explorer-balanced.md
+ok       pi        ladder-explorer-deep (anthropic/claude-opus-5-5)  ~/.pi/agent/agents/ladder-explorer-deep.md
+ok       pi        ladder-researcher-fast (anthropic/claude-haiku-5-5)  ~/.pi/agent/agents/ladder-researcher-fast.md
+ok       pi        ladder-researcher-balanced (anthropic/claude-sonnet-5-5)  ~/.pi/agent/agents/ladder-researcher-balanced.md
+ok       pi        ladder-researcher-deep (anthropic/claude-opus-5-5)  ~/.pi/agent/agents/ladder-researcher-deep.md
+ok       pi        ladder-designer-fast (anthropic/claude-haiku-5-5)  ~/.pi/agent/agents/ladder-designer-fast.md
+ok       pi        ladder-designer-balanced (anthropic/claude-sonnet-5-5)  ~/.pi/agent/agents/ladder-designer-balanced.md
+ok       pi        ladder-designer-deep (anthropic/claude-opus-5-5)  ~/.pi/agent/agents/ladder-designer-deep.md
+ok       pi        ladder-user-experience-fast (anthropic/claude-haiku-5-5)  ~/.pi/agent/agents/ladder-user-experience-fast.md
+ok       pi        ladder-user-experience-balanced (anthropic/claude-sonnet-5-5)  ~/.pi/agent/agents/ladder-user-experience-balanced.md
+ok       pi        ladder-user-experience-deep (anthropic/claude-opus-5-5)  ~/.pi/agent/agents/ladder-user-experience-deep.md
+ok       pi        ladder-edit-fast (anthropic/claude-haiku-5-5)  ~/.pi/agent/agents/ladder-edit-fast.md
+ok       pi        ladder-edit-balanced (anthropic/claude-sonnet-5-5)  ~/.pi/agent/agents/ladder-edit-balanced.md
+ok       pi        ladder-edit-deep (anthropic/claude-opus-5-5)  ~/.pi/agent/agents/ladder-edit-deep.md
+ok       pi        ladder-reviewer-fast (anthropic/claude-haiku-5-5)  ~/.pi/agent/agents/ladder-reviewer-fast.md
+ok       pi        ladder-reviewer-balanced (anthropic/claude-sonnet-5-5)  ~/.pi/agent/agents/ladder-reviewer-balanced.md
+ok       pi        ladder-reviewer-deep (anthropic/claude-opus-5-5)  ~/.pi/agent/agents/ladder-reviewer-deep.md
+ok       pi        ladder-orchestrator (anthropic/claude-opus-5-5)  ~/.pi/agent/agents/ladder-orchestrator.md
+ok       pi        skill model-ladder  ~/.pi/agent/skills/model-ladder/SKILL.md
+ok       pi        instructions block  ~/.pi/agent/AGENTS.md

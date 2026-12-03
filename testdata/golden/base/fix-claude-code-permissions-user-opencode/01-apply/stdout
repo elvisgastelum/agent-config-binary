@@ -1,0 +1,4 @@
+OpenCode
+  create    fix claude code permissions skill fix-claude-code-permissions ~/.config/opencode/skills/fix-claude-code-permissions/SKILL.md
+
+Applied 1 change(s). Restart running agent sessions to load them.

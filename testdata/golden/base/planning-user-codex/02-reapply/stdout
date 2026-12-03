@@ -1,0 +1,53 @@
+{
+  "plan": [
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning action",
+      "path": "<HOME>/.codex/skills/planning/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning action policy (explicit invocation only)",
+      "path": "<HOME>/.codex/skills/planning/agents/openai.yaml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning agent planner-fast (session model, low effort)",
+      "path": "<HOME>/.codex/agents/planner-fast.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning agent planner-balanced (session model, medium effort)",
+      "path": "<HOME>/.codex/agents/planner-balanced.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "path": "<HOME>/.codex/agents/planner-deep.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning instructions block",
+      "path": "<HOME>/.codex/AGENTS.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

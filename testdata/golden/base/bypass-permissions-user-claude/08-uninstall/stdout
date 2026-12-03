@@ -1,0 +1,2 @@
+removed       skipDangerousModePermissionPrompt = true  ~/.claude/settings.json
+removed       permissions.defaultMode = "bypassPermissions"  ~/.claude/settings.json

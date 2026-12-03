@@ -1,0 +1,10 @@
+Claude Code
+  create    planning action <PROJECT>/.claude/skills/planning/SKILL.md
+  create    planning agent planner-fast (claude-haiku-5-5) <PROJECT>/.claude/agents/planner-fast.md
+  create    planning agent planner-balanced (claude-sonnet-5-5) <PROJECT>/.claude/agents/planner-balanced.md
+  create    planning agent planner-deep (claude-opus-5-5) <PROJECT>/.claude/agents/planner-deep.md
+  create    planning instructions block <PROJECT>/CLAUDE.md
+  create    planning-guard hook script <PROJECT>/.claude/hooks/agent-config/planning-guard.mjs
+  create    PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard <PROJECT>/.claude/settings.json
+
+Applied 7 change(s). Restart running agent sessions to load them.

@@ -1,0 +1,57 @@
+Pi
+  create    ladder-read-fast (anthropic/claude-haiku-5-5) ~/.pi/agent/agents/ladder-read-fast.md
+  create    ladder-read-balanced (anthropic/claude-sonnet-5-5) ~/.pi/agent/agents/ladder-read-balanced.md
+  create    ladder-read-deep (anthropic/claude-opus-5-5) ~/.pi/agent/agents/ladder-read-deep.md
+  create    ladder-explorer-fast (anthropic/claude-haiku-5-5) ~/.pi/agent/agents/ladder-explorer-fast.md
+  create    ladder-explorer-balanced (anthropic/claude-sonnet-5-5) ~/.pi/agent/agents/ladder-explorer-balanced.md
+  create    ladder-explorer-deep (anthropic/claude-opus-5-5) ~/.pi/agent/agents/ladder-explorer-deep.md
+  create    ladder-researcher-fast (anthropic/claude-haiku-5-5) ~/.pi/agent/agents/ladder-researcher-fast.md
+  create    ladder-researcher-balanced (anthropic/claude-sonnet-5-5) ~/.pi/agent/agents/ladder-researcher-balanced.md
+  create    ladder-researcher-deep (anthropic/claude-opus-5-5) ~/.pi/agent/agents/ladder-researcher-deep.md
+  create    ladder-designer-fast (anthropic/claude-haiku-5-5) ~/.pi/agent/agents/ladder-designer-fast.md
+  create    ladder-designer-balanced (anthropic/claude-sonnet-5-5) ~/.pi/agent/agents/ladder-designer-balanced.md
+  create    ladder-designer-deep (anthropic/claude-opus-5-5) ~/.pi/agent/agents/ladder-designer-deep.md
+  create    ladder-user-experience-fast (anthropic/claude-haiku-5-5) ~/.pi/agent/agents/ladder-user-experience-fast.md
+  create    ladder-user-experience-balanced (anthropic/claude-sonnet-5-5) ~/.pi/agent/agents/ladder-user-experience-balanced.md
+  create    ladder-user-experience-deep (anthropic/claude-opus-5-5) ~/.pi/agent/agents/ladder-user-experience-deep.md
+  create    ladder-edit-fast (anthropic/claude-haiku-5-5) ~/.pi/agent/agents/ladder-edit-fast.md
+  create    ladder-edit-balanced (anthropic/claude-sonnet-5-5) ~/.pi/agent/agents/ladder-edit-balanced.md
+  create    ladder-edit-deep (anthropic/claude-opus-5-5) ~/.pi/agent/agents/ladder-edit-deep.md
+  create    ladder-reviewer-fast (anthropic/claude-haiku-5-5) ~/.pi/agent/agents/ladder-reviewer-fast.md
+  create    ladder-reviewer-balanced (anthropic/claude-sonnet-5-5) ~/.pi/agent/agents/ladder-reviewer-balanced.md
+  create    ladder-reviewer-deep (anthropic/claude-opus-5-5) ~/.pi/agent/agents/ladder-reviewer-deep.md
+  create    ladder-orchestrator (anthropic/claude-opus-5-5) ~/.pi/agent/agents/ladder-orchestrator.md
+  create    skill model-ladder ~/.pi/agent/skills/model-ladder/SKILL.md
+  create    instructions block ~/.pi/agent/AGENTS.md
+  skip      review-risk → balanced (anthropic/claude-sonnet-5-5) (not installed) ~/.pi/agent/agents/review-risk.md
+  skip      review-risk → balanced (anthropic/claude-sonnet-5-5) [models.json] (not installed) ~/.pi/gentle-ai/models.json
+  skip      review-risk → balanced (anthropic/claude-sonnet-5-5) [subagents.json] (not installed) ~/.pi/agent/subagents.json
+  skip      review-risk thinking → medium (not installed) ~/.pi/agent/agents/review-risk.md
+  skip      review-risk thinking → medium [models.json] (not installed) ~/.pi/gentle-ai/models.json
+  skip      review-risk effort → medium [subagents.json] (not installed) ~/.pi/agent/subagents.json
+  skip      review-resilience → balanced (anthropic/claude-sonnet-5-5) (not installed) ~/.pi/agent/agents/review-resilience.md
+  skip      review-resilience → balanced (anthropic/claude-sonnet-5-5) [models.json] (not installed) ~/.pi/gentle-ai/models.json
+  skip      review-resilience → balanced (anthropic/claude-sonnet-5-5) [subagents.json] (not installed) ~/.pi/agent/subagents.json
+  skip      review-resilience thinking → medium (not installed) ~/.pi/agent/agents/review-resilience.md
+  skip      review-resilience thinking → medium [models.json] (not installed) ~/.pi/gentle-ai/models.json
+  skip      review-resilience effort → medium [subagents.json] (not installed) ~/.pi/agent/subagents.json
+  skip      review-readability → fast (anthropic/claude-haiku-5-5) (not installed) ~/.pi/agent/agents/review-readability.md
+  skip      review-readability → fast (anthropic/claude-haiku-5-5) [models.json] (not installed) ~/.pi/gentle-ai/models.json
+  skip      review-readability → fast (anthropic/claude-haiku-5-5) [subagents.json] (not installed) ~/.pi/agent/subagents.json
+  skip      review-readability thinking → low (not installed) ~/.pi/agent/agents/review-readability.md
+  skip      review-readability thinking → low [models.json] (not installed) ~/.pi/gentle-ai/models.json
+  skip      review-readability effort → low [subagents.json] (not installed) ~/.pi/agent/subagents.json
+  skip      review-reliability → balanced (anthropic/claude-sonnet-5-5) (not installed) ~/.pi/agent/agents/review-reliability.md
+  skip      review-reliability → balanced (anthropic/claude-sonnet-5-5) [models.json] (not installed) ~/.pi/gentle-ai/models.json
+  skip      review-reliability → balanced (anthropic/claude-sonnet-5-5) [subagents.json] (not installed) ~/.pi/agent/subagents.json
+  skip      review-reliability thinking → medium (not installed) ~/.pi/agent/agents/review-reliability.md
+  skip      review-reliability thinking → medium [models.json] (not installed) ~/.pi/gentle-ai/models.json
+  skip      review-reliability effort → medium [subagents.json] (not installed) ~/.pi/agent/subagents.json
+  skip      review-refuter → balanced (anthropic/claude-sonnet-5-5) (not installed) ~/.pi/agent/agents/review-refuter.md
+  skip      review-refuter → balanced (anthropic/claude-sonnet-5-5) [models.json] (not installed) ~/.pi/gentle-ai/models.json
+  skip      review-refuter → balanced (anthropic/claude-sonnet-5-5) [subagents.json] (not installed) ~/.pi/agent/subagents.json
+  skip      review-refuter thinking → medium (not installed) ~/.pi/agent/agents/review-refuter.md
+  skip      review-refuter thinking → medium [models.json] (not installed) ~/.pi/gentle-ai/models.json
+  skip      review-refuter effort → medium [subagents.json] (not installed) ~/.pi/agent/subagents.json
+
+Applied 24 change(s). Restart running agent sessions to load them.

@@ -1,0 +1,15 @@
+HOME/.codex/	dir
+HOME/.codex/AGENTS.md	0644	c9e39c16a66d7cf2f783ba8e6a9fcf7465b6fe40e46e3c653d7f644ee91233d4
+HOME/.codex/agents/	dir
+HOME/.codex/agents/kaneo-scribe.toml	0644	b332d70b8f99ea25489520f938bff6e901222e7677d5e4e607131731a3b24cd3
+HOME/.codex/config.toml	0644	0abfe6e80e2c378bb6e74c684df9a6f11f4c68a341d4d16c0195368129e651a7
+HOME/.codex/skills/	dir
+HOME/.codex/skills/kaneo-work-tracking/	dir
+HOME/.codex/skills/kaneo-work-tracking/SKILL.md	0644	6f3633e1e94fbc86e9c4afd899556b5933e0db7c4ccdd931c48b2d62978c2fce
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	4d5e25b9101b296ea839cf354cce5268c2b1ba673cb096309e51bf6fbfd02235
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	53ac4d590c7613b456d74c4504967b7070cf2cc0b09d4372cb38ec7a8011b5fc

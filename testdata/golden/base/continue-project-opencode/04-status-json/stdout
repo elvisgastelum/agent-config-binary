@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/.opencode/commands/continue.md",
+      "label": "continue action",
+      "item": "continue@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.opencode/commands",
+        "<PROJECT>/.opencode"
+      ],
+      "sha": "7cd5f16d5210582c7e8b79206a4f361b02e73ee8f76e59b3446f16a4a480e4aa",
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

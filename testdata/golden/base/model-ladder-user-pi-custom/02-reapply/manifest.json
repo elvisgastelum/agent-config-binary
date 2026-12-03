@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-read-fast.md",
+      "label": "ladder-read-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>/.pi/agent/agents",
+        "<HOME>/.pi/agent",
+        "<HOME>/.pi"
+      ],
+      "sha": "93aa1cd670356c81aa9be1b93704f3fe1b32a5890dd46bcc09a8b2a757a03ed1",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-read-balanced.md",
+      "label": "ladder-read-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "8d95373430b37290f670c706529379093a2921f9c82caf1b240db2d0fdfe2c74",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-read-deep.md",
+      "label": "ladder-read-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "f81d7119a97e1f39ec9bf9a7cc55b511d940de17fc8253b5e93e502bf19c8b1b",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-explorer-fast.md",
+      "label": "ladder-explorer-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "5f6bb6543f1af75d698451879894e1159e0ff484956045c0fd3e2059366352ac",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-explorer-balanced.md",
+      "label": "ladder-explorer-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "a423073f496642d4df2295f6798867fa76b77e6443df4af1099b387a7466fa18",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-explorer-deep.md",
+      "label": "ladder-explorer-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "1b7991e344a15eb7621eeab9983b94fe7587aec703e20f78ebe3b4d0c57c8f42",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-researcher-fast.md",
+      "label": "ladder-researcher-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "75a62ec7e831eabdeaa9f3e0ef89fb8f6abca4f3837ed7898af847e34b5e8903",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-researcher-balanced.md",
+      "label": "ladder-researcher-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "82470ab6d40c672447992de101615bebad47c80c5d64baecf50cb118ec10ca98",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-researcher-deep.md",
+      "label": "ladder-researcher-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "901a185309817e70cedb397a5105b6b540b2395bab76f7221c79d2501ad15554",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-designer-fast.md",
+      "label": "ladder-designer-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "db0815e15ad447fde9f6ae84b4cd91a2435e9f686384f996a9272e4f7cf40493",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-designer-balanced.md",
+      "label": "ladder-designer-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "0fbf0308a26e8cf7c3a682d2167d4cfce8c098346ae58a19eb3e1e7029ae171a",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-designer-deep.md",
+      "label": "ladder-designer-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "1b228125f651dce35d1f3d9d2dc86b5f85d567686069233e92a8e34f49e0bfed",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-user-experience-fast.md",
+      "label": "ladder-user-experience-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "16fa49e5b3fd058dafc7720fefe5af726d88365805d7c36874002c88a5ad0c33",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-user-experience-balanced.md",
+      "label": "ladder-user-experience-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "aa0db13a4325e43ef4bdad381df5ed9137852972b11e5e61effeaf7467bd1a53",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-user-experience-deep.md",
+      "label": "ladder-user-experience-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "0a4c50cf979d78e7bfbf6e0d0e02f7feab3c7ad7d07a7d926e9238cc20b42ce2",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-edit-fast.md",
+      "label": "ladder-edit-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "2364d95a2a7301e1a3131ced8b6656a74981037219e6ab80f7c2b3473ce8780e",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-edit-balanced.md",
+      "label": "ladder-edit-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "e8e94348348a6fa548e33f0a9d048ce5b916712a979f7cc4edafaed16f74ef4c",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-edit-deep.md",
+      "label": "ladder-edit-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "938f3ef3479cefe555987ff1b326bf36fe05fc6da7fd5da02800d56af8cdcb04",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-reviewer-fast.md",
+      "label": "ladder-reviewer-fast (custom-fast)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "232dcbfcdad810eca28a783ebc39b0aef2f6e53730799d3acaa20e3df6ff0d2d",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-reviewer-balanced.md",
+      "label": "ladder-reviewer-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "f19e6817f0c135a108a934c907cef3dc5514814c08a72a66543f28c2f758beda",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-reviewer-deep.md",
+      "label": "ladder-reviewer-deep (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "f69b555a1a60fe796aaae29b1f7ed3e9ef4586258adda91565ba47d3667290dd",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>/.pi/agent/agents/ladder-orchestrator.md",
+      "label": "ladder-orchestrator (custom-deep)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "1d3715664bf5df05e470ce815bb0bcc52da9246f0c45fc336cfea53a62b5d7eb",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "skill",
+      "path": "<HOME>/.pi/agent/skills/model-ladder/SKILL.md",
+      "label": "skill model-ladder",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>/.pi/agent/skills/model-ladder",
+        "<HOME>/.pi/agent/skills"
+      ],
+      "sha": "d75aafa4b7263579cebe96c15be3adda6c65628ec9c251a54908a60cc7cbcfe9",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "pi",
+      "component": "instructions",
+      "path": "<HOME>/.pi/agent/AGENTS.md",
+      "label": "instructions block",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "version": "<VERSION>"
+    }
+  ]
+}

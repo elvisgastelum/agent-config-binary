@@ -1,0 +1,21 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "t3-code-integration@user",
+      "label": "t3 code skill t3-code",
+      "path": "<HOME>/.claude/skills/t3-code/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "t3-code-integration@user",
+      "label": "t3 code instructions block",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

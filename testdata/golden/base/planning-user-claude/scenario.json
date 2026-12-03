@@ -1,0 +1,10 @@
+{
+  "name": "planning-user-claude",
+  "item": "planning",
+  "scope": "user",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

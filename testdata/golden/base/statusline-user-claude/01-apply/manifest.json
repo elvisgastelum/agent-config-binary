@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/statusline.sh",
+      "label": "status line script",
+      "item": "statusline@user",
+      "createdDirs": [
+        "<HOME>/.claude"
+      ],
+      "sha": "1dd20920b8e0c14fc160ec359bf65b76c19cfcda029b69975dc4065459485f92",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/settings.json",
+      "label": "statusLine command",
+      "item": "statusline@user",
+      "createdDirs": [],
+      "pointer": [
+        "statusLine"
+      ],
+      "value": {
+        "type": "command",
+        "command": "bash \"<HOME>/.claude/statusline.sh\""
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>"
+    }
+  ]
+}

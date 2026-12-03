@@ -1,0 +1,27 @@
+ok       claude    ladder-read-fast (custom-fast)  ~/.claude/agents/ladder-read-fast.md
+ok       claude    ladder-read-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-read-balanced.md
+ok       claude    ladder-read-deep (custom-deep)  ~/.claude/agents/ladder-read-deep.md
+ok       claude    ladder-explorer-fast (custom-fast)  ~/.claude/agents/ladder-explorer-fast.md
+ok       claude    ladder-explorer-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-explorer-balanced.md
+ok       claude    ladder-explorer-deep (custom-deep)  ~/.claude/agents/ladder-explorer-deep.md
+ok       claude    ladder-researcher-fast (custom-fast)  ~/.claude/agents/ladder-researcher-fast.md
+ok       claude    ladder-researcher-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-researcher-balanced.md
+ok       claude    ladder-researcher-deep (custom-deep)  ~/.claude/agents/ladder-researcher-deep.md
+ok       claude    ladder-designer-fast (custom-fast)  ~/.claude/agents/ladder-designer-fast.md
+ok       claude    ladder-designer-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-designer-balanced.md
+ok       claude    ladder-designer-deep (custom-deep)  ~/.claude/agents/ladder-designer-deep.md
+ok       claude    ladder-user-experience-fast (custom-fast)  ~/.claude/agents/ladder-user-experience-fast.md
+ok       claude    ladder-user-experience-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-user-experience-balanced.md
+ok       claude    ladder-user-experience-deep (custom-deep)  ~/.claude/agents/ladder-user-experience-deep.md
+ok       claude    ladder-edit-fast (custom-fast)  ~/.claude/agents/ladder-edit-fast.md
+ok       claude    ladder-edit-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-edit-balanced.md
+ok       claude    ladder-edit-deep (custom-deep)  ~/.claude/agents/ladder-edit-deep.md
+ok       claude    ladder-reviewer-fast (custom-fast)  ~/.claude/agents/ladder-reviewer-fast.md
+ok       claude    ladder-reviewer-balanced (claude-sonnet-5-5)  ~/.claude/agents/ladder-reviewer-balanced.md
+ok       claude    ladder-reviewer-deep (custom-deep)  ~/.claude/agents/ladder-reviewer-deep.md
+ok       claude    ladder-orchestrator (custom-deep)  ~/.claude/agents/ladder-orchestrator.md
+ok       claude    skill model-ladder  ~/.claude/skills/model-ladder/SKILL.md
+ok       claude    instructions block  ~/.claude/CLAUDE.md
+ok       claude    read-guard hook script  ~/.claude/hooks/agent-config/read-guard.mjs
+ok       claude    PreToolUse hook (Read|Bash)  ~/.claude/settings.json
+ok       claude    env AGENT_CONFIG_MIN_LINES=200  ~/.claude/settings.json

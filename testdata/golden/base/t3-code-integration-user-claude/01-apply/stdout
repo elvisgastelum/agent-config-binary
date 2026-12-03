@@ -1,0 +1,5 @@
+Claude Code
+  create    t3 code skill t3-code ~/.claude/skills/t3-code/SKILL.md
+  create    t3 code instructions block ~/.claude/CLAUDE.md
+
+Applied 2 change(s). Restart running agent sessions to load them.

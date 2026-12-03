@@ -1,0 +1,1 @@
+agent-config install figma-source-of-truth --project <PROJECT> --runtime claude --figma-design-led suggested --figma-frontend required --figma-backend off --figma-other off --figma-human-review design-led,frontend --yes

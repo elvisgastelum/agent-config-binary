@@ -1,0 +1,4 @@
+OpenCode
+  create    continue action ~/.config/opencode/commands/continue.md
+
+Applied 1 change(s). Restart running agent sessions to load them.

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/skills/planning/SKILL.md",
+      "label": "planning action",
+      "item": "planning@user",
+      "createdDirs": [
+        "<HOME>/.codex/skills/planning",
+        "<HOME>/.codex/skills",
+        "<HOME>/.codex"
+      ],
+      "sha": "687a2b1dd847a62be6173687bb8129118d5a5900ea90ebfb845acd37c610cda7",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/skills/planning/agents/openai.yaml",
+      "label": "planning action policy (explicit invocation only)",
+      "item": "planning@user",
+      "createdDirs": [
+        "<HOME>/.codex/skills/planning/agents"
+      ],
+      "sha": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/agents/planner-fast.toml",
+      "label": "planning agent planner-fast (session model, low effort)",
+      "item": "planning@user",
+      "createdDirs": [
+        "<HOME>/.codex/agents"
+      ],
+      "sha": "ec065bb774d262526c8d7660dfb15dd8e611a087a71eb716ad8f3278d8f8fe0b",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/agents/planner-balanced.toml",
+      "label": "planning agent planner-balanced (session model, medium effort)",
+      "item": "planning@user",
+      "createdDirs": [],
+      "sha": "f8212110d334d1e98d9f2c7ea8efdfe480c46691cbd4f795e752d70962f6cdd5",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/agents/planner-deep.toml",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@user",
+      "createdDirs": [],
+      "sha": "e8910d8eaa77f74b07a84534211578d5a73333e331d2acaeaedc7ad4f0dace86",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    }
+  ]
+}

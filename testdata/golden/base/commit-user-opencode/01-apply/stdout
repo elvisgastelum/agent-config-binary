@@ -1,0 +1,6 @@
+OpenCode
+  create    commit skill commit ~/.config/opencode/skills/commit/SKILL.md
+  create    commit agent commit-writer (anthropic/claude-haiku-5-5) ~/.config/opencode/agents/commit-writer.md
+  create    commit instructions block ~/.config/opencode/AGENTS.md
+
+Applied 3 change(s). Restart running agent sessions to load them.

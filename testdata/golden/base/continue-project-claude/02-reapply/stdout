@@ -1,0 +1,13 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "continue@<PROJECT>",
+      "label": "continue action",
+      "path": "<PROJECT>/.claude/skills/continue/SKILL.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

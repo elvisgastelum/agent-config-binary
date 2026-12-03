@@ -1,0 +1,81 @@
+{
+  "items": [
+    {
+      "id": "model-ladder",
+      "title": "Model ladder",
+      "description": "Route reads and edits to the cheapest capable model (fast → balanced → deep): ladder agents, skill, instructions, read guard, review models.",
+      "entries": []
+    },
+    {
+      "id": "kaneo",
+      "title": "Kaneo work tracking",
+      "description": "kaneo-work-tracking skill, always-on rules, the kaneo MCP server and a cheap kaneo-scribe agent that saves tickets",
+      "entries": []
+    },
+    {
+      "id": "commit",
+      "title": "Commit titles",
+      "description": "title-only commit skill, no-AI-attribution rules, a cheap low-thinking commit-writer agent that drafts the title, and a Claude commit guard",
+      "entries": []
+    },
+    {
+      "id": "continue",
+      "title": "Continue Kaneo or plan store tickets",
+      "description": "manual /continue action that works the next Kaneo ticket, or a ticket ID from a .plans store, (or several in parallel worktrees) end to end, handing reads, edits, ticket writes and commit titles to cheap agents",
+      "entries": []
+    },
+    {
+      "id": "brief",
+      "title": "Brief a Kaneo epic or plan store ticket for a fresh session",
+      "description": "manual /brief action that diagnoses what a Kaneo epic, or a ticket ID from a .plans store, is missing on the deep rung, asks how to run it and copies a /continue brief that works the whole epic in a fresh session, with risk-routed reviews and a Claude guard hook",
+      "entries": [
+        {
+          "item": "brief",
+          "project": "<PROJECT>",
+          "runtimes": [
+            "codex"
+          ],
+          "settings": {},
+          "scope": "project",
+          "files": 2
+        }
+      ]
+    },
+    {
+      "id": "planning",
+      "title": "Plan work with you",
+      "description": "manual /planning action that interviews you about a project, epic, feature, fix or ticket, finds gaps and red flags on the deep rung, keeps the plan in a SQLite store under .plans and writes Kaneo epics in parallel waves when kaneo is installed, and installs the planner-fast, planner-balanced and planner-deep agents, one per rung, and an always-on instructions block saying planning reports do not authorize changes",
+      "entries": []
+    },
+    {
+      "id": "t3-code-integration",
+      "title": "T3 Code integration",
+      "description": "routes agents, background work, worktrees, questions, visuals and thread-to-thread work through the T3 Code MCP tools when a session runs inside T3 Code, and changes nothing outside it: a t3-code skill, an always-on instructions block, and T3 Code lines in the /continue, /brief and /planning actions and the kaneo skill installed at the same scope",
+      "entries": []
+    },
+    {
+      "id": "figma-source-of-truth",
+      "title": "Figma source of truth",
+      "description": "makes Figma the source of truth for /planning, /brief and /continue at the same scope: a figma-source-of-truth skill and gates that ask for the designs, run the design questions, trace every requirement to a Figma node or mark it not in Figma, check nothing is missing, keep designs fresh and compare the result against Figma; required, suggested or off per track (design-led, frontend, backend, other); Figma is only read",
+      "entries": []
+    },
+    {
+      "id": "statusline",
+      "title": "Status line",
+      "description": "compact Claude Code status line: directory, git branch and dirty mark, model, context and rate-limit usage",
+      "entries": []
+    },
+    {
+      "id": "bypass-permissions",
+      "title": "Bypass permissions by default",
+      "description": "starts every Claude Code session on this computer with bypass permissions on, so tools run without permission prompts; uninstall restores the previous mode",
+      "entries": []
+    },
+    {
+      "id": "fix-claude-code-permissions",
+      "title": "Fix Claude Code Permissions (MacOS)",
+      "description": "skill that unblocks a Claude Code binary macOS refuses to launch, on this Mac or another over ssh, with `agent-config fix-claude-code`; the admin password is typed hidden in the TUI or comes from a password file, and inside T3 Code through `request_secret`, never in chat",
+      "entries": []
+    }
+  ]
+}

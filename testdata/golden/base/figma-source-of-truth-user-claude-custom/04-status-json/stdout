@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/skills/figma-source-of-truth/SKILL.md",
+      "label": "figma source of truth skill figma-source-of-truth",
+      "item": "figma-source-of-truth@user",
+      "createdDirs": [
+        "<HOME>/.claude/skills/figma-source-of-truth",
+        "<HOME>/.claude/skills",
+        "<HOME>/.claude"
+      ],
+      "sha": "65a4e89d55e62fa4562b81db0fa0ad01a477c797f96f41965a7ccf159205670f",
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

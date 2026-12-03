@@ -1,0 +1,13 @@
+{
+  "plan": [
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "brief@user",
+      "label": "brief action",
+      "path": "<HOME>/.pi/agent/prompts/brief.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

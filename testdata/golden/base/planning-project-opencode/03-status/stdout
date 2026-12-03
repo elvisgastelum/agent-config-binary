@@ -1,0 +1,5 @@
+ok       opencode  planning action  <PROJECT>/.opencode/commands/planning.md
+ok       opencode  planning agent planner-fast (anthropic/claude-haiku-5-5)  <PROJECT>/.opencode/agents/planner-fast.md
+ok       opencode  planning agent planner-balanced (anthropic/claude-sonnet-5-5)  <PROJECT>/.opencode/agents/planner-balanced.md
+ok       opencode  planning agent planner-deep (anthropic/claude-opus-5-5)  <PROJECT>/.opencode/agents/planner-deep.md
+ok       opencode  planning instructions block  <PROJECT>/AGENTS.md

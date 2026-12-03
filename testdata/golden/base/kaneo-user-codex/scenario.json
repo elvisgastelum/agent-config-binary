@@ -1,0 +1,13 @@
+{
+  "name": "kaneo-user-codex",
+  "item": "kaneo",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [
+    "--url",
+    "https://kaneo.example.com"
+  ],
+  "seed": []
+}

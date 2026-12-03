@@ -1,0 +1,10 @@
+{
+  "name": "bypass-permissions-user-codex",
+  "item": "bypass-permissions",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

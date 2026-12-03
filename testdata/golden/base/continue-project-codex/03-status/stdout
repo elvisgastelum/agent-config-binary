@@ -1,0 +1,2 @@
+ok       codex     continue action  <PROJECT>/.agents/skills/continue/SKILL.md
+ok       codex     continue action policy (explicit invocation only)  <PROJECT>/.agents/skills/continue/agents/openai.yaml

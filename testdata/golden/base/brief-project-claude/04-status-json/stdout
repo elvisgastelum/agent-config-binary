@@ -1,0 +1,50 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/skills/brief/SKILL.md",
+      "label": "brief action",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.claude/skills/brief",
+        "<PROJECT>/.claude/skills",
+        "<PROJECT>/.claude"
+      ],
+      "sha": "c0cff964be81b1e639e2a2178b92e28637163131069dd22e5c65d13316372e9a",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/hooks/agent-config/brief-guard.mjs",
+      "label": "brief-guard hook script",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.claude/hooks/agent-config",
+        "<PROJECT>/.claude/hooks"
+      ],
+      "sha": "733efc7a4f186b05f01c787840110361e1ef7d619bd9cb51bfa88b7dffeba5a7",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/settings.json",
+      "label": "PreToolUse hook (^(?:Agent|Task|Bash|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent-config/brief-guard.mjs\"",
+      "createdFile": true,
+      "hookCreated": "hooks",
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

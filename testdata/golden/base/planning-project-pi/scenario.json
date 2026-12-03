@@ -1,0 +1,10 @@
+{
+  "name": "planning-project-pi",
+  "item": "planning",
+  "scope": "project",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [],
+  "seed": []
+}

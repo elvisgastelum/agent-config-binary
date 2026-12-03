@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "name": "node",
+      "ok": true,
+      "detail": "<NODE_VERSION>"
+    },
+    {
+      "name": "claude",
+      "ok": false,
+      "detail": "not installed"
+    },
+    {
+      "name": "opencode",
+      "ok": false,
+      "detail": "not installed"
+    },
+    {
+      "name": "codex",
+      "ok": true,
+      "detail": "cli not on PATH, ~/.codex"
+    },
+    {
+      "name": "pi",
+      "ok": false,
+      "detail": "not installed"
+    },
+    {
+      "name": "gentle-ai",
+      "ok": true,
+      "detail": "not installed (review-models skips)"
+    },
+    {
+      "name": "managed files",
+      "ok": true,
+      "detail": "all as installed"
+    },
+    {
+      "name": "installed version",
+      "ok": true,
+      "detail": "all at <VERSION>"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+ok       pi        commit skill commit  ~/.pi/agent/skills/commit/SKILL.md
+ok       pi        commit agent commit-writer (anthropic/claude-haiku-5-5)  ~/.pi/agent/agents/commit-writer.md
+ok       pi        commit instructions block  ~/.pi/agent/AGENTS.md

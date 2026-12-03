@@ -1,0 +1,24 @@
+removed       instructions block  ~/.codex/AGENTS.md
+removed       skill model-ladder  ~/.codex/skills/model-ladder/SKILL.md
+removed       ladder-orchestrator (custom-deep)  ~/.codex/agents/ladder-orchestrator.toml
+removed       ladder-reviewer-deep (custom-deep)  ~/.codex/agents/ladder-reviewer-deep.toml
+removed       ladder-reviewer-balanced (session model, high)  ~/.codex/agents/ladder-reviewer-balanced.toml
+removed       ladder-reviewer-fast (custom-fast)  ~/.codex/agents/ladder-reviewer-fast.toml
+removed       ladder-edit-deep (custom-deep)  ~/.codex/agents/ladder-edit-deep.toml
+removed       ladder-edit-balanced (session model, high)  ~/.codex/agents/ladder-edit-balanced.toml
+removed       ladder-edit-fast (custom-fast)  ~/.codex/agents/ladder-edit-fast.toml
+removed       ladder-user-experience-deep (custom-deep)  ~/.codex/agents/ladder-user-experience-deep.toml
+removed       ladder-user-experience-balanced (session model, high)  ~/.codex/agents/ladder-user-experience-balanced.toml
+removed       ladder-user-experience-fast (custom-fast)  ~/.codex/agents/ladder-user-experience-fast.toml
+removed       ladder-designer-deep (custom-deep)  ~/.codex/agents/ladder-designer-deep.toml
+removed       ladder-designer-balanced (session model, high)  ~/.codex/agents/ladder-designer-balanced.toml
+removed       ladder-designer-fast (custom-fast)  ~/.codex/agents/ladder-designer-fast.toml
+removed       ladder-researcher-deep (custom-deep)  ~/.codex/agents/ladder-researcher-deep.toml
+removed       ladder-researcher-balanced (session model, high)  ~/.codex/agents/ladder-researcher-balanced.toml
+removed       ladder-researcher-fast (custom-fast)  ~/.codex/agents/ladder-researcher-fast.toml
+removed       ladder-explorer-deep (custom-deep)  ~/.codex/agents/ladder-explorer-deep.toml
+removed       ladder-explorer-balanced (session model, high)  ~/.codex/agents/ladder-explorer-balanced.toml
+removed       ladder-explorer-fast (custom-fast)  ~/.codex/agents/ladder-explorer-fast.toml
+removed       ladder-read-deep (custom-deep)  ~/.codex/agents/ladder-read-deep.toml
+removed       ladder-read-balanced (session model, high)  ~/.codex/agents/ladder-read-balanced.toml
+removed       ladder-read-fast (custom-fast)  ~/.codex/agents/ladder-read-fast.toml
