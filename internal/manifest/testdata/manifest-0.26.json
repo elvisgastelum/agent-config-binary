@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "topLevelExtra": "dropped on load, as in TS",
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "/home/u/.claude/agents/ladder-read-fast.md",
+      "label": "Ladder read agent",
+      "sha": "3f1a",
+      "backup": "/home/u/.local/state/model-ladder/backups/2025-01-02T03-04-05-678Z/home/u/.claude/agents/ladder-read-fast.md",
+      "createdDirs": ["/home/u/.claude/agents"],
+      "replacedLinks": [{ "path": "/home/u/.claude/agents/x.md", "target": "/gone/x.md" }]
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "memory",
+      "path": "/home/u/.claude/CLAUDE.md",
+      "label": "Ladder rules",
+      "item": "model-ladder@user",
+      "createdFile": false,
+      "trailingNewline": true,
+      "version": "0.25.1"
+    },
+    {
+      "kind": "block",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "/home/u/proj/AGENTS.md",
+      "label": "Kaneo block",
+      "item": "kaneo@project",
+      "markers": [["<!-- BEGIN agent-config:kaneo -->", "<!-- END agent-config:kaneo -->"], ["<!-- BEGIN old -->", "<!-- END old -->"]],
+      "version": "0.26.0"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "settings",
+      "path": "/home/u/.claude/settings.json",
+      "label": "Status line",
+      "pointer": ["statusLine", "command"],
+      "value": { "b": 1.50, "a": [1e3, true, null, "x<y>& "], "2": "idx", "1": "one" },
+      "prev": { "present": true, "value": 10.0 },
+      "existingDepth": 1,
+      "createdFile": true,
+      "futureField": { "kept": [1, 2] },
+      "version": "0.14.0"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "opencode",
+      "component": "settings",
+      "path": "/home/u/.config/opencode/opencode.json",
+      "label": "Empty pointer",
+      "pointer": [],
+      "value": null,
+      "prev": { "present": false }
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "hooks",
+      "path": "/home/u/.claude/settings.json",
+      "label": "Read guard",
+      "event": "PreToolUse",
+      "command": "agent-config hook read-guard",
+      "hookCreated": "group",
+      "version": "0.26.0"
+    },
+    {
+      "kind": "frontmatter",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "/home/u/.claude/agents/x.md",
+      "label": "Model",
+      "key": "model",
+      "value": "haiku",
+      "prev": { "present": true, "value": "sonnet" },
+      "item": null
+    },
+    {
+      "label": "Fields out of order",
+      "path": "/home/u/.pi/agent/AGENTS.md",
+      "kind": "file",
+      "component": "memory",
+      "runtime": "pi",
+      "sha": 42,
+      "version": "0.26.0"
+    }
+  ]
+}

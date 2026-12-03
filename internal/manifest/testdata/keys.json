@@ -1,0 +1,114 @@
+{
+  "recordKeys": [
+    "file\u0000/home/u/.claude/agents/ladder-read-fast.md\u0000",
+    "block\u0000/home/u/.claude/CLAUDE.md\u0000",
+    "block\u0000/home/u/proj/AGENTS.md\u0000<!-- BEGIN agent-config:kaneo -->",
+    "json-set\u0000/home/u/.claude/settings.json\u0000statusLine/command",
+    "json-set\u0000/home/u/.config/opencode/opencode.json\u0000",
+    "json-hook\u0000/home/u/.claude/settings.json\u0000agent-config hook read-guard",
+    "frontmatter\u0000/home/u/.claude/agents/x.md\u0000model",
+    "file\u0000/home/u/.pi/agent/AGENTS.md\u0000"
+  ],
+  "ops": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "/a/f.md",
+      "label": "f",
+      "content": "x"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "memory",
+      "path": "/a/CLAUDE.md",
+      "label": "b",
+      "content": "x"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "/a/CLAUDE.md",
+      "label": "b",
+      "content": "x",
+      "markers": [
+        [
+          "<!-- B -->",
+          "<!-- E -->"
+        ]
+      ]
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "/a/CLAUDE.md",
+      "label": "b",
+      "content": "x",
+      "markers": []
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "settings",
+      "path": "/a/s.json",
+      "label": "j",
+      "pointer": [
+        "a",
+        "b/c",
+        "d"
+      ],
+      "value": 1
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "settings",
+      "path": "/a/s.json",
+      "label": "j",
+      "pointer": [],
+      "value": 1
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "hooks",
+      "path": "/a/s.json",
+      "label": "h",
+      "event": "Stop",
+      "matcher": "",
+      "command": "agi hook x"
+    },
+    {
+      "kind": "frontmatter",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "/a/x.md",
+      "label": "m",
+      "key": "model",
+      "value": "haiku"
+    },
+    {
+      "kind": "frontmatter",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "/a/x.md",
+      "label": "m",
+      "key": "",
+      "value": "haiku"
+    }
+  ],
+  "opKeys": [
+    "file\u0000/a/f.md\u0000",
+    "block\u0000/a/CLAUDE.md\u0000",
+    "block\u0000/a/CLAUDE.md\u0000<!-- B -->",
+    "block\u0000/a/CLAUDE.md\u0000",
+    "json-set\u0000/a/s.json\u0000a/b/c/d",
+    "json-set\u0000/a/s.json\u0000",
+    "json-hook\u0000/a/s.json\u0000agi hook x",
+    "frontmatter\u0000/a/x.md\u0000model",
+    "frontmatter\u0000/a/x.md\u0000"
+  ]
+}
