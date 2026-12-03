@@ -1,0 +1,3 @@
+{
+  "a": "<!-- BEGIN agent-config -->"
+}

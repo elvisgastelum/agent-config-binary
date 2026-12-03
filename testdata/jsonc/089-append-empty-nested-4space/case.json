@@ -1,0 +1,10 @@
+{
+  "op": "append",
+  "path": [
+    "a",
+    "list"
+  ],
+  "value": {
+    "k": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "op": "set",
+  "path": [
+    "hooks",
+    "SessionStart"
+  ],
+  "value": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "x"
+        }
+      ]
+    }
+  ]
+}

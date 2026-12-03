@@ -1,0 +1,20 @@
+{
+  // hooks config
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash", /* m */
+        "hooks": [
+          { "type": "command", "command": "a.sh" }, // first
+          { "type": "command", "command": "b.sh" }
+        ]
+      },
+      /* second group */
+      {
+        "matcher": "Edit",
+        "hooks": []
+      }
+    ]
+  },
+  "other": [[1, 2], [3, [4, 5]]]
+}

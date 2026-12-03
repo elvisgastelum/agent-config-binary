@@ -1,0 +1,13 @@
+{
+  // hooks config
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit",
+        "hooks": []
+      }
+    ],
+    "Stop": []
+  },
+  "other": [[1, 2], [3, [4, 5]]]
+}

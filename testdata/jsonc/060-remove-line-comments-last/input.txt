@@ -1,0 +1,5 @@
+{
+  "a": 1, // after a
+  // before b
+  "b": 2 // after b
+}

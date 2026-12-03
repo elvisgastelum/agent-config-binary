@@ -1,0 +1,7 @@
+{
+  "op": "append",
+  "path": [
+    "list"
+  ],
+  "value": "<!-- BEGIN agent-config --> &<> é😀"
+}

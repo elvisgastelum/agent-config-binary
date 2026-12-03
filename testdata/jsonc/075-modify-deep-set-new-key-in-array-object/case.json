@@ -1,0 +1,10 @@
+{
+  "op": "set",
+  "path": [
+    "hooks",
+    "PreToolUse",
+    1,
+    "timeout"
+  ],
+  "value": 30
+}

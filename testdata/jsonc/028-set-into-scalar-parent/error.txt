@@ -1,0 +1,1 @@
+Can not add index to parent of type number

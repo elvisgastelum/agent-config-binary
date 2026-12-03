@@ -1,0 +1,4 @@
+{
+  "a": "<!-- BEGIN agent-config -->",
+  "b": "&<>"
+}

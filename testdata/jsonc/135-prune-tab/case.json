@@ -1,0 +1,9 @@
+{
+  "op": "prune",
+  "path": [
+    "a",
+    "b",
+    "k"
+  ],
+  "keepDepth": -1
+}

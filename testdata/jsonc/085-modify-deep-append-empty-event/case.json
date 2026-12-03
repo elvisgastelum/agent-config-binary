@@ -1,0 +1,11 @@
+{
+  "op": "append",
+  "path": [
+    "hooks",
+    "Stop"
+  ],
+  "value": {
+    "matcher": "",
+    "hooks": []
+  }
+}

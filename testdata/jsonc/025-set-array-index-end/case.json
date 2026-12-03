@@ -1,0 +1,8 @@
+{
+  "op": "set",
+  "path": [
+    "list",
+    3
+  ],
+  "value": "end"
+}

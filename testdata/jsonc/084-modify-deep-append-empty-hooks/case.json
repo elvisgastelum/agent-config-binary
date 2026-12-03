@@ -1,0 +1,13 @@
+{
+  "op": "append",
+  "path": [
+    "hooks",
+    "PreToolUse",
+    1,
+    "hooks"
+  ],
+  "value": {
+    "type": "command",
+    "command": "z.sh"
+  }
+}

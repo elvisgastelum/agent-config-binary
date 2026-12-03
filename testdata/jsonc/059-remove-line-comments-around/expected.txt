@@ -1,0 +1,6 @@
+{
+  // before a
+  "a": 1, // after b
+  // before c
+  "c": 3 // after c
+}

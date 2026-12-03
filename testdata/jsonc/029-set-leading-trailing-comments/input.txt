@@ -1,0 +1,5 @@
+// head
+{
+  "a": 1 // tail a
+}
+// foot

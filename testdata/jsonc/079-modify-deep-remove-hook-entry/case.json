@@ -1,0 +1,10 @@
+{
+  "op": "remove",
+  "path": [
+    "hooks",
+    "PreToolUse",
+    0,
+    "hooks",
+    0
+  ]
+}

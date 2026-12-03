@@ -1,0 +1,7 @@
+{
+  "op": "set",
+  "path": [
+    "a"
+  ],
+  "value": "tab\there   nl\n \u0001"
+}
