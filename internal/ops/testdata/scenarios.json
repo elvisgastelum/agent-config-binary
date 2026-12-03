@@ -1,0 +1,1529 @@
+[
+  {
+    "name": "install-writes-files-and-is-idempotent",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder.\nSecond line."
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder.\nSecond line."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "content-change-updates-only-affected-file",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder.\nSecond line."
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-read-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder.\nSecond line."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "uninstall-removes-created-files-and-dirs",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder.\nSecond line."
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "uninstall-keeps-preexisting-dirs",
+    "setup": {
+      "files": {
+        ".codex/config.toml": {
+          "content": ""
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "agents",
+            "path": ".codex/agents/ladder-read-fast.toml",
+            "label": "ladder-read-fast.toml",
+            "content": "name = \"ladder-read-fast\"\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# skill\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "block-into-existing-restored-exactly",
+    "setup": {
+      "files": {
+        ".claude/CLAUDE.md": {
+          "content": "# Mine\n\nKeep this.\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder."
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "block-existing-without-final-newline",
+    "setup": {
+      "files": {
+        ".claude/CLAUDE.md": {
+          "content": "# mine"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder."
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "block-in-the-middle-of-a-file",
+    "setup": {
+      "files": {
+        ".claude/CLAUDE.md": {
+          "content": "# Top\n\nfirst\n\n## Bottom\n\nlast\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder."
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder, updated."
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "block-created-file-removed",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder."
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "block-conflict-skip",
+    "setup": {
+      "files": {
+        ".codex/config.toml": {
+          "content": "model = \"x\"\n\n[mcp_servers.kaneo]\nurl = \"mine\"\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "block",
+            "runtime": "codex",
+            "component": "catalog",
+            "path": ".codex/config.toml",
+            "label": "block",
+            "content": "[mcp_servers.kaneo]\nurl = \"https://kaneo.example\"",
+            "markers": [
+              [
+                "# BEGIN agent-config kaneo",
+                "# END agent-config kaneo"
+              ]
+            ],
+            "conflict": "[mcp_servers.kaneo]"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "block-conflict-ignored-once-block-exists",
+    "setup": {
+      "files": {
+        ".codex/config.toml": {
+          "content": "model = \"x\"\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "block",
+            "runtime": "codex",
+            "component": "instructions",
+            "path": ".codex/config.toml",
+            "label": "block",
+            "content": "[mcp_servers.kaneo]\nurl = \"a\"",
+            "markers": [
+              [
+                "# BEGIN agent-config kaneo",
+                "# END agent-config kaneo"
+              ]
+            ],
+            "conflict": "[mcp_servers.kaneo]"
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "block",
+            "runtime": "codex",
+            "component": "instructions",
+            "path": ".codex/config.toml",
+            "label": "block",
+            "content": "[mcp_servers.kaneo]\nurl = \"b\"",
+            "markers": [
+              [
+                "# BEGIN agent-config kaneo",
+                "# END agent-config kaneo"
+              ]
+            ],
+            "conflict": "[mcp_servers.kaneo]"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "replaced-file-restored-from-backup",
+    "setup": {
+      "files": {
+        ".claude/skills/model-ladder/SKILL.md": {
+          "content": "my own skill\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "user-edited-file-kept-unless-forced",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder.\nSecond line."
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/agents/ladder-read-fast.md": "edited\n"
+        }
+      },
+      {
+        "uninstall": {}
+      },
+      {
+        "uninstall": {
+          "force": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "uninstall-only-selected-runtime",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder.\nSecond line."
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "agents",
+            "path": ".codex/agents/ladder-read-fast.toml",
+            "label": "ladder-read-fast.toml",
+            "content": "name = \"x\"\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# s\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {
+          "runtime": "codex"
+        }
+      }
+    ]
+  },
+  {
+    "name": "write-through-symlinked-dotfile",
+    "setup": {
+      "files": {
+        "dotfiles/CLAUDE.md": {
+          "content": "# mine\n"
+        },
+        ".claude/.keep": {
+          "content": ""
+        }
+      },
+      "symlinks": {
+        ".claude/CLAUDE.md": "$HOME/dotfiles/CLAUDE.md"
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder."
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "write-through-symlinked-file-op",
+    "setup": {
+      "files": {
+        "dotfiles/agent.md": {
+          "content": "old\n"
+        }
+      },
+      "symlinks": {
+        ".claude/agents/ladder-read-fast.md": "$HOME/dotfiles/agent.md"
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "executable-bit-kept",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/hooks/agent-config/guard.mjs",
+            "label": "guard.mjs",
+            "content": "#!/usr/bin/env node\n",
+            "executable": true
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/hooks/agent-config/guard.mjs",
+            "label": "guard.mjs",
+            "content": "#!/usr/bin/env node\n// v2\n",
+            "executable": true
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "existing-file-permissions-kept",
+    "setup": {
+      "files": {
+        ".claude/CLAUDE.md": {
+          "content": "# private\n",
+          "mode": "0600"
+        },
+        "tools/run.sh": {
+          "content": "echo old\n",
+          "mode": "0750"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder."
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "tools/run.sh",
+            "label": "run.sh",
+            "content": "echo new\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "readopt-identical-preexisting-file",
+    "setup": {
+      "files": {
+        ".claude/agents/ladder-read-fast.md": {
+          "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "reinstall-after-uninstall-identical",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      },
+      {
+        "edit": {
+          ".claude/agents/ladder-read-fast.md": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+        }
+      },
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "edited-file-reinstall-backs-up",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/agents/ladder-read-fast.md": "my tweaks\n"
+        }
+      },
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "dropped-item-removed",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder.\nSecond line."
+          }
+        ]
+      },
+      {
+        "plan_removals": {
+          "path": ".claude/agents/ladder-edit-fast.md"
+        }
+      },
+      {
+        "plan_removals": {
+          "path": ".claude/CLAUDE.md"
+        }
+      }
+    ]
+  },
+  {
+    "name": "dropped-item-restores-replaced-file",
+    "setup": {
+      "files": {
+        ".claude/agents/ladder-read-fast.md": {
+          "content": "my own agent\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder.\nSecond line."
+          }
+        ]
+      },
+      {
+        "plan_removals": {
+          "path": ".claude/agents/ladder-read-fast.md"
+        }
+      }
+    ]
+  },
+  {
+    "name": "dropped-edited-item-says-where-original-is",
+    "setup": {
+      "files": {
+        ".claude/agents/ladder-read-fast.md": {
+          "content": "my own agent\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/agents/ladder-read-fast.md": "edited after install\n"
+        }
+      },
+      {
+        "plan_removals": {
+          "path": ".claude/agents/ladder-read-fast.md"
+        }
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "dropped-edited-item-without-backup",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/agents/ladder-read-fast.md": "edited after install\n"
+        }
+      },
+      {
+        "plan_removals": true
+      }
+    ]
+  },
+  {
+    "name": "removal-of-everything",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": ".claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".claude/CLAUDE.md",
+            "label": "block",
+            "content": "Use the ladder.\nSecond line."
+          }
+        ]
+      },
+      {
+        "plan_removals": true
+      }
+    ]
+  },
+  {
+    "name": "frontmatter-sets-models-and-restores",
+    "setup": {
+      "files": {
+        ".claude/agents/review-risk.md": {
+          "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: sonnet\ntools: []\n---\n\n# R1\n"
+        },
+        ".claude/agents/review-readability.md": {
+          "content": "---\nname: review-readability\ndescription: R1 Risk reviewer\nmodel: sonnet\ntools: []\n---\n\n# R1\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "key": "model",
+            "value": "claude-sonnet-5-5"
+          },
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/review-readability.md",
+            "label": ".claude/agents/review-readability.md model",
+            "key": "model",
+            "value": "claude-haiku-5-5"
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "key": "model",
+            "value": "claude-sonnet-5-5"
+          },
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/review-readability.md",
+            "label": ".claude/agents/review-readability.md model",
+            "key": "model",
+            "value": "claude-haiku-5-5"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "frontmatter-adds-missing-key-and-restores-quoted",
+    "setup": {
+      "files": {
+        ".claude/agents/review-risk.md": {
+          "content": "---\nname: review-risk\ndescription: >-\n  R1 Risk reviewer\n  across lines\n---\n\n# R1\n"
+        },
+        ".claude/agents/review-readability.md": {
+          "content": "---\nname: review-readability\ndescription: x\nmodel: \"sonnet\"\n---\n"
+        },
+        ".claude/agents/review-x.md": {
+          "content": "---\nname: review-x\nmodel: 'haiku'\n---\nbody\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "key": "model",
+            "value": "claude-sonnet-5-5"
+          },
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/review-readability.md",
+            "label": ".claude/agents/review-readability.md model",
+            "key": "model",
+            "value": "claude-haiku-5-5"
+          },
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/review-x.md",
+            "label": ".claude/agents/review-x.md model",
+            "key": "model",
+            "value": "haiku"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "frontmatter-skips-missing-and-bare-files",
+    "setup": {
+      "files": {
+        ".claude/agents/plain.md": {
+          "content": "# no frontmatter\n"
+        },
+        ".claude/agents/open.md": {
+          "content": "---\nname: x\nno closing fence\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "key": "model",
+            "value": "claude-sonnet-5-5"
+          },
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/plain.md",
+            "label": ".claude/agents/plain.md model",
+            "key": "model",
+            "value": "m"
+          },
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/open.md",
+            "label": ".claude/agents/open.md model",
+            "key": "model",
+            "value": "m"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "frontmatter-changed-afterwards-kept-modified",
+    "setup": {
+      "files": {
+        ".claude/agents/review-risk.md": {
+          "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: sonnet\ntools: []\n---\n\n# R1\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "key": "model",
+            "value": "claude-sonnet-5-5"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/agents/review-risk.md": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: opus\ntools: []\n---\n\n# R1\n"
+        }
+      },
+      {
+        "uninstall": {}
+      },
+      {
+        "uninstall": {
+          "force": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "frontmatter-dropped-item-restores",
+    "setup": {
+      "files": {
+        ".claude/agents/review-risk.md": {
+          "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: sonnet\ntools: []\n---\n\n# R1\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": ".claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "key": "model",
+            "value": "claude-sonnet-5-5"
+          }
+        ]
+      },
+      {
+        "plan_removals": true
+      }
+    ]
+  },
+  {
+    "name": "dangling-symlink-in-place-of-directory",
+    "setup": {
+      "files": {
+        ".codex/skills/keep.txt": {
+          "content": "x"
+        }
+      },
+      "symlinks": {
+        ".codex/skills/kaneo-work-tracking": "$HOME/removed-checkout/kaneo-work-tracking"
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo-work-tracking/SKILL.md",
+            "label": "skill",
+            "content": "new\n"
+          }
+        ],
+        "dry": true
+      },
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo-work-tracking/SKILL.md",
+            "label": "skill",
+            "content": "new\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "dangling-symlink-in-place-of-file",
+    "setup": {
+      "files": {
+        ".codex/skills/kaneo-work-tracking/other.md": {
+          "content": "x"
+        }
+      },
+      "symlinks": {
+        ".codex/skills/kaneo-work-tracking/SKILL.md": "$HOME/nowhere.md"
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo-work-tracking/SKILL.md",
+            "label": "skill",
+            "content": "new\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "symlink-loop-left-alone-and-write-fails",
+    "setup": {
+      "files": {
+        ".codex/skills/keep.txt": {
+          "content": "x"
+        }
+      },
+      "symlinks": {
+        ".codex/skills/loop": "$HOME/.codex/skills/loop"
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/loop/SKILL.md",
+            "label": "skill",
+            "content": "x\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "shared-folder-link-handed-to-sibling",
+    "setup": {
+      "files": {
+        ".codex/skills/keep.txt": {
+          "content": "x"
+        }
+      },
+      "symlinks": {
+        ".codex/skills/kaneo": "$HOME/gone"
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo/a.md",
+            "label": "skill",
+            "content": "x\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo/b.md",
+            "label": "skill",
+            "content": "x\n"
+          }
+        ]
+      },
+      {
+        "uninstall": {
+          "path": ".codex/skills/kaneo/a.md"
+        }
+      },
+      {
+        "uninstall": {
+          "path": ".codex/skills/kaneo/b.md"
+        }
+      }
+    ]
+  },
+  {
+    "name": "shared-folder-link-dropped-item-hands-link-over",
+    "setup": {
+      "files": {
+        ".codex/skills/keep.txt": {
+          "content": "x"
+        }
+      },
+      "symlinks": {
+        ".codex/skills/kaneo": "$HOME/gone"
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo/a.md",
+            "label": "skill",
+            "content": "x\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo/b.md",
+            "label": "skill",
+            "content": "x\n"
+          }
+        ]
+      },
+      {
+        "plan_removals": {
+          "path": ".codex/skills/kaneo/a.md"
+        }
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "link-that-cannot-be-put-back-is-reported",
+    "setup": {
+      "files": {
+        ".codex/skills/keep.txt": {
+          "content": "x"
+        }
+      },
+      "symlinks": {
+        ".codex/skills/kaneo": "$HOME/gone"
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo/SKILL.md",
+            "label": "skill",
+            "content": "x\n"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".codex/skills/kaneo/mine.md": "mine"
+        }
+      },
+      {
+        "uninstall": {}
+      }
+    ]
+  },
+  {
+    "name": "broken-symlink-plan-reason",
+    "setup": {
+      "files": {
+        ".codex/skills/keep.txt": {
+          "content": "x"
+        }
+      },
+      "symlinks": {
+        ".codex/skills/kaneo-work-tracking": "$HOME/gone"
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo-work-tracking/SKILL.md",
+            "label": "skill",
+            "content": "new\n"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": ".codex/skills/kaneo-work-tracking/AGENTS.md",
+            "label": "block",
+            "content": "hi"
+          }
+        ],
+        "dry": true
+      }
+    ]
+  }
+]

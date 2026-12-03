@@ -133,6 +133,23 @@ func TestNewRecordCanonicalOrder(t *testing.T) {
 	}
 }
 
+func TestSetOrder(t *testing.T) {
+	sha, ver, back := "s", "1", "b"
+	r := &Record{
+		Kind: KindFile, Runtime: tiers.Pi, Component: "c", Path: "/p", Label: "l",
+		Sha: &sha, Backup: &back, Version: &ver, CreatedDirs: []string{},
+	}
+	// Listed keys that are unset (item) are skipped; set fields not listed (backup) follow.
+	r.SetOrder("kind", "runtime", "component", "path", "label", "item", "createdDirs", "sha", "version")
+	got := Encode(&Manifest{Records: []*Record{r}})
+	want := "{\n  \"version\": 1,\n  \"records\": [\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"pi\",\n" +
+		"      \"component\": \"c\",\n      \"path\": \"/p\",\n      \"label\": \"l\",\n" +
+		"      \"createdDirs\": [],\n      \"sha\": \"s\",\n      \"version\": \"1\",\n      \"backup\": \"b\"\n    }\n  ]\n}\n"
+	if got != want {
+		t.Errorf("got\n%s", got)
+	}
+}
+
 func TestOpAndRecordKeys(t *testing.T) {
 	root, errs := jsonc.Parse(readFile(t, "testdata/keys.json"), nil)
 	if len(errs) > 0 {

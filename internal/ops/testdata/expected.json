@@ -1,0 +1,5864 @@
+{
+  "install-writes-files-and-is-idempotent": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "unchanged",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "unchanged",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "unchanged",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "unchanged",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    }
+  ],
+  "content-change-updates-only-affected-file": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "update",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "unchanged",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "unchanged",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "unchanged",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "ad580b0b3ff13718a8a2de1a67525f8e0c727072a7dad683e2094567f0294ed9",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    }
+  ],
+  "uninstall-removes-created-files-and-dirs": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "outcome": "removed",
+          "note": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "outcome": "removed",
+          "note": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "outcome": "removed",
+          "note": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {},
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "uninstall-keeps-preexisting-dirs": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/agents/ladder-read-fast.toml",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.codex/skills/model-ladder/SKILL.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/agents/ladder-read-fast.toml": {
+            "content": "name = \"ladder-read-fast\"\n",
+            "mode": "0644"
+          },
+          ".codex/config.toml": {
+            "content": "",
+            "mode": "0644"
+          },
+          ".codex/skills/model-ladder/SKILL.md": {
+            "content": "# skill\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "agents",
+            "path": "~/.codex/agents/ladder-read-fast.toml",
+            "label": "ladder-read-fast.toml",
+            "createdDirs": [
+              "~/.codex/agents"
+            ],
+            "sha": "ef5abe1feb1afa9124fd8b2cdf8175ee48a914dbf1abef1d689d3e69a94dee9a",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.codex/skills/model-ladder",
+              "~/.codex/skills"
+            ],
+            "sha": "6504f2de0a1febf7492c3b98f93d9ab49558eb364607a706f02fe9a75aa7f75b",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.codex/skills/model-ladder/SKILL.md",
+          "outcome": "removed",
+          "note": ""
+        },
+        {
+          "path": "~/.codex/agents/ladder-read-fast.toml",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".codex/config.toml": {
+            "content": "",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "block-into-existing-restored-exactly": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "# Mine\n\nKeep this.\n\n<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": false,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "# Mine\n\nKeep this.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "block-existing-without-final-newline": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "# mine\n\n<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": false,
+            "trailingNewline": false,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "# mine",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "block-in-the-middle-of-a-file": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "# Top\n\nfirst\n\n## Bottom\n\nlast\n\n<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": false,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "# Top\n\nfirst\n\n## Bottom\n\nlast\n\n<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder, updated.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": false,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "# Top\n\nfirst\n\n## Bottom\n\nlast\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "block-created-file-removed": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [
+              "~/.claude"
+            ],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {},
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "block-conflict-skip": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/config.toml",
+          "action": "skip",
+          "reason": "already configured ([mcp_servers.kaneo])"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/config.toml": {
+            "content": "model = \"x\"\n\n[mcp_servers.kaneo]\nurl = \"mine\"\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/config.toml": {
+            "content": "model = \"x\"\n\n[mcp_servers.kaneo]\nurl = \"mine\"\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "block-conflict-ignored-once-block-exists": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/config.toml",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/config.toml": {
+            "content": "model = \"x\"\n\n# BEGIN agent-config kaneo\n[mcp_servers.kaneo]\nurl = \"a\"\n# END agent-config kaneo\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "block",
+            "runtime": "codex",
+            "component": "instructions",
+            "path": "~/.codex/config.toml",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": false,
+            "trailingNewline": true,
+            "markers": [
+              [
+                "# BEGIN agent-config kaneo",
+                "# END agent-config kaneo"
+              ]
+            ],
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "markers",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/config.toml",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/config.toml": {
+            "content": "model = \"x\"\n\n# BEGIN agent-config kaneo\n[mcp_servers.kaneo]\nurl = \"b\"\n# END agent-config kaneo\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "block",
+            "runtime": "codex",
+            "component": "instructions",
+            "path": "~/.codex/config.toml",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": false,
+            "trailingNewline": true,
+            "markers": [
+              [
+                "# BEGIN agent-config kaneo",
+                "# END agent-config kaneo"
+              ]
+            ],
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "markers",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.codex/config.toml",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".codex/config.toml": {
+            "content": "model = \"x\"\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "replaced-file-restored-from-backup": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/skills/model-ladder/SKILL.md": {
+            "content": "my own skill\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [],
+            "sha": "f9565f01eb99936a4bdadd9f9609c8d7d0afe56ca5e066b424e714bd688292e4",
+            "backup": "~/.local/state/agent-config/backups/<stamp>/~/.claude/skills/model-ladder/SKILL.md",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "backup",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "outcome": "restored",
+          "note": "restored from ~/.local/state/agent-config/backups/<stamp>/~/.claude/skills/model-ladder/SKILL.md"
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "my own skill\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/skills/model-ladder/SKILL.md": {
+            "content": "my own skill\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "user-edited-file-kept-unless-forced": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "edit",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "edited\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "outcome": "removed",
+          "note": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "outcome": "removed",
+          "note": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "outcome": "removed",
+          "note": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "outcome": "kept-modified",
+          "note": "changed since install; re-run with --force to remove"
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "edited\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>",
+            "item": "model-ladder@user"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall-force",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {},
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "uninstall-only-selected-runtime": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.codex/agents/ladder-read-fast.toml",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.codex/skills/model-ladder/SKILL.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          },
+          ".codex/agents/ladder-read-fast.toml": {
+            "content": "name = \"x\"\n",
+            "mode": "0644"
+          },
+          ".codex/skills/model-ladder/SKILL.md": {
+            "content": "# s\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "agents",
+            "path": "~/.codex/agents/ladder-read-fast.toml",
+            "label": "ladder-read-fast.toml",
+            "createdDirs": [
+              "~/.codex/agents",
+              "~/.codex"
+            ],
+            "sha": "3eb10e9d710d38dc9fe5566f14f7d2cb97ca68a5c6c6b00150b73c69064410cc",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.codex/skills/model-ladder",
+              "~/.codex/skills"
+            ],
+            "sha": "21933aa92f2e8815f8b1a47e81b1243112e2c0f25b6cceaf7936e977a7713d28",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.codex/skills/model-ladder/SKILL.md",
+          "outcome": "removed",
+          "note": ""
+        },
+        {
+          "path": "~/.codex/agents/ladder-read-fast.toml",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>",
+            "item": "model-ladder@user"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>",
+            "item": "model-ladder@user"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>",
+            "item": "model-ladder@user"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>",
+            "item": "model-ladder@user"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version",
+            "item"
+          ]
+        ]
+      }
+    }
+  ],
+  "write-through-symlinked-dotfile": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/.keep": {
+            "content": "",
+            "mode": "0644"
+          },
+          "dotfiles/CLAUDE.md": {
+            "content": "# mine\n\n<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".claude/CLAUDE.md": "~/dotfiles/CLAUDE.md"
+        },
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": false,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/.keep": {
+            "content": "",
+            "mode": "0644"
+          },
+          "dotfiles/CLAUDE.md": {
+            "content": "# mine\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".claude/CLAUDE.md": "~/dotfiles/CLAUDE.md"
+        },
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "write-through-symlinked-file-op": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "old\n",
+            "mode": "0644"
+          },
+          "dotfiles/agent.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".claude/agents/ladder-read-fast.md": "~/dotfiles/agent.md"
+        },
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "backup": "~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "backup",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "outcome": "restored",
+          "note": "restored from ~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md"
+        }
+      ],
+      "tree": {
+        "files": {
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "old\n",
+            "mode": "0644"
+          },
+          "dotfiles/agent.md": {
+            "content": "old\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".claude/agents/ladder-read-fast.md": "~/dotfiles/agent.md"
+        },
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "executable-bit-kept": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/hooks/agent-config/guard.mjs",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/hooks/agent-config/guard.mjs": {
+            "content": "#!/usr/bin/env node\n",
+            "mode": "0755"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": "~/.claude/hooks/agent-config/guard.mjs",
+            "label": "guard.mjs",
+            "createdDirs": [
+              "~/.claude/hooks/agent-config",
+              "~/.claude/hooks",
+              "~/.claude"
+            ],
+            "sha": "a59c47872b71f12589942892464e764c0db350c20b72228645615cc36e0a0725",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/hooks/agent-config/guard.mjs",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/hooks/agent-config/guard.mjs": {
+            "content": "#!/usr/bin/env node\n// v2\n",
+            "mode": "0755"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": "~/.claude/hooks/agent-config/guard.mjs",
+            "label": "guard.mjs",
+            "createdDirs": [
+              "~/.claude/hooks/agent-config",
+              "~/.claude/hooks",
+              "~/.claude"
+            ],
+            "sha": "ddda5df0664446664174de4f5d8677fb2b3c7e42c25e73196b6b53ec43788418",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/hooks/agent-config/guard.mjs",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {},
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "existing-file-permissions-kept": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "update",
+          "reason": ""
+        },
+        {
+          "path": "~/tools/run.sh",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "# private\n\n<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\n<!-- END agent-config -->\n",
+            "mode": "0600"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/tools/run.sh": {
+            "content": "echo old\n",
+            "mode": "0750"
+          },
+          "tools/run.sh": {
+            "content": "echo new\n",
+            "mode": "0750"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": false,
+            "trailingNewline": true,
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/tools/run.sh",
+            "label": "run.sh",
+            "createdDirs": [],
+            "sha": "92d81e71bd3ff894978ac7d8f7f977539d70f6ed4e9590f89cca972cd3ffd471",
+            "backup": "~/.local/state/agent-config/backups/<stamp>/~/tools/run.sh",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "backup",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/tools/run.sh",
+          "outcome": "restored",
+          "note": "restored from ~/.local/state/agent-config/backups/<stamp>/~/tools/run.sh"
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "# private\n",
+            "mode": "0600"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/tools/run.sh": {
+            "content": "echo old\n",
+            "mode": "0750"
+          },
+          "tools/run.sh": {
+            "content": "echo old\n",
+            "mode": "0750"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "readopt-identical-preexisting-file": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "unchanged",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "backup": "~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "backup",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "outcome": "restored",
+          "note": "restored from ~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md"
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "reinstall-after-uninstall-identical": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {},
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    },
+    {
+      "step": "edit",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    },
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "unchanged",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "backup": "~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "backup",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "outcome": "restored",
+          "note": "restored from ~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md"
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "edited-file-reinstall-backs-up": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "edit",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "my tweaks\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "update",
+          "reason": "edited since install; your copy will be backed up"
+        }
+      ],
+      "notes": [
+        "~/.claude/agents/ladder-read-fast.md was edited since install; your copy was saved to ~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md"
+      ],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "my tweaks\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "my tweaks\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "dropped-item-removed": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan_removals",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>",
+            "item": "model-ladder@user"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>",
+            "item": "model-ladder@user"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>",
+            "item": "model-ladder@user"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version",
+            "item"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan_removals",
+      "planned": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>",
+            "item": "model-ladder@user"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>",
+            "item": "model-ladder@user"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item"
+          ]
+        ]
+      }
+    }
+  ],
+  "dropped-item-restores-replaced-file": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "update",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "my own agent\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "backup": "~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "backup",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan_removals",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "my own agent\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "my own agent\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>",
+            "item": "model-ladder@user"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>",
+            "item": "model-ladder@user"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>",
+            "item": "model-ladder@user"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version",
+            "item"
+          ]
+        ]
+      }
+    }
+  ],
+  "dropped-edited-item-says-where-original-is": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "my own agent\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "backup": "~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "backup",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "edit",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "edited after install\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "my own agent\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "backup": "~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "backup",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan_removals",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        }
+      ],
+      "notes": [
+        "~/.claude/agents/ladder-read-fast.md was left as you changed it and is no longer managed; your original is saved at ~/.local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md"
+      ],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "edited after install\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "my own agent\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "edited after install\n",
+            "mode": "0644"
+          },
+          ".local/state/agent-config/backups/<stamp>/~/.claude/agents/ladder-read-fast.md": {
+            "content": "my own agent\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "dropped-edited-item-without-backup": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "edit",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "edited after install\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan_removals",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        }
+      ],
+      "notes": [
+        "~/.claude/agents/ladder-read-fast.md was left as you changed it and is no longer managed"
+      ],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "edited after install\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "removal-of-everything": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "create",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/CLAUDE.md": {
+            "content": "<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->\nUse the ladder.\nSecond line.\n<!-- END agent-config -->\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-edit-fast.md": {
+            "content": "---\nname: ladder-edit-fast\ndescription: ladder-edit-fast agent\nmodel: claude-sonnet-5-5\n---\n\nBody of ladder-edit-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/agents/ladder-read-fast.md": {
+            "content": "---\nname: ladder-read-fast\ndescription: ladder-read-fast agent\nmodel: claude-haiku-5-5\n---\n\nBody of ladder-read-fast.\n",
+            "mode": "0644"
+          },
+          ".claude/skills/model-ladder/SKILL.md": {
+            "content": "# Model ladder\n\nRoute work to the cheapest capable model.\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-read-fast.md",
+            "label": "ladder-read-fast.md",
+            "createdDirs": [
+              "~/.claude/agents",
+              "~/.claude"
+            ],
+            "sha": "d3a87d2b190045b5e7bcf3bc10139c3fef0df44106dfaf6ca98472d4eb618f8c",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": "~/.claude/agents/ladder-edit-fast.md",
+            "label": "ladder-edit-fast.md",
+            "createdDirs": [],
+            "sha": "81b392581a37f66e2b43159e0479503a70e2ead9cc88ed574fc2952d4dcf5435",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "skill",
+            "path": "~/.claude/skills/model-ladder/SKILL.md",
+            "label": "SKILL.md",
+            "createdDirs": [
+              "~/.claude/skills/model-ladder",
+              "~/.claude/skills"
+            ],
+            "sha": "3ad6d778ec74c717e7e72ef16937d61c1d58fc94927672512e16414487d730da",
+            "version": "<version>"
+          },
+          {
+            "kind": "block",
+            "runtime": "claude",
+            "component": "instructions",
+            "path": "~/.claude/CLAUDE.md",
+            "label": "block",
+            "createdDirs": [],
+            "createdFile": true,
+            "trailingNewline": true,
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "createdFile",
+            "trailingNewline",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan_removals",
+      "planned": [
+        {
+          "path": "~/.claude/agents/ladder-read-fast.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        },
+        {
+          "path": "~/.claude/agents/ladder-edit-fast.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        },
+        {
+          "path": "~/.claude/skills/model-ladder/SKILL.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        },
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {},
+        "symlinks": {},
+        "emptyDirs": [
+          ".claude/agents"
+        ]
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "frontmatter-sets-models-and-restores": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "action": "update",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/review-readability.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/review-readability.md": {
+            "content": "---\nname: review-readability\ndescription: R1 Risk reviewer\nmodel: claude-haiku-5-5\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          },
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: claude-sonnet-5-5\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "claude-sonnet-5-5",
+            "prev": {
+              "present": true,
+              "value": "sonnet"
+            },
+            "version": "<version>"
+          },
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-readability.md",
+            "label": ".claude/agents/review-readability.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "claude-haiku-5-5",
+            "prev": {
+              "present": true,
+              "value": "sonnet"
+            },
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "action": "unchanged",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/review-readability.md",
+          "action": "unchanged",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/review-readability.md": {
+            "content": "---\nname: review-readability\ndescription: R1 Risk reviewer\nmodel: claude-haiku-5-5\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          },
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: claude-sonnet-5-5\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "claude-sonnet-5-5",
+            "prev": {
+              "present": true,
+              "value": "sonnet"
+            },
+            "version": "<version>"
+          },
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-readability.md",
+            "label": ".claude/agents/review-readability.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "claude-haiku-5-5",
+            "prev": {
+              "present": true,
+              "value": "sonnet"
+            },
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/agents/review-readability.md",
+          "outcome": "restored",
+          "note": ""
+        },
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "outcome": "restored",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/agents/review-readability.md": {
+            "content": "---\nname: review-readability\ndescription: R1 Risk reviewer\nmodel: sonnet\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          },
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: sonnet\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "frontmatter-adds-missing-key-and-restores-quoted": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "action": "update",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/review-readability.md",
+          "action": "update",
+          "reason": ""
+        },
+        {
+          "path": "~/.claude/agents/review-x.md",
+          "action": "unchanged",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/review-readability.md": {
+            "content": "---\nname: review-readability\ndescription: x\nmodel: claude-haiku-5-5\n---\n",
+            "mode": "0644"
+          },
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: >-\n  R1 Risk reviewer\n  across lines\nmodel: claude-sonnet-5-5\n---\n\n# R1\n",
+            "mode": "0644"
+          },
+          ".claude/agents/review-x.md": {
+            "content": "---\nname: review-x\nmodel: 'haiku'\n---\nbody\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "claude-sonnet-5-5",
+            "prev": {
+              "present": false
+            },
+            "version": "<version>"
+          },
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-readability.md",
+            "label": ".claude/agents/review-readability.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "claude-haiku-5-5",
+            "prev": {
+              "present": true,
+              "value": "\"sonnet\""
+            },
+            "version": "<version>"
+          },
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-x.md",
+            "label": ".claude/agents/review-x.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "haiku",
+            "prev": {
+              "present": true,
+              "value": "'haiku'"
+            },
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/agents/review-x.md",
+          "outcome": "restored",
+          "note": ""
+        },
+        {
+          "path": "~/.claude/agents/review-readability.md",
+          "outcome": "restored",
+          "note": ""
+        },
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/agents/review-readability.md": {
+            "content": "---\nname: review-readability\ndescription: x\nmodel: \"sonnet\"\n---\n",
+            "mode": "0644"
+          },
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: >-\n  R1 Risk reviewer\n  across lines\n---\n\n# R1\n",
+            "mode": "0644"
+          },
+          ".claude/agents/review-x.md": {
+            "content": "---\nname: review-x\nmodel: 'haiku'\n---\nbody\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "frontmatter-skips-missing-and-bare-files": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "action": "skip",
+          "reason": "not installed"
+        },
+        {
+          "path": "~/.claude/agents/plain.md",
+          "action": "skip",
+          "reason": "no frontmatter"
+        },
+        {
+          "path": "~/.claude/agents/open.md",
+          "action": "skip",
+          "reason": "no frontmatter"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/open.md": {
+            "content": "---\nname: x\nno closing fence\n",
+            "mode": "0644"
+          },
+          ".claude/agents/plain.md": {
+            "content": "# no frontmatter\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/open.md": {
+            "content": "---\nname: x\nno closing fence\n",
+            "mode": "0644"
+          },
+          ".claude/agents/plain.md": {
+            "content": "# no frontmatter\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "frontmatter-changed-afterwards-kept-modified": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: claude-sonnet-5-5\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "claude-sonnet-5-5",
+            "prev": {
+              "present": true,
+              "value": "sonnet"
+            },
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "edit",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: opus\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "claude-sonnet-5-5",
+            "prev": {
+              "present": true,
+              "value": "sonnet"
+            },
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "outcome": "kept-modified",
+          "note": "value changed since install (gentle-ai sync?); left as is"
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: opus\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "claude-sonnet-5-5",
+            "prev": {
+              "present": true,
+              "value": "sonnet"
+            },
+            "version": "<version>",
+            "item": "model-ladder@user"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version",
+            "item"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall-force",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "outcome": "restored",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: sonnet\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "frontmatter-dropped-item-restores": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "action": "update",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: claude-sonnet-5-5\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "frontmatter",
+            "runtime": "claude",
+            "component": "review-models",
+            "path": "~/.claude/agents/review-risk.md",
+            "label": ".claude/agents/review-risk.md model",
+            "createdDirs": [],
+            "key": "model",
+            "value": "claude-sonnet-5-5",
+            "prev": {
+              "present": true,
+              "value": "sonnet"
+            },
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "key",
+            "value",
+            "prev",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan_removals",
+      "planned": [
+        {
+          "path": "~/.claude/agents/review-risk.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".claude/agents/review-risk.md": {
+            "content": "---\nname: review-risk\ndescription: R1 Risk reviewer\nmodel: sonnet\ntools: []\n---\n\n# R1\n",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "dangling-symlink-in-place-of-directory": [
+    {
+      "step": "plan-dry",
+      "planned": [
+        {
+          "path": "~/.codex/skills/kaneo-work-tracking/SKILL.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo-work-tracking"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".codex/skills/kaneo-work-tracking": "~/removed-checkout/kaneo-work-tracking"
+        },
+        "emptyDirs": []
+      },
+      "manifest": null
+    },
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/skills/kaneo-work-tracking/SKILL.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo-work-tracking"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo-work-tracking/SKILL.md": {
+            "content": "new\n",
+            "mode": "0644"
+          },
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo-work-tracking/SKILL.md",
+            "label": "skill",
+            "replacedLinks": [
+              {
+                "path": "~/.codex/skills/kaneo-work-tracking",
+                "target": "~/removed-checkout/kaneo-work-tracking"
+              }
+            ],
+            "createdDirs": [
+              "~/.codex/skills/kaneo-work-tracking"
+            ],
+            "sha": "7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "replacedLinks",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.codex/skills/kaneo-work-tracking/SKILL.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".codex/skills/kaneo-work-tracking": "~/removed-checkout/kaneo-work-tracking"
+        },
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "dangling-symlink-in-place-of-file": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/skills/kaneo-work-tracking/SKILL.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo-work-tracking/SKILL.md"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo-work-tracking/SKILL.md": {
+            "content": "new\n",
+            "mode": "0644"
+          },
+          ".codex/skills/kaneo-work-tracking/other.md": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo-work-tracking/SKILL.md",
+            "label": "skill",
+            "replacedLinks": [
+              {
+                "path": "~/.codex/skills/kaneo-work-tracking/SKILL.md",
+                "target": "~/nowhere.md"
+              }
+            ],
+            "createdDirs": [],
+            "sha": "7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "replacedLinks",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.codex/skills/kaneo-work-tracking/SKILL.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo-work-tracking/other.md": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".codex/skills/kaneo-work-tracking/SKILL.md": "~/nowhere.md"
+        },
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "symlink-loop-left-alone-and-write-fails": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/skills/loop/SKILL.md",
+          "action": "create",
+          "reason": ""
+        }
+      ],
+      "notes": [],
+      "errors": 1,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".codex/skills/loop": "~/.codex/skills/loop"
+        },
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "shared-folder-link-handed-to-sibling": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/skills/kaneo/a.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo"
+        },
+        {
+          "path": "~/.codex/skills/kaneo/b.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo/a.md": {
+            "content": "x\n",
+            "mode": "0644"
+          },
+          ".codex/skills/kaneo/b.md": {
+            "content": "x\n",
+            "mode": "0644"
+          },
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/a.md",
+            "label": "skill",
+            "replacedLinks": [
+              {
+                "path": "~/.codex/skills/kaneo",
+                "target": "~/gone"
+              }
+            ],
+            "createdDirs": [
+              "~/.codex/skills/kaneo"
+            ],
+            "sha": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/b.md",
+            "label": "skill",
+            "createdDirs": [],
+            "sha": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "replacedLinks",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.codex/skills/kaneo/a.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo/b.md": {
+            "content": "x\n",
+            "mode": "0644"
+          },
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/b.md",
+            "label": "skill",
+            "createdDirs": [
+              "~/.codex/skills/kaneo"
+            ],
+            "sha": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+            "version": "<version>",
+            "item": "model-ladder@user",
+            "replacedLinks": [
+              {
+                "path": "~/.codex/skills/kaneo",
+                "target": "~/gone"
+              }
+            ]
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item",
+            "replacedLinks"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.codex/skills/kaneo/b.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".codex/skills/kaneo": "~/gone"
+        },
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "shared-folder-link-dropped-item-hands-link-over": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/skills/kaneo/a.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo"
+        },
+        {
+          "path": "~/.codex/skills/kaneo/b.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo/a.md": {
+            "content": "x\n",
+            "mode": "0644"
+          },
+          ".codex/skills/kaneo/b.md": {
+            "content": "x\n",
+            "mode": "0644"
+          },
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/a.md",
+            "label": "skill",
+            "replacedLinks": [
+              {
+                "path": "~/.codex/skills/kaneo",
+                "target": "~/gone"
+              }
+            ],
+            "createdDirs": [
+              "~/.codex/skills/kaneo"
+            ],
+            "sha": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/b.md",
+            "label": "skill",
+            "createdDirs": [],
+            "sha": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "replacedLinks",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan_removals",
+      "planned": [
+        {
+          "path": "~/.codex/skills/kaneo/a.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo/b.md": {
+            "content": "x\n",
+            "mode": "0644"
+          },
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/b.md",
+            "label": "skill",
+            "createdDirs": [
+              "~/.codex/skills/kaneo"
+            ],
+            "sha": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+            "version": "<version>",
+            "item": "model-ladder@user",
+            "replacedLinks": [
+              {
+                "path": "~/.codex/skills/kaneo",
+                "target": "~/gone"
+              }
+            ]
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "item",
+            "replacedLinks"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.codex/skills/kaneo/b.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".codex/skills/kaneo": "~/gone"
+        },
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "link-that-cannot-be-put-back-is-reported": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/skills/kaneo/SKILL.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo/SKILL.md": {
+            "content": "x\n",
+            "mode": "0644"
+          },
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/SKILL.md",
+            "label": "skill",
+            "replacedLinks": [
+              {
+                "path": "~/.codex/skills/kaneo",
+                "target": "~/gone"
+              }
+            ],
+            "createdDirs": [
+              "~/.codex/skills/kaneo"
+            ],
+            "sha": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "replacedLinks",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "edit",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo/SKILL.md": {
+            "content": "x\n",
+            "mode": "0644"
+          },
+          ".codex/skills/kaneo/mine.md": {
+            "content": "mine",
+            "mode": "0644"
+          },
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/SKILL.md",
+            "label": "skill",
+            "replacedLinks": [
+              {
+                "path": "~/.codex/skills/kaneo",
+                "target": "~/gone"
+              }
+            ],
+            "createdDirs": [
+              "~/.codex/skills/kaneo"
+            ],
+            "sha": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "replacedLinks",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.codex/skills/kaneo/SKILL.md",
+          "outcome": "removed",
+          "note": "could not restore the symlink ~/.codex/skills/kaneo -> ~/gone: something else is there now"
+        }
+      ],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo/mine.md": {
+            "content": "mine",
+            "mode": "0644"
+          },
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
+  ],
+  "broken-symlink-plan-reason": [
+    {
+      "step": "plan-dry",
+      "planned": [
+        {
+          "path": "~/.codex/skills/kaneo-work-tracking/SKILL.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo-work-tracking"
+        },
+        {
+          "path": "~/.codex/skills/kaneo-work-tracking/AGENTS.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo-work-tracking"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".codex/skills/kaneo-work-tracking": "~/gone"
+        },
+        "emptyDirs": []
+      },
+      "manifest": null
+    }
+  ]
+}

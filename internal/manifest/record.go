@@ -382,6 +382,9 @@ func (r *Record) set(f field) (*jsonc.Value, bool) {
 	return v, v.Str != ""
 }
 
+// SetOrder sets the member order used when the record is saved; fields set but not listed follow in declaration order.
+func (r *Record) SetOrder(keys ...string) { r.order = append([]string(nil), keys...) }
+
 // toValue encodes the record: loaded members in their loaded order, then newly set fields
 // in declaration order.
 func (r *Record) toValue() *jsonc.Value {
