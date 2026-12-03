@@ -1,0 +1,22 @@
+Claude Code
+  create    kaneo skill kaneo-work-tracking ~/.claude/skills/kaneo-work-tracking/SKILL.md
+  create    kaneo agent kaneo-scribe (claude-haiku-5-5) ~/.claude/agents/kaneo-scribe.md
+  update    kaneo instructions block ~/.claude/CLAUDE.md
+  create    kaneo MCP server https://kaneo.example.com/api/mcp ~/.claude.json
+OpenCode
+  create    kaneo skill kaneo-work-tracking ~/.config/opencode/skills/kaneo-work-tracking/SKILL.md
+  create    kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5) ~/.config/opencode/agents/kaneo-scribe.md
+  update    kaneo instructions block ~/.config/opencode/AGENTS.md
+  create    kaneo MCP server https://kaneo.example.com/api/mcp ~/.config/opencode/opencode.json
+Codex
+  create    kaneo skill kaneo-work-tracking ~/.codex/skills/kaneo-work-tracking/SKILL.md
+  create    kaneo agent kaneo-scribe (session model, low effort) ~/.codex/agents/kaneo-scribe.toml
+  update    kaneo instructions block ~/.codex/AGENTS.md
+  create    kaneo MCP server https://kaneo.example.com/api/mcp ~/.codex/config.toml
+Pi
+  create    kaneo skill kaneo-work-tracking ~/.pi/agent/skills/kaneo-work-tracking/SKILL.md
+  create    kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5) ~/.pi/agent/agents/kaneo-scribe.md
+  update    kaneo instructions block ~/.pi/agent/AGENTS.md
+  create    kaneo MCP server https://kaneo.example.com/api/mcp ~/.pi/agent/mcp.json
+
+Applied 16 change(s). Restart running agent sessions to load them.

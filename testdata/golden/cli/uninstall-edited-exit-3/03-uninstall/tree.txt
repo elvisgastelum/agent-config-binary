@@ -1,0 +1,10 @@
+HOME/.claude/	dir
+HOME/.claude/agents/	dir
+HOME/.claude/agents/ladder-read-fast.md	0644	68f01b289aedcf28e96fce1f9444365e83b9bfc7e1bf32df20f1f15966835316
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	409ccd5c4420c7fbf234433a254e9162947e5d3a2d1c5c018db07347a8ba2216
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	96dc88429964f8e40dcbd5f6f1d842e6d5119420a99db43926e25479816479bb

@@ -1,0 +1,1 @@
+agent-config install kaneo --runtime opencode --url https://kaneo.example.com --yes --json

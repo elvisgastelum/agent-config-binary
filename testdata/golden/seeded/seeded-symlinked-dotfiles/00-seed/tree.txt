@@ -1,0 +1,9 @@
+HOME/.claude/	dir
+HOME/.claude/CLAUDE.md	symlink	<HOME>/dotfiles/claude/CLAUDE.md
+HOME/.claude/settings.json	symlink	../dotfiles/claude/settings.json
+HOME/.claude/skills	symlink	../dotfiles/claude/skills
+HOME/dotfiles/	dir
+HOME/dotfiles/claude/	dir
+HOME/dotfiles/claude/CLAUDE.md	0644	8c7039accb1323ba34a9374facee4e33fbe043d2f9c2d39e728f91e666f30b9b
+HOME/dotfiles/claude/settings.json	0644	27dafb2742d0da69a49cc8d206fc9cc429feff09cc3738addcf590d9c4358f97
+HOME/dotfiles/claude/skills/	dir

@@ -1,0 +1,23 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	409ccd5c4420c7fbf234433a254e9162947e5d3a2d1c5c018db07347a8ba2216
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	7aae0c9795ac2243505a4b797593feadc7e2ae8e20dc5ace2d7f9f3f0bf3186f
+PROJECT/.agents/	dir
+PROJECT/.agents/skills/	dir
+PROJECT/.claude/	dir
+PROJECT/.claude/agents/	dir
+PROJECT/.claude/hooks/	dir
+PROJECT/.claude/hooks/agent-config/	dir
+PROJECT/.claude/settings.json	0644	4a7399f55379dfd1b1d5b58818fe525da7bd3cddd26d0acc9abbef377dc7e142
+PROJECT/.claude/skills/	dir
+PROJECT/.codex/	dir
+PROJECT/.codex/agents/	dir
+PROJECT/.opencode/	dir
+PROJECT/.opencode/agents/	dir
+PROJECT/.pi/	dir
+PROJECT/.pi/agents/	dir
+PROJECT/AGENTS.md	0644	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+PROJECT/CLAUDE.md	0644	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

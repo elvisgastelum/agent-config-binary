@@ -1,0 +1,69 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit skill commit",
+      "path": "<HOME>/.claude/skills/commit/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit agent commit-writer (claude-haiku-5-5)",
+      "path": "<HOME>/.claude/agents/commit-writer.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit instructions block",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit-guard hook script",
+      "path": "<HOME>/.claude/hooks/agent-config/commit-guard.mjs",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "PreToolUse hook (Bash) commit guard",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "attribution.commit = \"\"",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "attribution.pr = \"\"",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "includeCoAuthoredBy = false",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

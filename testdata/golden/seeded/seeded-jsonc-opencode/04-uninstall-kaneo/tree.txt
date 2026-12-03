@@ -1,0 +1,36 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	d73c175cfe7a7516e9f1c1eef16e9121c83f265fec7f3045bc4b2eefe684d139
+HOME/.config/opencode/	dir
+HOME/.config/opencode/AGENTS.md	0644	e357ba83edaa0ba9e751d9e10768002fb523513b8c0124efcef6b3e8bc88d72c
+HOME/.config/opencode/agents/	dir
+HOME/.config/opencode/agents/ladder-designer-balanced.md	0644	138cfd69f0aefeee4bb33e6cd7181ed738716b0152e0d44bb7e2c31f8ee0405c
+HOME/.config/opencode/agents/ladder-designer-deep.md	0644	99030a7a840a00fe5e8f5361cd5031c8b93089341522607b75f36f81dfba7239
+HOME/.config/opencode/agents/ladder-designer-fast.md	0644	bf07847c08a19e6c7656e0286a20b028b17be8f8cf3bffc3c26cc5f2c33f2983
+HOME/.config/opencode/agents/ladder-edit-balanced.md	0644	0e940d0c4c2568f5adb5d31fc9016e7d70ce697b6bc17b56f325f30a9f2772d9
+HOME/.config/opencode/agents/ladder-edit-deep.md	0644	e066448235e26b93e88d2b3e457c338fe31a1c18340794cf15f1f9bc5f2f3245
+HOME/.config/opencode/agents/ladder-edit-fast.md	0644	56e843803e37a7238b86e212911ae301313bd75da39495bcfa10187811cd57df
+HOME/.config/opencode/agents/ladder-explorer-balanced.md	0644	465099d688228f1d484803af797ab8c1e493f461a51de319f1fe27f2247e7280
+HOME/.config/opencode/agents/ladder-explorer-deep.md	0644	bbf1eaffe67a556a02d6545c25541ea737e9340540c919d56c169df7e99c798d
+HOME/.config/opencode/agents/ladder-explorer-fast.md	0644	6f9a8fb3f37c49bebecd26345866844d75eadb30d8d28fd1524c1c2417300f24
+HOME/.config/opencode/agents/ladder-orchestrator.md	0644	0540074311d1730c30356f575175ff5f5a628dffc949bce096bbb95703d028a9
+HOME/.config/opencode/agents/ladder-read-balanced.md	0644	d2fd00edf58304811180a91075bbe76e53e44eb74d999f73b743b1178755c300
+HOME/.config/opencode/agents/ladder-read-deep.md	0644	0a16384631177d534a4cf092337dcafcc26b727b04f057d5da539a4dc09e2cde
+HOME/.config/opencode/agents/ladder-read-fast.md	0644	f739986a1db3c390e625a5708822e2fdf9e0a2b0ebc4f4dc33237318b214b8e8
+HOME/.config/opencode/agents/ladder-researcher-balanced.md	0644	861a6360140992242e399e46a2913a0af44f591cb86124e9a0ec331adb7d6632
+HOME/.config/opencode/agents/ladder-researcher-deep.md	0644	a87c5e0603677cec2b4792bbd7be4497b6762e64fc10e0bd331f6d5744158592
+HOME/.config/opencode/agents/ladder-researcher-fast.md	0644	3ae373d7b3e896fef179fc62863b6c344bb629523b9219f92fe5a87eaf365810
+HOME/.config/opencode/agents/ladder-reviewer-balanced.md	0644	9bd30b6cc128d68464b159e9c22b2fd82102c82d90ee1c202fa24047a7429bc7
+HOME/.config/opencode/agents/ladder-reviewer-deep.md	0644	cc8e1cfeff29b6f597545d8e4a5b6377421d074b4150c695544b53cac9570439
+HOME/.config/opencode/agents/ladder-reviewer-fast.md	0644	c97ca0c726119944272688573587fbb5be895ca2cd4ee48507792bfb0ff0b248
+HOME/.config/opencode/agents/ladder-user-experience-balanced.md	0644	0464e98a48f06ecbd41ad880d8c7afd4a4aa02a830d764702a19acf6aa7d123e
+HOME/.config/opencode/agents/ladder-user-experience-deep.md	0644	2fb737a7540d570e8bf39364d245d97db027c946e714c6498b890db46884c665
+HOME/.config/opencode/agents/ladder-user-experience-fast.md	0644	114c8ecf086d2b7e3264f74595a3c7a180ecb6f6eed25f119b8e7eaa8b23d2dc
+HOME/.config/opencode/opencode.jsonc	0644	c713dfd269d28d16d67c9c67c3e87b25e0c3ec61e395b866ccd69d15341103c1
+HOME/.config/opencode/skills/	dir
+HOME/.config/opencode/skills/model-ladder/	dir
+HOME/.config/opencode/skills/model-ladder/SKILL.md	0644	998a9ef7d68a4adf2256b6b66fcb093c248c375d5af316cfed39f2f6bce983c7
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	aec227145e88cced3a86fe03ed07ebdb609308a91bba3859d8e1c1ddaa39d42c

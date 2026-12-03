@@ -1,0 +1,11 @@
+HOME/.claude/	dir
+HOME/.claude/skills/	dir
+HOME/.claude/skills/continue/	dir
+HOME/.claude/skills/continue/SKILL.md	0644	0c55f534e02ada7010e1b429bbdd7f3c6f1a67aaf3180aa08224ef001f921b47
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	b89e256c17b0954430769cce2344dd1c7abf6ae96dc1a71c1dbd723ad60cf205
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	c5deea209911b5bc95af7b40fa3426ac8e3059aaecf7a8497471f7b5dc20af25

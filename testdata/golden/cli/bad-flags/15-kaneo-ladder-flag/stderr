@@ -1,0 +1,2 @@
+error: --min-lines configures the model ladder; run `agent-config install model-ladder`
+Run agent-config --help for usage.

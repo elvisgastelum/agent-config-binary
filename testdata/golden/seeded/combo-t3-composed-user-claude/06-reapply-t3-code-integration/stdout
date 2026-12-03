@@ -1,0 +1,141 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "continue@user",
+      "label": "continue action",
+      "path": "<HOME>/.claude/skills/continue/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "brief@user",
+      "label": "brief action",
+      "path": "<HOME>/.claude/skills/brief/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "brief@user",
+      "label": "brief-guard hook script",
+      "path": "<HOME>/.claude/hooks/agent-config/brief-guard.mjs",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "brief@user",
+      "label": "PreToolUse hook (^(?:Agent|Task|Bash|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning action",
+      "path": "<HOME>/.claude/skills/planning/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning agent planner-fast (claude-haiku-5-5)",
+      "path": "<HOME>/.claude/agents/planner-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning agent planner-balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/planner-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning agent planner-deep (claude-opus-5-5)",
+      "path": "<HOME>/.claude/agents/planner-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning instructions block",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "planning-guard hook script",
+      "path": "<HOME>/.claude/hooks/agent-config/planning-guard.mjs",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@user",
+      "label": "PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "kaneo@user",
+      "label": "kaneo skill kaneo-work-tracking",
+      "path": "<HOME>/.claude/skills/kaneo-work-tracking/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "kaneo@user",
+      "label": "kaneo agent kaneo-scribe (claude-haiku-5-5)",
+      "path": "<HOME>/.claude/agents/kaneo-scribe.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "kaneo@user",
+      "label": "kaneo instructions block",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "kaneo@user",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "path": "<HOME>/.claude.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "t3-code-integration@user",
+      "label": "t3 code skill t3-code",
+      "path": "<HOME>/.claude/skills/t3-code/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "t3-code-integration@user",
+      "label": "t3 code instructions block",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

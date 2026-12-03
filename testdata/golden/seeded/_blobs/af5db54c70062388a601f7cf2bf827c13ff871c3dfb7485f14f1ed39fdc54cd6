@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<HOME>/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {"matcher":"^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$","hooks":[{"type":"command","command":"node \"<HOME>/.claude/hooks/agent-config/planning-guard.mjs\""}]}
+    ]
+  },
+  "env": {
+    "AGENT_CONFIG_MIN_LINES": "350"
+  }
+}

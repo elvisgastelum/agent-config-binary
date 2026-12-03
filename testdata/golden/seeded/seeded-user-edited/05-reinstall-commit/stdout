@@ -1,0 +1,76 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit skill commit",
+      "path": "<HOME>/.claude/skills/commit/SKILL.md",
+      "action": "update",
+      "reason": "edited since install; your copy will be backed up"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit agent commit-writer (claude-haiku-5-5)",
+      "path": "<HOME>/.claude/agents/commit-writer.md",
+      "action": "update",
+      "reason": "edited since install; your copy will be backed up"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit instructions block",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit-guard hook script",
+      "path": "<HOME>/.claude/hooks/agent-config/commit-guard.mjs",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "PreToolUse hook (Bash) commit guard",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "attribution.commit = \"\"",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "attribution.pr = \"\"",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "includeCoAuthoredBy = false",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    }
+  ],
+  "applied": true,
+  "notes": [
+    "<HOME>/.claude/skills/commit/SKILL.md was edited since install; your copy was saved to <HOME>/.local/state/agent-config/backups/<STAMP><HOME>/.claude/skills/commit/SKILL.md",
+    "<HOME>/.claude/agents/commit-writer.md was edited since install; your copy was saved to <HOME>/.local/state/agent-config/backups/<STAMP><HOME>/.claude/agents/commit-writer.md"
+  ],
+  "errors": []
+}

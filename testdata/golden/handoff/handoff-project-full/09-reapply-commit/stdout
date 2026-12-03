@@ -1,0 +1,125 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit skill commit",
+      "path": "<PROJECT>/.claude/skills/commit/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit agent commit-writer (claude-haiku-5-5)",
+      "path": "<PROJECT>/.claude/agents/commit-writer.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit instructions block",
+      "path": "<PROJECT>/CLAUDE.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit-guard hook script",
+      "path": "<PROJECT>/.claude/hooks/agent-config/commit-guard.mjs",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "PreToolUse hook (Bash) commit guard",
+      "path": "<PROJECT>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "attribution.commit = \"\"",
+      "path": "<PROJECT>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "attribution.pr = \"\"",
+      "path": "<PROJECT>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "includeCoAuthoredBy = false",
+      "path": "<PROJECT>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit skill commit",
+      "path": "<PROJECT>/.opencode/skills/commit/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit agent commit-writer (anthropic/claude-haiku-5-5)",
+      "path": "<PROJECT>/.opencode/agents/commit-writer.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit instructions block",
+      "path": "<PROJECT>/AGENTS.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit skill commit",
+      "path": "<PROJECT>/.agents/skills/commit/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit agent commit-writer (session model, low effort)",
+      "path": "<PROJECT>/.codex/agents/commit-writer.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit skill commit",
+      "path": "<PROJECT>/.pi/skills/commit/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "commit@<PROJECT>",
+      "label": "commit agent commit-writer (anthropic/claude-haiku-5-5)",
+      "path": "<PROJECT>/.pi/agents/commit-writer.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

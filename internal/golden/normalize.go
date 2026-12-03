@@ -3,6 +3,7 @@ package golden
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -24,7 +25,8 @@ func Rules() []Rule {
 		{"<TMP>", "sandbox root directory"},
 		{"<TS>", "TypeScript checkout directory"},
 		{"<NODE>", "real node binary path"},
-		{"<STAMP>", "backup directory stamp (YYYY-MM-DDTHH-MM-SS-mmmZ)"},
+		{"<STAMP>", "backup directory stamp (YYYY-MM-DDTHH-MM-SS-mmmZ); the first distinct stamp in a sandbox"},
+		{"<STAMP-N>", "second and later groups of backup stamps in one sandbox; stamps registered by one command share a token"},
 		{"<TIMESTAMP>", "ISO 8601 timestamp"},
 		{"<VERSION>", "TypeScript package version in version fields and 'at <version>' text"},
 		{"<NODE_VERSION>", "node --version string"},
@@ -46,6 +48,8 @@ type Normalizer struct {
 	nodeVersion string
 	shas        map[string]string
 	shaRepl     *strings.Replacer
+	stamps      map[string]string
+	stampGroups int
 }
 
 // NewNormalizer builds a normaliser for one sandbox root. An empty tsVersion
@@ -91,6 +95,7 @@ func NewNormalizer(root, tsDir, nodeBin, tsVersion, nodeVersion string) *Normali
 		paths:       strings.NewReplacer(pairs...),
 		nodeVersion: nodeVersion,
 		shas:        map[string]string{},
+		stamps:      map[string]string{},
 	}
 	if tsVersion != "" {
 		q := regexp.QuoteMeta(tsVersion)
@@ -103,7 +108,7 @@ func NewNormalizer(root, tsDir, nodeBin, tsVersion, nodeVersion string) *Normali
 // base applies rules 1-4.
 func (n *Normalizer) base(s string) string {
 	s = n.paths.Replace(s)
-	s = stampRe.ReplaceAllString(s, "<STAMP>")
+	s = stampRe.ReplaceAllStringFunc(s, n.stampToken)
 	s = timestampRe.ReplaceAllString(s, "<TIMESTAMP>")
 	if n.versionJSON != nil {
 		s = n.versionJSON.ReplaceAllString(s, `"version": "<VERSION>"`)
@@ -113,6 +118,46 @@ func (n *Normalizer) base(s string) string {
 		s = strings.ReplaceAll(s, n.nodeVersion, "<NODE_VERSION>")
 	}
 	return s
+}
+
+// nextStampToken returns <STAMP> for the first group of stamps and <STAMP-N> after it.
+func (n *Normalizer) nextStampToken() string {
+	n.stampGroups++
+	if n.stampGroups == 1 {
+		return "<STAMP>"
+	}
+	return fmt.Sprintf("<STAMP-%d>", n.stampGroups)
+}
+
+// stampToken maps a backup stamp to its token; an unregistered stamp starts its own group.
+func (n *Normalizer) stampToken(stamp string) string {
+	if tok, ok := n.stamps[stamp]; ok {
+		return tok
+	}
+	tok := n.nextStampToken()
+	n.stamps[stamp] = tok
+	return tok
+}
+
+// LearnStamps registers every unseen backup stamp found in texts (one step, so one CLI
+// command) under one shared token: the TS CLI stamps each backed-up file with its own clock
+// reading, so one command can land in one or several stamp directories.
+func (n *Normalizer) LearnStamps(texts ...string) {
+	var found []string
+	for _, t := range texts {
+		for _, st := range stampRe.FindAllString(t, -1) {
+			if _, ok := n.stamps[st]; !ok {
+				found = append(found, st)
+			}
+		}
+	}
+	if len(found) == 0 {
+		return
+	}
+	tok := n.nextStampToken()
+	for _, st := range found {
+		n.stamps[st] = tok
+	}
 }
 
 // Text applies every rule, including the accumulated sha map.

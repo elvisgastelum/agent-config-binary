@@ -1,0 +1,57 @@
+Claude Code
+  update    continue action ~/.claude/skills/continue/SKILL.md
+OpenCode
+  update    continue action ~/.config/opencode/commands/continue.md
+Codex
+  update    continue action ~/.codex/skills/continue/SKILL.md
+  unchanged continue action policy (explicit invocation only) ~/.codex/skills/continue/agents/openai.yaml
+Pi
+  update    continue action ~/.pi/agent/prompts/continue.md
+Claude Code
+  update    brief action ~/.claude/skills/brief/SKILL.md
+  unchanged brief-guard hook script ~/.claude/hooks/agent-config/brief-guard.mjs
+  unchanged PreToolUse hook (^(?:Agent|Task|Bash|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard ~/.claude/settings.json
+OpenCode
+  update    brief action ~/.config/opencode/commands/brief.md
+Codex
+  update    brief action ~/.codex/skills/brief/SKILL.md
+  unchanged brief action policy (explicit invocation only) ~/.codex/skills/brief/agents/openai.yaml
+Pi
+  update    brief action ~/.pi/agent/prompts/brief.md
+Claude Code
+  update    planning action ~/.claude/skills/planning/SKILL.md
+  unchanged planning agent planner-fast (claude-haiku-5-5) ~/.claude/agents/planner-fast.md
+  unchanged planning agent planner-balanced (claude-sonnet-5-5) ~/.claude/agents/planner-balanced.md
+  unchanged planning agent planner-deep (claude-opus-5-5) ~/.claude/agents/planner-deep.md
+  unchanged planning instructions block ~/.claude/CLAUDE.md
+  unchanged planning-guard hook script ~/.claude/hooks/agent-config/planning-guard.mjs
+  unchanged PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard ~/.claude/settings.json
+OpenCode
+  update    planning action ~/.config/opencode/commands/planning.md
+  unchanged planning agent planner-fast (anthropic/claude-haiku-5-5) ~/.config/opencode/agents/planner-fast.md
+  unchanged planning agent planner-balanced (anthropic/claude-sonnet-5-5) ~/.config/opencode/agents/planner-balanced.md
+  unchanged planning agent planner-deep (anthropic/claude-opus-5-5) ~/.config/opencode/agents/planner-deep.md
+  unchanged planning instructions block ~/.config/opencode/AGENTS.md
+Codex
+  update    planning action ~/.codex/skills/planning/SKILL.md
+  unchanged planning action policy (explicit invocation only) ~/.codex/skills/planning/agents/openai.yaml
+  unchanged planning agent planner-fast (session model, low effort) ~/.codex/agents/planner-fast.toml
+  unchanged planning agent planner-balanced (session model, medium effort) ~/.codex/agents/planner-balanced.toml
+  unchanged planning agent planner-deep (session model, high effort) ~/.codex/agents/planner-deep.toml
+  unchanged planning instructions block ~/.codex/AGENTS.md
+Pi
+  update    planning action ~/.pi/agent/prompts/planning.md
+  unchanged planning agent planner-fast (anthropic/claude-haiku-5-5) ~/.pi/agent/agents/planner-fast.md
+  unchanged planning agent planner-balanced (anthropic/claude-sonnet-5-5) ~/.pi/agent/agents/planner-balanced.md
+  unchanged planning agent planner-deep (anthropic/claude-opus-5-5) ~/.pi/agent/agents/planner-deep.md
+  unchanged planning instructions block ~/.pi/agent/AGENTS.md
+Claude Code
+  create    figma source of truth skill figma-source-of-truth ~/.claude/skills/figma-source-of-truth/SKILL.md
+OpenCode
+  create    figma source of truth skill figma-source-of-truth ~/.config/opencode/skills/figma-source-of-truth/SKILL.md
+Codex
+  create    figma source of truth skill figma-source-of-truth ~/.codex/skills/figma-source-of-truth/SKILL.md
+Pi
+  create    figma source of truth skill figma-source-of-truth ~/.pi/agent/skills/figma-source-of-truth/SKILL.md
+
+Applied 16 change(s). Restart running agent sessions to load them.

@@ -1,0 +1,323 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-read-fast.md",
+      "label": "ladder-read-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>/.claude/agents"
+      ],
+      "sha": "fce4ae4846ce8524c0067c84c93f48145c89d02b9c0fb679de47a00af4bc4531",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-read-balanced.md",
+      "label": "ladder-read-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "05718b074b867a781b85e06d099e39202513da12573af58c9db2260bddb75893",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-read-deep.md",
+      "label": "ladder-read-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "34d04d5caac3fa77fba6246295330c77ef39fb6eec7aba34d93852d1efedc991",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-explorer-fast.md",
+      "label": "ladder-explorer-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "b668a97d0931daf6093ccdd7aa6573b9918bbb89e73cbb250cab49235867b649",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-explorer-balanced.md",
+      "label": "ladder-explorer-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "9510d4a8fc7154fdbeefb645af3e4e4efa5c68aa3f81ad1827a0ad7b35af725a",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-explorer-deep.md",
+      "label": "ladder-explorer-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "79e91115af9b504c1c643408d3c7101f92cbdfb46caa1a7d669e0fd73e0c4d49",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-researcher-fast.md",
+      "label": "ladder-researcher-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "e7da3a35fee50be38c3dd2d0f194928601177663ad01061068787a6c2515e45d",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-researcher-balanced.md",
+      "label": "ladder-researcher-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "621cd903f834ce36b79b8e88754c359c59d3d781685742caf826c3e28b1b2a07",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-researcher-deep.md",
+      "label": "ladder-researcher-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "c3eed3984823ec4e09aa7dd90f202c27c8232bfa1495a474f13756ab85fbdf51",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-designer-fast.md",
+      "label": "ladder-designer-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "3db395c5a542cc13429ee91699fdb69d84f52fa2536ee79a186c258d1ff25425",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-designer-balanced.md",
+      "label": "ladder-designer-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "114be48a93e85b91aacaa8ab9523ff048a71694684803c315bb208b536ac3a67",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-designer-deep.md",
+      "label": "ladder-designer-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "67d25bd7fe4cfc505160105f41d859885a41e73a801dbe11676922c1f5cd9d64",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-user-experience-fast.md",
+      "label": "ladder-user-experience-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "9b5dd02aa1ae02ab2028a09b4cc0bd927f0c3eab082cfc737216d965acab6ad4",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-user-experience-balanced.md",
+      "label": "ladder-user-experience-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "0e304ff075a732178b794c3b46ea34b92c5db5add1da407dfc40c0f120c25eb4",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-user-experience-deep.md",
+      "label": "ladder-user-experience-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "2f128c8115cc8bde281beb891fe0f5784f8674805523bf73b186677fd659261b",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-edit-fast.md",
+      "label": "ladder-edit-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "746fda9adb56d2741699d063f9525c750c9e9aaef74123b9b859fcc9c9bc1d66",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-edit-balanced.md",
+      "label": "ladder-edit-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "4ffeb286d9a7e7ecb502a273607a0fee2c8536c6cefde84992fb7b6695503007",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-edit-deep.md",
+      "label": "ladder-edit-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "16ceadd4ef10dc6d908c6b45801491fbc444b1123873ea1c8130fde3a9a7a9b8",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-reviewer-fast.md",
+      "label": "ladder-reviewer-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "314bb1b3fd97e427d50be460c2bf844e501ce7125fb09ee8e2abba168990aefe",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-reviewer-balanced.md",
+      "label": "ladder-reviewer-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "cff4b1e6f026e7233803d3c2d3ba1430d0d1694694dbcdb37afded5ea3839b2d",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-reviewer-deep.md",
+      "label": "ladder-reviewer-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "cceeffd0f049769ea68ba46c7770bb50de9aa6102c55934e52af9c956a660c47",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>/.claude/agents/ladder-orchestrator.md",
+      "label": "ladder-orchestrator (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "f615b86f04c4ce6196bd9710a3bfb4e90c228de319ca56007cdb42d30b2e836b",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "skill",
+      "path": "<HOME>/.claude/skills/model-ladder/SKILL.md",
+      "label": "skill model-ladder",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>/.claude/skills/model-ladder",
+        "<HOME>/.claude/skills"
+      ],
+      "sha": "7a491bd61a3100a5eba7bfa72b9606f51d8002f2f94fec65d6211c999dcf1a7d",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "instructions",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "label": "instructions block",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "createdFile": false,
+      "trailingNewline": true,
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "read-guard",
+      "path": "<HOME>/.claude/hooks/agent-config/read-guard.mjs",
+      "label": "read-guard hook script",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>/.claude/hooks/agent-config",
+        "<HOME>/.claude/hooks"
+      ],
+      "sha": "f6c2f7752c910787f38907f18c2f044f103b8ec6a9cf7f923d21a2cd0df5b60a",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "read-guard",
+      "path": "<HOME>/.claude/settings.json",
+      "label": "PreToolUse hook (Read|Bash)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "node \"<HOME>/.claude/hooks/agent-config/read-guard.mjs\"",
+      "createdFile": false,
+      "hookCreated": "group",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "read-guard",
+      "path": "<HOME>/.claude/settings.json",
+      "label": "env AGENT_CONFIG_MIN_LINES=350",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "pointer": [
+        "env",
+        "AGENT_CONFIG_MIN_LINES"
+      ],
+      "value": "350",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>"
+    }
+  ]
+}

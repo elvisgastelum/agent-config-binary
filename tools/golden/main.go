@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 )
 
 const defaultRepo = "git@github.com:elvisgastelum/agent-config.git"
@@ -34,8 +35,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "pin-check":
 		err = cmdPinCheck(args[1:], stdout, stderr)
 	case "list":
-		for _, s := range Scenarios() {
-			_, _ = fmt.Fprintln(stdout, s.Name)
+		for _, c := range ListCases() {
+			_, _ = fmt.Fprintln(stdout, c)
 		}
 	default:
 		_, _ = fmt.Fprintf(stderr, "golden: unknown command %q\n", args[0])
@@ -63,10 +64,15 @@ func cmdRecord(args []string, stderr io.Writer) error {
 	opts := RecordOptions{}
 	fs.StringVar(&opts.Repo, "repo", defaultRepo, "TypeScript agent-config git URL")
 	fs.StringVar(&opts.TSDir, "ts-dir", "", "existing checkout of the TS_REF tag")
-	fs.StringVar(&opts.Out, "out", "", "output directory (default <root>/testdata/golden/base)")
+	fs.StringVar(&opts.Out, "out", "", "golden root; each group writes to <out>/<group> (default <root>/testdata/golden)")
+	fs.StringVar(&opts.Group, "group", "all", "group to record: all, "+strings.Join(Groups(), ", "))
 	fs.StringVar(&opts.Node, "node", "", "node binary (default: PATH lookup)")
 	fs.IntVar(&opts.Jobs, "jobs", min(runtime.NumCPU(), 8), "parallel scenarios")
 	if err := fs.Parse(args); err != nil {
+		return errUsage
+	}
+	if _, err := parseGroup(opts.Group); err != nil {
+		_, _ = fmt.Fprintf(stderr, "golden: %v\n", err)
 		return errUsage
 	}
 	root, err := repoRoot()
@@ -75,7 +81,7 @@ func cmdRecord(args []string, stderr io.Writer) error {
 	}
 	opts.Root = root
 	if opts.Out == "" {
-		opts.Out = filepath.Join(root, "testdata", "golden", "base")
+		opts.Out = filepath.Join(root, "testdata", "golden")
 	}
 	return Record(opts, stderr)
 }

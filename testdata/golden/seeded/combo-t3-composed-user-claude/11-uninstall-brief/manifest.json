@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/skills/planning/SKILL.md",
+      "label": "planning action",
+      "item": "planning@user",
+      "createdDirs": [
+        "<HOME>/.claude/skills/planning"
+      ],
+      "sha": "faef48500c719c1dbd243d42864c99c5fc5b1e8232c214a1a2d90e25e0cb3fea",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/agents/planner-fast.md",
+      "label": "planning agent planner-fast (claude-haiku-5-5)",
+      "item": "planning@user",
+      "createdDirs": [
+        "<HOME>/.claude/agents"
+      ],
+      "sha": "a85ac2bbad2184301e853db311c3b6aad29e8cefcad5b604a70a2ecd531aa7e6",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (claude-sonnet-5-5)",
+      "item": "planning@user",
+      "createdDirs": [],
+      "sha": "5d1b52139c3615728050c3c7070da02d68406d6f76621154cf76f724387bd2e5",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/agents/planner-deep.md",
+      "label": "planning agent planner-deep (claude-opus-5-5)",
+      "item": "planning@user",
+      "createdDirs": [],
+      "sha": "95fb0e5a1c57d4aa28a184961e3739396c65528bd81710a17b9cede2228e2e6b",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "label": "planning instructions block",
+      "item": "planning@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/hooks/agent-config/planning-guard.mjs",
+      "label": "planning-guard hook script",
+      "item": "planning@user",
+      "createdDirs": [],
+      "sha": "43557b104b363885bcb963afb8998fcc2a3a9032e19af8387111495fc57acc11",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/settings.json",
+      "label": "PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard",
+      "item": "planning@user",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "node \"<HOME>/.claude/hooks/agent-config/planning-guard.mjs\"",
+      "createdFile": false,
+      "hookCreated": "group",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/skills/kaneo-work-tracking/SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@user",
+      "createdDirs": [
+        "<HOME>/.claude/skills/kaneo-work-tracking"
+      ],
+      "sha": "acae953ba60d1078e9f2579fb15e2914c474ed1f64cf339e99876b89cb40ccc2",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/agents/kaneo-scribe.md",
+      "label": "kaneo agent kaneo-scribe (claude-haiku-5-5)",
+      "item": "kaneo@user",
+      "createdDirs": [],
+      "sha": "31a0900c71a1003f34cf14ff5bf90a8d6d8a407815410a58f6de1aba44def33f",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "label": "kaneo instructions block",
+      "item": "kaneo@user",
+      "createdDirs": [],
+      "createdFile": false,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:kaneo -->"
+        ],
+        [
+          "<!-- BEGIN kaneo-work-tracking-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END kaneo-work-tracking-skill -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude.json",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@user",
+      "createdDirs": [],
+      "pointer": [
+        "mcpServers",
+        "kaneo"
+      ],
+      "value": {
+        "type": "http",
+        "url": "https://kaneo.example.com/api/mcp"
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>"
+    }
+  ]
+}

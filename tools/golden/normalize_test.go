@@ -128,3 +128,29 @@ func TestRulesTokens(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizerStamps(t *testing.T) {
+	n, _ := newTestNormalizer(t)
+	const a, b, c = "2025-01-01T00-00-00-000Z", "2026-02-02T10-00-00-000Z", "2026-02-02T10-00-00-001Z"
+	if got := n.Text("x/" + b + "/y " + b); got != "x/<STAMP>/y <STAMP>" {
+		t.Errorf("first stamp = %q", got)
+	}
+	if got := n.Text(a + " " + b + " " + a); got != "<STAMP-2> <STAMP> <STAMP-2>" {
+		t.Errorf("same stamp twice = %q", got)
+	}
+	// Stamps learned in one call (one command) share a token, whatever the order.
+	m, _ := newTestNormalizer(t)
+	m.LearnStamps(c+" "+b, a)
+	if got := m.Text(c + " " + b + " " + a); got != "<STAMP> <STAMP> <STAMP>" {
+		t.Errorf("one call = %q", got)
+	}
+	// A later call gets the next number; already known stamps keep theirs.
+	m.LearnStamps(c, "2026-03-03T00-00-00-000Z", "2026-03-03T00-00-00-007Z")
+	if got := m.Text(c + " 2026-03-03T00-00-00-007Z"); got != "<STAMP> <STAMP-2>" {
+		t.Errorf("separate calls = %q", got)
+	}
+	// An unregistered stamp starts its own group on first sight.
+	if got := m.Text("2027-01-01T00-00-00-000Z"); got != "<STAMP-3>" {
+		t.Errorf("late stamp = %q", got)
+	}
+}

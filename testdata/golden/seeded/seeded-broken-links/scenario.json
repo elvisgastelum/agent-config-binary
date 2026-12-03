@@ -1,0 +1,15 @@
+{
+  "name": "seeded-broken-links",
+  "group": "seeded",
+  "seed": [
+    "HOME/.claude/CLAUDE.md",
+    "HOME/.claude/agents",
+    "HOME/.claude/skills/commit"
+  ],
+  "steps": [
+    "00-seed",
+    "01-install-commit",
+    "02-status-json",
+    "03-uninstall-commit"
+  ]
+}

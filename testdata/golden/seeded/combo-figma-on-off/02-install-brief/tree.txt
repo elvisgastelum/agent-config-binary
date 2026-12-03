@@ -1,0 +1,17 @@
+HOME/.claude/	dir
+HOME/.claude/hooks/	dir
+HOME/.claude/hooks/agent-config/	dir
+HOME/.claude/hooks/agent-config/brief-guard.mjs	0755	733efc7a4f186b05f01c787840110361e1ef7d619bd9cb51bfa88b7dffeba5a7
+HOME/.claude/settings.json	0644	af969fe3ceb688a5e8f86c5adb2ef393ce50981c865cf69fb3399b48ac49970c
+HOME/.claude/skills/	dir
+HOME/.claude/skills/brief/	dir
+HOME/.claude/skills/brief/SKILL.md	0644	d80bf547e7f4d57524c56e99ab163d40110ddc32a197ffcfe902ddcb0cfe2d7b
+HOME/.claude/skills/continue/	dir
+HOME/.claude/skills/continue/SKILL.md	0644	0c55f534e02ada7010e1b429bbdd7f3c6f1a67aaf3180aa08224ef001f921b47
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	38074100393c69d69a252493cbf0ae8dc6eb026c1d1a8fc4f4493bde8836f6f9
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	0b9ea168fed1e9b03b47a7495664b8c5e6e4769fc57238dedc1199b32b465598

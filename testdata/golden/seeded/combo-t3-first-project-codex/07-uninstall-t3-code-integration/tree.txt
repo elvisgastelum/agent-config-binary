@@ -1,0 +1,31 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	7d0b5e73c771e69936305f308ecac54fa86b3c138e2c95587b638b782ea7c01b
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	b21dc8cb0fca83195eb0b8f43a02e6f57e6aa02e4750bba8486e120f6fb3934d
+PROJECT/.agents/	dir
+PROJECT/.agents/skills/	dir
+PROJECT/.agents/skills/brief/	dir
+PROJECT/.agents/skills/brief/SKILL.md	0644	b927309774bc1e39174dc97c539ce11171dc5d55f67aeba857d934ceb7fe6ab9
+PROJECT/.agents/skills/brief/agents/	dir
+PROJECT/.agents/skills/brief/agents/openai.yaml	0644	a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+PROJECT/.agents/skills/continue/	dir
+PROJECT/.agents/skills/continue/SKILL.md	0644	60cb301c3ab7264dc520dc1c1d8262cfbcc7b7a561e7eeff401ae9ba4253faf5
+PROJECT/.agents/skills/continue/agents/	dir
+PROJECT/.agents/skills/continue/agents/openai.yaml	0644	a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+PROJECT/.agents/skills/kaneo-work-tracking/	dir
+PROJECT/.agents/skills/kaneo-work-tracking/SKILL.md	0644	6f3633e1e94fbc86e9c4afd899556b5933e0db7c4ccdd931c48b2d62978c2fce
+PROJECT/.agents/skills/planning/	dir
+PROJECT/.agents/skills/planning/SKILL.md	0644	687a2b1dd847a62be6173687bb8129118d5a5900ea90ebfb845acd37c610cda7
+PROJECT/.agents/skills/planning/agents/	dir
+PROJECT/.agents/skills/planning/agents/openai.yaml	0644	a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+PROJECT/.codex/	dir
+PROJECT/.codex/agents/	dir
+PROJECT/.codex/agents/kaneo-scribe.toml	0644	b332d70b8f99ea25489520f938bff6e901222e7677d5e4e607131731a3b24cd3
+PROJECT/.codex/agents/planner-balanced.toml	0644	f8212110d334d1e98d9f2c7ea8efdfe480c46691cbd4f795e752d70962f6cdd5
+PROJECT/.codex/agents/planner-deep.toml	0644	e8910d8eaa77f74b07a84534211578d5a73333e331d2acaeaedc7ad4f0dace86
+PROJECT/.codex/agents/planner-fast.toml	0644	ec065bb774d262526c8d7660dfb15dd8e611a087a71eb716ad8f3278d8f8fe0b
+PROJECT/.codex/config.toml	0644	0abfe6e80e2c378bb6e74c684df9a6f11f4c68a341d4d16c0195368129e651a7
+PROJECT/AGENTS.md	0644	3e81a63a0c105f61dae9adc7bed1fd9293afb54c0a8c5dd35578a9b15e8af448

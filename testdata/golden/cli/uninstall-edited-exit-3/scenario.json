@@ -1,0 +1,11 @@
+{
+  "name": "uninstall-edited-exit-3",
+  "group": "cli",
+  "seed": [],
+  "steps": [
+    "01-install",
+    "02-edit",
+    "03-uninstall",
+    "04-uninstall-force"
+  ]
+}

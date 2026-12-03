@@ -1,0 +1,10 @@
+Claude Code
+  create    fix claude code permissions skill fix-claude-code-permissions ~/.claude/skills/fix-claude-code-permissions/SKILL.md
+OpenCode
+  create    fix claude code permissions skill fix-claude-code-permissions ~/.config/opencode/skills/fix-claude-code-permissions/SKILL.md
+Codex
+  create    fix claude code permissions skill fix-claude-code-permissions ~/.codex/skills/fix-claude-code-permissions/SKILL.md
+Pi
+  create    fix claude code permissions skill fix-claude-code-permissions ~/.pi/agent/skills/fix-claude-code-permissions/SKILL.md
+
+Applied 4 change(s). Restart running agent sessions to load them.

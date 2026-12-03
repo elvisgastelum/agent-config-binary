@@ -1,0 +1,12 @@
+Claude Code
+  create    kaneo skill kaneo-work-tracking ~/.claude/skills/kaneo-work-tracking/SKILL.md
+  create    kaneo agent kaneo-scribe (claude-haiku-5-5) ~/.claude/agents/kaneo-scribe.md
+  update    kaneo instructions block ~/.claude/CLAUDE.md
+  create    kaneo MCP server https://kaneo.example.com/api/mcp ~/.claude.json
+Codex
+  create    kaneo skill kaneo-work-tracking ~/.codex/skills/kaneo-work-tracking/SKILL.md
+  create    kaneo agent kaneo-scribe (session model, low effort) ~/.codex/agents/kaneo-scribe.toml
+  update    kaneo instructions block ~/.codex/AGENTS.md
+  update    kaneo MCP server https://kaneo.example.com/api/mcp ~/.codex/config.toml
+
+Applied 8 change(s). Restart running agent sessions to load them.

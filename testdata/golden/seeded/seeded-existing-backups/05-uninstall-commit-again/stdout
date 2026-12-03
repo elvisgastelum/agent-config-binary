@@ -1,0 +1,8 @@
+removed       includeCoAuthoredBy = false  ~/.claude/settings.json
+removed       attribution.pr = ""  ~/.claude/settings.json
+removed       attribution.commit = ""  ~/.claude/settings.json
+removed       PreToolUse hook (Bash) commit guard  ~/.claude/settings.json
+removed       commit-guard hook script  ~/.claude/hooks/agent-config/commit-guard.mjs
+removed       commit instructions block  ~/.claude/CLAUDE.md
+restored      commit agent commit-writer (claude-haiku-5-5)  ~/.claude/agents/commit-writer.md  (restored from <HOME>/.local/state/agent-config/backups/<STAMP-3><HOME>/.claude/agents/commit-writer.md)
+restored      commit skill commit  ~/.claude/skills/commit/SKILL.md  (restored from <HOME>/.local/state/agent-config/backups/<STAMP-3><HOME>/.claude/skills/commit/SKILL.md)

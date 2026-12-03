@@ -1,0 +1,261 @@
+---
+name: planning
+description: "Plan a project, epic, feature, fix or ticket with you: ask only the questions that matter, each with a recommended answer, find gaps and red flags, then write ready-to-run tickets (Kaneo epics in parallel waves when installed) without changing any file outside .plans/. Manual action only, run with $planning."
+---
+
+## Arguments
+
+Argument: the user's message after `$planning`. Its first word may name the kind of plan: `fix`, `ticket`, `feat`, `epic`, `project`; the rest says what to plan, as free text, a Kaneo URL or a ticket identifier. When it is empty, ask what to plan and wait.
+
+## Ground rules
+
+- **Read-only.** This run is read-only: it changes no file outside .plans/ and no tracker item except this plan's own epics and stories.
+- **Facts are yours, decisions are the user's.** Look up whatever the code, the board or the tools can answer; ask the user only what they alone can decide.
+- **Plain words.** Write every question and summary so someone new to the field can answer it: name the concept, say in one line why it matters, and give the trade-off of each option. Match the user's vocabulary when they use technical terms.
+- **Recommend.** Every question carries your recommended answer and why. When the user skips a question or says to choose, take the recommendation and record it as decided by recommendation.
+- **The store is the memory.** Record every fact, decision, finding and ticket in the plan store the moment it settles. Read it back with small queries instead of scrolling the conversation, and hand sub-agents the store path instead of the plan.
+
+## Save context
+
+This session runs the interview and keeps the decisions. Reasoning over the whole plan and bulky reads run on agents through a spawned sub-agent with `<name>` as its role and come back as short answers.
+
+- **Planners**: this action installs one planning specialist per rung: `planner-fast` (session model, low effort), `planner-balanced` (session model, medium effort), `planner-deep` (session model, high effort). Classification, gap reviews and every review run on `planner-deep`; drafting climbs the planner ladder (step 5). Each handoff starts with its phase line: `Phase: plan` to classify, `Phase: draft` to draft, `Phase: review` to review.
+- **Code facts**: `ladder-read-fast` (session model, low effort) answers with `path:line` bullets.
+- **Kaneo**: every read and write goes through `kaneo-scribe` (session model, low effort).
+- **Fan-out**: at most this many sub-agents run at once, by kind: fix 1, ticket 1, feat 2, epic 3, project 5.
+
+When one of these agents is not installed, do the step yourself with bounded reads.
+
+## 1. Know what is installed
+
+1. Run `agent-config catalog --json`. An item counts when it has an entry at user scope or for this repository's path. When the command is missing, count only the skills and tools this session shows.
+2. When `kaneo` is installed, have the scribe call the Kaneo MCP `whoami`. A reply means the tickets go to Kaneo; anything else means they stay in the store, and the report says why.
+3. Shape the plan by what is there:
+
+| Installed | Effect on the plan |
+| --- | --- |
+| `kaneo` with a working MCP | Tickets become Kaneo epics and stories, as the `kaneo-work-tracking` skill says. |
+| `continue` | Stories are cut to run in parallel waves; the report names `$continue parallel-wave`. |
+| `brief` | The report offers `$brief <EPIC-ID>` to prepare a brief for a fresh session. |
+| `model-ladder` | Code facts come from `ladder-read-fast`. |
+
+A missing item costs nothing: say in one line what it would add, then go on.
+
+## 2. Classify the request
+
+1. Create the plan store (see "Plan store" below) and insert the plan row with the request and a short kebab-case title.
+2. Hand the request to `planner-deep`:
+
+   ```
+   Phase: plan
+   Task: classify a planning request
+   Request: <the argument>
+   Store: <store path>
+   Scope: this repository
+   Answer shape: kind (fix / ticket / feat / epic / project) and why; the outcome in one sentence; a size guess; facts found (stack, existing design system, test runner, CI, code the request touches as path:line); unknowns that block planning.
+   Budget: <= 400 words
+   ```
+
+   A project is a new product or several epics; an epic is one outcome too big for one ticket (over `P5`); a feat is one new behavior; a fix corrects existing behavior; a ticket is one change already scoped.
+3. Record the kind, the outcome and the facts. A kind named in the argument stands unless the analysis contradicts it; then ask. The kind sets the fan-out cap and the branches the interview covers.
+
+## 3. Interview in rounds
+
+Map the plan as a **design tree**: every decision branches into the decisions that hang off it. The **frontier** is every open decision whose prerequisites are settled.
+
+Each round asks the frontier's 4 most consequential questions in one message, numbered, with lettered options, each with its options, the recommended one first, and one line on why it matters. A question that depends on another still open waits for a later round. Record every answer in `decisions`, recompute the frontier, and ask the next round. When a question needs a fact, send `ladder-read-fast` for it and ask the rest of the frontier meanwhile.
+
+Branches the tree visits, by kind:
+
+- **Every kind**: the outcome and who it is for; "done when" criteria a test or a person can check; what is out of scope.
+- **fix**: how to reproduce it, expected versus actual behavior, where the behavior lives and the suspected cause, the regression test.
+- **feat**: the behavior and its edge cases, the interfaces it changes (API, UI, data), rollout or feature flag, tests.
+- **epic**: everything a feat covers, plus the areas of code it touches, data migrations, delivery order, and dependencies on other epics.
+- **project**: the users and their problem, the stack (language, framework, data store, hosting), whether it has a UI and a design system (then the "Design system standard" below), authentication and data handling, testing, CI and deployment, observability, and the epics in order.
+
+The interview is done when the frontier is empty: every branch visited, nothing silently assumed.
+
+## 4. Find gaps and red flags
+
+1. Hand the store to reviewers on `planner-deep`, up to the fan-out cap at once. Each takes one or more lenses (with fewer reviewers than lenses, a reviewer takes several; skip **experience** without a UI):
+   - **scope**: the outcome, who it is for, what is in and out, criteria a test or a person can check.
+   - **design**: architecture, data model, the layer each change belongs to, coupling, code smells in the code it touches, migrations.
+   - **risk**: security, permissions, privacy, data loss, money, concurrency, public contracts.
+   - **delivery**: tests, CI, rollout and feature flags, rollback, observability, ticket sizes, dependency cycles.
+   - **experience**: UI, the design system, accessibility, motion, performance as users feel it.
+
+   ```
+   Phase: review
+   Task: find gaps, red flags and code smells in a plan
+   Store: <store path> (query it with sqlite3; change nothing)
+   Lenses: <lenses>
+   Scope: this repository
+   Answer shape: one line per finding: kind (gap / red_flag / smell / risk), lens, what, why it matters in plain words, recommended fix. Only findings tied to the plan or to code (path:line).
+   Budget: <= 500 words
+   ```
+
+2. For an epic or a project, review the findings before asking about them: one more `planner-deep` reviewer (`Phase: review`) drops duplicates and findings the store already answers, checks each remaining one against the code, and ranks them by impact.
+3. Record the findings. Each open gap joins the frontier as a question; each red flag and smell is shown in plain words with its recommended fix, and the user's call on it is recorded.
+4. Go back to step 3. The loop ends when a review finds nothing new.
+
+## 5. Draft the tickets on the planner ladder
+
+The draft starts on the kind's planner: fix `planner-fast`, ticket `planner-fast`, feat `planner-balanced`, epic `planner-balanced`, project `planner-deep`. The planners know the draft rules (stories of `P5` or less, checkable criteria, `Touches:` areas, foundations first, waves). Each attempt is one draft and one review:
+
+1. **Draft**: hand the planner `Phase: draft`, the store path, the task "draft the tickets", and every finding earlier reviews of a draft raised, so it learns from them. It writes the draft into the store and replies `STATUS: done` with a summary, or `STATUS: escalate` with the reason.
+2. **Review**: after `STATUS: done`, hand `planner-deep` `Phase: review`, the store path and the task "check the draft's quality". It replies `Verdict: pass` or `Verdict: revise` with its findings; record them in `findings` with the lens `draft`, and mark resolved the earlier ones this draft fixed.
+3. **Climb**: on `Verdict: revise` or `STATUS: escalate`, go back to 1 one rung up (fast, then balanced, then deep), one attempt per rung.
+4. When the deep planner's draft still fails its review, stop climbing: its open findings go to the user in step 6.
+
+Climb on a failed review, never for speed: a cheap draft that the review checks still costs less than starting high.
+
+## 6. Final review
+
+1. Hand the whole store to `planner-deep` (`Phase: review`, every lens) for one last pass: open gaps, red flags, smells, criteria nobody can check, stories over `P5`, cycles, waves with overlapping areas, decisions that contradict each other.
+2. Show the user the plan in plain words: the outcome, the epics, a table of waves (wave, ticket, size, touches), the decisions taken on recommendation, and the open findings.
+3. Ask about every open gap in step 3's format, update the plan, and repeat this step until the review finds nothing open.
+4. When the user asks to write the tickets while gaps are still open, write them: each open gap becomes a ticket titled `Gap: <question>` with the question, why it matters, the options and the recommended answer, sized `P1`, labelled `gap` (color `#EC4899`), and blocking the tickets whose work depends on its answer.
+
+## 7. Write the tickets
+
+- **Kaneo**: load the `kaneo-work-tracking` skill and follow its "Plan an epic" section; epics are titled `Epic: <outcome>`. Have the scribe create each epic, then its stories and gap tickets with their labels and relations, in batches. Check each reply against the store, record every Kaneo identifier in `tracker_id`, and set the plan's tracker to `kaneo`.
+- **Store only**: the tickets already live in the store.
+
+Set the plan's status to `written`.
+
+## 8. Report
+
+In plain words: what will be built, the epics, the waves and the widest wave's size, the decisions taken on recommendation, the gap tickets, the store path, and what to run next, naming only commands whose item is installed:
+
+- `$continue parallel-wave` builds the next wave of an epic in parallel;
+- `$continue parallel <N>` works up to N tickets at once, `$continue` one at a time;
+- `$brief <EPIC-ID>` prepares a brief that works a whole epic in a fresh session.
+
+With none installed, say how to work the tickets by hand from the store.
+
+End the report with exactly the matching stop line, in a line of its own, and write nothing after it:
+- With `brief` and `continue` installed: `Planning done. Start the work in a fresh session: $brief <EPIC-ID> or $continue.`
+- With only `brief` installed: `Planning done. Start the work in a fresh session: $brief <EPIC-ID>.`
+- With only `continue` installed: `Planning done. Start the work in a fresh session: $continue.`
+- With none installed: `Planning done. Work the tickets by hand from the store in a fresh session.`
+
+## Plan store
+
+Path: `.plans/<MM-yyyy>/<plan-title>/plan.sqlite` under the repository root, where `<MM-yyyy>` is the current month (`10-2026`). Create it with `sqlite3` from this schema:
+
+```sql
+PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS plan (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  title TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('fix', 'ticket', 'feat', 'epic', 'project')),
+  request TEXT NOT NULL,
+  outcome TEXT,
+  status TEXT NOT NULL DEFAULT 'interview' CHECK (status IN ('interview', 'review', 'written')),
+  tracker TEXT NOT NULL DEFAULT 'store' CHECK (tracker IN ('store', 'kaneo')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS facts (
+  id INTEGER PRIMARY KEY,
+  topic TEXT NOT NULL,
+  fact TEXT NOT NULL,
+  source TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS decisions (
+  id INTEGER PRIMARY KEY,
+  topic TEXT NOT NULL,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  why TEXT,
+  decided_by TEXT NOT NULL CHECK (decided_by IN ('user', 'recommendation'))
+);
+CREATE TABLE IF NOT EXISTS epics (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  goal TEXT NOT NULL,
+  done_when TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  tracker_id TEXT,
+  pr_url TEXT,
+  merged_at TEXT
+);
+CREATE TABLE IF NOT EXISTS tickets (
+  id TEXT PRIMARY KEY,
+  epic_id TEXT REFERENCES epics(id),
+  kind TEXT NOT NULL DEFAULT 'story' CHECK (kind IN ('story', 'gap')),
+  title TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  done_when TEXT NOT NULL,
+  size TEXT NOT NULL CHECK (size IN ('P1', 'P2', 'P3', 'P5')),
+  touches TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in_progress', 'done')),
+  tracker_id TEXT,
+  pr_url TEXT
+);
+CREATE TABLE IF NOT EXISTS ticket_sessions (
+  ticket_id TEXT NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
+  session_id TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  last_seen_at TEXT NOT NULL,
+  ended_at TEXT,
+  PRIMARY KEY (ticket_id, session_id)
+);
+CREATE TABLE IF NOT EXISTS blocks (
+  blocker TEXT NOT NULL REFERENCES tickets(id),
+  blocked TEXT NOT NULL REFERENCES tickets(id),
+  PRIMARY KEY (blocker, blocked),
+  CHECK (blocker <> blocked)
+);
+CREATE TABLE IF NOT EXISTS findings (
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('gap', 'red_flag', 'smell', 'risk')),
+  lens TEXT NOT NULL,
+  detail TEXT NOT NULL,
+  why TEXT NOT NULL,
+  recommendation TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed', 'ticketed')),
+  resolution TEXT,
+  ticket_id TEXT REFERENCES tickets(id)
+);
+CREATE VIEW IF NOT EXISTS waves AS
+WITH RECURSIVE
+open_blocks(blocker, blocked) AS (
+  SELECT b.blocker, b.blocked FROM blocks b
+  JOIN tickets p ON p.id = b.blocker
+  JOIN tickets t ON t.id = b.blocked
+  WHERE p.status <> 'done' AND t.status <> 'done'
+),
+reach(src, dst) AS (
+  SELECT blocker, blocked FROM open_blocks
+  UNION
+  SELECT reach.src, o.blocked FROM reach JOIN open_blocks o ON o.blocker = reach.dst
+),
+stuck(id) AS (
+  SELECT DISTINCT r.dst FROM reach r JOIN reach c ON c.src = r.src AND c.dst = c.src
+),
+layer(ticket_id, wave) AS (
+  SELECT t.id, 1 FROM tickets t
+  WHERE t.status <> 'done'
+    AND NOT EXISTS (SELECT 1 FROM open_blocks o WHERE o.blocked = t.id)
+  UNION
+  SELECT o.blocked, layer.wave + 1 FROM layer
+  JOIN open_blocks o ON o.blocker = layer.ticket_id
+  WHERE o.blocked NOT IN (SELECT id FROM stuck)
+)
+SELECT t.epic_id, layer.ticket_id, MAX(layer.wave) AS wave
+FROM layer JOIN tickets t ON t.id = layer.ticket_id
+GROUP BY layer.ticket_id;
+```
+
+Start every write with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`: SQLite checks the links between tables only when a connection asks, and then refuses a ticket, epic or blocker that does not exist; `busy_timeout` makes a write wait up to 5 seconds while another session is writing the store, instead of failing at once. When `sqlite3` is missing, pipe the same statements to `python3 -m sqlite3 <store>` on stdin, never two statements on one line: it runs one statement at a time, so each PRAGMA of the prefix goes on a line of its own. Write the store path out in full in every shell command, never through a shell variable: the planning guard cannot follow a variable and denies the command. Query the store with small selects (`sqlite3 -box <path> "SELECT …"`), never a full dump. `SELECT * FROM waves ORDER BY wave` lists the open tickets with the wave each can start in.
+
+A store created before `tickets.pr_url`, `epics.pr_url`, `epics.merged_at` and `ticket_sessions` existed needs them before its first write. The three column checks are independent: when `SELECT 1 FROM pragma_table_info('tickets') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE tickets ADD COLUMN pr_url TEXT;`; separately, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE epics ADD COLUMN pr_url TEXT;`; separately, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'merged_at';` returns no row, run `ALTER TABLE epics ADD COLUMN merged_at TEXT;`. Each ALTER fails when run twice, so its check always comes first; then run the `ticket_sessions` statement from the schema above, which is safe to repeat.
+
+## Design system standard
+
+Applies to every plan with a UI and a design system; each rule becomes "done when" criteria of the stories that build it.
+
+- **4-point grid**: every spacing, size, radius, icon, font size, line height and breakpoint token is a multiple of 4 px. Ask whether 1 px hairline borders are the one exception.
+- **Accessibility**: WCAG 2.2 AA. Text contrast 4.5:1 (3:1 for large text and UI parts), a visible focus ring, everything reachable by keyboard, semantic roles and labels, targets of at least 24 px (44 px recommended for touch), color never the only signal, and automated accessibility checks in CI.
+- **Motion**: scroll-driven animations ship as first-party design-system components (reveal on scroll, scroll progress, sticky and parallax sections, staggered lists) with motion tokens for durations and easing. A proven library is welcome when it meets this bar: only `transform` and `opacity` animate, no layout shift, a steady 60 fps on a mid-range phone, no scroll hijacking, cleanup on unmount, safe under server rendering, and `prefers-reduced-motion` honored with a still or fade fallback. Every motion component ships tests for its reduced-motion path and its cleanup.
+- Ask the stack-specific choices (component library, styling, motion library) with a recommendation for the chosen stack.

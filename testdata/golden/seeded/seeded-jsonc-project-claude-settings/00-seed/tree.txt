@@ -1,0 +1,2 @@
+PROJECT/.claude/	dir
+PROJECT/.claude/settings.json	0644	a8a28ecb399fd2c762c77aad3fc22b6d8bca94c4c368cbd27b676f4031094d64

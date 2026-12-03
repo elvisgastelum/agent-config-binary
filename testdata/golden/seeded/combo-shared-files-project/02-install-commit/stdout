@@ -1,0 +1,21 @@
+Claude Code
+  create    commit skill commit <PROJECT>/.claude/skills/commit/SKILL.md
+  create    commit agent commit-writer (claude-haiku-5-5) <PROJECT>/.claude/agents/commit-writer.md
+  update    commit instructions block <PROJECT>/CLAUDE.md
+  create    commit-guard hook script <PROJECT>/.claude/hooks/agent-config/commit-guard.mjs
+  create    PreToolUse hook (Bash) commit guard <PROJECT>/.claude/settings.json
+  create    attribution.commit = "" <PROJECT>/.claude/settings.json
+  create    attribution.pr = "" <PROJECT>/.claude/settings.json
+  create    includeCoAuthoredBy = false <PROJECT>/.claude/settings.json
+OpenCode
+  create    commit skill commit <PROJECT>/.opencode/skills/commit/SKILL.md
+  create    commit agent commit-writer (anthropic/claude-haiku-5-5) <PROJECT>/.opencode/agents/commit-writer.md
+  update    commit instructions block <PROJECT>/AGENTS.md
+Codex
+  create    commit skill commit <PROJECT>/.agents/skills/commit/SKILL.md
+  create    commit agent commit-writer (session model, low effort) <PROJECT>/.codex/agents/commit-writer.toml
+Pi
+  create    commit skill commit <PROJECT>/.pi/skills/commit/SKILL.md
+  create    commit agent commit-writer (anthropic/claude-haiku-5-5) <PROJECT>/.pi/agents/commit-writer.md
+
+Applied 15 change(s). Restart running agent sessions to load them.

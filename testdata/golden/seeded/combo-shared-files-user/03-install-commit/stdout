@@ -1,0 +1,15 @@
+Claude Code
+  create    commit skill commit ~/.claude/skills/commit/SKILL.md
+  create    commit agent commit-writer (claude-haiku-5-5) ~/.claude/agents/commit-writer.md
+  update    commit instructions block ~/.claude/CLAUDE.md
+  create    commit-guard hook script ~/.claude/hooks/agent-config/commit-guard.mjs
+  update    PreToolUse hook (Bash) commit guard ~/.claude/settings.json
+  create    attribution.commit = "" ~/.claude/settings.json
+  create    attribution.pr = "" ~/.claude/settings.json
+  create    includeCoAuthoredBy = false ~/.claude/settings.json
+Codex
+  create    commit skill commit ~/.codex/skills/commit/SKILL.md
+  create    commit agent commit-writer (session model, low effort) ~/.codex/agents/commit-writer.toml
+  update    commit instructions block ~/.codex/AGENTS.md
+
+Applied 11 change(s). Restart running agent sessions to load them.

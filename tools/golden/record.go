@@ -19,10 +19,12 @@ import (
 	"github.com/elvisgastelum/agent-config/internal/paths"
 )
 
-// RecordOptions configures Record.
+// RecordOptions configures Record. Out is the golden root; each group writes to Out/<group>.
 type RecordOptions struct {
 	Repo, TSDir, Out, Node, Root string
-	Jobs                         int
+	// Group is "", "all" or one group name.
+	Group string
+	Jobs  int
 }
 
 // goldenStep is one step directory a scenario can record; tree steps also record the file tree.
@@ -51,18 +53,26 @@ type recorder struct {
 	blobs map[string]bool
 }
 
-// Record checks out the pinned TS CLI and rebuilds the golden tree under opts.Out.
+// Record checks out the pinned TS CLI and rebuilds the golden tree of each selected group
+// under opts.Out/<group>.
 func Record(opts RecordOptions, log io.Writer) error {
+	groups, err := parseGroup(opts.Group)
+	if err != nil {
+		return err
+	}
 	ref, err := ReadTSRef(opts.Root)
 	if err != nil {
 		return err
 	}
-	out, err := filepath.Abs(opts.Out)
+	root, err := filepath.Abs(opts.Out)
 	if err != nil {
 		return err
 	}
-	if err := checkOut(out, opts.Root, paths.FromOS().Home()); err != nil {
-		return err
+	home := paths.FromOS().Home()
+	for _, g := range groups {
+		if err := checkOut(filepath.Join(root, g), opts.Root, home); err != nil {
+			return err
+		}
 	}
 	work, err := os.MkdirTemp("", "agi-golden-ts-*")
 	if err != nil {
@@ -77,48 +87,71 @@ func Record(opts RecordOptions, log io.Writer) error {
 	if err != nil {
 		return err
 	}
-	r := &recorder{tsDir: tsDir, tsVersion: version, nodeBin: nodeBin, nodeVersion: nodeVersion, out: out, log: log, blobs: map[string]bool{}}
-	if err := r.checkCoverage(); err != nil {
+	newRecorder := func(out string) *recorder {
+		return &recorder{tsDir: tsDir, tsVersion: version, nodeBin: nodeBin, nodeVersion: nodeVersion, out: out, log: log, blobs: map[string]bool{}}
+	}
+	if err := newRecorder(root).checkCoverage(); err != nil {
 		return err
 	}
-	if err := os.RemoveAll(out); err != nil {
-		return err
+	for _, g := range groups {
+		out := filepath.Join(root, g)
+		r := newRecorder(out)
+		if err := os.RemoveAll(out); err != nil {
+			return err
+		}
+		if err := os.MkdirAll(filepath.Join(out, "_blobs"), 0o755); err != nil {
+			return err
+		}
+		var names []string
+		var run func(i int) error
+		if g == groupBase {
+			scenarios := Scenarios()
+			for _, sc := range scenarios {
+				names = append(names, sc.Name)
+			}
+			run = func(i int) error { return r.recordScenario(scenarios[i]) }
+		} else {
+			flows := FlowsIn(g)
+			for _, f := range flows {
+				names = append(names, f.Name)
+			}
+			run = func(i int) error { return r.recordFlow(flows[i]) }
+		}
+		if err := runCases(g, names, opts.Jobs, run, log); err != nil {
+			return err
+		}
+		_, _ = fmt.Fprintf(log, "recorded %d cases, %d blobs into %s\n", len(names), len(r.blobs), out)
 	}
-	if err := os.MkdirAll(filepath.Join(out, "_blobs"), 0o755); err != nil {
-		return err
-	}
+	return nil
+}
 
-	scenarios := Scenarios()
-	jobs := max(opts.Jobs, 1)
-	queue := make(chan Scenario)
+// runCases runs run(i) for every name with up to jobs workers and joins the errors.
+func runCases(group string, names []string, jobs int, run func(i int) error, log io.Writer) error {
+	queue := make(chan int)
 	var wg sync.WaitGroup
 	var errMu sync.Mutex
 	var errs []error
-	for i := 0; i < jobs; i++ {
+	for w := 0; w < max(jobs, 1); w++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for sc := range queue {
-				if err := r.recordScenario(sc); err != nil {
+			for i := range queue {
+				if err := run(i); err != nil {
 					errMu.Lock()
-					errs = append(errs, fmt.Errorf("%s: %w", sc.Name, err))
+					errs = append(errs, fmt.Errorf("%s/%s: %w", group, names[i], err))
 					errMu.Unlock()
 					continue
 				}
-				_, _ = fmt.Fprintf(log, "recorded %s\n", sc.Name)
+				_, _ = fmt.Fprintf(log, "recorded %s/%s\n", group, names[i])
 			}
 		}()
 	}
-	for _, sc := range scenarios {
-		queue <- sc
+	for i := range names {
+		queue <- i
 	}
 	close(queue)
 	wg.Wait()
-	if len(errs) > 0 {
-		return errors.Join(errs...)
-	}
-	_, _ = fmt.Fprintf(log, "recorded %d scenarios, %d blobs into %s\n", len(scenarios), len(r.blobs), out)
-	return nil
+	return errors.Join(errs...)
 }
 
 // resolveExisting cleans p and resolves symlinks in its deepest existing ancestor.
@@ -304,18 +337,26 @@ func (r *recorder) putBlob(content string) (string, error) {
 	return sum, nil
 }
 
+// seedPath resolves a "HOME/rel" or "PROJECT/rel" key inside the sandbox.
+func (sb *sandbox) seedPath(key string) (string, error) {
+	var base string
+	switch {
+	case strings.HasPrefix(key, "HOME/"):
+		base = sb.home
+	case strings.HasPrefix(key, "PROJECT/"):
+		base = sb.project
+	default:
+		return "", fmt.Errorf("bad seed key %q", key)
+	}
+	return filepath.Join(base, filepath.FromSlash(key[strings.Index(key, "/")+1:])), nil
+}
+
 func writeSeed(sb *sandbox, seed map[string]string) error {
 	for key, content := range seed {
-		var base string
-		switch {
-		case strings.HasPrefix(key, "HOME/"):
-			base = sb.home
-		case strings.HasPrefix(key, "PROJECT/"):
-			base = sb.project
-		default:
-			return fmt.Errorf("bad seed key %q", key)
+		p, err := sb.seedPath(key)
+		if err != nil {
+			return err
 		}
-		p := filepath.Join(base, filepath.FromSlash(key[strings.Index(key, "/")+1:]))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			return err
 		}
@@ -416,10 +457,10 @@ func checkReapply(stdout string) error {
 		Plan []json.RawMessage `json:"plan"`
 	}
 	if err := json.Unmarshal([]byte(stdout), &out); err != nil {
-		return fmt.Errorf("02-reapply: stdout is not JSON: %w", err)
+		return fmt.Errorf("re-apply: stdout is not JSON: %w", err)
 	}
 	if len(out.Plan) == 0 {
-		return errors.New("02-reapply: plan is missing or empty")
+		return errors.New("re-apply: plan is missing or empty")
 	}
 	var bad []string
 	for _, raw := range out.Plan {
@@ -427,14 +468,14 @@ func checkReapply(stdout string) error {
 			Action string `json:"action"`
 		}
 		if err := json.Unmarshal(raw, &e); err != nil {
-			return fmt.Errorf("02-reapply: bad plan entry: %w", err)
+			return fmt.Errorf("re-apply: bad plan entry: %w", err)
 		}
 		if e.Action != "unchanged" && e.Action != "skip" {
 			bad = append(bad, string(raw))
 		}
 	}
 	if len(bad) > 0 {
-		return fmt.Errorf("02-reapply is not idempotent, offending entries: %s", strings.Join(bad, "; "))
+		return fmt.Errorf("re-apply is not idempotent, offending entries: %s", strings.Join(bad, "; "))
 	}
 	return nil
 }
@@ -564,10 +605,16 @@ func (r *recorder) writeStep(dir string, sb *sandbox, norm *Normalizer, args []s
 		if entries, err = sb.snapshot(); err != nil {
 			return err
 		}
-		for _, e := range entries {
-			if e.kind == "file" {
-				norm.Learn(e.raw)
-			}
+	}
+	// Register this step's backup stamps in time order before any text is normalised.
+	texts := []string{res.stdout, res.stderr}
+	for _, e := range entries {
+		texts = append(texts, e.path, e.target, string(e.raw))
+	}
+	norm.LearnStamps(texts...)
+	for _, e := range entries {
+		if e.kind == "file" {
+			norm.Learn(e.raw)
 		}
 	}
 	if args != nil {
@@ -606,6 +653,8 @@ func (r *recorder) writeStep(dir string, sb *sandbox, norm *Normalizer, args []s
 		}
 	}
 	slices.Sort(lines)
+	// Stamp directories made by one command share a token, so their lines can repeat.
+	lines = slices.Compact(lines)
 	treeText := strings.Join(lines, "\n")
 	if len(lines) > 0 {
 		treeText += "\n"

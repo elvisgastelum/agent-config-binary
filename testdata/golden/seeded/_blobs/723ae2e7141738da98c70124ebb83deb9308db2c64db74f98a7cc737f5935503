@@ -1,0 +1,476 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/skills/kaneo-work-tracking/SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.claude/skills/kaneo-work-tracking",
+        "<PROJECT>/.claude/skills",
+        "<PROJECT>/.claude"
+      ],
+      "sha": "acae953ba60d1078e9f2579fb15e2914c474ed1f64cf339e99876b89cb40ccc2",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/agents/kaneo-scribe.md",
+      "label": "kaneo agent kaneo-scribe (claude-haiku-5-5)",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.claude/agents"
+      ],
+      "sha": "31a0900c71a1003f34cf14ff5bf90a8d6d8a407815410a58f6de1aba44def33f",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/CLAUDE.md",
+      "label": "kaneo instructions block",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:kaneo -->"
+        ],
+        [
+          "<!-- BEGIN kaneo-work-tracking-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END kaneo-work-tracking-skill -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.mcp.json",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "mcpServers",
+        "kaneo"
+      ],
+      "value": {
+        "type": "http",
+        "url": "https://kaneo.example.com/api/mcp"
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/.opencode/skills/kaneo-work-tracking/SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.opencode/skills/kaneo-work-tracking",
+        "<PROJECT>/.opencode/skills",
+        "<PROJECT>/.opencode"
+      ],
+      "sha": "77b5326873f9366286714d5a3316015995b62fc9f8aa4ea4a92ec7a6cb015566",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/.opencode/agents/kaneo-scribe.md",
+      "label": "kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.opencode/agents"
+      ],
+      "sha": "6006b57c4209ad2e224ee5f564fd7c78e90cab9cde31db5158ebb53d6f947239",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/AGENTS.md",
+      "label": "kaneo instructions block",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:kaneo -->"
+        ],
+        [
+          "<!-- BEGIN kaneo-work-tracking-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END kaneo-work-tracking-skill -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/opencode.json",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "mcp",
+        "kaneo"
+      ],
+      "value": {
+        "enabled": true,
+        "type": "remote",
+        "url": "https://kaneo.example.com/api/mcp"
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>/.agents/skills/kaneo-work-tracking/SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.agents/skills/kaneo-work-tracking",
+        "<PROJECT>/.agents/skills",
+        "<PROJECT>/.agents"
+      ],
+      "sha": "6f3633e1e94fbc86e9c4afd899556b5933e0db7c4ccdd931c48b2d62978c2fce",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>/.codex/agents/kaneo-scribe.toml",
+      "label": "kaneo agent kaneo-scribe (session model, low effort)",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.codex/agents",
+        "<PROJECT>/.codex"
+      ],
+      "sha": "b332d70b8f99ea25489520f938bff6e901222e7677d5e4e607131731a3b24cd3",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>/.codex/config.toml",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "# BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten",
+          "# END agent-config:kaneo"
+        ]
+      ],
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>/.pi/skills/kaneo-work-tracking/SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.pi/skills/kaneo-work-tracking",
+        "<PROJECT>/.pi/skills",
+        "<PROJECT>/.pi"
+      ],
+      "sha": "56af416c9236a9390257f48c44d441fe35762288c060afeac5b17c3e4a8105de",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>/.pi/agents/kaneo-scribe.md",
+      "label": "kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.pi/agents"
+      ],
+      "sha": "35440b1054e079d23a19e6880838547fe1d869dce3213d8f82cab326b20352eb",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>/.pi/mcp.json",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "mcpServers",
+        "kaneo"
+      ],
+      "value": {
+        "url": "https://kaneo.example.com/api/mcp"
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/skills/commit/SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.claude/skills/commit"
+      ],
+      "sha": "97d4b7ba1bc2a96ba428ee23aea339605a74ec280364ab10f200be234d4b59de",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/agents/commit-writer.md",
+      "label": "commit agent commit-writer (claude-haiku-5-5)",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "sha": "1238df4ad9f762beb62ab1353ecd4986555137b815eb656d51078941c4bbb6b3",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/CLAUDE.md",
+      "label": "commit instructions block",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": false,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:commit: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:commit -->"
+        ],
+        [
+          "<!-- BEGIN claude-commit-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END claude-commit-skill -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/hooks/agent-config/commit-guard.mjs",
+      "label": "commit-guard hook script",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.claude/hooks/agent-config",
+        "<PROJECT>/.claude/hooks"
+      ],
+      "sha": "216491824cf49e9fb42bc3739e779d59afc5bcd225469ed81abd94d7ea24c8c8",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/settings.json",
+      "label": "PreToolUse hook (Bash) commit guard",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent-config/commit-guard.mjs\"",
+      "createdFile": true,
+      "hookCreated": "hooks",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/settings.json",
+      "label": "attribution.commit = \"\"",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "attribution",
+        "commit"
+      ],
+      "value": "",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/settings.json",
+      "label": "attribution.pr = \"\"",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "attribution",
+        "pr"
+      ],
+      "value": "",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 1,
+      "createdFile": false,
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/settings.json",
+      "label": "includeCoAuthoredBy = false",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "includeCoAuthoredBy"
+      ],
+      "value": false,
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/.opencode/skills/commit/SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.opencode/skills/commit"
+      ],
+      "sha": "83a9032088407134185be213ab30939689c48ea5d7cc49ffe6b9671f1ccddaf4",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/.opencode/agents/commit-writer.md",
+      "label": "commit agent commit-writer (anthropic/claude-haiku-5-5)",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "sha": "ae7037906bcd01277adf92c1a9f1d7928a035b608fd26e6eb01ddccd4026a3f8",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/AGENTS.md",
+      "label": "commit instructions block",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": false,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:commit: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:commit -->"
+        ],
+        [
+          "<!-- BEGIN claude-commit-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END claude-commit-skill -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>/.agents/skills/commit/SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.agents/skills/commit"
+      ],
+      "sha": "4861be17e58fb8dbf41ebdd8f1a00738453f4e5589d7596f491597aeb525b4ad",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>/.codex/agents/commit-writer.toml",
+      "label": "commit agent commit-writer (session model, low effort)",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "sha": "fd6ab6ec0467feb65591c8059c635dfd44836b7990e7b84aebd10bd42da2d382",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>/.pi/skills/commit/SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.pi/skills/commit"
+      ],
+      "sha": "df3cee20a0193bc01c5434cae08415a913c3fe244977b02e7e168f869709065a",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>/.pi/agents/commit-writer.md",
+      "label": "commit agent commit-writer (anthropic/claude-haiku-5-5)",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "sha": "5dd760ff0702580e708ac2ced4f0a59e63d88cdd379f0f3f2bf3b0e8c3235638",
+      "version": "<VERSION>"
+    }
+  ]
+}

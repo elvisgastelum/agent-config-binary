@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/skills/continue/SKILL.md",
+      "label": "continue action",
+      "item": "continue@user",
+      "createdDirs": [
+        "<HOME>/.claude/skills/continue",
+        "<HOME>/.claude/skills",
+        "<HOME>/.claude"
+      ],
+      "sha": "0c55f534e02ada7010e1b429bbdd7f3c6f1a67aaf3180aa08224ef001f921b47",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/skills/brief/SKILL.md",
+      "label": "brief action",
+      "item": "brief@user",
+      "createdDirs": [
+        "<HOME>/.claude/skills/brief"
+      ],
+      "sha": "d80bf547e7f4d57524c56e99ab163d40110ddc32a197ffcfe902ddcb0cfe2d7b",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/hooks/agent-config/brief-guard.mjs",
+      "label": "brief-guard hook script",
+      "item": "brief@user",
+      "createdDirs": [
+        "<HOME>/.claude/hooks/agent-config",
+        "<HOME>/.claude/hooks"
+      ],
+      "sha": "733efc7a4f186b05f01c787840110361e1ef7d619bd9cb51bfa88b7dffeba5a7",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/settings.json",
+      "label": "PreToolUse hook (^(?:Agent|Task|Bash|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard",
+      "item": "brief@user",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "node \"<HOME>/.claude/hooks/agent-config/brief-guard.mjs\"",
+      "createdFile": true,
+      "hookCreated": "hooks",
+      "version": "<VERSION>"
+    }
+  ]
+}

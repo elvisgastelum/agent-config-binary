@@ -1,0 +1,15 @@
+Claude Code
+  update    continue action ~/.claude/skills/continue/SKILL.md
+  update    brief action ~/.claude/skills/brief/SKILL.md
+  unchanged brief-guard hook script ~/.claude/hooks/agent-config/brief-guard.mjs
+  unchanged PreToolUse hook (^(?:Agent|Task|Bash|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard ~/.claude/settings.json
+  update    planning action ~/.claude/skills/planning/SKILL.md
+  unchanged planning agent planner-fast (claude-haiku-5-5) ~/.claude/agents/planner-fast.md
+  unchanged planning agent planner-balanced (claude-sonnet-5-5) ~/.claude/agents/planner-balanced.md
+  unchanged planning agent planner-deep (claude-opus-5-5) ~/.claude/agents/planner-deep.md
+  unchanged planning instructions block ~/.claude/CLAUDE.md
+  unchanged planning-guard hook script ~/.claude/hooks/agent-config/planning-guard.mjs
+  unchanged PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard ~/.claude/settings.json
+  update    figma source of truth skill figma-source-of-truth ~/.claude/skills/figma-source-of-truth/SKILL.md
+
+Applied 4 change(s). Restart running agent sessions to load them.

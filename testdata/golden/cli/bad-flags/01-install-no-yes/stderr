@@ -1,0 +1,35 @@
+Claude Code
+  create    ladder-read-fast (claude-haiku-5-5) ~/.claude/agents/ladder-read-fast.md
+  create    ladder-read-balanced (claude-sonnet-5-5) ~/.claude/agents/ladder-read-balanced.md
+  create    ladder-read-deep (claude-opus-5-5) ~/.claude/agents/ladder-read-deep.md
+  create    ladder-explorer-fast (claude-haiku-5-5) ~/.claude/agents/ladder-explorer-fast.md
+  create    ladder-explorer-balanced (claude-sonnet-5-5) ~/.claude/agents/ladder-explorer-balanced.md
+  create    ladder-explorer-deep (claude-opus-5-5) ~/.claude/agents/ladder-explorer-deep.md
+  create    ladder-researcher-fast (claude-haiku-5-5) ~/.claude/agents/ladder-researcher-fast.md
+  create    ladder-researcher-balanced (claude-sonnet-5-5) ~/.claude/agents/ladder-researcher-balanced.md
+  create    ladder-researcher-deep (claude-opus-5-5) ~/.claude/agents/ladder-researcher-deep.md
+  create    ladder-designer-fast (claude-haiku-5-5) ~/.claude/agents/ladder-designer-fast.md
+  create    ladder-designer-balanced (claude-sonnet-5-5) ~/.claude/agents/ladder-designer-balanced.md
+  create    ladder-designer-deep (claude-opus-5-5) ~/.claude/agents/ladder-designer-deep.md
+  create    ladder-user-experience-fast (claude-haiku-5-5) ~/.claude/agents/ladder-user-experience-fast.md
+  create    ladder-user-experience-balanced (claude-sonnet-5-5) ~/.claude/agents/ladder-user-experience-balanced.md
+  create    ladder-user-experience-deep (claude-opus-5-5) ~/.claude/agents/ladder-user-experience-deep.md
+  create    ladder-edit-fast (claude-haiku-5-5) ~/.claude/agents/ladder-edit-fast.md
+  create    ladder-edit-balanced (claude-sonnet-5-5) ~/.claude/agents/ladder-edit-balanced.md
+  create    ladder-edit-deep (claude-opus-5-5) ~/.claude/agents/ladder-edit-deep.md
+  create    ladder-reviewer-fast (claude-haiku-5-5) ~/.claude/agents/ladder-reviewer-fast.md
+  create    ladder-reviewer-balanced (claude-sonnet-5-5) ~/.claude/agents/ladder-reviewer-balanced.md
+  create    ladder-reviewer-deep (claude-opus-5-5) ~/.claude/agents/ladder-reviewer-deep.md
+  create    ladder-orchestrator (claude-opus-5-5) ~/.claude/agents/ladder-orchestrator.md
+  create    skill model-ladder ~/.claude/skills/model-ladder/SKILL.md
+  create    instructions block ~/.claude/CLAUDE.md
+  create    read-guard hook script ~/.claude/hooks/agent-config/read-guard.mjs
+  create    PreToolUse hook (Read|Bash) ~/.claude/settings.json
+  create    env AGENT_CONFIG_MIN_LINES=350 ~/.claude/settings.json
+  skip      review-risk → balanced (claude-sonnet-5-5) (not installed) ~/.claude/agents/review-risk.md
+  skip      review-resilience → balanced (claude-sonnet-5-5) (not installed) ~/.claude/agents/review-resilience.md
+  skip      review-readability → fast (claude-haiku-5-5) (not installed) ~/.claude/agents/review-readability.md
+  skip      review-reliability → balanced (claude-sonnet-5-5) (not installed) ~/.claude/agents/review-reliability.md
+  skip      review-refuter → balanced (claude-sonnet-5-5) (not installed) ~/.claude/agents/review-refuter.md
+
+error: refusing to apply without --yes outside a terminal.

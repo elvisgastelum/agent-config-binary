@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/skills/commit/SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@user",
+      "replacedLinks": [
+        {
+          "path": "<HOME>/.claude/skills/commit",
+          "target": "../../missing/commit"
+        }
+      ],
+      "createdDirs": [
+        "<HOME>/.claude/skills/commit"
+      ],
+      "sha": "97d4b7ba1bc2a96ba428ee23aea339605a74ec280364ab10f200be234d4b59de",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/agents/commit-writer.md",
+      "label": "commit agent commit-writer (claude-haiku-5-5)",
+      "item": "commit@user",
+      "replacedLinks": [
+        {
+          "path": "<HOME>/.claude/agents",
+          "target": "../nowhere"
+        }
+      ],
+      "createdDirs": [
+        "<HOME>/.claude/agents"
+      ],
+      "sha": "1238df4ad9f762beb62ab1353ecd4986555137b815eb656d51078941c4bbb6b3",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "label": "commit instructions block",
+      "item": "commit@user",
+      "replacedLinks": [
+        {
+          "path": "<HOME>/.claude/CLAUDE.md",
+          "target": "missing-CLAUDE.md"
+        }
+      ],
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:commit: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:commit -->"
+        ],
+        [
+          "<!-- BEGIN claude-commit-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END claude-commit-skill -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/hooks/agent-config/commit-guard.mjs",
+      "label": "commit-guard hook script",
+      "item": "commit@user",
+      "createdDirs": [
+        "<HOME>/.claude/hooks/agent-config",
+        "<HOME>/.claude/hooks"
+      ],
+      "sha": "216491824cf49e9fb42bc3739e779d59afc5bcd225469ed81abd94d7ea24c8c8",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/settings.json",
+      "label": "PreToolUse hook (Bash) commit guard",
+      "item": "commit@user",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "node \"<HOME>/.claude/hooks/agent-config/commit-guard.mjs\"",
+      "createdFile": true,
+      "hookCreated": "hooks",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/settings.json",
+      "label": "attribution.commit = \"\"",
+      "item": "commit@user",
+      "createdDirs": [],
+      "pointer": [
+        "attribution",
+        "commit"
+      ],
+      "value": "",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/settings.json",
+      "label": "attribution.pr = \"\"",
+      "item": "commit@user",
+      "createdDirs": [],
+      "pointer": [
+        "attribution",
+        "pr"
+      ],
+      "value": "",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 1,
+      "createdFile": false,
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>/.claude/settings.json",
+      "label": "includeCoAuthoredBy = false",
+      "item": "commit@user",
+      "createdDirs": [],
+      "pointer": [
+        "includeCoAuthoredBy"
+      ],
+      "value": false,
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>"
+    }
+  ]
+}

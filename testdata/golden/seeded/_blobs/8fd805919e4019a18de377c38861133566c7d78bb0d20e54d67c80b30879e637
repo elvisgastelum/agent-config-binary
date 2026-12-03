@@ -1,0 +1,10 @@
+# my codex config
+model = "gpt-x"
+
+[profiles.a]
+model = "gpt-y"
+
+# BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten
+[mcp_servers.kaneo]
+url = "https://kaneo.example.com/api/mcp"
+# END agent-config:kaneo

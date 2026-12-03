@@ -1,0 +1,5 @@
+Codex
+  create    t3 code skill t3-code <PROJECT>/.agents/skills/t3-code/SKILL.md
+  create    t3 code instructions block <PROJECT>/AGENTS.md
+
+Applied 2 change(s). Restart running agent sessions to load them.

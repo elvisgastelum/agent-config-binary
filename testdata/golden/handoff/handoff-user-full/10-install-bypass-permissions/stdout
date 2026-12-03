@@ -1,0 +1,5 @@
+Claude Code
+  create    permissions.defaultMode = "bypassPermissions" ~/.claude/settings.json
+  create    skipDangerousModePermissionPrompt = true ~/.claude/settings.json
+
+Applied 2 change(s). Restart running agent sessions to load them.

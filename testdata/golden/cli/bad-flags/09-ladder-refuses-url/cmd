@@ -1,0 +1,1 @@
+agent-config install model-ladder --url https://kaneo.example.com --runtime claude

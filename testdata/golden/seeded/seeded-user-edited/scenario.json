@@ -1,0 +1,15 @@
+{
+  "name": "seeded-user-edited",
+  "group": "seeded",
+  "seed": [],
+  "steps": [
+    "01-install-commit",
+    "02-edit",
+    "03-status",
+    "04-status-json",
+    "05-reinstall-commit",
+    "06-edit-again",
+    "07-uninstall-commit",
+    "08-uninstall-commit-force"
+  ]
+}
