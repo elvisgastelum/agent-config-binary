@@ -1,0 +1,134 @@
+{
+  "runtimes": [
+    "claude",
+    "opencode",
+    "codex",
+    "pi"
+  ],
+  "tiers": [
+    "fast",
+    "balanced",
+    "deep"
+  ],
+  "roles": [
+    "read",
+    "explore",
+    "research",
+    "design",
+    "ux",
+    "edit",
+    "review"
+  ],
+  "efforts": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "reviewLenses": [
+    "review-risk",
+    "review-resilience",
+    "review-readability",
+    "review-reliability",
+    "review-refuter"
+  ],
+  "orchestrator": "ladder-orchestrator",
+  "runtimeLabels": {
+    "claude": "Claude Code",
+    "opencode": "OpenCode",
+    "codex": "Codex",
+    "pi": "Pi"
+  },
+  "tierLabels": {
+    "fast": "fast (first try, mechanical work)",
+    "balanced": "balanced (multi-step work, first escalation)",
+    "deep": "deep (last resort before the parent takes over)"
+  },
+  "defaultTierMaps": {
+    "claude": {
+      "fast": {
+        "model": "claude-haiku-5-5",
+        "effort": "low"
+      },
+      "balanced": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      },
+      "deep": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      }
+    },
+    "opencode": {
+      "fast": {
+        "model": "anthropic/claude-haiku-5-5",
+        "effort": "low"
+      },
+      "balanced": {
+        "model": "anthropic/claude-sonnet-5-5",
+        "effort": "medium"
+      },
+      "deep": {
+        "model": "anthropic/claude-opus-5-5",
+        "effort": "high"
+      }
+    },
+    "codex": {
+      "fast": {
+        "model": "",
+        "effort": "low"
+      },
+      "balanced": {
+        "model": "",
+        "effort": "medium"
+      },
+      "deep": {
+        "model": "",
+        "effort": "high"
+      }
+    },
+    "pi": {
+      "fast": {
+        "model": "anthropic/claude-haiku-5-5",
+        "effort": "low"
+      },
+      "balanced": {
+        "model": "anthropic/claude-sonnet-5-5",
+        "effort": "medium"
+      },
+      "deep": {
+        "model": "anthropic/claude-opus-5-5",
+        "effort": "high"
+      }
+    }
+  },
+  "defaultReviewTiers": {
+    "review-risk": "balanced",
+    "review-resilience": "balanced",
+    "review-readability": "fast",
+    "review-reliability": "balanced",
+    "review-refuter": "balanced"
+  },
+  "agentNames": {
+    "read/fast": "ladder-read-fast",
+    "read/balanced": "ladder-read-balanced",
+    "read/deep": "ladder-read-deep",
+    "explore/fast": "ladder-explorer-fast",
+    "explore/balanced": "ladder-explorer-balanced",
+    "explore/deep": "ladder-explorer-deep",
+    "research/fast": "ladder-researcher-fast",
+    "research/balanced": "ladder-researcher-balanced",
+    "research/deep": "ladder-researcher-deep",
+    "design/fast": "ladder-designer-fast",
+    "design/balanced": "ladder-designer-balanced",
+    "design/deep": "ladder-designer-deep",
+    "ux/fast": "ladder-user-experience-fast",
+    "ux/balanced": "ladder-user-experience-balanced",
+    "ux/deep": "ladder-user-experience-deep",
+    "edit/fast": "ladder-edit-fast",
+    "edit/balanced": "ladder-edit-balanced",
+    "edit/deep": "ladder-edit-deep",
+    "review/fast": "ladder-reviewer-fast",
+    "review/balanced": "ladder-reviewer-balanced",
+    "review/deep": "ladder-reviewer-deep"
+  }
+}
