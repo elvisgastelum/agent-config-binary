@@ -1,0 +1,344 @@
+{
+  "missing-legacy-no-new": {
+    "results": [
+      {
+        "moved": [],
+        "warnings": []
+      }
+    ],
+    "files": {
+      "keep.txt": "x"
+    },
+    "emptyDirs": [
+      ".config"
+    ]
+  },
+  "missing-legacy-with-new": {
+    "results": [
+      {
+        "moved": [],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": [\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/n.md\",\n      \"label\": \"n.md\",\n      \"sha\": \"sn.md\"\n    }\n  ]\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "fresh-move": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.config/model-ladder",
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      },
+      {
+        "moved": [],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".config/agent-config/config.json": "{ \"tier\": \"fast\" }\n",
+      ".local/state/agent-config/backups/2025-01-02T03-04-05-000Z/mirror/a.md": "orig a\n",
+      ".local/state/agent-config/backups/2025-02-03T04-05-06-000Z/mirror/d.md": "orig d\n",
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"extra\": {\n    \"keep\": true\n  },\n  \"records\": [\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/a.md\",\n      \"label\": \"a.md\",\n      \"sha\": \"sa.md\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/2025-01-02T03-04-05-000Z/mirror/a.md\"\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/b.md\",\n      \"label\": \"b.md\",\n      \"sha\": \"sb.md\"\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/c.md\",\n      \"label\": \"c.md\",\n      \"sha\": \"sc.md\",\n      \"backup\": \"\"\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/d.md\",\n      \"label\": \"d.md\",\n      \"sha\": \"sd.md\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/2025-02-03T04-05-06-000Z/mirror/d.md\",\n      \"createdFile\": true\n    }\n  ]\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "config-exists": {
+    "results": [
+      {
+        "moved": [],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".config/agent-config/config.json": "{ \"tier\": \"new\" }\n",
+      ".config/model-ladder/config.json": "{ \"tier\": \"old\" }\n"
+    },
+    "emptyDirs": []
+  },
+  "merge-collision": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": [
+          "kept unrecognized files from {{HOME}}/.local/state/model-ladder in {{HOME}}/.local/state/agent-config/model-ladder-leftovers-2"
+        ]
+      },
+      {
+        "moved": [],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/backups/2025-01-02T03-04-05-000Z-2/mirror/z.md": "newer z\n",
+      ".local/state/agent-config/backups/2025-01-02T03-04-05-000Z-3/mirror/dup.md": "orig dup\n",
+      ".local/state/agent-config/backups/2025-01-02T03-04-05-000Z-3/mirror/y.md": "orig y\n",
+      ".local/state/agent-config/backups/2025-01-02T03-04-05-000Z/mirror/x.md": "newer x\n",
+      ".local/state/agent-config/backups/2025-02-03T04-05-06-000Z/mirror/s.json": "{}\n",
+      ".local/state/agent-config/backups/2025-02-03T04-05-06-000Z/mirror/w.md": "orig w\n",
+      ".local/state/agent-config/backups/2025-02-03T04-05-06-000Z/mirror/w2.md": "orig w2\n",
+      ".local/state/agent-config/backups/other/w.md": "newer w\n",
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"futureField\": \"x\",\n  \"records\": [\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/x.md\",\n      \"label\": \"x.md\",\n      \"sha\": \"sx.md\"\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/y.md\",\n      \"label\": \"y.md\",\n      \"sha\": \"sy.md\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/2025-01-02T03-04-05-000Z-3/mirror/y.md\",\n      \"prev\": \"p\",\n      \"existingDepth\": 2,\n      \"hookCreated\": true\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/w.md\",\n      \"label\": \"w.md\",\n      \"sha\": \"sw.md\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/2025-02-03T04-05-06-000Z/mirror/w.md\"\n    },\n    {\n      \"kind\": \"json-set\",\n      \"runtime\": \"claude\",\n      \"component\": \"settings\",\n      \"path\": \"{{HOME}}/.claude/settings.json\",\n      \"label\": \"j\",\n      \"pointer\": [\n        \"a\",\n        \"b\"\n      ],\n      \"value\": 2,\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/2025-02-03T04-05-06-000Z/mirror/s.json\",\n      \"prev\": 7,\n      \"existingDepth\": 1\n    },\n    {\n      \"kind\": \"frontmatter\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/f.md\",\n      \"label\": \"m\",\n      \"key\": \"model\",\n      \"value\": \"haiku\",\n      \"prev\": \"opus\"\n    },\n    {\n      \"kind\": \"json-hook\",\n      \"runtime\": \"claude\",\n      \"component\": \"hooks\",\n      \"path\": \"{{HOME}}/.claude/settings.json\",\n      \"label\": \"h\",\n      \"event\": \"Stop\",\n      \"matcher\": \"\",\n      \"command\": \"agi hook x\",\n      \"hookCreated\": true\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/w.md\",\n      \"label\": \"w-dup\",\n      \"sha\": \"sw.md\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/2025-02-03T04-05-06-000Z/mirror/w2.md\"\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/dup.md\",\n      \"label\": \"dup1\",\n      \"sha\": \"sdup.md\"\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/dup.md\",\n      \"label\": \"dup2\",\n      \"sha\": \"sdup.md\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/2025-01-02T03-04-05-000Z-3/mirror/dup.md\"\n    },\n    {\n      \"kind\": \"json-hook\",\n      \"runtime\": \"claude\",\n      \"component\": \"hooks\",\n      \"path\": \"{{HOME}}/.claude/settings.json\",\n      \"label\": \"h2\",\n      \"event\": \"Stop\",\n      \"matcher\": \"\",\n      \"command\": \"agi hook y\"\n    }\n  ]\n}\n",
+      ".local/state/agent-config/model-ladder-leftovers-2/notes.txt": "kept\n",
+      ".local/state/agent-config/model-ladder-leftovers/old.txt": "earlier leftover\n"
+    },
+    "emptyDirs": []
+  },
+  "merge-resume": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/backups/2025-01-02T03-04-05-000Z-2/mirror/a.md": "orig a\n",
+      ".local/state/agent-config/backups/2025-01-02T03-04-05-000Z/mirror/a.md": "newer install\n",
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": [\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/a.md\",\n      \"label\": \"a.md\",\n      \"sha\": \"sa.md\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/2025-01-02T03-04-05-000Z-2/mirror/a.md\"\n    }\n  ]\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "merge-no-new-manifest": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      },
+      {
+        "moved": [],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/backups/2025-01-02T03-04-05-000Z/mirror/a.md": "orig a\n",
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": [\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/a.md\",\n      \"label\": \"a.md\",\n      \"sha\": \"sa.md\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/2025-01-02T03-04-05-000Z/mirror/a.md\"\n    }\n  ]\n}\n",
+      ".local/state/agent-config/other.txt": "o\n"
+    },
+    "emptyDirs": []
+  },
+  "broken-legacy-manifest-move": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": [
+          "moved {{HOME}}/.local/state/model-ladder, but could not update the backup paths in its manifest (Expected property name or '}' in JSON at position 2 (line 1 column 3)); they are resolved when used"
+        ]
+      },
+      {
+        "moved": [],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/manifest.json": "{ broken"
+    },
+    "emptyDirs": []
+  },
+  "broken-legacy-manifest-merge": {
+    "results": [
+      {
+        "moved": [],
+        "warnings": [
+          "could not merge {{HOME}}/.local/state/model-ladder: Expected property name or '}' in JSON at position 2 (line 1 column 3)"
+        ]
+      },
+      {
+        "moved": [],
+        "warnings": [
+          "could not merge {{HOME}}/.local/state/model-ladder: Expected property name or '}' in JSON at position 2 (line 1 column 3)"
+        ]
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": [\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/n.md\",\n      \"label\": \"n.md\",\n      \"sha\": \"sn.md\"\n    }\n  ]\n}\n",
+      ".local/state/model-ladder/backups/2025-01-02T03-04-05-000Z/mirror/a.md": "orig a\n",
+      ".local/state/model-ladder/manifest.json": "{ broken"
+    },
+    "emptyDirs": []
+  },
+  "records-not-list": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      },
+      {
+        "moved": [],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": []\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "unknown-fields-move": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/backups/2025-01-02T03-04-05-000Z/mirror/a.md": "orig a\n",
+      ".local/state/agent-config/extra.txt": "e\n",
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 3,\n  \"future\": {\n    \"a\": [\n      1,\n      2,\n      {\n        \"b\": null\n      }\n    ]\n  },\n  \"records\": [\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/a.md\",\n      \"label\": \"a.md\",\n      \"sha\": \"sa.md\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/2025-01-02T03-04-05-000Z/mirror/a.md\",\n      \"odd\": \"yes\"\n    }\n  ],\n  \"tail\": \"t\"\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "move-records-not-list": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": []\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "merge-empty-legacy": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": []\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "move-state-and-config-no-manifest": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.config/model-ladder",
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".config/agent-config/config.json": "{}\n",
+      ".local/state/agent-config/notes.txt": "n\n"
+    },
+    "emptyDirs": []
+  },
+  "merge-collision-chain": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/backups/a-2-2-2/x": "o3",
+      ".local/state/agent-config/backups/a-2-2/x": "o2",
+      ".local/state/agent-config/backups/a-2/x": "o1",
+      ".local/state/agent-config/backups/a/x": "n",
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": [\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/n\",\n      \"label\": \"n\",\n      \"sha\": \"sn\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/a/x\"\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/q\",\n      \"label\": \"q\",\n      \"sha\": \"sq\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/a-2/x\"\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/r\",\n      \"label\": \"r\",\n      \"sha\": \"sr\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/a-2-2/x\"\n    },\n    {\n      \"kind\": \"file\",\n      \"runtime\": \"claude\",\n      \"component\": \"agents\",\n      \"path\": \"{{HOME}}/.claude/agents/s\",\n      \"label\": \"s\",\n      \"sha\": \"ss\",\n      \"backup\": \"{{HOME}}/.local/state/agent-config/backups/a-2-2-2/x\"\n    }\n  ]\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "numbers-move": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": [\n    {\n      \"kind\": \"file\",\n      \"path\": \"p\",\n      \"existingDepth\": 2,\n      \"x\": 1000,\n      \"y\": 0,\n      \"z\": 1.5,\n      \"o\": {\n        \"2\": 3,\n        \"10\": 2,\n        \"b\": 1,\n        \"a\": 4\n      },\n      \"backup\": \"\"\n    }\n  ]\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "pointer-float-merge": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": [\n    {\n      \"kind\": \"json-set\",\n      \"path\": \"p\",\n      \"pointer\": [\n        \"a\",\n        1\n      ],\n      \"prev\": 3\n    }\n  ]\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "nonstring-backup-no-moves": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": []
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": [\n    {\n      \"kind\": \"f\",\n      \"path\": \"p\",\n      \"backup\": 5\n    }\n  ]\n}\n"
+    },
+    "emptyDirs": []
+  },
+  "null-record-merge": {
+    "results": [
+      {
+        "moved": [],
+        "warnings": [
+          "could not merge {{HOME}}/.local/state/model-ladder: Cannot read properties of null (reading 'backup')"
+        ]
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/backups/s1/a": "a",
+      ".local/state/agent-config/manifest.json": "{\n  \"version\": 1,\n  \"records\": []\n}\n",
+      ".local/state/model-ladder/manifest.json": "{\"records\":[null,{\"kind\":\"file\",\"path\":\"p\"}]}",
+      ".local/state/model-ladder/migration.json": "{\n  \"moves\": [\n    {\n      \"from\": \"{{HOME}}/.local/state/model-ladder/backups/s1\",\n      \"to\": \"{{HOME}}/.local/state/agent-config/backups/s1\"\n    }\n  ]\n}\n"
+    },
+    "emptyDirs": [
+      ".local/state/model-ladder/backups"
+    ]
+  },
+  "null-record-move": {
+    "results": [
+      {
+        "moved": [
+          "{{HOME}}/.local/state/model-ladder"
+        ],
+        "warnings": [
+          "moved {{HOME}}/.local/state/model-ladder, but could not update the backup paths in its manifest (Cannot read properties of null (reading 'backup')); they are resolved when used"
+        ]
+      }
+    ],
+    "files": {
+      ".local/state/agent-config/manifest.json": "{\"records\":[null,{\"kind\":\"file\",\"path\":\"p\",\"backup\":\"{{HOME}}/.local/state/model-ladder/backups/s/a\"}]}"
+    },
+    "emptyDirs": []
+  }
+}
