@@ -1,0 +1,29 @@
+{
+  "plan": [
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit skill commit",
+      "path": "<HOME>/.config/opencode/skills/commit/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit agent commit-writer (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>/.config/opencode/agents/commit-writer.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit instructions block",
+      "path": "<HOME>/.config/opencode/AGENTS.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

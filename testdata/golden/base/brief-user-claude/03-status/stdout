@@ -1,0 +1,3 @@
+ok       claude    brief action  ~/.claude/skills/brief/SKILL.md
+ok       claude    brief-guard hook script  ~/.claude/hooks/agent-config/brief-guard.mjs
+ok       claude    PreToolUse hook (^(?:Agent|Task|Bash|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard  ~/.claude/settings.json

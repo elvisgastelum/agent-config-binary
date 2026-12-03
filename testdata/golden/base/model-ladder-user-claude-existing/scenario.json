@@ -1,0 +1,14 @@
+{
+  "name": "model-ladder-user-claude-existing",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": [
+    "HOME/.claude/CLAUDE.md",
+    "HOME/.claude/agents/ladder-read-fast.md",
+    "HOME/.claude/settings.json"
+  ]
+}

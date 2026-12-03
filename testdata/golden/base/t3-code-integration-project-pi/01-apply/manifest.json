@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>/.pi/skills/t3-code/SKILL.md",
+      "label": "t3 code skill t3-code",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.pi/skills/t3-code",
+        "<PROJECT>/.pi/skills",
+        "<PROJECT>/.pi"
+      ],
+      "sha": "87e90cb989e30c766f7c77b7547d3d7717abb356cf7623248f06200ace5aac06",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>/AGENTS.md",
+      "label": "t3 code instructions block",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:t3-code-integration: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:t3-code-integration -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    }
+  ]
+}

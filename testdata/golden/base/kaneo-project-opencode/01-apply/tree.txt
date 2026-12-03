@@ -1,0 +1,15 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	e7983b5db363f715a5e85e5b44839f88db1030f798518373a356ecf4f45b8cfd
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	32978f1fa04d24d7adab66f69e337b765420438cff2931a609c882ba46e1f56b
+PROJECT/.opencode/	dir
+PROJECT/.opencode/agents/	dir
+PROJECT/.opencode/agents/kaneo-scribe.md	0644	6006b57c4209ad2e224ee5f564fd7c78e90cab9cde31db5158ebb53d6f947239
+PROJECT/.opencode/skills/	dir
+PROJECT/.opencode/skills/kaneo-work-tracking/	dir
+PROJECT/.opencode/skills/kaneo-work-tracking/SKILL.md	0644	77b5326873f9366286714d5a3316015995b62fc9f8aa4ea4a92ec7a6cb015566
+PROJECT/AGENTS.md	0644	9902775e64105ace9f20a905add749f3afe1621550e9055ca51090b70d9e100c
+PROJECT/opencode.json	0644	58b1d98e6886e0ba0d0e0732ae43e3160037d99da2b1f383e4172132069f5cb1

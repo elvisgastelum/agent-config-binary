@@ -1,0 +1,13 @@
+{
+  "name": "kaneo-user-pi",
+  "item": "kaneo",
+  "scope": "user",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [
+    "--url",
+    "https://kaneo.example.com"
+  ],
+  "seed": []
+}

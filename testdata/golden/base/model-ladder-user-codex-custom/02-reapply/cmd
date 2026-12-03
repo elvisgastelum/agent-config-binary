@@ -1,0 +1,1 @@
+agent-config install model-ladder --runtime codex --model codex:fast=custom-fast --model codex:deep=custom-deep --effort codex:balanced=high --review review-risk=deep --min-lines 200 --yes --json

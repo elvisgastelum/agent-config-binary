@@ -1,0 +1,10 @@
+{
+  "name": "commit-project-claude",
+  "item": "commit",
+  "scope": "project",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

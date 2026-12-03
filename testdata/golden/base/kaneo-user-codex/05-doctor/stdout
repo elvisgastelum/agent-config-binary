@@ -1,0 +1,9 @@
+ok   node               <NODE_VERSION>
+warn claude             not installed
+warn opencode           not installed
+ok   codex              cli not on PATH, ~/.codex
+warn pi                 not installed
+warn codex multi_agent  add `multi_agent = true` under [features] in ~/.codex/config.toml so Codex can spawn ladder agents
+ok   gentle-ai          not installed (review-models skips)
+ok   managed files      all as installed
+ok   installed version  all at <VERSION>

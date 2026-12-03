@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>/.pi/prompts/continue.md",
+      "label": "continue action",
+      "item": "continue@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.pi/prompts",
+        "<PROJECT>/.pi"
+      ],
+      "sha": "850d2edc6eb5968410f08cfd668803256d7a77c2d1fff65ea54540e4344c41cc",
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

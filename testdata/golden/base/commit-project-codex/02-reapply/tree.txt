@@ -1,0 +1,15 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	c4ec81efcd1f50d851acc70636abf9f51a9d4b655a357e1702301d9a083f0151
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	a302efe223f82e7b4938dcc68d0def5647dc4e11e3e69b175b084db91ba973de
+PROJECT/.agents/	dir
+PROJECT/.agents/skills/	dir
+PROJECT/.agents/skills/commit/	dir
+PROJECT/.agents/skills/commit/SKILL.md	0644	4861be17e58fb8dbf41ebdd8f1a00738453f4e5589d7596f491597aeb525b4ad
+PROJECT/.codex/	dir
+PROJECT/.codex/agents/	dir
+PROJECT/.codex/agents/commit-writer.toml	0644	fd6ab6ec0467feb65591c8059c635dfd44836b7990e7b84aebd10bd42da2d382
+PROJECT/AGENTS.md	0644	f66d16720344766dff60b7e3e502e053aaf7cdc2e6fff2740028065faaecb3b2

@@ -1,0 +1,8 @@
+ok       claude    commit skill commit  ~/.claude/skills/commit/SKILL.md
+ok       claude    commit agent commit-writer (claude-haiku-5-5)  ~/.claude/agents/commit-writer.md
+ok       claude    commit instructions block  ~/.claude/CLAUDE.md
+ok       claude    commit-guard hook script  ~/.claude/hooks/agent-config/commit-guard.mjs
+ok       claude    PreToolUse hook (Bash) commit guard  ~/.claude/settings.json
+ok       claude    attribution.commit = ""  ~/.claude/settings.json
+ok       claude    attribution.pr = ""  ~/.claude/settings.json
+ok       claude    includeCoAuthoredBy = false  ~/.claude/settings.json

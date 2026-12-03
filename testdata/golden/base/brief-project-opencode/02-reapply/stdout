@@ -1,0 +1,13 @@
+{
+  "plan": [
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "brief@<PROJECT>",
+      "label": "brief action",
+      "path": "<PROJECT>/.opencode/commands/brief.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

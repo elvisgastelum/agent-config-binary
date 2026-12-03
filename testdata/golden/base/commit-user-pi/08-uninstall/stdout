@@ -1,0 +1,3 @@
+removed       commit instructions block  ~/.pi/agent/AGENTS.md
+removed       commit agent commit-writer (anthropic/claude-haiku-5-5)  ~/.pi/agent/agents/commit-writer.md
+removed       commit skill commit  ~/.pi/agent/skills/commit/SKILL.md

@@ -1,0 +1,14 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	2baf8a544342e93e30e6e1f65a3c808172d8cca5ba0c513c14e55cf3f051a1fb
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	acc89721d2b66f7be2e6c4fcf5ab5bb23af92587832958b9345f7d0278691842
+PROJECT/.opencode/	dir
+PROJECT/.opencode/agents/	dir
+PROJECT/.opencode/agents/commit-writer.md	0644	ae7037906bcd01277adf92c1a9f1d7928a035b608fd26e6eb01ddccd4026a3f8
+PROJECT/.opencode/skills/	dir
+PROJECT/.opencode/skills/commit/	dir
+PROJECT/.opencode/skills/commit/SKILL.md	0644	83a9032088407134185be213ab30939689c48ea5d7cc49ffe6b9671f1ccddaf4
+PROJECT/AGENTS.md	0644	ed1e8efceaa19caf07c63f037dda9deba352cd7df9bb97cb03041440d6699872

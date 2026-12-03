@@ -1,0 +1,1 @@
+agent-config install commit --project <PROJECT> --runtime pi --yes

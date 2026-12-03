@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/.opencode/commands/brief.md",
+      "label": "brief action",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.opencode/commands",
+        "<PROJECT>/.opencode"
+      ],
+      "sha": "911174fe87ca56bb6ee96a02553cfcc4143a8633f70f46cebb35ad3fac2346d4",
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

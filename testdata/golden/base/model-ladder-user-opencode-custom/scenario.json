@@ -1,0 +1,21 @@
+{
+  "name": "model-ladder-user-opencode-custom",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [
+    "--model",
+    "opencode:fast=custom-fast",
+    "--model",
+    "opencode:deep=custom-deep",
+    "--effort",
+    "opencode:balanced=high",
+    "--review",
+    "review-risk=deep",
+    "--min-lines",
+    "200"
+  ],
+  "seed": []
+}

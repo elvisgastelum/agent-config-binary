@@ -1,0 +1,21 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "bypass-permissions@user",
+      "label": "permissions.defaultMode = \"bypassPermissions\"",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "bypass-permissions@user",
+      "label": "skipDangerousModePermissionPrompt = true",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

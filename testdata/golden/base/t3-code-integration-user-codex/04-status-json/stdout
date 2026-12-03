@@ -1,0 +1,39 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/skills/t3-code/SKILL.md",
+      "label": "t3 code skill t3-code",
+      "item": "t3-code-integration@user",
+      "createdDirs": [
+        "<HOME>/.codex/skills/t3-code",
+        "<HOME>/.codex/skills",
+        "<HOME>/.codex"
+      ],
+      "sha": "d02dae63faa2bc8e0fa72ebd81977681c61a3a2d50517095c7cb0555b83e504a",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/AGENTS.md",
+      "label": "t3 code instructions block",
+      "item": "t3-code-integration@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:t3-code-integration: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:t3-code-integration -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

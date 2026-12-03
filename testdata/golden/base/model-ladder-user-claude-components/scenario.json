@@ -1,0 +1,15 @@
+{
+  "name": "model-ladder-user-claude-components",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [
+    "--component",
+    "agents",
+    "--component",
+    "skill"
+  ],
+  "seed": []
+}

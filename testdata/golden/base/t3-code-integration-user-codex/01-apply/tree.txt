@@ -1,0 +1,12 @@
+HOME/.codex/	dir
+HOME/.codex/AGENTS.md	0644	ba697fa45bb3f707e236a6a65178652d300127acc00713592a97a61db1e18ade
+HOME/.codex/skills/	dir
+HOME/.codex/skills/t3-code/	dir
+HOME/.codex/skills/t3-code/SKILL.md	0644	d02dae63faa2bc8e0fa72ebd81977681c61a3a2d50517095c7cb0555b83e504a
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	cdf520e133728623012deb583c247b4b5ff8041da815c3019e7cb5a9634487af
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	d5145af4e2b043f6ec03daec0aa211c0010e9cab4a9ffc60fd4f7f3d552d7b74

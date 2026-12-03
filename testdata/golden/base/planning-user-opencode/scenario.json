@@ -1,0 +1,10 @@
+{
+  "name": "planning-user-opencode",
+  "item": "planning",
+  "scope": "user",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [],
+  "seed": []
+}

@@ -1,0 +1,7 @@
+Pi
+  create    kaneo skill kaneo-work-tracking ~/.pi/agent/skills/kaneo-work-tracking/SKILL.md
+  create    kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5) ~/.pi/agent/agents/kaneo-scribe.md
+  create    kaneo instructions block ~/.pi/agent/AGENTS.md
+  create    kaneo MCP server https://kaneo.example.com/api/mcp ~/.pi/agent/mcp.json
+
+Applied 4 change(s). Restart running agent sessions to load them.

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/.opencode/skills/kaneo-work-tracking/SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.opencode/skills/kaneo-work-tracking",
+        "<PROJECT>/.opencode/skills",
+        "<PROJECT>/.opencode"
+      ],
+      "sha": "77b5326873f9366286714d5a3316015995b62fc9f8aa4ea4a92ec7a6cb015566",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/.opencode/agents/kaneo-scribe.md",
+      "label": "kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.opencode/agents"
+      ],
+      "sha": "6006b57c4209ad2e224ee5f564fd7c78e90cab9cde31db5158ebb53d6f947239",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/AGENTS.md",
+      "label": "kaneo instructions block",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:kaneo -->"
+        ],
+        [
+          "<!-- BEGIN kaneo-work-tracking-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END kaneo-work-tracking-skill -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/opencode.json",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "mcp",
+        "kaneo"
+      ],
+      "value": {
+        "enabled": true,
+        "type": "remote",
+        "url": "https://kaneo.example.com/api/mcp"
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>"
+    }
+  ]
+}

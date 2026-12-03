@@ -1,0 +1,5 @@
+Pi
+  create    t3 code skill t3-code ~/.pi/agent/skills/t3-code/SKILL.md
+  create    t3 code instructions block ~/.pi/agent/AGENTS.md
+
+Applied 2 change(s). Restart running agent sessions to load them.

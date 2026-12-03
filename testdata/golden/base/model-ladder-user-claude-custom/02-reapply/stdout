@@ -1,0 +1,266 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-fast (custom-fast)",
+      "path": "<HOME>/.claude/agents/ladder-read-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/ladder-read-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-deep (custom-deep)",
+      "path": "<HOME>/.claude/agents/ladder-read-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-fast (custom-fast)",
+      "path": "<HOME>/.claude/agents/ladder-explorer-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/ladder-explorer-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-deep (custom-deep)",
+      "path": "<HOME>/.claude/agents/ladder-explorer-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-fast (custom-fast)",
+      "path": "<HOME>/.claude/agents/ladder-researcher-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/ladder-researcher-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-deep (custom-deep)",
+      "path": "<HOME>/.claude/agents/ladder-researcher-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-fast (custom-fast)",
+      "path": "<HOME>/.claude/agents/ladder-designer-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/ladder-designer-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-deep (custom-deep)",
+      "path": "<HOME>/.claude/agents/ladder-designer-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-fast (custom-fast)",
+      "path": "<HOME>/.claude/agents/ladder-user-experience-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/ladder-user-experience-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-deep (custom-deep)",
+      "path": "<HOME>/.claude/agents/ladder-user-experience-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-fast (custom-fast)",
+      "path": "<HOME>/.claude/agents/ladder-edit-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/ladder-edit-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-deep (custom-deep)",
+      "path": "<HOME>/.claude/agents/ladder-edit-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-fast (custom-fast)",
+      "path": "<HOME>/.claude/agents/ladder-reviewer-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/ladder-reviewer-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-deep (custom-deep)",
+      "path": "<HOME>/.claude/agents/ladder-reviewer-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-orchestrator (custom-deep)",
+      "path": "<HOME>/.claude/agents/ladder-orchestrator.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "skill",
+      "item": "model-ladder@user",
+      "label": "skill model-ladder",
+      "path": "<HOME>/.claude/skills/model-ladder/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "instructions",
+      "item": "model-ladder@user",
+      "label": "instructions block",
+      "path": "<HOME>/.claude/CLAUDE.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "read-guard",
+      "item": "model-ladder@user",
+      "label": "read-guard hook script",
+      "path": "<HOME>/.claude/hooks/agent-config/read-guard.mjs",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "read-guard",
+      "item": "model-ladder@user",
+      "label": "PreToolUse hook (Read|Bash)",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "read-guard",
+      "item": "model-ladder@user",
+      "label": "env AGENT_CONFIG_MIN_LINES=200",
+      "path": "<HOME>/.claude/settings.json",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "review-models",
+      "item": "model-ladder@user",
+      "label": "review-risk → deep (custom-deep)",
+      "path": "<HOME>/.claude/agents/review-risk.md",
+      "action": "skip",
+      "reason": "not installed"
+    },
+    {
+      "runtime": "claude",
+      "component": "review-models",
+      "item": "model-ladder@user",
+      "label": "review-resilience → balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/review-resilience.md",
+      "action": "skip",
+      "reason": "not installed"
+    },
+    {
+      "runtime": "claude",
+      "component": "review-models",
+      "item": "model-ladder@user",
+      "label": "review-readability → fast (custom-fast)",
+      "path": "<HOME>/.claude/agents/review-readability.md",
+      "action": "skip",
+      "reason": "not installed"
+    },
+    {
+      "runtime": "claude",
+      "component": "review-models",
+      "item": "model-ladder@user",
+      "label": "review-reliability → balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/review-reliability.md",
+      "action": "skip",
+      "reason": "not installed"
+    },
+    {
+      "runtime": "claude",
+      "component": "review-models",
+      "item": "model-ladder@user",
+      "label": "review-refuter → balanced (claude-sonnet-5-5)",
+      "path": "<HOME>/.claude/agents/review-refuter.md",
+      "action": "skip",
+      "reason": "not installed"
+    }
+  ],
+  "applied": false
+}

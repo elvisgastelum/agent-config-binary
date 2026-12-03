@@ -1,0 +1,8 @@
+ok   node               <NODE_VERSION>
+ok   claude             cli not on PATH, ~/.claude
+warn opencode           not installed
+warn codex              not installed
+warn pi                 not installed
+ok   gentle-ai          not installed (review-models skips)
+ok   managed files      all as installed
+ok   installed version  all at <VERSION>

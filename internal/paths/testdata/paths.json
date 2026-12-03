@@ -1,0 +1,405 @@
+{
+  "legacyName": "model-ladder",
+  "runtimeBin": {
+    "claude": "claude",
+    "opencode": "opencode",
+    "codex": "codex",
+    "pi": "pi"
+  },
+  "cases": [
+    {
+      "name": "home only",
+      "env": {
+        "HOME": "/home/u"
+      },
+      "want": {
+        "home": "/home/u",
+        "statePaths": {
+          "dir": "/home/u/.local/state/agent-config",
+          "manifest": "/home/u/.local/state/agent-config/manifest.json",
+          "backups": "/home/u/.local/state/agent-config/backups"
+        },
+        "briefsDir": "/home/u/.local/state/agent-config/briefs",
+        "configPath": "/home/u/.config/agent-config/config.json",
+        "claudeDir": "/home/u/.claude",
+        "claudeJsonPath": "/home/u/.claude.json",
+        "opencodeDir": "/home/u/.config/opencode",
+        "codexDir": "/home/u/.codex",
+        "piDir": "/home/u/.pi/agent",
+        "legacyDirs": {
+          "state": "/home/u/.local/state/model-ladder",
+          "config": "/home/u/.config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/home/u/.claude",
+          "opencode": "/home/u/.config/opencode",
+          "codex": "/home/u/.codex",
+          "pi": "/home/u/.pi/agent"
+        }
+      }
+    },
+    {
+      "name": "xdg config",
+      "env": {
+        "HOME": "/home/u",
+        "XDG_CONFIG_HOME": "/x/config"
+      },
+      "want": {
+        "home": "/home/u",
+        "statePaths": {
+          "dir": "/home/u/.local/state/agent-config",
+          "manifest": "/home/u/.local/state/agent-config/manifest.json",
+          "backups": "/home/u/.local/state/agent-config/backups"
+        },
+        "briefsDir": "/home/u/.local/state/agent-config/briefs",
+        "configPath": "/x/config/agent-config/config.json",
+        "claudeDir": "/home/u/.claude",
+        "claudeJsonPath": "/home/u/.claude.json",
+        "opencodeDir": "/x/config/opencode",
+        "codexDir": "/home/u/.codex",
+        "piDir": "/home/u/.pi/agent",
+        "legacyDirs": {
+          "state": "/home/u/.local/state/model-ladder",
+          "config": "/x/config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/home/u/.claude",
+          "opencode": "/x/config/opencode",
+          "codex": "/home/u/.codex",
+          "pi": "/home/u/.pi/agent"
+        }
+      }
+    },
+    {
+      "name": "xdg state",
+      "env": {
+        "HOME": "/home/u",
+        "XDG_STATE_HOME": "/x/state"
+      },
+      "want": {
+        "home": "/home/u",
+        "statePaths": {
+          "dir": "/x/state/agent-config",
+          "manifest": "/x/state/agent-config/manifest.json",
+          "backups": "/x/state/agent-config/backups"
+        },
+        "briefsDir": "/x/state/agent-config/briefs",
+        "configPath": "/home/u/.config/agent-config/config.json",
+        "claudeDir": "/home/u/.claude",
+        "claudeJsonPath": "/home/u/.claude.json",
+        "opencodeDir": "/home/u/.config/opencode",
+        "codexDir": "/home/u/.codex",
+        "piDir": "/home/u/.pi/agent",
+        "legacyDirs": {
+          "state": "/x/state/model-ladder",
+          "config": "/home/u/.config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/home/u/.claude",
+          "opencode": "/home/u/.config/opencode",
+          "codex": "/home/u/.codex",
+          "pi": "/home/u/.pi/agent"
+        }
+      }
+    },
+    {
+      "name": "xdg both",
+      "env": {
+        "HOME": "/home/u",
+        "XDG_CONFIG_HOME": "/x/config",
+        "XDG_STATE_HOME": "/x/state"
+      },
+      "want": {
+        "home": "/home/u",
+        "statePaths": {
+          "dir": "/x/state/agent-config",
+          "manifest": "/x/state/agent-config/manifest.json",
+          "backups": "/x/state/agent-config/backups"
+        },
+        "briefsDir": "/x/state/agent-config/briefs",
+        "configPath": "/x/config/agent-config/config.json",
+        "claudeDir": "/home/u/.claude",
+        "claudeJsonPath": "/home/u/.claude.json",
+        "opencodeDir": "/x/config/opencode",
+        "codexDir": "/home/u/.codex",
+        "piDir": "/home/u/.pi/agent",
+        "legacyDirs": {
+          "state": "/x/state/model-ladder",
+          "config": "/x/config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/home/u/.claude",
+          "opencode": "/x/config/opencode",
+          "codex": "/home/u/.codex",
+          "pi": "/home/u/.pi/agent"
+        }
+      }
+    },
+    {
+      "name": "empty xdg falls back",
+      "env": {
+        "HOME": "/home/u",
+        "XDG_CONFIG_HOME": "",
+        "XDG_STATE_HOME": ""
+      },
+      "want": {
+        "home": "/home/u",
+        "statePaths": {
+          "dir": "/home/u/.local/state/agent-config",
+          "manifest": "/home/u/.local/state/agent-config/manifest.json",
+          "backups": "/home/u/.local/state/agent-config/backups"
+        },
+        "briefsDir": "/home/u/.local/state/agent-config/briefs",
+        "configPath": "/home/u/.config/agent-config/config.json",
+        "claudeDir": "/home/u/.claude",
+        "claudeJsonPath": "/home/u/.claude.json",
+        "opencodeDir": "/home/u/.config/opencode",
+        "codexDir": "/home/u/.codex",
+        "piDir": "/home/u/.pi/agent",
+        "legacyDirs": {
+          "state": "/home/u/.local/state/model-ladder",
+          "config": "/home/u/.config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/home/u/.claude",
+          "opencode": "/home/u/.config/opencode",
+          "codex": "/home/u/.codex",
+          "pi": "/home/u/.pi/agent"
+        }
+      }
+    },
+    {
+      "name": "claude override",
+      "env": {
+        "HOME": "/home/u",
+        "CLAUDE_CONFIG_DIR": "/c/claude"
+      },
+      "want": {
+        "home": "/home/u",
+        "statePaths": {
+          "dir": "/home/u/.local/state/agent-config",
+          "manifest": "/home/u/.local/state/agent-config/manifest.json",
+          "backups": "/home/u/.local/state/agent-config/backups"
+        },
+        "briefsDir": "/home/u/.local/state/agent-config/briefs",
+        "configPath": "/home/u/.config/agent-config/config.json",
+        "claudeDir": "/c/claude",
+        "claudeJsonPath": "/c/claude/.claude.json",
+        "opencodeDir": "/home/u/.config/opencode",
+        "codexDir": "/home/u/.codex",
+        "piDir": "/home/u/.pi/agent",
+        "legacyDirs": {
+          "state": "/home/u/.local/state/model-ladder",
+          "config": "/home/u/.config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/c/claude",
+          "opencode": "/home/u/.config/opencode",
+          "codex": "/home/u/.codex",
+          "pi": "/home/u/.pi/agent"
+        }
+      }
+    },
+    {
+      "name": "codex override",
+      "env": {
+        "HOME": "/home/u",
+        "CODEX_HOME": "/c/codex"
+      },
+      "want": {
+        "home": "/home/u",
+        "statePaths": {
+          "dir": "/home/u/.local/state/agent-config",
+          "manifest": "/home/u/.local/state/agent-config/manifest.json",
+          "backups": "/home/u/.local/state/agent-config/backups"
+        },
+        "briefsDir": "/home/u/.local/state/agent-config/briefs",
+        "configPath": "/home/u/.config/agent-config/config.json",
+        "claudeDir": "/home/u/.claude",
+        "claudeJsonPath": "/home/u/.claude.json",
+        "opencodeDir": "/home/u/.config/opencode",
+        "codexDir": "/c/codex",
+        "piDir": "/home/u/.pi/agent",
+        "legacyDirs": {
+          "state": "/home/u/.local/state/model-ladder",
+          "config": "/home/u/.config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/home/u/.claude",
+          "opencode": "/home/u/.config/opencode",
+          "codex": "/c/codex",
+          "pi": "/home/u/.pi/agent"
+        }
+      }
+    },
+    {
+      "name": "pi override",
+      "env": {
+        "HOME": "/home/u",
+        "PI_CODING_AGENT_DIR": "/c/pi"
+      },
+      "want": {
+        "home": "/home/u",
+        "statePaths": {
+          "dir": "/home/u/.local/state/agent-config",
+          "manifest": "/home/u/.local/state/agent-config/manifest.json",
+          "backups": "/home/u/.local/state/agent-config/backups"
+        },
+        "briefsDir": "/home/u/.local/state/agent-config/briefs",
+        "configPath": "/home/u/.config/agent-config/config.json",
+        "claudeDir": "/home/u/.claude",
+        "claudeJsonPath": "/home/u/.claude.json",
+        "opencodeDir": "/home/u/.config/opencode",
+        "codexDir": "/home/u/.codex",
+        "piDir": "/c/pi",
+        "legacyDirs": {
+          "state": "/home/u/.local/state/model-ladder",
+          "config": "/home/u/.config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/home/u/.claude",
+          "opencode": "/home/u/.config/opencode",
+          "codex": "/home/u/.codex",
+          "pi": "/c/pi"
+        }
+      }
+    },
+    {
+      "name": "empty overrides fall back",
+      "env": {
+        "HOME": "/home/u",
+        "CLAUDE_CONFIG_DIR": "",
+        "CODEX_HOME": "",
+        "PI_CODING_AGENT_DIR": ""
+      },
+      "want": {
+        "home": "/home/u",
+        "statePaths": {
+          "dir": "/home/u/.local/state/agent-config",
+          "manifest": "/home/u/.local/state/agent-config/manifest.json",
+          "backups": "/home/u/.local/state/agent-config/backups"
+        },
+        "briefsDir": "/home/u/.local/state/agent-config/briefs",
+        "configPath": "/home/u/.config/agent-config/config.json",
+        "claudeDir": "/home/u/.claude",
+        "claudeJsonPath": "/home/u/.claude.json",
+        "opencodeDir": "/home/u/.config/opencode",
+        "codexDir": "/home/u/.codex",
+        "piDir": "/home/u/.pi/agent",
+        "legacyDirs": {
+          "state": "/home/u/.local/state/model-ladder",
+          "config": "/home/u/.config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/home/u/.claude",
+          "opencode": "/home/u/.config/opencode",
+          "codex": "/home/u/.codex",
+          "pi": "/home/u/.pi/agent"
+        }
+      }
+    },
+    {
+      "name": "all overrides",
+      "env": {
+        "HOME": "/home/u",
+        "XDG_CONFIG_HOME": "/x/config",
+        "XDG_STATE_HOME": "/x/state",
+        "CLAUDE_CONFIG_DIR": "/c/claude",
+        "CODEX_HOME": "/c/codex",
+        "PI_CODING_AGENT_DIR": "/c/pi"
+      },
+      "want": {
+        "home": "/home/u",
+        "statePaths": {
+          "dir": "/x/state/agent-config",
+          "manifest": "/x/state/agent-config/manifest.json",
+          "backups": "/x/state/agent-config/backups"
+        },
+        "briefsDir": "/x/state/agent-config/briefs",
+        "configPath": "/x/config/agent-config/config.json",
+        "claudeDir": "/c/claude",
+        "claudeJsonPath": "/c/claude/.claude.json",
+        "opencodeDir": "/x/config/opencode",
+        "codexDir": "/c/codex",
+        "piDir": "/c/pi",
+        "legacyDirs": {
+          "state": "/x/state/model-ladder",
+          "config": "/x/config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/c/claude",
+          "opencode": "/x/config/opencode",
+          "codex": "/c/codex",
+          "pi": "/c/pi"
+        }
+      }
+    },
+    {
+      "name": "trailing slashes",
+      "env": {
+        "HOME": "/home/u/",
+        "XDG_CONFIG_HOME": "/x/config/",
+        "XDG_STATE_HOME": "/x/state/",
+        "CLAUDE_CONFIG_DIR": "/c/claude/"
+      },
+      "want": {
+        "home": "/home/u/",
+        "statePaths": {
+          "dir": "/x/state/agent-config",
+          "manifest": "/x/state/agent-config/manifest.json",
+          "backups": "/x/state/agent-config/backups"
+        },
+        "briefsDir": "/x/state/agent-config/briefs",
+        "configPath": "/x/config/agent-config/config.json",
+        "claudeDir": "/c/claude/",
+        "claudeJsonPath": "/c/claude/.claude.json",
+        "opencodeDir": "/x/config/opencode",
+        "codexDir": "/home/u/.codex",
+        "piDir": "/home/u/.pi/agent",
+        "legacyDirs": {
+          "state": "/x/state/model-ladder",
+          "config": "/x/config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "/c/claude/",
+          "opencode": "/x/config/opencode",
+          "codex": "/home/u/.codex",
+          "pi": "/home/u/.pi/agent"
+        }
+      }
+    },
+    {
+      "name": "relative values",
+      "env": {
+        "HOME": "rel/home",
+        "XDG_CONFIG_HOME": "rel/config",
+        "CODEX_HOME": "./codex"
+      },
+      "want": {
+        "home": "rel/home",
+        "statePaths": {
+          "dir": "rel/home/.local/state/agent-config",
+          "manifest": "rel/home/.local/state/agent-config/manifest.json",
+          "backups": "rel/home/.local/state/agent-config/backups"
+        },
+        "briefsDir": "rel/home/.local/state/agent-config/briefs",
+        "configPath": "rel/config/agent-config/config.json",
+        "claudeDir": "rel/home/.claude",
+        "claudeJsonPath": "rel/home/.claude.json",
+        "opencodeDir": "rel/config/opencode",
+        "codexDir": "./codex",
+        "piDir": "rel/home/.pi/agent",
+        "legacyDirs": {
+          "state": "rel/home/.local/state/model-ladder",
+          "config": "rel/config/model-ladder"
+        },
+        "runtimeDir": {
+          "claude": "rel/home/.claude",
+          "opencode": "rel/config/opencode",
+          "codex": "./codex",
+          "pi": "rel/home/.pi/agent"
+        }
+      }
+    }
+  ]
+}

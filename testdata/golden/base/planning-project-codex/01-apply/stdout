@@ -1,0 +1,9 @@
+Codex
+  create    planning action <PROJECT>/.agents/skills/planning/SKILL.md
+  create    planning action policy (explicit invocation only) <PROJECT>/.agents/skills/planning/agents/openai.yaml
+  create    planning agent planner-fast (session model, low effort) <PROJECT>/.codex/agents/planner-fast.toml
+  create    planning agent planner-balanced (session model, medium effort) <PROJECT>/.codex/agents/planner-balanced.toml
+  create    planning agent planner-deep (session model, high effort) <PROJECT>/.codex/agents/planner-deep.toml
+  create    planning instructions block <PROJECT>/AGENTS.md
+
+Applied 6 change(s). Restart running agent sessions to load them.

@@ -1,0 +1,13 @@
+{
+  "plan": [
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "continue@<PROJECT>",
+      "label": "continue action",
+      "path": "<PROJECT>/.opencode/commands/continue.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

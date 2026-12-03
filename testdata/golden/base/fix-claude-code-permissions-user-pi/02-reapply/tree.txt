@@ -1,0 +1,12 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	41741937aac867d33881df438f567bc3875a60793232ccb981e987ccc626a26b
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	7b01a2c87d119ed0bb0ec487a25cd279f48132fb699e2e0ada27f3f2c2bba0dd
+HOME/.pi/	dir
+HOME/.pi/agent/	dir
+HOME/.pi/agent/skills/	dir
+HOME/.pi/agent/skills/fix-claude-code-permissions/	dir
+HOME/.pi/agent/skills/fix-claude-code-permissions/SKILL.md	0644	25f3b052fbc9988f06bb04b6cbbdfd17321bc060dab326e8dce49f9e28c9f73b

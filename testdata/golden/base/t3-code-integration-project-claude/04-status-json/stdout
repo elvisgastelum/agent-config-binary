@@ -1,0 +1,39 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/.claude/skills/t3-code/SKILL.md",
+      "label": "t3 code skill t3-code",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.claude/skills/t3-code",
+        "<PROJECT>/.claude/skills",
+        "<PROJECT>/.claude"
+      ],
+      "sha": "ee00f3e5ed13f1ee720cf9ac8ae55454761bf9f9288c1dfe1d50dc7c4d82a4b3",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>/CLAUDE.md",
+      "label": "t3 code instructions block",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:t3-code-integration: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:t3-code-integration -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

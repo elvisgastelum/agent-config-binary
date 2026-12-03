@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<HOME>/.pi/agent/skills/figma-source-of-truth/SKILL.md",
+      "label": "figma source of truth skill figma-source-of-truth",
+      "item": "figma-source-of-truth@user",
+      "createdDirs": [
+        "<HOME>/.pi/agent/skills/figma-source-of-truth",
+        "<HOME>/.pi/agent/skills",
+        "<HOME>/.pi/agent",
+        "<HOME>/.pi"
+      ],
+      "sha": "f6f74d0da12145924004524953a8d77c6d7d7efbde5f9f80fa1c4db8f0013842",
+      "version": "<VERSION>"
+    }
+  ]
+}

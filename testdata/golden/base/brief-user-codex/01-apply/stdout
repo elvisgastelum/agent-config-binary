@@ -1,0 +1,5 @@
+Codex
+  create    brief action ~/.codex/skills/brief/SKILL.md
+  create    brief action policy (explicit invocation only) ~/.codex/skills/brief/agents/openai.yaml
+
+Applied 2 change(s). Restart running agent sessions to load them.

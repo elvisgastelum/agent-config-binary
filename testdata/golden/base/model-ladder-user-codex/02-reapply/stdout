@@ -1,0 +1,197 @@
+{
+  "plan": [
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-fast (session model, low)",
+      "path": "<HOME>/.codex/agents/ladder-read-fast.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-balanced (session model, medium)",
+      "path": "<HOME>/.codex/agents/ladder-read-balanced.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-deep (session model, high)",
+      "path": "<HOME>/.codex/agents/ladder-read-deep.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-fast (session model, low)",
+      "path": "<HOME>/.codex/agents/ladder-explorer-fast.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-balanced (session model, medium)",
+      "path": "<HOME>/.codex/agents/ladder-explorer-balanced.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-deep (session model, high)",
+      "path": "<HOME>/.codex/agents/ladder-explorer-deep.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-fast (session model, low)",
+      "path": "<HOME>/.codex/agents/ladder-researcher-fast.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-balanced (session model, medium)",
+      "path": "<HOME>/.codex/agents/ladder-researcher-balanced.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-deep (session model, high)",
+      "path": "<HOME>/.codex/agents/ladder-researcher-deep.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-fast (session model, low)",
+      "path": "<HOME>/.codex/agents/ladder-designer-fast.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-balanced (session model, medium)",
+      "path": "<HOME>/.codex/agents/ladder-designer-balanced.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-deep (session model, high)",
+      "path": "<HOME>/.codex/agents/ladder-designer-deep.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-fast (session model, low)",
+      "path": "<HOME>/.codex/agents/ladder-user-experience-fast.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-balanced (session model, medium)",
+      "path": "<HOME>/.codex/agents/ladder-user-experience-balanced.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-deep (session model, high)",
+      "path": "<HOME>/.codex/agents/ladder-user-experience-deep.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-fast (session model, low)",
+      "path": "<HOME>/.codex/agents/ladder-edit-fast.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-balanced (session model, medium)",
+      "path": "<HOME>/.codex/agents/ladder-edit-balanced.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-deep (session model, high)",
+      "path": "<HOME>/.codex/agents/ladder-edit-deep.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-fast (session model, low)",
+      "path": "<HOME>/.codex/agents/ladder-reviewer-fast.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-balanced (session model, medium)",
+      "path": "<HOME>/.codex/agents/ladder-reviewer-balanced.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-deep (session model, high)",
+      "path": "<HOME>/.codex/agents/ladder-reviewer-deep.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-orchestrator (session model, high)",
+      "path": "<HOME>/.codex/agents/ladder-orchestrator.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "skill",
+      "item": "model-ladder@user",
+      "label": "skill model-ladder",
+      "path": "<HOME>/.codex/skills/model-ladder/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "instructions",
+      "item": "model-ladder@user",
+      "label": "instructions block",
+      "path": "<HOME>/.codex/AGENTS.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

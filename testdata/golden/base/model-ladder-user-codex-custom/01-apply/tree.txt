@@ -1,0 +1,35 @@
+HOME/.codex/	dir
+HOME/.codex/AGENTS.md	0644	35b0ec14359f1901206e3f795f2d2c9680d329d3446fa38fa456b485021ef789
+HOME/.codex/agents/	dir
+HOME/.codex/agents/ladder-designer-balanced.toml	0644	07f2006b72b560617e2f75c45c5d3a2f0317758ec1647b99eb60b078b8cdd4a0
+HOME/.codex/agents/ladder-designer-deep.toml	0644	4df44d7ff7fb6873c4949b3aca176b56580bc38d13a8a1f44269cc83350af2b5
+HOME/.codex/agents/ladder-designer-fast.toml	0644	34cec6377cdc4de9baba98f2cc3ba5c2b1070a2e6c66dc8aee02e275dce26d0b
+HOME/.codex/agents/ladder-edit-balanced.toml	0644	713a21d0bd2d129d5a46c05aba3f1449a139fa3846f5732852efc7f52ef7dacc
+HOME/.codex/agents/ladder-edit-deep.toml	0644	d8639c60b16785a7ed631d53f59a0647eb7f934bd9504c8663764ee0dc5f5216
+HOME/.codex/agents/ladder-edit-fast.toml	0644	41667bafb730cdadaed65e94f9e68c65c91b7a9cc5cfc8c0607745328defc394
+HOME/.codex/agents/ladder-explorer-balanced.toml	0644	2d5ad4f1f478c177c2fd80e5ebeec3ecb7ef2d60c74830875a7dfaa05a6eac9a
+HOME/.codex/agents/ladder-explorer-deep.toml	0644	88bfcc6ae20ec2137e8ad27875bc7f0722029a81827b293b0445fdcb387a376d
+HOME/.codex/agents/ladder-explorer-fast.toml	0644	6e08b9ff7333f735bcb2a10376caac917026a90aab602eb1fe27db3e857cdcce
+HOME/.codex/agents/ladder-orchestrator.toml	0644	c02d9d2b3a122fbbda59f96d6ddf039370a327ed789d72fa8b9ce472f60f6192
+HOME/.codex/agents/ladder-read-balanced.toml	0644	ce0e0e20df863b8d4a5320b9124a56fae800e53cdfa1b29b6ac4816ba73bbce5
+HOME/.codex/agents/ladder-read-deep.toml	0644	64ec443efde6f4aad5e1db154318816c44bf1a43e1247285efbbb76cafbf2acc
+HOME/.codex/agents/ladder-read-fast.toml	0644	0ccb9eea70fd8a43cbef7f859d8ae60a8299e8361221d76d86adc2cb825ad46b
+HOME/.codex/agents/ladder-researcher-balanced.toml	0644	2f67c5de74a4c732bb49040489ad32514ea3c5ff34afc178d168628f3ada270b
+HOME/.codex/agents/ladder-researcher-deep.toml	0644	8f6e449df92d4b5ebfead6c6ad8acf0f0819215c10ececae56dbf8ee0bf1b6e1
+HOME/.codex/agents/ladder-researcher-fast.toml	0644	90087b405c3cc2321ec806bb994069b1087af3bc4fbb096d16816599cde702f0
+HOME/.codex/agents/ladder-reviewer-balanced.toml	0644	f36ea0605290ffdfe06d7fb626bae1db062ccf6abf52d3cba53370f77b97e426
+HOME/.codex/agents/ladder-reviewer-deep.toml	0644	2d78fd578968e40780db4528ba11e27416a8d02ab480733675b8008587553c36
+HOME/.codex/agents/ladder-reviewer-fast.toml	0644	30e7dfc0412c7195ac7a4e1c3c315bc6e6b1c7c6b37286becc8b0381165a0f8e
+HOME/.codex/agents/ladder-user-experience-balanced.toml	0644	5a423a1f587785f622006a545e7afb01c91822a0aa95a1551bc06b8bebb888bf
+HOME/.codex/agents/ladder-user-experience-deep.toml	0644	368de322d1eaecf8d4e13430e269e71c6e9d715df1a62a0c51e5667d3126915c
+HOME/.codex/agents/ladder-user-experience-fast.toml	0644	e6eca0531d4f0f35cd4c3868cb16eb476263a2a2cf5ee0360f82ac6177723e8d
+HOME/.codex/skills/	dir
+HOME/.codex/skills/model-ladder/	dir
+HOME/.codex/skills/model-ladder/SKILL.md	0644	165ec9033380f9dcac6fdbd709efed6ef3635fc440ceff0c168cf90f82d6ff82
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	a730b63b43d044fccc4c741ce284b805236c33af637336910f437eb6553c47c5
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	8bcdf5019da463bff9d59ddeb0637c78fd1dcc3c6365dc4e4f054de1efc805bd

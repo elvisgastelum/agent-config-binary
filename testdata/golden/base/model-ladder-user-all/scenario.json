@@ -1,0 +1,13 @@
+{
+  "name": "model-ladder-user-all",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "claude",
+    "opencode",
+    "codex",
+    "pi"
+  ],
+  "settings": [],
+  "seed": []
+}

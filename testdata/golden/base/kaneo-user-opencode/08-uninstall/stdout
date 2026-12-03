@@ -1,0 +1,4 @@
+removed       kaneo MCP server https://kaneo.example.com/api/mcp  ~/.config/opencode/opencode.json
+removed       kaneo instructions block  ~/.config/opencode/AGENTS.md
+removed       kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)  ~/.config/opencode/agents/kaneo-scribe.md
+removed       kaneo skill kaneo-work-tracking  ~/.config/opencode/skills/kaneo-work-tracking/SKILL.md

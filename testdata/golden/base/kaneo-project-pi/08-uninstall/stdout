@@ -1,0 +1,4 @@
+removed       kaneo MCP server https://kaneo.example.com/api/mcp  <PROJECT>/.pi/mcp.json
+removed       kaneo instructions block  <PROJECT>/AGENTS.md
+removed       kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)  <PROJECT>/.pi/agents/kaneo-scribe.md
+removed       kaneo skill kaneo-work-tracking  <PROJECT>/.pi/skills/kaneo-work-tracking/SKILL.md

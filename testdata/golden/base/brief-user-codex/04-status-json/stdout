@@ -1,0 +1,34 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/skills/brief/SKILL.md",
+      "label": "brief action",
+      "item": "brief@user",
+      "createdDirs": [
+        "<HOME>/.codex/skills/brief",
+        "<HOME>/.codex/skills",
+        "<HOME>/.codex"
+      ],
+      "sha": "c9edc972665f67cddf772b2f15b696eca929e34aee5838f8a892ef88ad1fb50e",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/skills/brief/agents/openai.yaml",
+      "label": "brief action policy (explicit invocation only)",
+      "item": "brief@user",
+      "createdDirs": [
+        "<HOME>/.codex/skills/brief/agents"
+      ],
+      "sha": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

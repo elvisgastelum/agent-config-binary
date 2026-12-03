@@ -1,0 +1,12 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	a6885eede162ff968aaebc64ed39dccaee51fc5ecbfbc1ef54badab0cfe4f20c
+HOME/.config/opencode/	dir
+HOME/.config/opencode/AGENTS.md	0644	31061a26a3f2c840956cb17044b7c4395f3cbecf8b2600ce64ccc2250776f240
+HOME/.config/opencode/skills/	dir
+HOME/.config/opencode/skills/t3-code/	dir
+HOME/.config/opencode/skills/t3-code/SKILL.md	0644	e795dfed3835bce566c55f9ca99b6d2729a7f2248ca194b58cb0413900f2ff5b
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	90384141c07552158e56d8072600b2e336b9c51eccdcbd291323958518958277

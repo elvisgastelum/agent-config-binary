@@ -1,0 +1,1 @@
+agent-config install model-ladder --runtime codex --component agents --component skill --yes --json

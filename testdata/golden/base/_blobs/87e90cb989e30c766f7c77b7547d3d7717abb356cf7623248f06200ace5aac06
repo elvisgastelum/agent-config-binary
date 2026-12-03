@@ -1,0 +1,50 @@
+---
+name: t3-code
+description: Inside T3 Code only (the t3-code MCP tools are available). Use before delegating to an agent, running background work, creating a worktree, messaging another thread or session, asking the user a question, showing a plan or status, or delivering a PR, so the work goes through T3 Code's tools. Outside T3 Code it does not apply.
+---
+
+# Working inside T3 Code
+
+Only when the `t3-code` MCP tools are available (T3 Code also sets `T3CODE_THREAD_ID`) does this apply; otherwise skip it and work exactly as the rest of these instructions say.
+
+Tool names here are bare; Claude Code calls them `mcp__t3-code__<tool>`.
+
+## Map each step to T3 Code
+
+| Step | Outside T3 Code | Inside T3 Code |
+|---|---|---|
+| Sub-agent on this provider that finishes in this turn (ladder rungs, scribe, planners, reviewers) | the native agent tool | the same native agent tool |
+| Work on another provider's model, in its own checkout, or left running in the background | `agent-config delegate` or a native agent | `delegate_task` |
+| One ticket per worktree (parallel waves) | `git worktree add` plus one orchestrator each | `delegate_task` with `isolation:"worktree"`, one per ticket, launched together |
+| Long checks, suites and builds | the foreground shell | a background command, then `t3_background_wait` with its task ID (Claude Code only) |
+| A question for the user | text | the question tool with selectable options |
+| A plan, waves, merge order or status | text | a diagram or table through `html_preview` and `html_render` |
+| After opening a PR | the PR URL in the report | `link_pull_request` with its full URL |
+| Waiting for CI or reviews | polling | `watch_pull_request`, then end the turn; `unwatch_pull_request` before handing back |
+| A credential | asking in chat | `request_secret` |
+| Another session's work | the plan store's session rows | `t3_thread_read` that thread |
+
+## Delegating
+
+1. Call `orchestrator_capabilities` once per thread before the first `delegate_task`.
+2. Pick `target.model` from the rung: fast `anthropic/claude-haiku-5-5`, balanced `anthropic/claude-sonnet-5-5`, deep `anthropic/claude-opus-5-5`. A ladder handoff keeps its phase line as the first line of `task`. On Claude Code, the brief guard checks that line against `target.model` (`modelSelection.model` in `t3_thread_launch`, each thread's `target.model` in `create_threads`), and it knows only the haiku, sonnet and opus families, so a `plan`, `risk` or `review` handoff stays on a Claude model.
+3. Write `task` so it stands alone: the child gets no history. Name the files, the acceptance criteria, the checks to run and what to report.
+4. Keep each `taskId`. Follow the returned `next` and never poll: no `task_status` loops, no `sleep`, no watchers. Read `task_status` once its completion wakes you.
+5. Stop a child you no longer need with `task_cancel`, never `t3_thread_interrupt`.
+6. A child that asks a question waits for an answer: read it with `t3_pending_request` (`list`, then `read`), ask the user with the question tool, and answer it with `respond`.
+
+## Worktrees
+
+A `delegate_task` with `isolation:"worktree"` gets a new checkout prepared from this thread's commit, under T3 Code's worktree folder. Uncommitted edits stay behind. The child creates its own branch there, `git fetch origin && git checkout -b <branch> origin/<base>`, and reports the checkout path (`pwd`) with its result. Merges then run in that checkout. T3 Code owns it: never `git worktree remove` it. `t3_worktree_list` and `t3_worktree_status` show what exists.
+
+## Questions and visuals
+
+- Ask every question with the runtime's question tool when it has one (otherwise one message with numbered options): selectable options, the recommended one first and labelled so, multi-select when the choices combine, and a short description per option. Never ask in plain text when a question tool exists.
+- When coordination has several parts (waves, dependencies, parallel tickets, merge order, a status board), show it as a diagram or table: check the page with `html_preview`, then show it with `html_render`, and keep a one-line text summary beside it.
+
+## Threads and sessions
+
+- `t3_thread_read` a thread before you answer about it or take over its work; mention a thread by its `link`.
+- `t3_thread_send` continues another thread's work only when the user asks for it.
+- `t3_thread_launch` starts a new top-level thread only when the user picks that option. Offer it as one of the question's options, beside copying the command.
+- A plan store session row records `T3CODE_THREAD_ID` as the session id, so another thread can find the owner.

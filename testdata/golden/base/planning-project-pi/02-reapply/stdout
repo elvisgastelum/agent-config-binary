@@ -1,0 +1,45 @@
+{
+  "plan": [
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning action",
+      "path": "<PROJECT>/.pi/prompts/planning.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-fast (anthropic/claude-haiku-5-5)",
+      "path": "<PROJECT>/.pi/agents/planner-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<PROJECT>/.pi/agents/planner-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-deep (anthropic/claude-opus-5-5)",
+      "path": "<PROJECT>/.pi/agents/planner-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning instructions block",
+      "path": "<PROJECT>/AGENTS.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

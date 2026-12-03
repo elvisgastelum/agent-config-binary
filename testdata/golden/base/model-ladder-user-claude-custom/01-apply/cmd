@@ -1,0 +1,1 @@
+agent-config install model-ladder --runtime claude --model claude:fast=custom-fast --model claude:deep=custom-deep --effort claude:balanced=high --review review-risk=deep --min-lines 200 --yes

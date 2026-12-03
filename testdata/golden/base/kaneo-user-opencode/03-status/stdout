@@ -1,0 +1,4 @@
+ok       opencode  kaneo skill kaneo-work-tracking  ~/.config/opencode/skills/kaneo-work-tracking/SKILL.md
+ok       opencode  kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)  ~/.config/opencode/agents/kaneo-scribe.md
+ok       opencode  kaneo instructions block  ~/.config/opencode/AGENTS.md
+ok       opencode  kaneo MCP server https://kaneo.example.com/api/mcp  ~/.config/opencode/opencode.json

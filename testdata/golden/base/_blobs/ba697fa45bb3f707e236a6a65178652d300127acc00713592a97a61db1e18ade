@@ -1,0 +1,13 @@
+<!-- BEGIN agent-config:t3-code-integration: managed by agent-config, edits inside this block are overwritten -->
+## In T3 Code
+
+Only when the `t3-code` MCP tools are available (T3 Code also sets `T3CODE_THREAD_ID`) does this apply; otherwise skip it and work exactly as the rest of these instructions say.
+
+Inside T3 Code, load the `t3-code` skill before delegating, running background work, creating worktrees, messaging another thread or session, or delivering a PR. Where T3 Code's own harness rules are stricter, they win.
+
+- **Questions**: ask with the question tool (Codex: `request_user_input`), as selectable options, the recommended one first, multi-select when choices combine; never as plain text when a question tool exists.
+- **Visuals**: When coordination has several parts (waves, dependencies, parallel tickets, merge order, a status board), show it as a diagram or table: check the page with `html_preview`, then show it with `html_render`, and keep a one-line text summary beside it.
+- **Agents**: a same-provider sub-agent that finishes in this turn keeps the native agent tool. `delegate_task` is for another provider's model, a separate worktree, or background work. Follow its `next`; never poll `task_status`.
+- **Worktrees**: T3 Code manages them. A child that needs its own checkout gets `delegate_task` with `isolation:"worktree"`, never `git worktree add`, and its checkout is never removed with `git worktree remove`.
+- **Threads and sessions**: `t3_thread_read` a thread before answering about it. A new top-level thread (`t3_thread_launch`) is started only when the user picks it.
+<!-- END agent-config:t3-code-integration -->

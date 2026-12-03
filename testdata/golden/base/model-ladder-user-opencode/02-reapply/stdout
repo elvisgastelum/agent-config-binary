@@ -1,0 +1,242 @@
+{
+  "plan": [
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-read-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-read-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-read-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-explorer-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-explorer-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-explorer-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-researcher-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-researcher-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-researcher-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-designer-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-designer-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-designer-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-user-experience-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-user-experience-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-user-experience-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-edit-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-edit-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-edit-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-reviewer-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-reviewer-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-reviewer-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-orchestrator (anthropic/claude-opus-5-5)",
+      "path": "<HOME>/.config/opencode/agents/ladder-orchestrator.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "skill",
+      "item": "model-ladder@user",
+      "label": "skill model-ladder",
+      "path": "<HOME>/.config/opencode/skills/model-ladder/SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "instructions",
+      "item": "model-ladder@user",
+      "label": "instructions block",
+      "path": "<HOME>/.config/opencode/AGENTS.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "review-models",
+      "item": "model-ladder@user",
+      "label": "review-risk → balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/opencode.json",
+      "action": "skip",
+      "reason": "not installed"
+    },
+    {
+      "runtime": "opencode",
+      "component": "review-models",
+      "item": "model-ladder@user",
+      "label": "review-resilience → balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/opencode.json",
+      "action": "skip",
+      "reason": "not installed"
+    },
+    {
+      "runtime": "opencode",
+      "component": "review-models",
+      "item": "model-ladder@user",
+      "label": "review-readability → fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>/.config/opencode/opencode.json",
+      "action": "skip",
+      "reason": "not installed"
+    },
+    {
+      "runtime": "opencode",
+      "component": "review-models",
+      "item": "model-ladder@user",
+      "label": "review-reliability → balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/opencode.json",
+      "action": "skip",
+      "reason": "not installed"
+    },
+    {
+      "runtime": "opencode",
+      "component": "review-models",
+      "item": "model-ladder@user",
+      "label": "review-refuter → balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>/.config/opencode/opencode.json",
+      "action": "skip",
+      "reason": "not installed"
+    }
+  ],
+  "applied": false
+}

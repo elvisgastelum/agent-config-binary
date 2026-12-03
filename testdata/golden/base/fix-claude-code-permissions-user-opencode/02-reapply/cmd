@@ -1,0 +1,1 @@
+agent-config install fix-claude-code-permissions --runtime opencode --yes --json

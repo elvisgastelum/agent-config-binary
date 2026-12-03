@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<HOME>/.pi/agent/prompts/continue.md",
+      "label": "continue action",
+      "item": "continue@user",
+      "createdDirs": [
+        "<HOME>/.pi/agent/prompts",
+        "<HOME>/.pi/agent",
+        "<HOME>/.pi"
+      ],
+      "sha": "9b62929582d9116c3404e62bb7f7bbdd0bd809aa046812387f04dc0321e869c7",
+      "version": "<VERSION>"
+    }
+  ]
+}

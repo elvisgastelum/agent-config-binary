@@ -1,0 +1,11 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	66064d076a61567fa7991b944380bf08b6b970c4f4f9b2b2fad90942bc25bd47
+HOME/.config/opencode/	dir
+HOME/.config/opencode/skills/	dir
+HOME/.config/opencode/skills/fix-claude-code-permissions/	dir
+HOME/.config/opencode/skills/fix-claude-code-permissions/SKILL.md	0644	25f3b052fbc9988f06bb04b6cbbdfd17321bc060dab326e8dce49f9e28c9f73b
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	164bfba215e210fe4ecfa63d864c45b8a0473aa324afef07b8438bfe60e3b284

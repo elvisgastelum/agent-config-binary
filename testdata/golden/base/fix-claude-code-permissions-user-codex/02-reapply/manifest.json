@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>/.codex/skills/fix-claude-code-permissions/SKILL.md",
+      "label": "fix claude code permissions skill fix-claude-code-permissions",
+      "item": "fix-claude-code-permissions@user",
+      "createdDirs": [
+        "<HOME>/.codex/skills/fix-claude-code-permissions",
+        "<HOME>/.codex/skills",
+        "<HOME>/.codex"
+      ],
+      "sha": "25f3b052fbc9988f06bb04b6cbbdfd17321bc060dab326e8dce49f9e28c9f73b",
+      "version": "<VERSION>"
+    }
+  ]
+}

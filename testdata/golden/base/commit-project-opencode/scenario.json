@@ -1,0 +1,10 @@
+{
+  "name": "commit-project-opencode",
+  "item": "commit",
+  "scope": "project",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [],
+  "seed": []
+}

@@ -1,0 +1,39 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/.opencode/skills/t3-code/SKILL.md",
+      "label": "t3 code skill t3-code",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.opencode/skills/t3-code",
+        "<PROJECT>/.opencode/skills",
+        "<PROJECT>/.opencode"
+      ],
+      "sha": "e795dfed3835bce566c55f9ca99b6d2729a7f2248ca194b58cb0413900f2ff5b",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>/AGENTS.md",
+      "label": "t3 code instructions block",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:t3-code-integration: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:t3-code-integration -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>/.agents/skills/commit/SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.agents/skills/commit",
+        "<PROJECT>/.agents/skills",
+        "<PROJECT>/.agents"
+      ],
+      "sha": "4861be17e58fb8dbf41ebdd8f1a00738453f4e5589d7596f491597aeb525b4ad",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>/.codex/agents/commit-writer.toml",
+      "label": "commit agent commit-writer (session model, low effort)",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>/.codex/agents",
+        "<PROJECT>/.codex"
+      ],
+      "sha": "fd6ab6ec0467feb65591c8059c635dfd44836b7990e7b84aebd10bd42da2d382",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>/AGENTS.md",
+      "label": "commit instructions block",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:commit: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:commit -->"
+        ],
+        [
+          "<!-- BEGIN claude-commit-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END claude-commit-skill -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    }
+  ]
+}

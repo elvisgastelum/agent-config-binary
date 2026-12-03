@@ -1,0 +1,10 @@
+{
+  "name": "fix-claude-code-permissions-user-opencode",
+  "item": "fix-claude-code-permissions",
+  "scope": "user",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [],
+  "seed": []
+}

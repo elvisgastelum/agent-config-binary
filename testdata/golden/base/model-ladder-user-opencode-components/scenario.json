@@ -1,0 +1,15 @@
+{
+  "name": "model-ladder-user-opencode-components",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [
+    "--component",
+    "agents",
+    "--component",
+    "skill"
+  ],
+  "seed": []
+}
