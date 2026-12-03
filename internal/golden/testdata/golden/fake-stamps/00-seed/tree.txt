@@ -1,0 +1,6 @@
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/backups/	dir
+HOME/.local/state/agent-config/backups/<STAMP>/	dir
+HOME/.local/state/agent-config/backups/<STAMP>/old.txt	0644	01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee

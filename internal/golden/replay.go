@@ -9,7 +9,9 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -226,12 +228,12 @@ func (i item) describe() string {
 }
 
 type replayer struct {
-	opts   Options
-	scDir  string
-	blobs  string
-	env    Env
-	norm   *Normalizer
-	denorm *strings.Replacer
+	opts  Options
+	scDir string
+	blobs string
+	env   Env
+	norm  *Normalizer
+	paths *strings.Replacer
 }
 
 // Replay runs one golden scenario through opts.Run and reports every difference.
@@ -278,12 +280,12 @@ func Replay(opts Options) (report *Report, err error) {
 		}
 	}
 	r := &replayer{
-		opts:   opts,
-		scDir:  scDir,
-		blobs:  filepath.Join(opts.GoldenDir, "_blobs"),
-		env:    env,
-		norm:   NewNormalizer(root, "", "", opts.Version, ""),
-		denorm: denormalizer(env),
+		opts:  opts,
+		scDir: scDir,
+		blobs: filepath.Join(opts.GoldenDir, "_blobs"),
+		env:   env,
+		norm:  NewNormalizer(root, "", "", opts.Version, ""),
+		paths: denormalizer(env),
 	}
 	if err := r.materialiseSeed(sc.Seed); err != nil {
 		return nil, err
@@ -304,6 +306,34 @@ func Replay(opts Options) (report *Report, err error) {
 		diffs = append(diffs, got...)
 	}
 	return buildReport(opts.Scenario, diffs, entries), nil
+}
+
+// stampTokenRe matches <STAMP> and <STAMP-N>; group 1 is N.
+var stampTokenRe = regexp.MustCompile(`<STAMP(?:-(\d+))?>`)
+
+// denormalise turns recorded text back into sandbox text: the path tokens become the sandbox
+// paths, and each <STAMP> / <STAMP-N> becomes the real stamp the normaliser learned for it.
+// A token nothing registered (a seed stamp) becomes a synthetic stamp that is distinct per
+// token and ascending in N: 2000-01-01T00-00-00-001Z for <STAMP>, ...-002Z for <STAMP-2>.
+// A token numbered above 999 is left as it is.
+func (r *replayer) denormalise(s string) string {
+	s = r.paths.Replace(s)
+	return stampTokenRe.ReplaceAllStringFunc(s, func(tok string) string {
+		if real, ok := r.norm.StampFor(tok); ok {
+			return real
+		}
+		n := 1
+		if m := stampTokenRe.FindStringSubmatch(tok); m[1] != "" {
+			var err error
+			if n, err = strconv.Atoi(m[1]); err != nil {
+				return tok
+			}
+		}
+		if n < 1 || n > 999 {
+			return tok
+		}
+		return fmt.Sprintf("2000-01-01T00-00-00-%03dZ", n)
+	})
 }
 
 func denormalizer(env Env) *strings.Replacer {
@@ -379,7 +409,7 @@ func (r *replayer) materialiseSeed(seed []string) error {
 		if !ok {
 			return fmt.Errorf("seed key %q is missing from 00-seed/tree.txt", key)
 		}
-		p, err := r.hostPath(key)
+		p, err := r.hostPath(r.denormalise(key))
 		if err != nil {
 			return err
 		}
@@ -390,7 +420,7 @@ func (r *replayer) materialiseSeed(seed []string) error {
 		case "dir":
 			err = os.MkdirAll(p, 0o755)
 		case "symlink":
-			err = os.Symlink(r.denorm.Replace(l.target), p)
+			err = os.Symlink(r.denormalise(l.target), p)
 		default:
 			var content string
 			if content, err = r.blob(l.sha); err != nil {
@@ -400,11 +430,59 @@ func (r *replayer) materialiseSeed(seed []string) error {
 			if l.mode == "0755" {
 				mode = 0o755
 			}
-			if err = os.WriteFile(p, []byte(r.denorm.Replace(content)), mode); err == nil {
+			if err = os.WriteFile(p, []byte(r.denormalise(content)), mode); err == nil {
 				err = os.Chmod(p, mode)
 			}
 		}
 		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// editJSON is one entry of a step's edits.json.
+type editJSON struct {
+	Path    string `json:"path"`
+	Content string `json:"content"`
+	Append  bool   `json:"append"`
+}
+
+// applyEdits applies the step's edits.json, if any, in order: an append needs the file to
+// exist, anything else overwrites it, creating parents. Path and content are denormalised.
+func (r *replayer) applyEdits(stepDir string) error {
+	data, ok, err := readOptional(filepath.Join(stepDir, "edits.json"))
+	if err != nil || !ok {
+		return err
+	}
+	var edits []editJSON
+	if err := json.Unmarshal([]byte(data), &edits); err != nil {
+		return fmt.Errorf("edits.json: %w", err)
+	}
+	for _, e := range edits {
+		p, err := r.hostPath(r.denormalise(e.Path))
+		if err != nil {
+			return err
+		}
+		content := r.denormalise(e.Content)
+		if e.Append {
+			f, err := os.OpenFile(p, os.O_WRONLY|os.O_APPEND, 0)
+			if err != nil {
+				return fmt.Errorf("append to %s: %w", e.Path, err)
+			}
+			_, werr := f.WriteString(content)
+			if cerr := f.Close(); werr == nil {
+				werr = cerr
+			}
+			if werr != nil {
+				return werr
+			}
+			continue
+		}
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
 			return err
 		}
 	}
@@ -433,9 +511,12 @@ func (r *replayer) replayStep(step string) ([]Difference, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := r.applyEdits(stepDir); err != nil {
+		return nil, err
+	}
 	var res Result
 	if hasCmd {
-		args := strings.Fields(r.denorm.Replace(cmd))
+		args := strings.Fields(r.denormalise(cmd))
 		if len(args) > 0 && args[0] == "agent-config" {
 			args = args[1:]
 		}
@@ -452,6 +533,14 @@ func (r *replayer) replayStep(step string) ([]Difference, error) {
 		if snap, err = r.snapshot(); err != nil {
 			return nil, err
 		}
+	}
+	// Like the recorder: one LearnStamps per step, before Learn and any Text call.
+	texts := []string{res.Stdout, res.Stderr}
+	for _, e := range snap {
+		texts = append(texts, e.path, e.target, string(e.raw))
+	}
+	r.norm.LearnStamps(texts...)
+	if hasTree {
 		for _, e := range snap {
 			if e.kind == "file" {
 				r.norm.Learn(e.raw)

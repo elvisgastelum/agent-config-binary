@@ -302,7 +302,7 @@ func TestRealGoldensLoad(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		r := &replayer{opts: Options{Scenario: d.Name()}, scDir: scDir, blobs: filepath.Join(base, "_blobs"), env: env, denorm: denormalizer(env)}
+		r := &replayer{opts: Options{Scenario: d.Name()}, scDir: scDir, blobs: filepath.Join(base, "_blobs"), env: env, paths: denormalizer(env), norm: NewNormalizer(root, "", "", "", "")}
 		if err := r.materialiseSeed(sc.Seed); err != nil {
 			t.Errorf("%s: %v", d.Name(), err)
 		}

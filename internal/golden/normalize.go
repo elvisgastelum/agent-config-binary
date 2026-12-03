@@ -160,6 +160,18 @@ func (n *Normalizer) LearnStamps(texts ...string) {
 	}
 }
 
+// StampFor returns the lexically smallest real stamp registered under token, such as
+// "<STAMP-2>"; false when nothing is registered under it.
+func (n *Normalizer) StampFor(token string) (string, bool) {
+	best, found := "", false
+	for st, tok := range n.stamps {
+		if tok == token && (!found || st < best) {
+			best, found = st, true
+		}
+	}
+	return best, found
+}
+
 // Text applies every rule, including the accumulated sha map.
 func (n *Normalizer) Text(s string) string {
 	s = n.base(s)

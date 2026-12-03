@@ -1,0 +1,3 @@
+backup <HOME>/.local/state/agent-config/backups/<STAMP-2>/a.txt
+backup <HOME>/.local/state/agent-config/backups/<STAMP-2>/b.txt
+kept <HOME>/.local/state/agent-config/backups/<STAMP>/old.txt

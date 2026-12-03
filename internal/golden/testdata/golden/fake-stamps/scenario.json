@@ -1,0 +1,6 @@
+{
+  "name": "fake-stamps",
+  "seed": [
+    "HOME/.local/state/agent-config/backups/<STAMP>/old.txt"
+  ]
+}
