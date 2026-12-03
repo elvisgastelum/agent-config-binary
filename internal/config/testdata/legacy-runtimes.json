@@ -1,0 +1,1 @@
+{"runtimes":["claude","bogus","opencode"],"components":["agents","skill","instructions","read-guard","review-models"],"catalog":[{"item":"kaneo","runtimes":["claude"],"settings":{"url":"https://k.example"}}]}
