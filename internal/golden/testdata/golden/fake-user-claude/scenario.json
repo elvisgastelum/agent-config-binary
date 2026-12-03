@@ -1,0 +1,12 @@
+{
+  "name": "fake-user-claude",
+  "item": "fake",
+  "scope": "user",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": [
+    "HOME/.claude/CLAUDE.md"
+  ]
+}

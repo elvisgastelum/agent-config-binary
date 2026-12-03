@@ -1,0 +1,4 @@
+differences:
+  - path: fake-user-claude/01-apply/stdout
+    reason: Go prints a different greeting
+    decision: parity

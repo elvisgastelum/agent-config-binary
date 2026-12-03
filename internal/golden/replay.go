@@ -1,0 +1,658 @@
+// Package golden replays the goldens recorded by tools/golden against the Go
+// CLI and reports every difference, so parity is proven file by file.
+package golden
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// Env is the isolated environment of one replayed CLI session.
+type Env struct {
+	// Root is the sandbox root holding Home, Project and Bin.
+	Root string
+	// Home is the sandbox HOME directory.
+	Home string
+	// Project is the sandbox project directory and the working directory of the command.
+	Project string
+	// Bin is the sandbox PATH directory.
+	Bin string
+}
+
+// Vars returns the environment variables the recorder gave the TypeScript CLI.
+func (e Env) Vars() []string {
+	return []string{"PATH=" + e.Bin, "HOME=" + e.Home, "NO_COLOR=1", "TZ=UTC", "LC_ALL=C"}
+}
+
+// Result is the observable outcome of one CLI invocation.
+type Result struct {
+	Stdout, Stderr string
+	ExitCode       int
+}
+
+// RunFunc runs the CLI in env. args exclude the leading "agent-config".
+type RunFunc func(env Env, args []string) (Result, error)
+
+// Options configures a replay.
+type Options struct {
+	// GoldenDir is the recorded golden tree. Default <repo>/testdata/golden/base.
+	GoldenDir string
+	// DifferencesDir holds the *.yaml lists of known differences. Default <repo>/testdata/differences.
+	DifferencesDir string
+	// Scenario is the scenario directory name to replay.
+	Scenario string
+	// Run executes the CLI under test.
+	Run RunFunc
+	// Version is the Go CLI version for the <VERSION> rule; "" disables it.
+	Version string
+}
+
+// Difference is one place where Go output deviates from the golden.
+type Difference struct {
+	// Key is "<scenario>/<step>/<file>" or "<scenario>/<step>/<HOME|PROJECT>/<rel>".
+	Key string
+	// Kind is "differs", "missing" (in golden, not produced) or "extra" (produced, not in golden).
+	Kind string
+	// Diff is a unified diff from golden to Go, "" when the entry is not text.
+	Diff string
+	// Note describes non-text deviations such as kind, mode or symlink target.
+	Note string
+	// Entry is the listed entry that explains the difference, nil when unlisted.
+	Entry *Entry
+}
+
+// Report is the outcome of replaying one scenario.
+type Report struct {
+	// Scenario is the replayed scenario name.
+	Scenario string
+	// Differences lists every deviation, listed or not, sorted by key.
+	Differences []Difference
+	// Stale lists in-scope entries that matched no difference.
+	Stale []Entry
+}
+
+// RepoRoot walks up from the working directory to the directory holding go.mod.
+func RepoRoot() (string, error) {
+	dir, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return dir, nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return "", errors.New("go.mod not found above the working directory")
+		}
+		dir = parent
+	}
+}
+
+// Unlisted returns the differences no entry explains.
+func (r *Report) Unlisted() []Difference {
+	var out []Difference
+	for _, d := range r.Differences {
+		if d.Entry == nil {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// Err is nil when every difference is listed and no entry is stale.
+func (r *Report) Err() error {
+	if len(r.Unlisted()) == 0 && len(r.Stale) == 0 {
+		return nil
+	}
+	return errors.New(r.String())
+}
+
+// String renders unlisted differences with their diffs, listed ones on one line each, and stale entries.
+func (r *Report) String() string {
+	var sb strings.Builder
+	fmt.Fprintf(&sb, "scenario %s: %d unlisted difference(s), %d stale entr(ies)\n", r.Scenario, len(r.Unlisted()), len(r.Stale))
+	for _, d := range r.Differences {
+		if d.Entry != nil {
+			continue
+		}
+		fmt.Fprintf(&sb, "unlisted: %s (%s)", d.Key, d.Kind)
+		if d.Note != "" {
+			fmt.Fprintf(&sb, " %s", d.Note)
+		}
+		sb.WriteString("\n")
+		sb.WriteString(d.Diff)
+	}
+	for _, d := range r.Differences {
+		if d.Entry != nil {
+			fmt.Fprintf(&sb, "listed: %s (%s): %s [decision: %s]\n", d.Key, d.Kind, d.Entry.Reason, d.Entry.Decision)
+		}
+	}
+	for _, e := range r.Stale {
+		fmt.Fprintf(&sb, "stale: %s: path %q matched no difference [decision: %s]; delete it\n", e.File, e.Path, e.Decision)
+	}
+	return sb.String()
+}
+
+// Check replays opts.Scenario and fails t on setup errors, unlisted differences and stale entries.
+func Check(t testing.TB, opts Options) {
+	t.Helper()
+	report, err := Replay(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Err() != nil {
+		t.Error(report.String())
+		return
+	}
+	for _, d := range report.Differences {
+		t.Logf("listed difference %s (%s): %s [decision: %s]", d.Key, d.Kind, d.Entry.Reason, d.Entry.Decision)
+	}
+}
+
+type scenarioFile struct {
+	Name string   `json:"name"`
+	Seed []string `json:"seed"`
+}
+
+func loadScenario(dir string) (scenarioFile, error) {
+	var sc scenarioFile
+	data, err := os.ReadFile(filepath.Join(dir, "scenario.json"))
+	if err != nil {
+		return sc, err
+	}
+	if err := json.Unmarshal(data, &sc); err != nil {
+		return sc, fmt.Errorf("%s: %w", filepath.Join(dir, "scenario.json"), err)
+	}
+	return sc, nil
+}
+
+// treeLine is one parsed tree.txt line.
+type treeLine struct {
+	path   string // without trailing slash
+	kind   string // dir, file, symlink
+	mode   string // 0644 or 0755 for files
+	sha    string // blob name for files
+	target string // symlink target
+}
+
+func parseTree(text string) ([]treeLine, error) {
+	var out []treeLine
+	for n, line := range strings.Split(text, "\n") {
+		if line == "" {
+			continue
+		}
+		f := strings.Split(line, "\t")
+		bad := fmt.Errorf("tree line %d: malformed %q", n+1, line)
+		switch {
+		case len(f) == 2 && f[1] == "dir" && strings.HasSuffix(f[0], "/"):
+			out = append(out, treeLine{path: strings.TrimSuffix(f[0], "/"), kind: "dir"})
+		case len(f) == 3 && f[1] == "symlink":
+			out = append(out, treeLine{path: f[0], kind: "symlink", target: f[2]})
+		case len(f) == 3 && (f[1] == "0644" || f[1] == "0755"):
+			out = append(out, treeLine{path: f[0], kind: "file", mode: f[1], sha: f[2]})
+		default:
+			return nil, bad
+		}
+	}
+	return out, nil
+}
+
+// item is one comparable thing: a text file, or a tree entry.
+type item struct {
+	kind   string // text, dir, file, symlink
+	mode   string
+	target string
+	text   string
+}
+
+func (i item) hasText() bool { return i.kind == "text" || i.kind == "file" }
+
+func (i item) describe() string {
+	switch i.kind {
+	case "symlink":
+		return "symlink -> " + i.target
+	case "file":
+		return "file " + i.mode
+	}
+	return i.kind
+}
+
+type replayer struct {
+	opts   Options
+	scDir  string
+	blobs  string
+	env    Env
+	norm   *Normalizer
+	denorm *strings.Replacer
+}
+
+// Replay runs one golden scenario through opts.Run and reports every difference.
+// The error is for setup problems only: a bad golden, bad differences list, a Run failure
+// or a sandbox that could not be removed.
+func Replay(opts Options) (report *Report, err error) {
+	if opts.Scenario == "" || opts.Run == nil {
+		return nil, errors.New("golden: Scenario and Run are required")
+	}
+	if opts.GoldenDir == "" || opts.DifferencesDir == "" {
+		repo, err := RepoRoot()
+		if err != nil {
+			return nil, err
+		}
+		if opts.GoldenDir == "" {
+			opts.GoldenDir = filepath.Join(repo, "testdata", "golden", "base")
+		}
+		if opts.DifferencesDir == "" {
+			opts.DifferencesDir = filepath.Join(repo, "testdata", "differences")
+		}
+	}
+	entries, err := LoadDifferences(opts.DifferencesDir)
+	if err != nil {
+		return nil, err
+	}
+	scDir := filepath.Join(opts.GoldenDir, opts.Scenario)
+	sc, err := loadScenario(scDir)
+	if err != nil {
+		return nil, err
+	}
+	root, err := os.MkdirTemp("", "agi-replay-*")
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if rmErr := removeSandbox(root); rmErr != nil && err == nil {
+			report, err = nil, fmt.Errorf("remove replay sandbox: %w", rmErr)
+		}
+	}()
+	env := Env{Root: root, Home: filepath.Join(root, "home"), Project: filepath.Join(root, "project"), Bin: filepath.Join(root, "bin")}
+	for _, d := range []string{env.Home, env.Project, env.Bin} {
+		if err := os.Mkdir(d, 0o755); err != nil {
+			return nil, err
+		}
+	}
+	r := &replayer{
+		opts:   opts,
+		scDir:  scDir,
+		blobs:  filepath.Join(opts.GoldenDir, "_blobs"),
+		env:    env,
+		norm:   NewNormalizer(root, "", "", opts.Version, ""),
+		denorm: denormalizer(env),
+	}
+	if err := r.materialiseSeed(sc.Seed); err != nil {
+		return nil, err
+	}
+	dirs, err := os.ReadDir(scDir)
+	if err != nil {
+		return nil, err
+	}
+	var diffs []Difference
+	for _, d := range dirs {
+		if !d.IsDir() {
+			continue
+		}
+		got, err := r.replayStep(d.Name())
+		if err != nil {
+			return nil, fmt.Errorf("%s/%s: %w", opts.Scenario, d.Name(), err)
+		}
+		diffs = append(diffs, got...)
+	}
+	return buildReport(opts.Scenario, diffs, entries), nil
+}
+
+func denormalizer(env Env) *strings.Replacer {
+	return strings.NewReplacer("<HOME>", env.Home, "<PROJECT>", env.Project, "<BIN>", env.Bin, "<TMP>", env.Root)
+}
+
+// buildReport matches differences to in-scope entries; the first matching entry wins.
+func buildReport(scenario string, diffs []Difference, entries []Entry) *Report {
+	rep := &Report{Scenario: scenario}
+	slices.SortStableFunc(diffs, func(a, b Difference) int { return strings.Compare(a.Key, b.Key) })
+	var scoped []Entry
+	for _, e := range entries {
+		if e.inScope(scenario) {
+			scoped = append(scoped, e)
+		}
+	}
+	used := make([]bool, len(scoped))
+	for _, d := range diffs {
+		for i := range scoped {
+			if MatchPath(scoped[i].Path, d.Key) {
+				used[i] = true
+				d.Entry = &scoped[i]
+				break
+			}
+		}
+		rep.Differences = append(rep.Differences, d)
+	}
+	for i, e := range scoped {
+		if !used[i] {
+			rep.Stale = append(rep.Stale, e)
+		}
+	}
+	return rep
+}
+
+func (r *replayer) hostPath(key string) (string, error) {
+	switch {
+	case strings.HasPrefix(key, "HOME/"):
+		return filepath.Join(r.env.Home, filepath.FromSlash(key[len("HOME/"):])), nil
+	case strings.HasPrefix(key, "PROJECT/"):
+		return filepath.Join(r.env.Project, filepath.FromSlash(key[len("PROJECT/"):])), nil
+	}
+	return "", fmt.Errorf("bad tree path %q", key)
+}
+
+func (r *replayer) blob(sha string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(r.blobs, sha))
+	if err != nil {
+		return "", fmt.Errorf("blob %s: %w", sha, err)
+	}
+	return string(data), nil
+}
+
+// materialiseSeed writes the seed files, taken from the 00-seed tree, into the sandbox.
+func (r *replayer) materialiseSeed(seed []string) error {
+	if len(seed) == 0 {
+		return nil
+	}
+	text, err := os.ReadFile(filepath.Join(r.scDir, "00-seed", "tree.txt"))
+	if err != nil {
+		return fmt.Errorf("seed: %w", err)
+	}
+	lines, err := parseTree(string(text))
+	if err != nil {
+		return fmt.Errorf("00-seed: %w", err)
+	}
+	byPath := map[string]treeLine{}
+	for _, l := range lines {
+		byPath[l.path] = l
+	}
+	for _, key := range seed {
+		l, ok := byPath[key]
+		if !ok {
+			return fmt.Errorf("seed key %q is missing from 00-seed/tree.txt", key)
+		}
+		p, err := r.hostPath(key)
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return err
+		}
+		switch l.kind {
+		case "dir":
+			err = os.MkdirAll(p, 0o755)
+		case "symlink":
+			err = os.Symlink(r.denorm.Replace(l.target), p)
+		default:
+			var content string
+			if content, err = r.blob(l.sha); err != nil {
+				return err
+			}
+			mode := fs.FileMode(0o644)
+			if l.mode == "0755" {
+				mode = 0o755
+			}
+			if err = os.WriteFile(p, []byte(r.denorm.Replace(content)), mode); err == nil {
+				err = os.Chmod(p, mode)
+			}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func readOptional(p string) (string, bool, error) {
+	data, err := os.ReadFile(p)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	return string(data), true, nil
+}
+
+// replayStep runs one step and compares everything the golden step recorded.
+func (r *replayer) replayStep(step string) ([]Difference, error) {
+	stepDir := filepath.Join(r.scDir, step)
+	prefix := r.opts.Scenario + "/" + step + "/"
+	golden := map[string]item{}
+	produced := map[string]item{}
+
+	cmd, hasCmd, err := readOptional(filepath.Join(stepDir, "cmd"))
+	if err != nil {
+		return nil, err
+	}
+	var res Result
+	if hasCmd {
+		args := strings.Fields(r.denorm.Replace(cmd))
+		if len(args) > 0 && args[0] == "agent-config" {
+			args = args[1:]
+		}
+		if res, err = r.opts.Run(r.env, args); err != nil {
+			return nil, fmt.Errorf("run %v: %w", args, err)
+		}
+	}
+	treeText, hasTree, err := readOptional(filepath.Join(stepDir, "tree.txt"))
+	if err != nil {
+		return nil, err
+	}
+	var snap []snapEntry
+	if hasTree {
+		if snap, err = r.snapshot(); err != nil {
+			return nil, err
+		}
+		for _, e := range snap {
+			if e.kind == "file" {
+				r.norm.Learn(e.raw)
+			}
+		}
+	}
+	if hasCmd {
+		produced["stdout"] = item{kind: "text", text: r.norm.Text(res.Stdout)}
+		produced["stderr"] = item{kind: "text", text: r.norm.Text(res.Stderr)}
+		produced["exit_code"] = item{kind: "text", text: fmt.Sprintf("%d\n", res.ExitCode)}
+		for _, name := range []string{"stdout", "stderr", "exit_code"} {
+			text, ok, err := readOptional(filepath.Join(stepDir, name))
+			if err != nil {
+				return nil, err
+			}
+			if ok {
+				golden[name] = item{kind: "text", text: text}
+			}
+		}
+	}
+	if hasTree {
+		for name, rel := range map[string]string{
+			"config.json":   filepath.Join(".config", "agent-config", "config.json"),
+			"manifest.json": filepath.Join(".local", "state", "agent-config", "manifest.json"),
+		} {
+			text, ok, err := readOptional(filepath.Join(stepDir, name))
+			if err != nil {
+				return nil, err
+			}
+			if ok {
+				golden[name] = item{kind: "text", text: text}
+			}
+			data, ok, err := readOptional(filepath.Join(r.env.Home, rel))
+			if err != nil {
+				return nil, err
+			}
+			if ok {
+				produced[name] = item{kind: "text", text: r.norm.Text(data)}
+			}
+		}
+		lines, err := parseTree(treeText)
+		if err != nil {
+			return nil, err
+		}
+		for _, l := range lines {
+			it := item{kind: l.kind, mode: l.mode, target: l.target}
+			if l.kind == "file" {
+				if it.text, err = r.blob(l.sha); err != nil {
+					return nil, err
+				}
+			}
+			golden[l.path] = it
+		}
+		for _, e := range snap {
+			it := item{kind: e.kind, target: r.norm.Text(e.target)}
+			if e.kind == "file" {
+				it.mode = "0644"
+				if e.exec {
+					it.mode = "0755"
+				}
+				it.text = r.norm.Text(string(e.raw))
+			}
+			produced[r.norm.Text(e.path)] = it
+		}
+	}
+	return compareItems(prefix, golden, produced), nil
+}
+
+func compareItems(prefix string, golden, produced map[string]item) []Difference {
+	keys := map[string]bool{}
+	for k := range golden {
+		keys[k] = true
+	}
+	for k := range produced {
+		keys[k] = true
+	}
+	var out []Difference
+	for k := range keys {
+		g, inG := golden[k]
+		p, inP := produced[k]
+		d := Difference{Key: prefix + k}
+		switch {
+		case inG && !inP:
+			d.Kind, d.Note = "missing", g.describe()
+			if g.hasText() {
+				d.Diff = UnifiedDiff("golden/"+d.Key, "go/"+d.Key, g.text, "")
+			}
+		case !inG && inP:
+			d.Kind, d.Note = "extra", p.describe()
+			if p.hasText() {
+				d.Diff = UnifiedDiff("golden/"+d.Key, "go/"+d.Key, "", p.text)
+			}
+		case g == p:
+			continue
+		default:
+			d.Kind = "differs"
+			if g.kind != p.kind || g.mode != p.mode || g.target != p.target {
+				d.Note = "golden " + g.describe() + ", go " + p.describe()
+			}
+			if g.hasText() && p.hasText() {
+				d.Diff = UnifiedDiff("golden/"+d.Key, "go/"+d.Key, g.text, p.text)
+			}
+		}
+		out = append(out, d)
+	}
+	return out
+}
+
+// snapEntry is one entry under the sandbox home or project directory.
+type snapEntry struct {
+	path   string // "HOME/rel" or "PROJECT/rel"
+	kind   string // dir, file, symlink
+	exec   bool
+	raw    []byte
+	target string
+}
+
+// backupsDir is where the TS CLI mirrors a taken-over file's absolute path under a stamp.
+const backupsDir = ".local/state/agent-config/backups/"
+
+// hostBackupAncestor reports whether rel (relative to HOME) is a directory inside a backup
+// stamp that mirrors the sandbox root or one of its ancestors, such as backups/<stamp>/tmp.
+func (r *replayer) hostBackupAncestor(rel string) bool {
+	rest, ok := strings.CutPrefix(rel, backupsDir)
+	if !ok {
+		return false
+	}
+	_, mirrored, ok := strings.Cut(rest, "/")
+	if !ok {
+		return false
+	}
+	roots := []string{r.env.Root}
+	if real, err := filepath.EvalSymlinks(r.env.Root); err == nil {
+		roots = append(roots, real)
+	}
+	for _, root := range roots {
+		root = strings.TrimPrefix(filepath.ToSlash(root), "/")
+		if root == mirrored || strings.HasPrefix(root, mirrored+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+// snapshot lists every entry under the sandbox home and project directories, like the recorder.
+func (r *replayer) snapshot() ([]snapEntry, error) {
+	var entries []snapEntry
+	for _, base := range []struct{ prefix, dir string }{{"HOME", r.env.Home}, {"PROJECT", r.env.Project}} {
+		err := filepath.WalkDir(base.dir, func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if p == base.dir {
+				return nil
+			}
+			rel, _ := filepath.Rel(base.dir, p)
+			e := snapEntry{path: base.prefix + "/" + filepath.ToSlash(rel)}
+			info, err := os.Lstat(p)
+			if err != nil {
+				return err
+			}
+			switch {
+			case info.Mode()&fs.ModeSymlink != 0:
+				e.kind = "symlink"
+				if e.target, err = os.Readlink(p); err != nil {
+					return err
+				}
+			case info.IsDir():
+				if base.prefix == "HOME" && r.hostBackupAncestor(filepath.ToSlash(rel)) {
+					// Host temp directories mirrored inside a backup directory differ per
+					// machine; their descendants are still compared.
+					return nil
+				}
+				e.kind = "dir"
+			default:
+				e.kind = "file"
+				e.exec = info.Mode().Perm()&0o100 != 0
+				if e.raw, err = os.ReadFile(p); err != nil {
+					return err
+				}
+			}
+			entries = append(entries, e)
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	return entries, nil
+}
+
+// removeSandbox deletes the replay sandbox, first restoring the owner write bit on every
+// directory so a read-only directory left by the run under test cannot block removal.
+func removeSandbox(root string) error {
+	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.IsDir() {
+			if info, ierr := d.Info(); ierr == nil && info.Mode().Perm()&0o700 != 0o700 {
+				_ = os.Chmod(p, info.Mode().Perm()|0o700)
+			}
+		}
+		return nil
+	})
+	return os.RemoveAll(root)
+}

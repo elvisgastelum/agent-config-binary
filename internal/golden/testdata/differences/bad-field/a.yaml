@@ -1,0 +1,5 @@
+differences:
+  - path: fake-user-claude/01-apply/stdout
+    reason: why
+    decision: parity
+    extra: nope

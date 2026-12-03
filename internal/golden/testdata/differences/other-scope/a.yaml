@@ -1,0 +1,4 @@
+differences:
+  - path: other-*/**
+    reason: belongs to other scenarios
+    decision: parity

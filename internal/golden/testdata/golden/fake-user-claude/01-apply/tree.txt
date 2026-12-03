@@ -1,0 +1,5 @@
+HOME/.claude/	dir
+HOME/.claude/CLAUDE.md	0644	06a80d94356f6e250e9b8db8839e7904b70397ba19713fbddf4431b0c68dcdd3
+HOME/.claude/bin/	dir
+HOME/.claude/bin/run.sh	0755	299001868fb8c02fd431c336c6d058f5558c5dff5b5af5e6fe04b870a6a9cbba
+HOME/.claude/x.md	0644	366972632832f31a89b7c2c2c1dd92b3e50a9d8474c2cdfc9995f14f220812f1
