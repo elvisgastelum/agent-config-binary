@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -13,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/elvisgastelum/agent-config/internal/golden"
 	"github.com/elvisgastelum/agent-config/internal/jsonc"
 	"github.com/elvisgastelum/agent-config/internal/manifest"
 	"github.com/elvisgastelum/agent-config/internal/paths"
@@ -25,6 +27,13 @@ import (
 // "<version>". Nothing else is normalized: error texts are not recorded (only how many ops
 // failed), and the one OS-dependent note, "could not restore the symlink", is compared whole
 // because every scenario hits its deterministic "something else is there now" ending.
+//
+// Go deliberately differs from TypeScript when a plan swaps a json-hook command (the
+// hook-command-swap* scenarios). Those differences are listed in testdata/differences/*.yaml,
+// the same list internal/golden uses. Each mismatch gets the key <scenario>/<step>/<field>, with
+// <step> counted from 1 and <field> one of step, planned, notes, errors, undo, manifest or
+// tree/<relative path>. A listed mismatch passes, an unlisted one fails, and an in-scope entry
+// that matched no mismatch is stale and fails.
 
 type setupSpec struct {
 	Files    map[string]fileSpec `json:"files"`
@@ -38,19 +47,26 @@ type fileSpec struct {
 }
 
 type opSpec struct {
-	Kind        string      `json:"kind"`
-	Runtime     string      `json:"runtime"`
-	Component   string      `json:"component"`
-	Path        string      `json:"path"`
-	Label       string      `json:"label"`
-	Item        string      `json:"item"`
-	Content     string      `json:"content"`
-	Executable  bool        `json:"executable"`
-	Markers     [][2]string `json:"markers"`
-	Conflict    string      `json:"conflict"`
-	Key         string      `json:"key"`
-	Value       string      `json:"value"`
-	RequireFile bool        `json:"requireFile"`
+	Kind       string      `json:"kind"`
+	Runtime    string      `json:"runtime"`
+	Component  string      `json:"component"`
+	Path       string      `json:"path"`
+	Label      string      `json:"label"`
+	Item       string      `json:"item"`
+	Content    string      `json:"content"`
+	Executable bool        `json:"executable"`
+	Markers    [][2]string `json:"markers"`
+	Conflict   string      `json:"conflict"`
+	Key        string      `json:"key"`
+	// Value is a string for a frontmatter op and any JSON for a json-set op; its literal text
+	// is kept so number literals and key order survive.
+	Value         json.RawMessage `json:"value"`
+	RequireFile   bool            `json:"requireFile"`
+	Pointer       []string        `json:"pointer"`
+	RequireParent bool            `json:"requireParent"`
+	Event         string          `json:"event"`
+	Matcher       string          `json:"matcher"`
+	Command       string          `json:"command"`
 }
 
 // filterSpec is `true` or {path, runtime}.
@@ -70,12 +86,26 @@ func (f *filterSpec) UnmarshalJSON(b []byte) error {
 	return json.Unmarshal(b, (*plain)(f))
 }
 
+// expectSpec holds extra assertions on the Go result of a step, on top of the comparison with
+// the TypeScript output: the file at Path holds every Contains and none of Absent, and the
+// manifest holds Records[kind] records of each kind listed.
+type expectSpec struct {
+	Path     string         `json:"path"`
+	Contains []string       `json:"contains"`
+	Absent   []string       `json:"absent"`
+	Records  map[string]int `json:"records"`
+}
+
 type stepSpec struct {
-	Plan         []opSpec          `json:"plan"`
-	Dry          bool              `json:"dry"`
-	PlanRemovals *filterSpec       `json:"plan_removals"`
-	Edit         map[string]string `json:"edit"`
-	Uninstall    *filterSpec       `json:"uninstall"`
+	// RemovalsFirst puts the removals before the ops in the plan, as buildPlan does; the
+	// default is the ops first.
+	RemovalsFirst bool              `json:"removals_first"`
+	Expect        *expectSpec       `json:"expect"`
+	Plan          []opSpec          `json:"plan"`
+	Dry           bool              `json:"dry"`
+	PlanRemovals  *filterSpec       `json:"plan_removals"`
+	Edit          map[string]string `json:"edit"`
+	Uninstall     *filterSpec       `json:"uninstall"`
 }
 
 type scenarioSpec struct {
@@ -143,20 +173,39 @@ func readTestdata(t *testing.T, name string, v any) {
 	}
 }
 
-func (o opSpec) toOp(home string) manifest.Op {
+func (o opSpec) toOp(t *testing.T, home string) manifest.Op {
+	t.Helper()
 	op := manifest.Op{
-		Kind:             manifest.Kind(o.Kind),
-		Runtime:          tiers.Runtime(o.Runtime),
-		Component:        o.Component,
-		Path:             filepath.Join(home, o.Path),
-		Label:            o.Label,
-		Item:             o.Item,
-		Content:          strings.ReplaceAll(o.Content, "$HOME", home),
-		Executable:       o.Executable,
-		Conflict:         o.Conflict,
-		Key:              o.Key,
-		FrontmatterValue: o.Value,
-		RequireFile:      o.RequireFile,
+		Kind:          manifest.Kind(o.Kind),
+		Runtime:       tiers.Runtime(o.Runtime),
+		Component:     o.Component,
+		Path:          filepath.Join(home, o.Path),
+		Label:         o.Label,
+		Item:          o.Item,
+		Content:       strings.ReplaceAll(o.Content, "$HOME", home),
+		Executable:    o.Executable,
+		Conflict:      o.Conflict,
+		Key:           o.Key,
+		RequireFile:   o.RequireFile,
+		Pointer:       o.Pointer,
+		RequireParent: o.RequireParent,
+		Event:         o.Event,
+		Matcher:       o.Matcher,
+		Command:       strings.ReplaceAll(o.Command, "$HOME", home),
+	}
+	if len(o.Value) > 0 {
+		switch op.Kind {
+		case manifest.KindJSONSet:
+			v, err := jsonc.ParseJSON("value", string(o.Value))
+			if err != nil {
+				t.Fatal(err)
+			}
+			op.Value = v
+		default:
+			if err := json.Unmarshal(o.Value, &op.FrontmatterValue); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 	if o.Markers != nil {
 		op.Markers = manifest.Markers(o.Markers)
@@ -323,6 +372,14 @@ func TestMatchesTypeScript(t *testing.T) {
 	var want map[string][]any
 	readTestdata(t, "scenarios.json", &scenarios)
 	readTestdata(t, "expected.json", &want)
+	root, err := golden.RepoRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed, err := golden.LoadDifferences(filepath.Join(root, "testdata", "differences"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, sc := range scenarios {
 		exp, ok := want[sc.Name]
 		if !ok {
@@ -330,6 +387,20 @@ func TestMatchesTypeScript(t *testing.T) {
 		}
 		t.Run(sc.Name, func(t *testing.T) {
 			t.Parallel()
+			var scoped []golden.Entry
+			for _, e := range listed {
+				if entryInScope(e, sc.Name) {
+					scoped = append(scoped, e)
+				}
+			}
+			used := make([]bool, len(scoped))
+			defer func() {
+				for i, e := range scoped {
+					if !used[i] {
+						t.Errorf("stale difference entry %q in %s matched no mismatch; delete it", e.Path, e.File)
+					}
+				}
+			}()
 			home := t.TempDir()
 			norm := normalizer(home)
 			p := paths.New(map[string]string{"HOME": home}, paths.Posix(), func() string { return home })
@@ -366,7 +437,7 @@ func TestMatchesTypeScript(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					var plan []Planned
+					var plan, removals []Planned
 					if step.Plan != nil {
 						got.Step = "plan"
 						if step.Dry {
@@ -374,7 +445,7 @@ func TestMatchesTypeScript(t *testing.T) {
 						}
 						set := newRecordSet(m.Records)
 						for _, o := range step.Plan {
-							op := o.toOp(home)
+							op := o.toOp(t, home)
 							planned, err := e.PlanOp(op, set.get(manifest.OpKey(op)))
 							if err != nil {
 								t.Fatal(err)
@@ -389,9 +460,14 @@ func TestMatchesTypeScript(t *testing.T) {
 						match := step.PlanRemovals.match(home)
 						for _, r := range m.Records {
 							if match(r) {
-								plan = append(plan, PlanRemoval(r))
+								removals = append(removals, PlanRemoval(r))
 							}
 						}
+					}
+					if step.RemovalsFirst {
+						plan = append(removals, plan...)
+					} else {
+						plan = append(plan, removals...)
 					}
 					for _, pl := range plan {
 						got.Planned = append(got.Planned, plannedOut{Path: norm(pl.Op.Path), Action: string(pl.Action), Reason: norm(pl.Reason)})
@@ -436,31 +512,170 @@ func TestMatchesTypeScript(t *testing.T) {
 				if err := json.Unmarshal(gb, &gotAny); err != nil {
 					t.Fatal(err)
 				}
-				compareStep(t, i+1, got.Step, gotAny, exp[i])
+				for _, m := range compareStep(sc.Name, i+1, gotAny, exp[i]) {
+					idx := -1
+					for j, e := range scoped {
+						if golden.MatchPath(e.Path, m.key) {
+							idx = j
+							break
+						}
+					}
+					if idx >= 0 {
+						used[idx] = true
+						continue
+					}
+					t.Errorf("step %d (%s) %s differs:\n got: %s\nwant: %s", i+1, got.Step, m.key, m.got, m.want)
+				}
+				if step.Expect != nil {
+					checkExpect(t, home, manifestPath, step.Expect)
+				}
 			}
 		})
 	}
 }
 
-// compareStep reports each differing top-level field of one step.
-func compareStep(t *testing.T, n int, name string, got, want any) {
-	t.Helper()
+// entryInScope mirrors internal/golden: the first segment of the entry path matches the scenario.
+func entryInScope(e golden.Entry, scenario string) bool {
+	first, _, _ := strings.Cut(e.Path, "/")
+	if first == "**" {
+		return true
+	}
+	ok, err := path.Match(first, scenario)
+	return err == nil && ok
+}
+
+type mismatch struct {
+	key       string
+	got, want string
+}
+
+func pretty(v any) string {
+	b, _ := json.MarshalIndent(v, "", " ")
+	return string(b)
+}
+
+// compareStep returns one mismatch per differing field of one step: step, planned, notes,
+// errors, undo and manifest as a whole, and tree/<relative path> for each tree entry.
+func compareStep(scenario string, n int, got, want any) []mismatch {
 	g, _ := got.(map[string]any)
 	w, _ := want.(map[string]any)
-	if reflect.DeepEqual(g, w) {
-		return
-	}
-	keys := make([]string, 0, len(w))
+	prefix := scenario + "/" + strconv.Itoa(n) + "/"
+	var out []mismatch
+	fields := make([]string, 0, len(w))
 	for k := range w {
-		keys = append(keys, k)
+		fields = append(fields, k)
 	}
-	sort.Strings(keys)
-	for _, k := range keys {
+	sort.Strings(fields)
+	for _, k := range fields {
 		if reflect.DeepEqual(g[k], w[k]) {
 			continue
 		}
-		gj, _ := json.MarshalIndent(g[k], "", " ")
-		wj, _ := json.MarshalIndent(w[k], "", " ")
-		t.Errorf("step %d (%s) field %s differs:\n got: %s\nwant: %s", n, name, k, gj, wj)
+		if k == "tree" {
+			out = append(out, compareTree(prefix+"tree/", g[k], w[k])...)
+			continue
+		}
+		out = append(out, mismatch{prefix + k, pretty(g[k]), pretty(w[k])})
+	}
+	return out
+}
+
+// compareTree reports each file, symlink and empty directory that differs or is on one side only.
+func compareTree(prefix string, got, want any) []mismatch {
+	g, _ := got.(map[string]any)
+	w, _ := want.(map[string]any)
+	byPath := map[string]*mismatch{}
+	note := func(rel, gv, wv string) {
+		if m, ok := byPath[rel]; ok {
+			m.got += "\n" + gv
+			m.want += "\n" + wv
+			return
+		}
+		byPath[rel] = &mismatch{prefix + rel, gv, wv}
+	}
+	for _, section := range []string{"files", "symlinks"} {
+		gm, _ := g[section].(map[string]any)
+		wm, _ := w[section].(map[string]any)
+		for rel, gv := range gm {
+			if wv, ok := wm[rel]; !ok || !reflect.DeepEqual(gv, wv) {
+				wtext := "(absent)"
+				if ok {
+					wtext = pretty(wv)
+				}
+				note(rel, pretty(gv), wtext)
+			}
+		}
+		for rel, wv := range wm {
+			if _, ok := gm[rel]; !ok {
+				note(rel, "(absent)", pretty(wv))
+			}
+		}
+	}
+	set := func(v any) map[string]bool {
+		out := map[string]bool{}
+		list, _ := v.([]any)
+		for _, x := range list {
+			if s, ok := x.(string); ok {
+				out[s] = true
+			}
+		}
+		return out
+	}
+	ge, we := set(g["emptyDirs"]), set(w["emptyDirs"])
+	for rel := range ge {
+		if !we[rel] {
+			note(rel, "empty directory", "(absent)")
+		}
+	}
+	for rel := range we {
+		if !ge[rel] {
+			note(rel, "(absent)", "empty directory")
+		}
+	}
+	rels := make([]string, 0, len(byPath))
+	for rel := range byPath {
+		rels = append(rels, rel)
+	}
+	sort.Strings(rels)
+	out := make([]mismatch, 0, len(rels))
+	for _, rel := range rels {
+		out = append(out, *byPath[rel])
+	}
+	return out
+}
+
+// checkExpect asserts the extra expectations of a step against the Go result.
+func checkExpect(t *testing.T, home, manifestPath string, ex *expectSpec) {
+	t.Helper()
+	if ex.Path != "" {
+		b, err := os.ReadFile(filepath.Join(home, ex.Path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := string(b)
+		for _, c := range ex.Contains {
+			if !strings.Contains(text, strings.ReplaceAll(c, "$HOME", home)) {
+				t.Errorf("%s should contain %q:\n%s", ex.Path, c, text)
+			}
+		}
+		for _, a := range ex.Absent {
+			if strings.Contains(text, strings.ReplaceAll(a, "$HOME", home)) {
+				t.Errorf("%s should not contain %q:\n%s", ex.Path, a, text)
+			}
+		}
+	}
+	if ex.Records != nil {
+		m, err := manifest.Load(manifestPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		count := map[string]int{}
+		for _, r := range m.Records {
+			count[string(r.Kind)]++
+		}
+		for kind, want := range ex.Records {
+			if count[kind] != want {
+				t.Errorf("manifest holds %d %s records, want %d", count[kind], kind, want)
+			}
+		}
 	}
 }

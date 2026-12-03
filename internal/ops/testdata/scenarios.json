@@ -1578,5 +1578,4275 @@
         "uninstall": {}
       }
     ]
+  },
+  {
+    "name": "json-restores-settings-exactly",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"env\": { \"FOO\": \"1\" },\n  \"hooks\": {\n    \"PreToolUse\": [{ \"matcher\": \"Bash\", \"hooks\": [{ \"type\": \"command\", \"command\": \"other\" }] }]\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set env/AGENT_CONFIG_MIN_LINES",
+            "pointer": [
+              "env",
+              "AGENT_CONFIG_MIN_LINES"
+            ],
+            "value": "350"
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-created-settings-dropped-with-dirs",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set env/AGENT_CONFIG_MIN_LINES",
+            "pointer": [
+              "env",
+              "AGENT_CONFIG_MIN_LINES"
+            ],
+            "value": "350"
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-comments-and-tabs-kept",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n\t// my hooks\n\t\"hooks\": {\n\t\t\"PreToolUse\": [\n\t\t\t// guard rm\n\t\t\t{ \"matcher\": \"Bash\", \"hooks\": [{ \"type\": \"command\", \"command\": \"rm-guard\" }] }\n\t\t],\n\t\t\"Stop\": []\n\t}\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-keeps-empty-event-list",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"hooks\": {\n    \"PreToolUse\": []\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-removal-failure-reported-rest-applies",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          },
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "agent",
+            "content": "original\n"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/agents/ladder-read-fast.md": "replaced\n"
+        }
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{ not json"
+        }
+      },
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "agents",
+            "path": ".claude/agents/ladder-read-fast.md",
+            "label": "agent",
+            "content": "original\n"
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true
+      }
+    ]
+  },
+  {
+    "name": "json-review-models-pi-opencode",
+    "setup": {
+      "files": {
+        ".pi/gentle-ai/models.json": {
+          "content": "{\n  \"review-risk\": {\n    \"model\": \"openai-codex/gpt-6-sol\",\n    \"thinking\": \"medium\"\n  }\n}"
+        },
+        ".pi/agent/subagents.json": {
+          "content": "{\"model_profiles\":{\"review-readability\":{\"model\":\"x\",\"effort\":\"low\"}}}"
+        },
+        ".config/opencode/opencode.jsonc": {
+          "content": "{\n  // keep me\n  \"agent\": {\n    \"review-risk\": { \"mode\": \"subagent\" }\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "pi",
+            "component": "review-models",
+            "path": ".pi/gentle-ai/models.json",
+            "label": "set review-risk/model",
+            "pointer": [
+              "review-risk",
+              "model"
+            ],
+            "value": "anthropic/claude-sonnet-5-5",
+            "requireParent": true
+          },
+          {
+            "kind": "json-set",
+            "runtime": "pi",
+            "component": "review-models",
+            "path": ".pi/gentle-ai/models.json",
+            "label": "set review-risk/thinking",
+            "pointer": [
+              "review-risk",
+              "thinking"
+            ],
+            "value": "medium",
+            "requireParent": true
+          },
+          {
+            "kind": "json-set",
+            "runtime": "pi",
+            "component": "review-models",
+            "path": ".pi/gentle-ai/models.json",
+            "label": "set review-readability/model",
+            "pointer": [
+              "review-readability",
+              "model"
+            ],
+            "value": "anthropic/claude-haiku-5-5",
+            "requireParent": true
+          },
+          {
+            "kind": "json-set",
+            "runtime": "pi",
+            "component": "review-models",
+            "path": ".pi/agent/subagents.json",
+            "label": "set model_profiles/review-readability/model",
+            "pointer": [
+              "model_profiles",
+              "review-readability",
+              "model"
+            ],
+            "value": "anthropic/claude-haiku-5-5",
+            "requireParent": true
+          },
+          {
+            "kind": "json-set",
+            "runtime": "pi",
+            "component": "review-models",
+            "path": ".pi/agent/subagents.json",
+            "label": "set model_profiles/review-readability/effort",
+            "pointer": [
+              "model_profiles",
+              "review-readability",
+              "effort"
+            ],
+            "value": "low",
+            "requireParent": true
+          },
+          {
+            "kind": "json-set",
+            "runtime": "pi",
+            "component": "review-models",
+            "path": ".pi/agent/subagents.json",
+            "label": "set model_profiles/review-risk/model",
+            "pointer": [
+              "model_profiles",
+              "review-risk",
+              "model"
+            ],
+            "value": "anthropic/claude-sonnet-5-5",
+            "requireParent": true
+          },
+          {
+            "kind": "json-set",
+            "runtime": "opencode",
+            "component": "review-models",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set agent/review-risk/model",
+            "pointer": [
+              "agent",
+              "review-risk",
+              "model"
+            ],
+            "value": "anthropic/claude-sonnet-5-5",
+            "requireParent": true
+          },
+          {
+            "kind": "json-set",
+            "runtime": "opencode",
+            "component": "review-models",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set agent/review-readability/model",
+            "pointer": [
+              "agent",
+              "review-readability",
+              "model"
+            ],
+            "value": "anthropic/claude-haiku-5-5",
+            "requireParent": true
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "pi",
+            "component": "review-models",
+            "path": ".pi/gentle-ai/models.json",
+            "label": "set review-risk/model",
+            "pointer": [
+              "review-risk",
+              "model"
+            ],
+            "value": "anthropic/claude-sonnet-5-5",
+            "requireParent": true
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-require-parent-missing-file",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "opencode",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set agent/review-risk/model",
+            "pointer": [
+              "agent",
+              "review-risk",
+              "model"
+            ],
+            "value": "m",
+            "requireParent": true
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-require-parent-missing-parent",
+    "setup": {
+      "files": {
+        ".config/opencode/opencode.jsonc": {
+          "content": "{\"agent\":{}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "opencode",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set agent/review-risk/model",
+            "pointer": [
+              "agent",
+              "review-risk",
+              "model"
+            ],
+            "value": "m",
+            "requireParent": true
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-require-parent-present",
+    "setup": {
+      "files": {
+        ".config/opencode/opencode.jsonc": {
+          "content": "{\"agent\":{\"review-risk\":{}}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "opencode",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set agent/review-risk/model",
+            "pointer": [
+              "agent",
+              "review-risk",
+              "model"
+            ],
+            "value": "m",
+            "requireParent": true
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-require-parent-top-level-pointer",
+    "setup": {
+      "files": {
+        ".config/opencode/opencode.jsonc": {
+          "content": "{\"a\":1}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "opencode",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set model",
+            "pointer": [
+              "model"
+            ],
+            "value": "m",
+            "requireParent": true
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-prev-object-restored-with-order-and-numbers",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"a\": {\n    \"z\": 1,\n    \"b\": 1.50,\n    \"n\": 1e3,\n    \"neg\": -0,\n    \"big\": 12345678901234567890,\n    \"list\": [1, 2.0, {\"y\": 1, \"x\": 2}]\n  },\n  \"other\": 1\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a",
+            "pointer": [
+              "a"
+            ],
+            "value": "x"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-prev-nested-leaf-restored",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"a\": {\n    \"z\": 1,\n    \"b\": 1.50,\n    \"n\": 1e3,\n    \"neg\": -0,\n    \"big\": 12345678901234567890,\n    \"list\": [1, 2.0, {\"y\": 1, \"x\": 2}]\n  },\n  \"other\": 1\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "x"
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/neg",
+            "pointer": [
+              "a",
+              "neg"
+            ],
+            "value": 7
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/big",
+            "pointer": [
+              "a",
+              "big"
+            ],
+            "value": {
+              "k": [
+                1,
+                2
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-prev-kept-over-second-change",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"a\": {\n    \"z\": 1,\n    \"b\": 1.50,\n    \"n\": 1e3,\n    \"neg\": -0,\n    \"big\": 12345678901234567890,\n    \"list\": [1, 2.0, {\"y\": 1, \"x\": 2}]\n  },\n  \"other\": 1\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "x"
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "y"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-unchanged-second-plan",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"a\":{\"b\":1}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": 2
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": 2
+          }
+        ],
+        "dry": true
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-value-shapes",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set o",
+            "pointer": [
+              "o"
+            ],
+            "value": {
+              "b": 1,
+              "a": [
+                1,
+                2,
+                {
+                  "c": null
+                }
+              ],
+              "n": 1.5,
+              "t": true,
+              "s": "x\ty"
+            }
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set nul",
+            "pointer": [
+              "nul"
+            ],
+            "value": null
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set f",
+            "pointer": [
+              "f"
+            ],
+            "value": false
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set arr",
+            "pointer": [
+              "arr"
+            ],
+            "value": []
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set obj",
+            "pointer": [
+              "obj"
+            ],
+            "value": {}
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-dry-plan-writes-nothing",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"a\":1}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a",
+            "pointer": [
+              "a"
+            ],
+            "value": 2
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set b/c",
+            "pointer": [
+              "b",
+              "c"
+            ],
+            "value": 1
+          }
+        ],
+        "dry": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-into-commented-jsonc",
+    "setup": {
+      "files": {
+        ".config/opencode/opencode.jsonc": {
+          "content": "{\n  // note on top\n  \"agent\": { /* inline */ \"x\": 1 },\n  \"list\": [1, 2, 3,],\n  // trailing note\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set agent/review/model",
+            "pointer": [
+              "agent",
+              "review",
+              "model"
+            ],
+            "value": "m"
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set agent/x",
+            "pointer": [
+              "agent",
+              "x"
+            ],
+            "value": 2
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-commented-jsonc-uninstall-prunes-created-parents",
+    "setup": {
+      "files": {
+        ".config/opencode/opencode.jsonc": {
+          "content": "{\n  // note on top\n  \"agent\": { /* inline */ \"x\": 1 },\n  \"list\": [1, 2, 3,],\n  // trailing note\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set agent/a/b/c",
+            "pointer": [
+              "agent",
+              "a",
+              "b",
+              "c"
+            ],
+            "value": "deep"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-trailing-comma-and-tabs",
+    "setup": {
+      "files": {
+        ".config/opencode/opencode.jsonc": {
+          "content": "{\n\t\"a\": {\n\t\t\"b\": 1,\n\t},\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set a/c/d",
+            "pointer": [
+              "a",
+              "c",
+              "d"
+            ],
+            "value": true
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-two-space-compact-line",
+    "setup": {
+      "files": {
+        ".config/opencode/opencode.jsonc": {
+          "content": "{\"a\":{\"b\":1}}"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set a/c",
+            "pointer": [
+              "a",
+              "c"
+            ],
+            "value": "x"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-four-space-indent",
+    "setup": {
+      "files": {
+        ".config/opencode/opencode.jsonc": {
+          "content": "{\n    \"a\": {\n        \"b\": 1\n    }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set a/c",
+            "pointer": [
+              "a",
+              "c"
+            ],
+            "value": {
+              "d": [
+                1
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-existing-depth",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"a\":{\"keep\":1}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b/c/d",
+            "pointer": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "value": 1
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/k2",
+            "pointer": [
+              "a",
+              "k2"
+            ],
+            "value": 2
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-existing-depth-sibling-kept",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"a\":{\"b\":{}}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b/c/d",
+            "pointer": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "value": 1
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b/c/e",
+            "pointer": [
+              "a",
+              "b",
+              "c",
+              "e"
+            ],
+            "value": 2
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-uninstall-one-of-two-created-siblings",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"p\":1}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b/c",
+            "pointer": [
+              "a",
+              "b",
+              "c"
+            ],
+            "value": 1
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b/d",
+            "pointer": [
+              "a",
+              "b",
+              "d"
+            ],
+            "value": 2
+          }
+        ]
+      },
+      {
+        "uninstall": {
+          "path": ".claude/settings.json"
+        }
+      }
+    ]
+  },
+  {
+    "name": "json-set-created-file-dropped-once-empty",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-created-file-kept-with-user-key",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\n  \"a\": {\n    \"b\": \"1\"\n  },\n  \"mine\": true\n}\n"
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-created-file-kept-with-user-key-in-parent",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\n  \"a\": {\n    \"b\": \"1\",\n    \"mine\": true\n  }\n}\n"
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-created-file-dirs-removed-keeps-other-dirs",
+    "setup": {
+      "files": {
+        ".claude/other.txt": {
+          "content": "x"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a",
+            "pointer": [
+              "a"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-preexisting-empty-object-file",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a",
+            "pointer": [
+              "a"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-file-mode-kept",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"a\":0}\n",
+          "mode": "0600"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a",
+            "pointer": [
+              "a"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-created-then-planned-again-keeps-created-file",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a",
+            "pointer": [
+              "a"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a",
+            "pointer": [
+              "a"
+            ],
+            "value": 1
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set b",
+            "pointer": [
+              "b"
+            ],
+            "value": 2
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-user-edited-value-kept-modified",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"a\":{\"b\":\"old\"}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "new"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"a\":{\"b\":\"mine\"}}\n"
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-user-edited-value-forced",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"a\":{\"b\":\"old\"}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "new"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"a\":{\"b\":\"mine\"}}\n"
+        }
+      },
+      {
+        "uninstall": true
+      },
+      {
+        "uninstall": {
+          "force": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "json-set-user-edited-created-key-forced",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "new"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"a\":{\"b\":\"mine\"}}\n"
+        }
+      },
+      {
+        "uninstall": true
+      },
+      {
+        "uninstall": {
+          "force": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "json-set-key-removed-by-user-kept-modified",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"a\":{\"b\":\"old\"}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "new"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"a\":{}}\n"
+        }
+      },
+      {
+        "uninstall": true
+      },
+      {
+        "uninstall": {
+          "force": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "json-set-dropped-item-restores",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"a\":{\"b\":\"old\"}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "new"
+          }
+        ]
+      },
+      {
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        }
+      }
+    ]
+  },
+  {
+    "name": "json-set-dropped-item-edited-says-where",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"a\":{\"b\":\"old\"}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a/b",
+            "pointer": [
+              "a",
+              "b"
+            ],
+            "value": "new"
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"a\":{\"b\":\"mine\"}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      }
+    ]
+  },
+  {
+    "name": "json-set-uninstall-only-selected-runtime",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{}\n"
+        },
+        ".config/opencode/opencode.jsonc": {
+          "content": "{\"agent\":{}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set a",
+            "pointer": [
+              "a"
+            ],
+            "value": 1
+          },
+          {
+            "kind": "json-set",
+            "runtime": "opencode",
+            "component": "settings",
+            "path": ".config/opencode/opencode.jsonc",
+            "label": "set agent/m",
+            "pointer": [
+              "agent",
+              "m"
+            ],
+            "value": 1
+          }
+        ]
+      },
+      {
+        "uninstall": {
+          "runtime": "opencode"
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-created-hooks",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"env\":{\"A\":\"1\"}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-created-event",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"Stop\":[]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-created-group",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"other\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-created-entry",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read|Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"other\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-created-hooks-with-file",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-created-event-pretty",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"hooks\": {\n    \"Stop\": []\n  },\n  \"env\": {}\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-created-group-pretty",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Bash\",\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"other\" }\n        ]\n      }\n    ]\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-created-entry-pretty",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Read|Bash\",\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"other\" }\n        ]\n      }\n    ]\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-tab-indented-array",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n\t\"hooks\": {\n\t\t\"PreToolUse\": [\n\t\t\t{\n\t\t\t\t\"matcher\": \"Bash\",\n\t\t\t\t\"hooks\": []\n\t\t\t}\n\t\t]\n\t}\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Bash)",
+            "event": "PreToolUse",
+            "matcher": "Bash",
+            "command": "one"
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Edit)",
+            "event": "PreToolUse",
+            "matcher": "Edit",
+            "command": "two"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-tab-indented-new-group",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n\t\"hooks\": {\n\t\t\"PreToolUse\": [\n\t\t\t{\n\t\t\t\t\"matcher\": \"Bash\",\n\t\t\t\t\"hooks\": [{\"type\":\"command\",\"command\":\"x\"}]\n\t\t\t}\n\t\t]\n\t}\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Edit)",
+            "event": "PreToolUse",
+            "matcher": "Edit",
+            "command": "two"
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Bash)",
+            "event": "PreToolUse",
+            "matcher": "Bash",
+            "command": "one"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-same-line-array",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"x\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Bash)",
+            "event": "PreToolUse",
+            "matcher": "Bash",
+            "command": "one"
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Edit)",
+            "event": "PreToolUse",
+            "matcher": "Edit",
+            "command": "two"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-same-line-array-spaced",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{ \"hooks\": { \"PreToolUse\": [ {\"matcher\":\"A\",\"hooks\":[]}, {\"matcher\":\"B\",\"hooks\":[ ]} ] } }\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (B)",
+            "event": "PreToolUse",
+            "matcher": "B",
+            "command": "one"
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (C)",
+            "event": "PreToolUse",
+            "matcher": "C",
+            "command": "two"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-empty-array-multiline",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n    ]\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-group-without-hooks-array",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read|Bash\"}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-second-plan-unchanged",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "dry": true
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-already-present-adopted",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read|Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-two-events",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "a"
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "Stop hook ()",
+            "event": "Stop",
+            "matcher": "",
+            "command": "b"
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PostToolUse hook (X)",
+            "event": "PostToolUse",
+            "matcher": "X",
+            "command": "c"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-same-group-two-commands",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (M)",
+            "event": "PreToolUse",
+            "matcher": "M",
+            "command": "a"
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (M)",
+            "event": "PreToolUse",
+            "matcher": "M",
+            "command": "b"
+          }
+        ]
+      },
+      {
+        "uninstall": {
+          "path": ".claude/settings.json"
+        }
+      }
+    ]
+  },
+  {
+    "name": "json-hook-removed-by-user-already-gone",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{}}\n"
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-dropped-item-removed",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"env\": { \"FOO\": \"1\" },\n  \"hooks\": {\n    \"PreToolUse\": [{ \"matcher\": \"Bash\", \"hooks\": [{ \"type\": \"command\", \"command\": \"other\" }] }]\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set env/AGENT_CONFIG_MIN_LINES",
+            "pointer": [
+              "env",
+              "AGENT_CONFIG_MIN_LINES"
+            ],
+            "value": "350"
+          }
+        ]
+      },
+      {
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        }
+      }
+    ]
+  },
+  {
+    "name": "json-hook-and-set-uninstall-order-mixed",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"env\": { \"FOO\": \"1\" },\n  \"hooks\": {\n    \"PreToolUse\": [{ \"matcher\": \"Bash\", \"hooks\": [{ \"type\": \"command\", \"command\": \"other\" }] }]\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set env/AGENT_CONFIG_MIN_LINES",
+            "pointer": [
+              "env",
+              "AGENT_CONFIG_MIN_LINES"
+            ],
+            "value": "350"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      },
+      {
+        "uninstall": {
+          "force": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "json-hook-with-comment-between",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      // first\n      {\"matcher\":\"A\",\"hooks\":[]}, // after\n      // second\n      {\"matcher\":\"B\",\"hooks\":[]}\n    ]\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (B)",
+            "event": "PreToolUse",
+            "matcher": "B",
+            "command": "x"
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (A)",
+            "event": "PreToolUse",
+            "matcher": "A",
+            "command": "y"
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-ops-first-order",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"Stop\":[]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node old"
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node new"
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"other\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-same-matcher-sole-entry",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"Stop\":[]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-different-matcher",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"other\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Edit)",
+            "event": "PreToolUse",
+            "matcher": "Edit",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-new-joins-user-group",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Edit\",\"hooks\":[{\"type\":\"command\",\"command\":\"other\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Edit)",
+            "event": "PreToolUse",
+            "matcher": "Edit",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-new-joins-user-group-pretty",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Edit\",\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"other\" }\n        ]\n      }\n    ]\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Edit)",
+            "event": "PreToolUse",
+            "matcher": "Edit",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-different-matcher-sole-entry",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"Stop\":[]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Edit)",
+            "event": "PreToolUse",
+            "matcher": "Edit",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-old-created-hooks-object",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"env\":{\"A\":\"1\"}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-old-created-hooks-object-different-matcher",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"env\":{\"A\":\"1\"}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Edit)",
+            "event": "PreToolUse",
+            "matcher": "Edit",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-old-created-event",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"Stop\":[]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-old-joined-entry",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read|Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"other\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-old-joined-entry-different-matcher",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read|Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"other\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Edit)",
+            "event": "PreToolUse",
+            "matcher": "Edit",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-file-created-by-agi",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-file-created-by-agi-different-matcher",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Edit)",
+            "event": "PreToolUse",
+            "matcher": "Edit",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-file-created-by-agi-with-set",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set env/AGENT_CONFIG_MIN_LINES",
+            "pointer": [
+              "env",
+              "AGENT_CONFIG_MIN_LINES"
+            ],
+            "value": "350"
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "settings",
+            "path": ".claude/settings.json",
+            "label": "set env/AGENT_CONFIG_MIN_LINES",
+            "pointer": [
+              "env",
+              "AGENT_CONFIG_MIN_LINES"
+            ],
+            "value": "350"
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-tab-indented",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n\t\"hooks\": {\n\t\t\"PreToolUse\": [\n\t\t\t{\n\t\t\t\t\"matcher\": \"Bash\",\n\t\t\t\t\"hooks\": []\n\t\t\t}\n\t\t]\n\t}\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-same-line",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"x\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-comments",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  // mine\n  \"hooks\": {\n    \"PreToolUse\": [\n      // first\n      {\"matcher\":\"Bash\",\"hooks\":[]}\n    ]\n  }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-then-uninstall-force",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"other\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": {
+          "force": true
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-file-created-by-agi-user-added-key-then-dropped",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"mine\":1,\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read|Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/model-ladder/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs",
+            "mine"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read|Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-reformatted-by-user",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Read|Bash\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node \\\"$HOME/.claude/hooks/model-ladder/read-guard.mjs\\\"\"\n          },\n          { \"type\": \"command\", \"command\": \"user\" }\n        ]\n      }\n    ]\n  }\n}\n"
+        }
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs",
+            "user"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-reformatted-by-user-sole-group",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Read|Bash\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node \\\"$HOME/.claude/hooks/model-ladder/read-guard.mjs\\\"\"\n          }\n        ]\n      }\n    ]\n  }\n}\n"
+        }
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-other-hook-kept",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"other\"}]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "opencode",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "Stop hook (Stop)",
+            "event": "Stop",
+            "matcher": "Stop",
+            "command": "keepme"
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          },
+          {
+            "kind": "json-hook",
+            "runtime": "opencode",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "Stop hook (Stop)",
+            "event": "Stop",
+            "matcher": "Stop",
+            "command": "keepme"
+          }
+        ],
+        "plan_removals": {
+          "path": ".claude/settings.json",
+          "runtime": "claude"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs",
+            "keepme"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs"
+          ],
+          "records": {
+            "json-hook": 2
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "hook-command-swap-legacy-migration",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\n  \"env\": { \"FOO\": \"1\" }\n}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/hooks/model-ladder/read-guard.mjs",
+            "label": "read-guard hook script",
+            "content": "// guard\n",
+            "executable": true
+          },
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/model-ladder/read-guard.mjs\""
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "set env/MODEL_LADDER_MIN_LINES",
+            "pointer": [
+              "env",
+              "MODEL_LADDER_MIN_LINES"
+            ],
+            "value": "350"
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/hooks/agent-config/read-guard.mjs",
+            "label": "read-guard hook script",
+            "content": "// guard\n",
+            "executable": true
+          },
+          {
+            "item": "read-guard@user",
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read|Bash)",
+            "event": "PreToolUse",
+            "matcher": "Read|Bash",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          },
+          {
+            "kind": "json-set",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "set env/AGENT_CONFIG_MIN_LINES",
+            "pointer": [
+              "env",
+              "AGENT_CONFIG_MIN_LINES"
+            ],
+            "value": "350"
+          }
+        ],
+        "plan_removals": {
+          "runtime": "claude"
+        },
+        "removals_first": true,
+        "expect": {
+          "path": ".claude/settings.json",
+          "contains": [
+            "hooks/agent-config/read-guard.mjs",
+            "AGENT_CONFIG_MIN_LINES",
+            "FOO"
+          ],
+          "absent": [
+            "hooks/model-ladder/read-guard.mjs",
+            "MODEL_LADDER_MIN_LINES"
+          ],
+          "records": {
+            "json-hook": 1,
+            "json-set": 1
+          }
+        }
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-undo-null-group-throws",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[null,{\"matcher\":\"Read\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-undo-null-group-after-match-ignored",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]},null]}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-undo-null-entry-throws",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":[null,{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-undo-null-entry-after-match-ignored",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"},null]}]}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-undo-hooks-string-throws",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":\"x\"},{\"matcher\":\"Read\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-undo-hooks-number-throws",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":5},{\"matcher\":\"Read\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-undo-hooks-object-throws",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":{\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}},{\"matcher\":\"Read\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-undo-hooks-bool-throws",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":false},{\"matcher\":\"Read\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-undo-hooks-null-skipped",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":null},{\"matcher\":\"Read\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-undo-primitive-groups-skipped",
+    "setup": {},
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "edit": {
+          ".claude/settings.json": "{\"hooks\":{\"PreToolUse\":[5,\"s\",true,{\"matcher\":\"Read\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"}]}]}}\n"
+        }
+      },
+      {
+        "plan_removals": true
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-plan-primitive-groups-skipped",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[5,\"s\",true,{\"matcher\":\"Read\",\"hooks\":null}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      },
+      {
+        "uninstall": true
+      }
+    ]
+  },
+  {
+    "name": "json-hook-plan-null-entry-after-match-ignored",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":[{\"type\":\"command\",\"command\":\"node \\\"$HOME/.claude/hooks/agent-config/read-guard.mjs\\\"\"},null]}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "json-hook-plan-hooks-non-array-other-matcher-ignored",
+    "setup": {
+      "files": {
+        ".claude/settings.json": {
+          "content": "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":\"x\"},{\"matcher\":\"Bash\",\"hooks\":5}]}}\n"
+        }
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "json-hook",
+            "runtime": "claude",
+            "component": "read-guard",
+            "path": ".claude/settings.json",
+            "label": "PreToolUse hook (Read)",
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "node \"$HOME/.claude/hooks/agent-config/read-guard.mjs\""
+          }
+        ]
+      }
+    ]
   }
 ]

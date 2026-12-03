@@ -1,6 +1,6 @@
 // Records expected.json from the TypeScript 0.26.0 CLI (src/ops.ts). Run from the repo root:
-//   node internal/ops/testdata/oracle.ts internal/ops/testdata/scenarios.json internal/ops/testdata/expected.json
-// Needs the TypeScript repo's dependencies (jsonc-parser) installed. Every scenario runs in a fresh mkdtemp HOME; nothing outside it is read or written.
+//   AGENT_CONFIG_TS=<ts repo> node internal/ops/testdata/oracle.ts internal/ops/testdata/scenarios.json internal/ops/testdata/expected.json
+// AGENT_CONFIG_TS is the TypeScript repo root (default /home/dev/Projects/agent-config); it needs its dependencies (jsonc-parser) installed, so point it at a copy with node_modules when the original has none. Every scenario runs in a fresh mkdtemp HOME; nothing outside it is read or written.
 import {
   chmodSync,
   lstatSync,
@@ -38,10 +38,11 @@ const VARS = [
 for (const v of VARS) delete process.env[v];
 
 // paths.ts reads process.env on every call, so one import serves every scenario.
+const TS_ROOT = process.env.AGENT_CONFIG_TS ?? "/home/dev/Projects/agent-config";
 const { planOp, applyPlan, uninstall, planRemoval, loadManifest, opKey, recordKey } = await import(
-  "/home/dev/Projects/agent-config/src/ops.ts"
+  `${TS_ROOT}/src/ops.ts`
 );
-const { statePaths } = await import("/home/dev/Projects/agent-config/src/paths.ts");
+const { statePaths } = await import(`${TS_ROOT}/src/paths.ts`);
 
 const STAMP = "\\d{4}-\\d{2}-\\d{2}T\\d{2}-\\d{2}-\\d{2}-\\d{3}Z";
 
@@ -125,10 +126,14 @@ for (const sc of scenarios) {
     return { ...(walkStrings(data) as object), recordKeys };
   };
 
+  // json-set value, pointer, requireParent and the json-hook event and matcher pass through the
+  // spread unchanged: the scenario's JSON is the JS value TypeScript would build. A json-hook
+  // command may hold $HOME like file content. An `expect` on a step is read by the Go test only.
   const toOp = (o: Record<string, any>) => ({
     ...o,
     path: abs(o.path),
     content: o.content === undefined ? undefined : put(o.content),
+    ...(o.command === undefined ? {} : { command: put(o.command) }),
   });
   const filterOf = (spec: any) => (r: { path: string; runtime: string }) =>
     spec === true ||
@@ -143,8 +148,10 @@ for (const sc of scenarios) {
     let kind = "";
     if (step.plan || step.plan_removals) {
       const records = loadManifest().records;
-      // A step may carry both: the ops first, then the removals.
+      // A step may carry both: the ops first, then the removals, or with removals_first the
+      // removals first, the way buildPlan puts stale records before the ops.
       const plan: any[] = [];
+      const removals: any[] = [];
       if (step.plan) {
         kind = step.dry ? "plan-dry" : "plan";
         const byKey = new Map(records.map((r: any) => [recordKey(r), r]));
@@ -152,8 +159,10 @@ for (const sc of scenarios) {
       }
       if (step.plan_removals) {
         if (!step.plan) kind = "plan_removals";
-        plan.push(...records.filter(filterOf(step.plan_removals)).map(planRemoval));
+        removals.push(...records.filter(filterOf(step.plan_removals)).map(planRemoval));
       }
+      if (step.removals_first) plan.unshift(...removals);
+      else plan.push(...removals);
       rec.planned = plannedOut(plan);
       if (!step.dry) {
         const res = applyPlan(plan);

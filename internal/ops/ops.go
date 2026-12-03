@@ -345,33 +345,104 @@ func (e *Engine) ApplyPlan(plan []Planned) (ApplyResult, error) {
 	}
 	set := newRecordSet(m.Records)
 	result := ApplyResult{}
-	for _, planned := range plan {
-		if planned.Action == ActionRemove && planned.Record != nil {
+	swaps := hookSwaps(plan, set)
+	deferred := map[int]bool{}
+	for _, r := range swaps {
+		deferred[r] = true
+	}
+	for i, planned := range plan {
+		switch r, swap := swaps[i]; {
+		case deferred[i]:
+			continue // Applied together with the op that replaces it.
+		case swap:
+			e.applyHookSwap(plan[r], planned, set, &result)
+		case planned.Action == ActionRemove && planned.Record != nil:
 			e.applyRemoval(planned, set, &result)
-			if err := e.save(set.values()); err != nil {
-				return result, err
-			}
-			continue
-		}
-		key := manifest.OpKey(planned.Op)
-		record, err := e.ApplyOp(planned, set.get(key), &result.Notes)
-		if err != nil {
-			result.Errors = append(result.Errors, OpError{Op: planned.Op, Err: err.Error()})
-		} else {
-			// A skipped op wrote nothing, so its record keeps the version that did.
-			if record != nil {
-				if planned.Action != ActionSkip {
-					record.Version = strPtr(e.version())
-				}
-				set.set(key, record)
-			}
-			result.Applied = append(result.Applied, planned)
+		default:
+			e.applyPlanned(planned, set, &result)
 		}
 		if err := e.save(set.values()); err != nil {
 			return result, err
 		}
 	}
 	return result, nil
+}
+
+func (e *Engine) applyPlanned(planned Planned, set *recordSet, result *ApplyResult) {
+	key := manifest.OpKey(planned.Op)
+	record, err := e.ApplyOp(planned, set.get(key), &result.Notes)
+	if err != nil {
+		result.Errors = append(result.Errors, OpError{Op: planned.Op, Err: err.Error()})
+		return
+	}
+	// A skipped op wrote nothing, so its record keeps the version that did.
+	if record != nil {
+		if planned.Action != ActionSkip {
+			record.Version = strPtr(e.version())
+		}
+		set.set(key, record)
+	}
+	result.Applied = append(result.Applied, planned)
+}
+
+// hookSwaps pairs a stale json-hook record with the op in the same plan that adds a new
+// command for the same hook (same file, event, item, runtime and component), keyed by the
+// op's index with the removal's index as value. Each removal and op pairs at most once.
+//
+// TypeScript removes the old hook in one write and adds the new one in a second, so a crash
+// between them loses the hook. Applying a pair as one write that adds the new entry before
+// removing the old one is an intentional difference (decision 2026-12-03, ticket RIG-21).
+func hookSwaps(plan []Planned, set *recordSet) map[int]int {
+	swaps := map[int]int{}
+	used := map[int]bool{}
+	for ri, rem := range plan {
+		old := rem.Record
+		if rem.Action != ActionRemove || old == nil || old.Kind != manifest.KindJSONHook ||
+			old.Event == nil || old.Command == nil {
+			continue
+		}
+		item := ""
+		if old.Item != nil {
+			item = *old.Item
+		}
+		for oi, p := range plan {
+			op := p.Op
+			if used[oi] || op.Kind != manifest.KindJSONHook ||
+				(p.Action != ActionCreate && p.Action != ActionUpdate) ||
+				op.Path != old.Path || op.Runtime != old.Runtime || op.Component != old.Component ||
+				op.Item != item || op.Event != *old.Event || op.Command == *old.Command ||
+				set.get(manifest.OpKey(op)) != nil {
+				continue
+			}
+			swaps[oi] = ri
+			used[oi] = true
+			break
+		}
+	}
+	return swaps
+}
+
+// applyHookSwap applies a pair from hookSwaps: the new hook is written in place of the old
+// one in a single write, and its record carries what the old one recorded (hookCreated,
+// createdFile, createdDirs, replacedLinks, prev). On failure nothing was written and the old
+// record stays, so the hook is never lost. A file that is gone has nothing to keep, so the
+// pair is then applied as TypeScript does: the removal, then the op.
+func (e *Engine) applyHookSwap(removal, planned Planned, set *recordSet, result *ApplyResult) {
+	old := removal.Record
+	if !exists(planned.Op.Path) {
+		e.applyRemoval(removal, set, result)
+		e.applyPlanned(planned, set, result)
+		return
+	}
+	record, err := e.ApplyOp(planned, old, &result.Notes)
+	if err != nil {
+		result.Errors = append(result.Errors, OpError{Op: planned.Op, Err: err.Error()})
+		return
+	}
+	record.Version = strPtr(e.version())
+	set.delete(manifest.RecordKey(old))
+	set.set(manifest.OpKey(planned.Op), record)
+	result.Applied = append(result.Applied, removal, planned)
 }
 
 func (e *Engine) applyRemoval(planned Planned, set *recordSet, result *ApplyResult) {

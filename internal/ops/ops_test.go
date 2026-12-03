@@ -190,8 +190,8 @@ func TestPlanFrontmatter(t *testing.T) {
 
 func TestPlanUnsupportedKind(t *testing.T) {
 	e, home := newEngine(t)
-	_, err := e.PlanOp(manifest.Op{Kind: manifest.KindJSONSet, Path: filepath.Join(home, "x.json")}, nil)
-	if err == nil || err.Error() != `unsupported op kind "json-set"` {
+	_, err := e.PlanOp(manifest.Op{Kind: "nope", Path: filepath.Join(home, "x.json")}, nil)
+	if err == nil || err.Error() != `unsupported op kind "nope"` {
 		t.Errorf("err = %v", err)
 	}
 }
