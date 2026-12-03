@@ -52,7 +52,7 @@ func (e *Engine) writeAtomic(path, text string, executable bool) error {
 			known = true
 		}
 	}
-	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(target), 0o777); err != nil {
 		return err
 	}
 	tmp := target + ".agent-config-tmp"

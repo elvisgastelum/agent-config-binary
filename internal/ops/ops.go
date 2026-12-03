@@ -230,13 +230,18 @@ func (e *Engine) ApplyOp(p Planned, existing *manifest.Record, notes *[]string) 
 	return rec, nil
 }
 
-// baseOrder is the member order of a record's shared fields in src/ops.ts writeTarget; each
-// kind's write appends its own members, and version (stamped by the caller) comes last.
-var baseOrder = []string{"kind", "runtime", "component", "path", "label", "item", "replacedLinks", "createdDirs"}
-
-// orderWith is baseOrder followed by a kind's own members and version.
-func orderWith(own ...string) []string {
-	out := append([]string(nil), baseOrder...)
+// orderWith is the member order of a record in src/ops.ts writeTarget: the shared fields that
+// were set, a kind's own members, then version. A field set later (replacedLinks handed to an
+// heir) is not listed, so it saves after version as in TypeScript.
+func (w *writeCtx) orderWith(own ...string) []string {
+	out := []string{"kind", "runtime", "component", "path", "label"}
+	if w.base.Item != nil {
+		out = append(out, "item")
+	}
+	if len(w.base.ReplacedLinks) > 0 {
+		out = append(out, "replacedLinks")
+	}
+	out = append(out, "createdDirs")
 	out = append(out, own...)
 	return append(out, "version")
 }

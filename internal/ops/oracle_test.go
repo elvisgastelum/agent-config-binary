@@ -381,8 +381,11 @@ func TestMatchesTypeScript(t *testing.T) {
 							}
 							plan = append(plan, planned)
 						}
-					} else {
-						got.Step = "plan_removals"
+					}
+					if step.PlanRemovals != nil {
+						if step.Plan == nil {
+							got.Step = "plan_removals"
+						}
 						match := step.PlanRemovals.match(home)
 						for _, r := range m.Records {
 							if match(r) {

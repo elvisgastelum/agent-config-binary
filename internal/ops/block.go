@@ -54,7 +54,7 @@ func (blockHandler) write(e *Engine, w *writeCtx) (*manifest.Record, error) {
 	if op.Markers != nil {
 		rec.Markers = op.Markers
 	}
-	rec.SetOrder(orderWith("createdFile", "trailingNewline", "markers")...)
+	rec.SetOrder(w.orderWith("createdFile", "trailingNewline", "markers")...)
 	return rec, nil
 }
 

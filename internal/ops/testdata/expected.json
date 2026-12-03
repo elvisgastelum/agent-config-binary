@@ -5860,5 +5860,197 @@
       },
       "manifest": null
     }
+  ],
+  "link-handed-to-record-written-earlier-in-the-run": [
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/skills/kaneo/a.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo"
+        },
+        {
+          "path": "~/.codex/skills/kaneo/b.md",
+          "action": "create",
+          "reason": "replaces a broken symlink at ~/.codex/skills/kaneo"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo/a.md": {
+            "content": "x\n",
+            "mode": "0644"
+          },
+          ".codex/skills/kaneo/b.md": {
+            "content": "x\n",
+            "mode": "0644"
+          },
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/a.md",
+            "label": "skill",
+            "replacedLinks": [
+              {
+                "path": "~/.codex/skills/kaneo",
+                "target": "~/gone"
+              }
+            ],
+            "createdDirs": [
+              "~/.codex/skills/kaneo"
+            ],
+            "sha": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+            "version": "<version>"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/b.md",
+            "label": "skill",
+            "createdDirs": [],
+            "sha": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+            "version": "<version>"
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "replacedLinks",
+            "createdDirs",
+            "sha",
+            "version"
+          ],
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "plan",
+      "planned": [
+        {
+          "path": "~/.codex/skills/kaneo/b.md",
+          "action": "update",
+          "reason": ""
+        },
+        {
+          "path": "~/.codex/skills/kaneo/a.md",
+          "action": "remove",
+          "reason": "no longer part of the configuration"
+        }
+      ],
+      "notes": [],
+      "errors": 0,
+      "undo": [],
+      "tree": {
+        "files": {
+          ".codex/skills/kaneo/b.md": {
+            "content": "y\n",
+            "mode": "0644"
+          },
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {},
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": "~/.codex/skills/kaneo/b.md",
+            "label": "skill",
+            "createdDirs": [
+              "~/.codex/skills/kaneo"
+            ],
+            "sha": "3bb2abb69ebb27fbfe63c7639624c6ec5e331b841a5bc8c3ebc10b9285e90877",
+            "version": "<version>",
+            "replacedLinks": [
+              {
+                "path": "~/.codex/skills/kaneo",
+                "target": "~/gone"
+              }
+            ]
+          }
+        ],
+        "recordKeys": [
+          [
+            "kind",
+            "runtime",
+            "component",
+            "path",
+            "label",
+            "createdDirs",
+            "sha",
+            "version",
+            "replacedLinks"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "uninstall",
+      "planned": [],
+      "notes": [],
+      "errors": 0,
+      "undo": [
+        {
+          "path": "~/.codex/skills/kaneo/b.md",
+          "outcome": "removed",
+          "note": ""
+        }
+      ],
+      "tree": {
+        "files": {
+          ".codex/skills/keep.txt": {
+            "content": "x",
+            "mode": "0644"
+          }
+        },
+        "symlinks": {
+          ".codex/skills/kaneo": "~/gone"
+        },
+        "emptyDirs": []
+      },
+      "manifest": {
+        "version": 1,
+        "records": [],
+        "recordKeys": []
+      }
+    }
   ]
 }

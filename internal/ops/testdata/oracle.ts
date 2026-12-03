@@ -143,14 +143,16 @@ for (const sc of scenarios) {
     let kind = "";
     if (step.plan || step.plan_removals) {
       const records = loadManifest().records;
-      let plan;
+      // A step may carry both: the ops first, then the removals.
+      const plan: any[] = [];
       if (step.plan) {
         kind = step.dry ? "plan-dry" : "plan";
         const byKey = new Map(records.map((r: any) => [recordKey(r), r]));
-        plan = step.plan.map(toOp).map((op: any) => planOp(op, byKey.get(opKey(op))));
-      } else {
-        kind = "plan_removals";
-        plan = records.filter(filterOf(step.plan_removals)).map(planRemoval);
+        plan.push(...step.plan.map(toOp).map((op: any) => planOp(op, byKey.get(opKey(op)))));
+      }
+      if (step.plan_removals) {
+        if (!step.plan) kind = "plan_removals";
+        plan.push(...records.filter(filterOf(step.plan_removals)).map(planRemoval));
       }
       rec.planned = plannedOut(plan);
       if (!step.dry) {

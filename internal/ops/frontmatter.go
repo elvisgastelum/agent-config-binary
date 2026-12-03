@@ -76,7 +76,7 @@ func (frontmatterHandler) write(e *Engine, w *writeCtx) (*manifest.Record, error
 	rec.Key = strPtr(op.Key)
 	rec.Value = jsonc.NewString(op.FrontmatterValue)
 	rec.Prev = prev
-	rec.SetOrder(orderWith("key", "value", "prev")...)
+	rec.SetOrder(w.orderWith("key", "value", "prev")...)
 	return rec, nil
 }
 

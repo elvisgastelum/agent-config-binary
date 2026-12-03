@@ -1525,5 +1525,58 @@
         "dry": true
       }
     ]
+  },
+  {
+    "name": "link-handed-to-record-written-earlier-in-the-run",
+    "setup": {
+      "files": {
+        ".codex/skills/keep.txt": {
+          "content": "x"
+        }
+      },
+      "symlinks": {
+        ".codex/skills/kaneo": "$HOME/gone"
+      }
+    },
+    "steps": [
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo/a.md",
+            "label": "skill",
+            "content": "x\n"
+          },
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo/b.md",
+            "label": "skill",
+            "content": "x\n"
+          }
+        ]
+      },
+      {
+        "plan": [
+          {
+            "kind": "file",
+            "runtime": "codex",
+            "component": "skill",
+            "path": ".codex/skills/kaneo/b.md",
+            "label": "skill",
+            "content": "y\n"
+          }
+        ],
+        "plan_removals": {
+          "path": ".codex/skills/kaneo/a.md"
+        }
+      },
+      {
+        "uninstall": {}
+      }
+    ]
   }
 ]

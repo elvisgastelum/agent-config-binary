@@ -63,7 +63,7 @@ func (fileHandler) write(e *Engine, w *writeCtx) (*manifest.Record, error) {
 	if truthy(backup) {
 		rec.Backup = backup
 	}
-	rec.SetOrder(orderWith("sha", "backup")...)
+	rec.SetOrder(w.orderWith("sha", "backup")...)
 	return rec, nil
 }
 
