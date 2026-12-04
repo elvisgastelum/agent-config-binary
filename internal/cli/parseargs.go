@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/spf13/cobra"
 
@@ -111,7 +112,11 @@ func checkParseArgs(args []string) (positionals []string, err error) {
 			positionals = append(positionals, args[i+1:]...)
 			i = len(args)
 		case strings.HasPrefix(arg, "--"):
-			name, val, inline := strings.Cut(arg[2:], "=")
+			name, val, inline := arg[2:], "", false
+			// Node only splits at an "=" with index 3 or more, so "--=x" is one unknown option.
+			if idx := strings.Index(arg, "="); idx >= 3 {
+				name, val, inline = arg[2:idx], arg[idx+1:], true
+			}
 			t := token{raw: "--" + name, opt: findLong(name)}
 			if inline {
 				t.value, t.hasVal, t.inline = val, true, true
@@ -121,8 +126,9 @@ func checkParseArgs(args []string) (positionals []string, err error) {
 			}
 			tokens = append(tokens, t)
 		case len(arg) > 1 && arg[0] == '-':
-			first := findShort(arg[1:2])
-			if len(arg) == 2 {
+			_, size := utf8.DecodeRuneInString(arg[1:])
+			first := findShort(arg[1 : 1+size])
+			if len(arg) == 1+size {
 				t := token{raw: arg, opt: first}
 				if first != nil && first.str && i+1 < len(args) {
 					i++
@@ -130,15 +136,17 @@ func checkParseArgs(args []string) (positionals []string, err error) {
 				}
 				tokens = append(tokens, t)
 			} else if first != nil && first.str {
-				tokens = append(tokens, token{raw: arg[:2], opt: first, value: arg[2:], hasVal: true, inline: true})
+				tokens = append(tokens, token{raw: arg[:1+size], opt: first, value: arg[1+size:], hasVal: true, inline: true})
 			} else {
-				for j := 1; j < len(arg); j++ {
-					c := arg[j : j+1]
+				for j := 1; j < len(arg); {
+					_, w := utf8.DecodeRuneInString(arg[j:])
+					c := arg[j : j+w]
+					j += w
 					o := findShort(c)
 					t := token{raw: "-" + c, opt: o}
 					if o != nil && o.str {
-						if j < len(arg)-1 {
-							t.value, t.hasVal, t.inline = arg[j+1:], true, true
+						if j < len(arg) {
+							t.value, t.hasVal, t.inline = arg[j:], true, true
 							tokens = append(tokens, t)
 							break
 						}

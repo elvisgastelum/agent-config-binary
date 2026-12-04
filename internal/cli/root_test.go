@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -44,6 +45,7 @@ func TestHelpFlags(t *testing.T) {
 }
 
 func TestNoArgsShowsHelpOnStderr(t *testing.T) {
+	contentEnv(t)
 	code, out, errs := run()
 	if code != ExitUsage {
 		t.Errorf("code = %d", code)
@@ -102,6 +104,7 @@ func TestUsageErrors(t *testing.T) {
 	}
 	for _, args := range tests {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			contentEnv(t)
 			code, _, _ := run(args...)
 			if code != ExitUsage {
 				t.Errorf("code = %d", code)
@@ -228,10 +231,46 @@ func TestUnknownCommandExits2(t *testing.T) {
 	}
 }
 
+func TestCommandAfterDoubleDash(t *testing.T) {
+	contentEnv(t)
+	t.Setenv("AGENT_CONFIG_DELEGATED", "")
+	t.Setenv("MODEL_LADDER_DELEGATED", "")
+	if code, _, errs := run("--", "status"); code != ExitOK {
+		t.Errorf("-- status: code=%d stderr=%q", code, errs)
+	}
+	code, out, errs := run("--json", "--", "doctor")
+	var doc map[string]any
+	if code == ExitUsage || json.Unmarshal([]byte(out), &doc) != nil || doc["checks"] == nil {
+		t.Errorf("--json -- doctor: code=%d stdout=%q stderr=%q", code, out, errs)
+	}
+	code, _, errs = run("--", "delegate")
+	if want := "error: delegate expects one of read, explore, research, design, ux, edit, review\n" + usageTail; code != ExitUsage || errs != want {
+		t.Errorf("-- delegate: code=%d stderr=%q", code, errs)
+	}
+	code, _, errs = run("--", "frobnicate")
+	if want := "error: unknown command \"frobnicate\"\n" + usageTail; code != ExitUsage || errs != want {
+		t.Errorf("-- frobnicate: code=%d stderr=%q", code, errs)
+	}
+}
+
 // Ported from cli.test.ts: help names the plan store fallback.
 func TestHelpNamesPlanStoreFallback(t *testing.T) {
 	code, out, _ := run("--help")
 	if code != ExitOK || !strings.Contains(out, "Kaneo or .plans store tickets") {
 		t.Errorf("code=%d out=%q", code, out)
+	}
+}
+
+func TestHelpStandInIsAnUnknownCommand(t *testing.T) {
+	contentEnv(t)
+	for _, args := range [][]string{{"no-help"}, {"--", "no-help"}} {
+		code, out, errs := run(args...)
+		if code != ExitUsage || out != "" || errs != "error: unknown command \"no-help\"\nRun agent-config --help for usage.\n" {
+			t.Errorf("%v: code=%d stdout=%q stderr=%q", args, code, out, errs)
+		}
+	}
+	code, _, errs := run("no-help", "--tier", "x")
+	if code != ExitUsage || !strings.HasPrefix(errs, "error: --tier only applies to delegate\n") {
+		t.Errorf("no-help --tier: code=%d stderr=%q", code, errs)
 	}
 }

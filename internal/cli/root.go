@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -34,7 +35,17 @@ func NewRootCommand() *cobra.Command {
 	}
 	root.CompletionOptions.DisableDefaultCmd = true
 	// Drop cobra's auto "help" command; "help" falls through to the unknown-command usage error.
-	root.SetHelpCommand(&cobra.Command{Use: "no-help", Hidden: true})
+	// The stand-in is itself an unknown command, after the preflight like any other.
+	noHelp := &cobra.Command{
+		Use:    "no-help",
+		Hidden: true,
+		Args:   cobra.ArbitraryArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return usageErrorf("unknown command %q", cmd.Name())
+		},
+	}
+	useGlobalFlags(noHelp)
+	root.SetHelpCommand(noHelp)
 	// Every --help prints the same root usage text, as in the TS CLI.
 	root.SetHelpFunc(func(cmd *cobra.Command, _ []string) {
 		// TS answers --version before --help.
@@ -105,12 +116,14 @@ func printVersion(w io.Writer, asJSON bool) {
 func Execute(args []string, stdout, stderr io.Writer) int {
 	root := NewRootCommand()
 	// One parseArgs call covers every command in TS; hook and statusline parse their own.
-	if _, err := checkParseArgs(args); err != nil {
+	positionals, err := checkParseArgs(args)
+	if err != nil {
 		if c, _, ferr := root.Find(args); ferr != nil || (c.Name() != "hook" && c.Name() != "statusline") {
 			report(stderr, err)
 			return ExitCode(err)
 		}
 	}
+	args = hoistCommand(root, args, positionals)
 	root.SetArgs(args)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
@@ -119,6 +132,22 @@ func Execute(args []string, stdout, stderr io.Writer) int {
 		return ExitCode(err)
 	}
 	return ExitOK
+}
+
+// hoistCommand moves a command that only appears after "--" to just before it: TS takes the
+// command from positionals[0] wherever it came from.
+func hoistCommand(root *cobra.Command, args, positionals []string) []string {
+	dash := slices.Index(args, "--")
+	if dash < 0 || len(positionals) == 0 || len(positionals) != len(args)-dash-1 {
+		return args
+	}
+	name := positionals[0]
+	if !slices.ContainsFunc(root.Commands(), func(c *cobra.Command) bool { return c.Name() == name || c.HasAlias(name) }) {
+		return args
+	}
+	out := slices.Clone(args[:dash])
+	out = append(out, name, "--")
+	return append(out, args[dash+2:]...)
 }
 
 // report prints err the usual way unless the command already printed it.
