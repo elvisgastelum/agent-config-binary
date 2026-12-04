@@ -139,8 +139,8 @@ func TestGoldenTexts(t *testing.T) {
 	if len(g.StoreMigration) != 7 {
 		t.Errorf("storeMigration has %d keys, want 7", len(g.StoreMigration))
 	}
-	if len(g.Phase) == 0 {
-		t.Error("fixture has no phases")
+	if len(g.Phase) != 6 {
+		t.Fatalf("phase has %d entries in fixture, want 6", len(g.Phase))
 	}
 	for name, w := range g.Phase {
 		eq(t, "phase "+name, Phase(name), w)
@@ -150,14 +150,14 @@ func TestGoldenTexts(t *testing.T) {
 	eq(t, "setStatus", SetStatus("in-progress"), g.SetStatus)
 	eq(t, "setEpicMerged", SetEpicMerged(), g.SetEpicMerged)
 	eq(t, "prDelivery", PRDelivery(), g.PRDelivery)
-	if len(g.EpicClosingStep) == 0 {
-		t.Error("fixture has no epicClosingStep")
+	if len(g.EpicClosingStep) != 2 {
+		t.Fatalf("epicClosingStep has %d entries in fixture, want 2", len(g.EpicClosingStep))
 	}
 	for _, c := range g.EpicClosingStep {
 		eq(t, "epicClosingStep "+c.Reviewer, EpicClosingStep(c.Reviewer), c.Text)
 	}
-	if len(g.TicketPhases) == 0 {
-		t.Error("fixture has no ticketPhases")
+	if len(g.TicketPhases) != 4 {
+		t.Fatalf("ticketPhases has %d entries in fixture, want 4", len(g.TicketPhases))
 	}
 	for _, c := range g.TicketPhases {
 		name := fmt.Sprintf("ticketPhases(%s, %s)", c.Branch, c.Review)
@@ -170,9 +170,14 @@ func TestGoldenTexts(t *testing.T) {
 			eq(t, fmt.Sprintf("%s[%d]", name, i), got[i], c.Phases[i])
 		}
 	}
+	if len(g.ModelRouting) != 16 {
+		t.Fatalf("modelRouting has %d entries in fixture, want 16", len(g.ModelRouting))
+	}
 	seen := map[tiers.Runtime]bool{}
+	perRuntime := map[tiers.Runtime]int{}
 	for _, c := range g.ModelRouting {
 		seen[c.Runtime] = true
+		perRuntime[c.Runtime]++
 		ms := content.Models{Fast: c.Models.Fast, Balanced: c.Models.Balanced, Deep: c.Models.Deep}
 		eq(t, fmt.Sprintf("modelRouting(%s, %s, %s)", c.Runtime, c.Models.Fast, c.Review),
 			ModelRouting(c.Runtime, ms, c.Review), c.Text)
@@ -181,11 +186,17 @@ func TestGoldenTexts(t *testing.T) {
 		if !seen[r] {
 			t.Errorf("modelRouting fixture lacks runtime %s", r)
 		}
+		if perRuntime[r] != 4 {
+			t.Fatalf("modelRouting has %d entries for runtime %s in fixture, want 4", perRuntime[r], r)
+		}
 	}
 }
 
 func TestGoldenStoreAccess(t *testing.T) {
 	g := loadGolden(t)
+	if len(g.StoreAccess) != 5 {
+		t.Fatalf("storeAccess has %d entries in fixture, want 5", len(g.StoreAccess))
+	}
 	seen := map[tiers.Runtime]bool{}
 	for _, c := range g.StoreAccess {
 		name := "storeAccess(" + c.Scribe + ")"
