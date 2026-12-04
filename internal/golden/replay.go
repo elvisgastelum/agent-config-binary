@@ -448,6 +448,10 @@ type editJSON struct {
 	Append  bool   `json:"append"`
 }
 
+// ErrEditTargetMissing marks an append edit whose file the CLI under test never wrote, which
+// Replay reports as an error because the step cannot be set up.
+var ErrEditTargetMissing = errors.New("append target missing")
+
 // applyEdits applies the step's edits.json, if any, in order: an append needs the file to
 // exist, anything else overwrites it, creating parents. Path and content are denormalised.
 func (r *replayer) applyEdits(stepDir string) error {
@@ -467,6 +471,9 @@ func (r *replayer) applyEdits(stepDir string) error {
 		content := r.denormalise(e.Content)
 		if e.Append {
 			f, err := os.OpenFile(p, os.O_WRONLY|os.O_APPEND, 0)
+			if errors.Is(err, fs.ErrNotExist) {
+				return fmt.Errorf("append to %s: %w: %w", e.Path, ErrEditTargetMissing, err)
+			}
 			if err != nil {
 				return fmt.Errorf("append to %s: %w", e.Path, err)
 			}

@@ -149,7 +149,7 @@ Scenarios that cannot replay yet are listed in `replaySkips` in `internal/golden
 - An unlisted scenario with an unlisted difference fails.
 - A key that names no recorded scenario fails.
 
-A listed scenario whose replay stops on a setup error, such as an edit step on a file that a stub never wrote, also counts as skipped.
+A listed scenario whose replay stops because an edit step appends to a file that a stub never wrote (`golden.ErrEditTargetMissing`) also counts as skipped; any other replay error, such as a binary that does not start or a seed that fails, fails even a listed scenario.
 
 RIG-35 and RIG-36 shrink the list as commands land. When a ported scenario still differs from the TypeScript recording, list the difference in that item's `testdata/differences/<item>.yaml` instead of keeping the skip.
 

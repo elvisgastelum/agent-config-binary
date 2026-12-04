@@ -3,6 +3,8 @@ package golden
 import (
 	"bytes"
 	"errors"
+	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -56,9 +58,10 @@ const (
 // the replay report and the replay error, and returns the message the test should print.
 func judgeReplay(key, reason string, skipped bool, rep *Report, err error) (skipVerdict, string) {
 	if err != nil {
-		// A step can fail to set up when an earlier command was a stub (for example an
-		// edit of a file the stub never wrote); that counts as not passing.
-		if skipped {
+		// A step cannot be set up when an earlier command was a stub that never wrote the
+		// file an edit appends to; that counts as not passing. Any other error (the binary
+		// does not start, the sandbox or seed fails) fails even a listed scenario.
+		if skipped && errors.Is(err, ErrEditTargetMissing) {
 			return verdictSkip, "not ported yet: " + reason + " (replay stopped: " + err.Error() + ")"
 		}
 		return verdictFail, err.Error()
@@ -80,6 +83,7 @@ func TestJudgeReplay(t *testing.T) {
 	clean := &Report{Scenario: "s"}
 	dirty := &Report{Scenario: "s", Differences: []Difference{{Key: "s/1/stdout", Kind: "differs"}}}
 	boom := errors.New("boom")
+	missing := fmt.Errorf("s/02-edit: append to HOME/x: %w: %w", ErrEditTargetMissing, fs.ErrNotExist)
 	const reason = "item not ported"
 
 	tests := []struct {
@@ -90,7 +94,8 @@ func TestJudgeReplay(t *testing.T) {
 		want        skipVerdict
 		wantContain []string
 	}{
-		{"listed with error", true, nil, boom, verdictSkip, []string{reason, "replay stopped", "boom"}},
+		{"listed with missing edit target", true, nil, missing, verdictSkip, []string{reason, "replay stopped", "append to"}},
+		{"listed with other error", true, nil, boom, verdictFail, []string{"boom"}},
 		{"listed with unlisted difference", true, dirty, nil, verdictSkip, []string{reason}},
 		{"listed and passing", true, clean, nil, verdictStaleSkip, []string{"stale skip", "g/s"}},
 		{"unlisted with error", false, nil, boom, verdictFail, []string{"boom"}},
