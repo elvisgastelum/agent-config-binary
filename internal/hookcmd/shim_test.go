@@ -110,7 +110,9 @@ func TestShimChannelSwitch(t *testing.T) {
 			writeExec(t, filepath.Join(aur, "agi"), fakeAgi("aur"))
 			check("aur") // binDirs order: aur before local
 			for _, d := range []string{aur, local} {
-				os.Remove(filepath.Join(d, "agi"))
+				if err := os.Remove(filepath.Join(d, "agi")); err != nil && !os.IsNotExist(err) {
+					t.Fatal(err)
+				}
 			}
 			r := run(t, "/nonexistent", "", argv...)
 			if r.code != 2 || !strings.Contains(r.stderr, InstallCommand) || !strings.Contains(r.stderr, InstallURL) || r.stdout != "" {
@@ -155,7 +157,11 @@ func TestShimSkipsItself(t *testing.T) {
 				t.Errorf("no agi: %+v", r)
 			}
 			writeExec(t, filepath.Join(bin, "agi"), fakeAgi("bin"))
-			defer os.Remove(filepath.Join(bin, "agi"))
+			defer func() {
+				if err := os.Remove(filepath.Join(bin, "agi")); err != nil && !os.IsNotExist(err) {
+					t.Errorf("remove fake agi: %v", err)
+				}
+			}()
 			if r := run(t, pathEnv, "s\n", argv...); r.stdout != "bin hook x\nstdin=s\n" || r.code != 3 {
 				t.Errorf("with agi: %+v", r)
 			}
@@ -189,7 +195,9 @@ func TestShimSelfSpellings(t *testing.T) {
 	for label, pathEnv := range paths {
 		for name, argv := range invocations(t, shim) {
 			t.Run(label+"/"+name, func(t *testing.T) {
-				os.Remove(filepath.Join(bin, "agi"))
+				if err := os.Remove(filepath.Join(bin, "agi")); err != nil && !os.IsNotExist(err) {
+					t.Fatal(err)
+				}
 				if r := run(t, pathEnv, "", argv...); r.code != 2 || !strings.Contains(r.stderr, InstallCommand) {
 					t.Errorf("no agi: %+v", r)
 				}
