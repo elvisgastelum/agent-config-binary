@@ -100,11 +100,11 @@ func (a *App) BuildPlan(cfg config.Config, only []string) (Plan, error) {
 		if item == hookcmd.ShimItem {
 			continue
 		}
-		if !(planned[item] || (only == nil && retired(item, r.Version))) || wanted[manifest.RecordKey(r)] {
+		if (!planned[item] && (only != nil || !retired(item, r.Version))) || wanted[manifest.RecordKey(r)] {
 			continue
 		}
 		if item == manifest.LadderItem &&
-			!(slices.Contains(ladder, r.Runtime) && slices.Contains(cfg.Components, r.Component)) {
+			(!slices.Contains(ladder, r.Runtime) || !slices.Contains(cfg.Components, r.Component)) {
 			continue
 		}
 		out = append(out, ops.PlanRemoval(r))
