@@ -1,0 +1,26 @@
+# The statusline item runs `agi statusline` through the fixed user shim (plan decision
+# statusline, RIG-34; shim contract in docs/windows.md "Hook shell, entry form and the fixed
+# shim"). TypeScript 0.26 wrote ~/.claude/statusline.sh (which needs jq) and set statusLine to
+# `bash "<HOME>/.claude/statusline.sh"`; Go sets statusLine to `"<shim>" statusline` and lets
+# hookcmd.ReconcilePlan install the shim (and PruneShim remove it) while a statusLine entry
+# runs it. statusLine has no exec form, so the command is a shell string with the shim path
+# double-quoted.
+differences:
+  - path: "statusline-user-claude/*/HOME/.claude/settings.json"
+    reason: "statusLine.command is `\"<shim>\" statusline` (the fixed shim at <data dir>/bin/agi) instead of `bash \"<HOME>/.claude/statusline.sh\"`."
+    decision: "plan decision statusline: agi statusline subcommand, no jq (RIG-34)"
+  - path: "statusline-user-claude/*/HOME/.claude/statusline.sh"
+    reason: "Missing: the status line is rendered by agi statusline, so Go writes no statusline.sh script."
+    decision: "plan decision statusline: agi statusline subcommand, no jq (RIG-34)"
+  - path: "statusline-user-claude/*/HOME/.local/share/**"
+    reason: "Extra: Go writes the fixed agi shim (an executable sh script) under the data dir for the statusLine command; TypeScript had none."
+    decision: "plan decision statusline: agi statusline subcommand, no jq (RIG-34)"
+  - path: "statusline-user-claude/*/manifest.json"
+    reason: "The manifest lists the shim file record (item agi-hook-shim) instead of the statusline.sh file record, and the statusLine json-set record carries the shim command."
+    decision: "plan decision statusline: agi statusline subcommand, no jq (RIG-34)"
+  - path: "statusline-user-claude/0[1-4]-*/stdout"
+    reason: "Apply, reapply and status list the hook shim op or record (label hook shim, <data dir>/bin/agi) instead of the status line script at ~/.claude/statusline.sh."
+    decision: "plan decision statusline: agi statusline subcommand, no jq (RIG-34)"
+  - path: "statusline-user-claude/08-uninstall/stdout"
+    reason: "Uninstall removes the hook shim instead of ~/.claude/statusline.sh."
+    decision: "plan decision statusline: agi statusline subcommand, no jq (RIG-34)"

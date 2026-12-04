@@ -101,16 +101,24 @@ func ShimOp(p paths.Paths) (manifest.Op, error) {
 	}, nil
 }
 
-// recordNeedsShim reports whether a record is a json-hook entry that runs the shim.
+// recordNeedsShim reports whether a record is a json-hook entry or a statusLine entry that
+// runs the shim.
 func recordNeedsShim(shim string, r *manifest.Record) bool {
-	return r.Kind == manifest.KindJSONHook && r.Command != nil && *r.Command == shim
+	switch r.Kind {
+	case manifest.KindJSONHook:
+		return r.Command != nil && *r.Command == shim
+	case manifest.KindJSONSet:
+		return statusLineRunsShim(shim, r.Pointer, r.Value)
+	}
+	return false
 }
 
-// NeedsShim reports whether any json-hook op or record runs the shim, so the shim must stay.
+// NeedsShim reports whether any json-hook or statusLine op or record runs the shim, so the
+// shim must stay.
 func NeedsShim(p paths.Paths, hookOps []manifest.Op, records []*manifest.Record) bool {
 	shim := ShimPath(p)
 	for _, op := range hookOps {
-		if op.Kind == manifest.KindJSONHook && op.Command == shim {
+		if opRunsShim(shim, op) {
 			return true
 		}
 	}
@@ -137,9 +145,10 @@ func findShimRecord(shim string, records []*manifest.Record) *manifest.Record {
 }
 
 // ReconcilePlan completes plan so the shim is installed exactly while a hook needs it. The
-// hooks that remain are the recorded json-hook records the plan does not remove plus the
-// planned json-hook ops that are created, updated or unchanged. When they need the shim it
-// inserts the shim op (unless plan has it) before the first json-hook op, so no hook points
+// hooks that remain are the recorded json-hook and statusLine records the plan does not
+// remove plus the planned json-hook and statusLine ops that are created, updated or
+// unchanged. When they need the shim it inserts the shim op (unless plan has it) before the
+// first json-hook or shim statusLine op, so no hook points
 // at a missing shim if the write fails. Removals go at the end, after the hooks: the shim
 // when nothing needs it any more, and any shim record written at another path than the
 // current one (the data dir moved). A shim record is never removed while a remaining hook
@@ -158,7 +167,7 @@ func ReconcilePlan(e *ops.Engine, plan []ops.Planned, recorded []*manifest.Recor
 				removed[manifest.RecordKey(pl.Record)] = true
 			}
 		case ops.ActionCreate, ops.ActionUpdate, ops.ActionUnchanged:
-			if pl.Op.Kind == manifest.KindJSONHook {
+			if pl.Op.Kind == manifest.KindJSONHook || opRunsShim(shim, pl.Op) {
 				hookOps = append(hookOps, pl.Op)
 				if firstHook < 0 {
 					firstHook = i
@@ -188,7 +197,7 @@ func ReconcilePlan(e *ops.Engine, plan []ops.Planned, recorded []*manifest.Recor
 		}
 		firstHook = -1
 		for i, pl := range out {
-			if pl.Action != ops.ActionRemove && pl.Op.Kind == manifest.KindJSONHook {
+			if pl.Action != ops.ActionRemove && (pl.Op.Kind == manifest.KindJSONHook || opRunsShim(shim, pl.Op)) {
 				firstHook = i
 				break
 			}
@@ -228,11 +237,11 @@ func ReconcilePlan(e *ops.Engine, plan []ops.Planned, recorded []*manifest.Recor
 	return out, nil
 }
 
-// shimInUse reports whether a planned json-hook op or a remaining json-hook record runs the
-// shim at path.
+// shimInUse reports whether a planned json-hook or statusLine op or a remaining json-hook or
+// statusLine record runs the shim at path.
 func shimInUse(path string, hookOps []manifest.Op, remaining []*manifest.Record) bool {
 	for _, op := range hookOps {
-		if op.Command == path {
+		if opRunsShim(path, op) {
 			return true
 		}
 	}
