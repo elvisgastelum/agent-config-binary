@@ -249,6 +249,32 @@ func TestInstallRerendersActionsAndUninstallRestoresThem(t *testing.T) {
 	}
 }
 
+// TS: an action installed after the item gets its Figma lines, after its own text
+func TestActionInstalledAfterItemGetsFigmaLines(t *testing.T) {
+	plainHome := t.TempDir()
+	plainApp := newApp(plainHome)
+	installOnly(t, plainApp, cfgOf(actionEntries("")...), actionKeys("")...)
+
+	home := t.TempDir()
+	a := newApp(home)
+	figmaEntry := entry(figma.FigmaItem, "")
+	installOnly(t, a, cfgOf(figmaEntry), figmaKey(""))
+	cfg := cfgOf(append([]config.Entry{figmaEntry}, actionEntries("")...)...)
+	for _, name := range actionItems {
+		plain := strings.TrimRight(readFile(t, actionPath(plainHome, name)), " \t\r\n")
+		installOnly(t, a, cfg, catalog.EntryKey(name, ""))
+		text := readFile(t, actionPath(home, name))
+		i := strings.Index(text, section)
+		if i <= 0 {
+			t.Errorf("%s: section heading at index %d, want after its own text", name, i)
+			continue
+		}
+		if got := strings.TrimRight(text[:i], " \t\r\n"); got != plain {
+			t.Errorf("%s: text before the section is not its own text: %s", name, firstDiff(got, plain))
+		}
+	}
+}
+
 // TS: with every track off the actions render nothing
 func TestEveryTrackOffRendersNothing(t *testing.T) {
 	home := t.TempDir()
@@ -445,7 +471,8 @@ func TestStoreRefusesRecordsTheRulesForbid(t *testing.T) {
 //   --figma-frontend on another item and on uninstall; flag parsing is a stub until RIG-35.
 // - "kaneo still needs its URL outside a terminal": it checks the CLI's --url handling, which
 //   is a stub until RIG-35.
-// - "an action installed after the item gets its Figma lines, before the T3 Code lines": the
-//   t3-code-integration item is not ported yet, so there are no T3 Code lines to order against.
+// - "an action installed after the item gets its Figma lines, before the T3 Code lines": only the
+//   T3 ordering half is skipped; the t3-code-integration item is not ported yet, so there are no
+//   T3 Code lines to order against.
 // - "the README documents the item and its flags": the Go README does not document the figma
 //   item yet.
