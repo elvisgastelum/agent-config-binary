@@ -1,0 +1,20 @@
+### Single-ticket flow on a store
+
+1. **Find the store.** With an ID, follow the lookup order above. With none, use the stores only when Kaneo is not installed or `whoami` gets no answer: take the written stores that still have open tickets, and ask which plan when several do.
+2. **Bring it up to date** with the migration above, before anything else writes it.
+3. **Close merged tickets.** Run `{{.MergedQuery}}`, then for each in_progress ticket with a `pr_url`: run `{{.GHState}}`; when its state is `{{.MergedState}}`, run `{{.SetDone}}` and set `ended_at` on its sessions that have none. Without `gh`, print that UPDATE line for the user to run instead. Then the store's epics: run `{{.EpicPRQuery}}`, and for each epic with a PR URL, run `{{.GHState}}` on that URL; when its state is `{{.MergedState}}`, report the epic `merged`, whatever the status of its tickets, and run `{{.SetEpicMerged}}` so no later run lists it again; otherwise report it `{{.AwaitingHumanMerge}}`. Without `gh`, print that command for the user to run instead. An epic without a PR URL, or one already marked merged, is not reported. When the user approves an epic PR in the chat, merge it, report the epic merged and run that same UPDATE. {{.EpicMergeRule}}
+4. **Offer the tickets.** With an ID, that ticket. Otherwise show the todo tickets, `{{.TodoQuery}}` (wave 1 can start now), and every in_progress ticket with its non-ended sessions and their `last_seen_at`, `{{.InProgressQuery}}`. No timer decides it: the user decides whether to take one over, since a session may still be working it.
+5. **Take the ticket.** Run `{{.SetInProgress}}` and then `{{.StartSession}}` with this run's session id. Taking over an in_progress ticket appends a new row and leaves the earlier sessions' rows as they are.
+6. **Build it.** `git fetch origin`, branch `<ID>/<short-kebab-description>` from the up-to-date default branch, and build it as single-ticket flow steps 4 and 5 say.
+7. **Deliver.** Commit with the `{{.CommitSkill}}` skill, push the branch and open the PR (no AI attribution).
+{{.PRDelivery}}
+8. Report the ticket, branch, PR URL and the checks run. A single run leaves the ticket in_progress; a later `{{.Cmd}}` marks it done once its PR merged.
+
+### Parallel modes on a store
+
+`parallel` and `{{.ParallelWave}}` run as their sections below say, with these changes:
+
+- **The store path.** The parent resolves the main checkout's store to its absolute path and passes that path to every orchestrator, since a worktree has no `{{.PlansDir}}` of its own. Before picking, it migrates the store and closes merged tickets (store flow steps 2 and 3).
+- **Pick.** The open tickets come from `SELECT * FROM waves ORDER BY wave`, keeping only tickets whose status is `todo`; the next wave is the lowest wave left. `{{.ParallelWave}}` picks a store epic by `epics.id` (its stories are the tickets with that `epic_id`) instead of a Kaneo title. Two tickets whose `touches` overlap never share a wave: the later one waits for the next. The parent runs `{{.SetInProgress}}` for each picked ticket.
+- **Orchestrators.** Each one writes that path directly, every write starting with `{{.StoreWritePrefix}}`: it inserts its own `ticket_sessions` row when it starts (`{{.StartSession}}`), updates its `last_seen_at` on each of its writes, writes the PR URL to `tickets.pr_url` after opening the PR, and sets its `ended_at` when the PR is opened, it stops or it fails. Its PR follows the store PR rules above instead of the Kaneo link and comment. The parent never writes `pr_url` or `ended_at`.
+- **Done.** In both parallel modes, after a PR merges, the parent runs `{{.SetDone}}` instead of moving a Kaneo ticket.
