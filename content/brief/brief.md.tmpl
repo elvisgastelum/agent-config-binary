@@ -1,0 +1,131 @@
+{{.Frontmatter}}
+
+## Arguments
+
+{{.Args}} It names one Kaneo epic or ticket: a URL (`…/task/<id>`) or an identifier such as `FEX-12`, or an ID from a plan store (see "{{.StoreHeading}}"). When it is empty, ask for it and wait.
+
+## Save context
+
+This session decides; everything bulky runs on an agent and comes back as a short summary. Agents run through {{.CallName}}.
+
+- **Kaneo**: every read and write goes through `{{scribe}}` ({{.Models.Fast}}). Ask for summaries, never raw Kaneo JSON.
+- **Reasoning**: the diagnosis runs on `{{.DeepRead}}` ({{.Models.Deep}}). Every handoff starts with its phase line, `{{.PhaseLine}}`.{{.Guard}}
+- **The brief's loop** runs the same way: explorers map, researchers look things up, edit agents write, reviewers on the rung the risk calls for check, and each parallel ticket is led by `{{orchestrator}}` ({{.Models.Deep}}).
+- Anything else you read follows the `model-ladder` skill.
+
+When one of these agents is not installed, do the step yourself with bounded reads.
+
+## 1. What is missing to complete the epic
+
+1. Load the `{{.KaneoSkill}}` skill. Have the scribe resolve the argument to its epic: the ticket itself when it is the epic, otherwise the epic it belongs to (its parent, epic or `related` relation; with none, the ticket is the root). In the same request, ask for one summary of the epic (identifier, title, URL, description, acceptance criteria) and of every ticket related to it (subtasks, related, blocking, blocked by), each with identifier, title, status, priority, size label, relations, its criteria in one line and any PR link in its comments.
+2. Hand that summary to `{{.DeepRead}}`:
+
+   ```
+   {{.DiagnoseLine}}
+   Epic: <identifier> <title>, <url>
+   Tickets: <the scribe's summary>
+   Scope: this repository
+   Question: what is missing to complete this epic?
+   Answer shape: done tickets; open tickets in dependency order with what blocks each; work the epic's criteria need that no ticket covers (proposed tickets: title, one-line scope, size, dependencies); gaps (vague or missing criteria, tickets without criteria, dependency cycles, stale blockers, code that contradicts a done ticket); waves of open tickets that can run in parallel (no dependency between them, different areas of the code), each ticket with the context a fresh session needs and the paths it touches.
+   Budget: <= 700 words
+   ```
+
+3. Show the user the overview: progress (done / open / missing), blockers, missing tickets, gaps, and the proposed order and waves.
+
+## {{.StoreHeading}}
+
+{{.StoreAccess}}
+
+When the argument resolves to a store, steps 1 and 2 read and write the store instead of Kaneo:
+
+- **Resolve.** A store ticket's epic is the `epics` row its `epic_id` names. A ticket whose `epic_id` is NULL is its own root: the brief's `## Epic` section describes the ticket itself. Summarize the epic and its tickets for the diagnosis with small selects (`id, title, status, size, touches, done_when` and their `blocks`), never a dump.
+- **Missing tickets.** When the user chose to create them, insert them into the same store's `tickets` and `blocks`, every write starting with `{{.StoreWritePrefix}}`. IDs continue the plan's prefix (after `BCS-9` comes `BCS-10`); each has a non-empty `touches`, its outcome, `done_when` from the diagnosis findings, and a size. `SELECT * FROM waves ORDER BY wave` must then list every open ticket: one missing sits in a dependency cycle, so fix its blocks.
+- **The brief** names the absolute store path in its `## Epic` section, so the new session works the same store.
+
+## 2. Ask how to run it
+
+Ask these four {{.Ask}}, recommending the first option of each, and wait for the answers:
+
+1. **Missing tickets**: create them in Kaneo now / list them in the brief for the new session to create first / leave them out.
+2. **Parallelism**: parallel waves of up to N tickets (`{{.Cont}} parallel N`, N = the widest wave) / one ticket at a time (`{{.Cont}}`). Recommend one at a time when no wave has two tickets.
+3. **Integration branch**: the epic branch `<EPIC-ID>/<kebab-epic-title>` (recommended; the epic's title without its `{{.EpicTitlePrefix}}` prefix, in kebab case; a store epic with no Kaneo ID uses its store ID) / `dev` / the repository's default branch / another branch. Every ticket branch starts from it and every PR merges into it. The epic branch is not offered when the epic is {{.SingleTicket}}; then the options are `dev` / the repository's default branch / another branch. The epic branch's base is not asked: the brief carries its rule ({{.EpicBaseRule}}) and the new session resolves it, so this step runs no git command.
+4. **Reviews**: routed by risk ({{.Routed}}) / always `{{.DeepReviewer}}` / fast allowed for none risk.
+
+When the user chose to create the missing tickets, have the scribe create them, sized, labelled and related as the `{{.KaneoSkill}}` skill says, and put their identifiers in the queue.
+
+The brief's review routing, from answer 4:
+
+- Routed by risk: "{{.Routed}}."
+- Always deep: "`{{.DeepReviewer}}` for every risk."
+- Fast allowed for none risk: "none: `{{.FastReviewer}}`, with the line `{{.FastReviewApproval}}` under the phase line; low: `{{.BalancedReviewer}}`; medium and high: `{{.DeepReviewer}}`."
+
+## 3. Write the brief and copy it
+
+1. Write the brief to `{{.BriefDir}}/<EPIC-ID>.md` (create the folder) from the template below. Replace every `<…>` and keep the rest as written: the loop, routing and stop sections are what the new session runs on. Keep one of the two {{.EpicLine}} lines: the first, with the epic branch in place of `{{.Epic}}`, when answer 3 was the epic branch; otherwise `{{.NoEpicBranchItem}}`. Elsewhere `{{.Epic}}`, `{{.Base}}` and `{{.EpicPRURLPlaceholder}}` stay as written: the new session fills them in.
+2. Then copy it to the clipboard with a command of its own (nothing else in it), using the first tool that exists: `pbcopy < <file>` (macOS), `wl-copy < <file>`, `xclip -selection clipboard < <file>`, `xsel --clipboard --input < <file>` or `clip.exe < <file>`. When none exists, say so and give the path.
+3. Report the path, whether the brief is on the clipboard, one line per wave, and: open a fresh session in this repository and paste it.
+
+## Brief template
+
+The first line is the command alone: `{{.Cont}}` for one ticket at a time, `{{.Cont}} parallel <N>` for waves.
+
+````markdown
+{{.Cont}} parallel <N>
+
+# Brief: <EPIC-ID> <epic title>
+
+## Epic
+
+- Ticket: [<EPIC-ID> <title>](<url>) (a store ticket: `<EPIC-ID> <title>` in `<absolute store path>`)
+- Goal: <one sentence>
+- Done when: <each acceptance criterion of the epic, one per line>
+- State: <done>/<total> tickets done, <open> open, <created> created by the brief run.
+- Integration branch: `<branch>`. Every ticket branch starts from `origin/<branch>` and every PR merges into it.
+{{.EpicBranchItem}}
+{{.NoEpicBranchItem}}
+
+## Queue
+
+Work only these tickets, in this order. Tickets in one wave do not depend on each other and may run in parallel; a wave starts once the previous one merged.
+
+### Wave 1
+
+- `<ID>` <title>: <why now and the context the ticket needs, one or two lines>. Depends on: <IDs or none>. Done when: <criteria>. Touches: <areas or paths>.
+
+## Gaps
+
+- <gap>: <what to do: create the ticket first, ask the user, or note it in the PR>.
+
+## Loop per ticket
+
+Agents run through {{.CallName}}. Every delegated handoff starts with its phase line, such as `{{.PlanLine}}`, so the run can be checked. In parallel waves each ticket goes to one `{{orchestrator}}` worker in its own worktree, which runs steps 2 to {{.Deliver}} there and hands every read and write to the ladder.
+
+**Epic branch.** These rules apply when the {{.EpicLine}} line in `## Epic` is not `{{.NoEpicBranch}}`; `{{.Epic}}` is the branch it names.
+
+- {{.EpicBaseResolve}}
+- {{.EpicBranchCreate}}
+- `<branch>` is the epic branch: Pick branches from it, Deliver opens the PR into it and Risk diffs against it.
+- {{.EpicBranchMergeOverride}}
+- After every wave and before the epic PR, the parent merges the base into the epic branch with a plain `git merge origin/{{.Base}}` (no rebase, no force-push) and pushes it; a conflict it cannot resolve with confidence hits the stop rule.
+- A ticket is Done when its PR merged into the epic branch. The loop moves the epic to Done only after merging the epic PR the user approved in the chat (or seeing it MERGED), never before.
+
+1. **Pick.** Have `{{scribe}}` re-read the ticket and its blockers. Still blocked: skip it, say why and take the next. Otherwise move it to In Progress and branch `<ID>/<short-kebab-description>` from `origin/<branch>`.
+   A store ticket: re-read it and its blockers from the store at the absolute path in `## Epic`, then run `{{.SetInProgress}}` and `{{.StartSession}}` with this session's id.
+{{.Phases}}
+{{.Deliver}}. **Deliver.** Run the project's checks and leave them passing. Commit with the `{{.CommitSkill}}` skill (titles from `{{commitWriter}}`), push, and open the PR into `<branch>`: its body starts with the Kaneo ticket link and has no AI attribution. Have the scribe comment the PR URL on the ticket. Wait for CI; read failures through `{{.FastRead}}` and fix them through Plan, Edit and Review. Merge, have the scribe move the ticket to Done, then delete the branch and its worktree.
+   A store ticket follows these PR rules instead of the Kaneo link and the scribe's comment. A store ticket stays in_progress after the merge; a later `{{.Cont}}` marks it done:
+{{.PRDelivery}}
+{{.DeliverNext}}. **Next.** Back to Pick. After each wave, have the scribe re-read the epic: tickets added since go to the end of the queue in dependency order.
+
+## Model routing
+
+{{.ModelRouting}}
+
+## Stop and report
+
+Stop and ask the user when a ticket stays blocked, the review still has findings after 3 rounds, CI fails twice after fixes, a merge conflict cannot be resolved with confidence, a PR cannot merge (required review, branch protection), or the epic's criteria are ambiguous. The epic PR is exempt from the "a PR cannot merge" rule: it waits for the user's approval by design.
+
+When the queue is empty and the {{.EpicLine}} line is `{{.NoEpicBranch}}`, have `{{.DeepReviewer}}` check the epic's "Done when" list against the merged code (`{{.ReviewLine}}`). Move the epic to Done only when every criterion is met; otherwise add what is missing to the queue and continue. Report a table: ticket, PR, risk, review rounds, status (merged / open / blocked), and what is left.
+
+When the queue is empty and the brief has an epic branch: {{.EpicClosing}}
+````

@@ -1,0 +1,26 @@
+# The brief item (RIG-30). Go runs the brief guard as `agi hook brief-guard` (RIG-41) through an
+# exec-form hook entry (docs/windows.md, internal/hookcmd), so Claude installs no brief-guard.mjs
+# and the user scope writes the fixed hook shim. Only the claude scenarios differ; the other
+# runtimes match 0.26 byte for byte (internal/items/brief/app_test.go).
+differences:
+  - path: brief-*-claude/0[12]-*/*/.claude/hooks/agent-config/brief-guard.mjs
+    reason: Go installs no guard script; the guard is the `agi hook brief-guard` subcommand.
+    decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
+  - path: brief-*-claude/0[12]-*/*/.claude/hooks/agent-config
+    reason: The guard script's folder is not created because Go installs no guard script.
+    decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
+  - path: brief-*-claude/0[12]-*/*/.claude/hooks
+    reason: The guard script's folder is not created because Go installs no guard script.
+    decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
+  - path: brief-*-claude/0[12]-*/*/.claude/settings.json
+    reason: 'The PreToolUse entry under the same matcher is exec form, {"type":"command","command":<shim path at user scope, agi at project scope>,"args":["hook","brief-guard"],"onFailure":"block"}, instead of `node ".../brief-guard.mjs"`.'
+    decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
+  - path: brief-user-claude/0[12]-*/HOME/.local/share/**
+    reason: The user-scope hook entry runs the fixed shim, which agi writes under the data dir.
+    decision: "docs/windows.md hook entry form (RIG-37): fixed user-scope shim"
+  - path: brief-*-claude/0[12]-*/manifest.json
+    reason: The manifest records the exec-form hook entry and the shim instead of the guard script.
+    decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
+  - path: brief-*-claude/0[12348]-*/stdout
+    reason: Plan, status and uninstall output list the shim and the exec-form hook instead of the brief-guard hook script.
+    decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
