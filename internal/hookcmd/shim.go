@@ -157,6 +157,7 @@ func findShimRecord(shim string, records []*manifest.Record) *manifest.Record {
 func ReconcilePlan(e *ops.Engine, plan []ops.Planned, recorded []*manifest.Record) ([]ops.Planned, error) {
 	shim := ShimPath(e.Paths)
 	removed := map[string]bool{}
+	superseded := map[string]bool{}
 	var hookOps []manifest.Op
 	hasShim := false
 	firstHook := -1
@@ -167,6 +168,7 @@ func ReconcilePlan(e *ops.Engine, plan []ops.Planned, recorded []*manifest.Recor
 				removed[manifest.RecordKey(pl.Record)] = true
 			}
 		case ops.ActionCreate, ops.ActionUpdate, ops.ActionUnchanged:
+			superseded[manifest.OpKey(pl.Op)] = true
 			if pl.Op.Kind == manifest.KindJSONHook || opRunsShim(shim, pl.Op) {
 				hookOps = append(hookOps, pl.Op)
 				if firstHook < 0 {
@@ -178,9 +180,11 @@ func ReconcilePlan(e *ops.Engine, plan []ops.Planned, recorded []*manifest.Recor
 			}
 		}
 	}
+	// A record the plan rewrites counts by its planned op, not its old content: a statusLine
+	// record is keyed by path and pointer, so its command (an old shim path) changes in place.
 	var remaining []*manifest.Record
 	for _, r := range recorded {
-		if !removed[manifest.RecordKey(r)] {
+		if key := manifest.RecordKey(r); !removed[key] && !superseded[key] {
 			remaining = append(remaining, r)
 		}
 	}
