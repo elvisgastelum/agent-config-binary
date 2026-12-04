@@ -2,8 +2,10 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -25,10 +27,9 @@ func NewRootCommand() *cobra.Command {
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// Without a TTY the TS CLI prints help to stderr and exits 2; the TUI comes later.
-			cmd.SetOut(cmd.ErrOrStderr())
-			_ = cmd.Help()
-			// The trailing period matches the TS CLI message, so ST1005 is suppressed here.
-			return &ExitError{Code: ExitUsage, Err: fmt.Errorf("no terminal for the TUI; pass a command.")} //nolint:staticcheck // ST1005: TS wording
+			// The TS CLI prints this after the help, without the "Run agent-config --help" line.
+			_, _ = fmt.Fprint(cmd.ErrOrStderr(), helpText()+"\n\nerror: no terminal for the TUI; pass a command.\n")
+			return exitPrinted(ExitUsage)
 		},
 		SilenceErrors: true,
 		SilenceUsage:  true,
@@ -36,6 +37,10 @@ func NewRootCommand() *cobra.Command {
 	root.CompletionOptions.DisableDefaultCmd = true
 	// Drop cobra's auto "help" command; "help" falls through to the unknown-command usage error.
 	root.SetHelpCommand(&cobra.Command{Use: "no-help", Hidden: true})
+	// Every --help prints the same root usage text, as in the TS CLI.
+	root.SetHelpFunc(func(cmd *cobra.Command, _ []string) {
+		_, _ = fmt.Fprintln(cmd.OutOrStdout(), helpText())
+	})
 	root.SetVersionTemplate("{{.Version}}\n")
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
 		return &ExitError{Code: ExitUsage, Err: err}
@@ -77,14 +82,33 @@ func NewRootCommand() *cobra.Command {
 	return root
 }
 
+// printVersion writes the version like out() of cli.ts: the bare version, or one JSON document.
+func printVersion(w io.Writer, asJSON bool) {
+	if asJSON {
+		_, _ = fmt.Fprintf(w, "{\n  \"version\": %q\n}\n", version.Version)
+		return
+	}
+	_, _ = fmt.Fprintf(w, "%s\n", version.Version)
+}
+
 // Execute runs the CLI with args and returns the process exit code.
 func Execute(args []string, stdout, stderr io.Writer) int {
+	// TS answers `--version --json` (cli.ts values.version) with one JSON document.
+	if len(args) > 0 && (args[0] == "--version" || args[0] == "-v") && slices.Contains(args, "--json") {
+		printVersion(stdout, true)
+		return ExitOK
+	}
 	root := NewRootCommand()
 	root.SetArgs(args)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 	if err := root.Execute(); err != nil {
-		_, _ = fmt.Fprintf(stderr, "agi: %v\n", err)
+		if !errors.Is(err, errPrinted) {
+			_, _ = fmt.Fprintf(stderr, "error: %v\n", err)
+			if ExitCode(err) == ExitUsage {
+				_, _ = fmt.Fprint(stderr, "Run agent-config --help for usage.\n")
+			}
+		}
 		return ExitCode(err)
 	}
 	return ExitOK

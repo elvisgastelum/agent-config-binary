@@ -17,47 +17,20 @@ func run(args ...string) (int, string, string) {
 	return code, out.String(), errb.String()
 }
 
-func TestHelpListsCommands(t *testing.T) {
-	code, out, _ := run("--help")
-	if code != ExitOK {
-		t.Fatalf("code = %d", code)
+func TestHelpIsTheRootUsageEverywhere(t *testing.T) {
+	want := helpText() + "\n"
+	if !strings.HasPrefix(want, "agent-config "+version.Version+"\n") || !strings.Contains(want, "Exit codes: 0 ok") {
+		t.Fatalf("help text:\n%s", want)
 	}
-	lines := strings.Split(out, "\n")
-	for _, name := range []string{
-		"catalog", "config", "delegate", "doctor", "fix-claude-code", "hook",
-		"install", "self-update", "status", "statusline", "uninstall",
+	for _, args := range [][]string{
+		{"--help"}, {"-h"}, {"install", "--help"}, {"apply", "--help"}, {"i", "-h"},
+		{"uninstall", "--help"}, {"catalog", "--help"}, {"status", "--help"}, {"doctor", "--help"},
+		{"config", "--help"}, {"delegate", "--help"}, {"self-update", "--help"},
+		{"update", "--help"}, {"u", "--help"}, {"fix-claude-code", "--help"},
 	} {
-		found := false
-		for _, line := range lines {
-			if strings.HasPrefix(line, "  "+name) {
-				found = true
-				break
-			}
-		}
-		if !found {
-			t.Errorf("help has no line for %q:\n%s", name, out)
-		}
-	}
-	for name, suffix := range map[string]string{
-		"install":     "(aliases: apply, i)",
-		"self-update": "(aliases: update, u)",
-	} {
-		found := false
-		for _, line := range lines {
-			if strings.HasPrefix(line, "  "+name) {
-				found = true
-				if !strings.HasSuffix(line, suffix) {
-					t.Errorf("%s line = %q, want suffix %q", name, line, suffix)
-				}
-			}
-		}
-		if !found {
-			t.Errorf("help has no line for %q:\n%s", name, out)
-		}
-	}
-	for _, line := range lines {
-		if strings.HasPrefix(line, "  help ") {
-			t.Errorf("help lists the removed help command: %q", line)
+		code, out, errs := run(args...)
+		if code != ExitOK || out != want || errs != "" {
+			t.Errorf("%v: code=%d stderr=%q stdout differs=%v", args, code, errs, out != want)
 		}
 	}
 }
@@ -78,10 +51,8 @@ func TestNoArgsShowsHelpOnStderr(t *testing.T) {
 	if out != "" {
 		t.Errorf("stdout = %q, want empty", out)
 	}
-	for _, want := range []string{"Usage:", "no terminal for the TUI"} {
-		if !strings.Contains(errs, want) {
-			t.Errorf("stderr missing %q:\n%s", want, errs)
-		}
+	if want := helpText() + "\n\nerror: no terminal for the TUI; pass a command.\n"; errs != want {
+		t.Errorf("stderr = %q", errs)
 	}
 }
 
@@ -96,9 +67,8 @@ func TestVersionFlags(t *testing.T) {
 
 func TestStubsNotImplemented(t *testing.T) {
 	for _, name := range []string{
-		"install", "i", "apply",
-		"uninstall", "self-update", "u", "update", "fix-claude-code",
-		"delegate", "hook", "statusline",
+		"self-update", "u", "update", "fix-claude-code",
+		"delegate", "statusline",
 	} {
 		t.Run(name, func(t *testing.T) {
 			code, _, errs := run(name)
