@@ -40,6 +40,9 @@ jobs:
           go build -ldflags "-X github.com/elvisgastelum/agent-config/internal/version.Version=0.30.0-ci" -o agi ./cmd/agi
           ./agi --version
 
+      - name: Golden replay against the real agi
+        run: go test -count=1 -run TestReplayRealAgi -v ./internal/golden
+
       # Built with the job's Go so the linter never lags the go directive.
       - uses: golangci/golangci-lint-action@v9
         with:

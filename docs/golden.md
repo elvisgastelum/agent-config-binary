@@ -137,6 +137,24 @@ Full TS 0.26 installs with no uninstall, so the whole installed tree is recorded
 | `handoff-user-full` | every item at user scope on every runtime it supports, then a re-apply of the ladder |
 | `handoff-project-full` | the ladder at user scope, then every project-capable item in the project on all four runtimes, then a re-apply of `commit` |
 
+## Replay against the real agi
+
+`TestReplayRealAgi` (`internal/golden/replay_agi_test.go`) builds `./cmd/agi` once with `go build`, stamping the version as `0.0.0-replay`, which the `<VERSION>` rule normalises. It then replays every scenario of the base, seeded, cli and handoff groups against that binary. Each replay runs in a temp sandbox: a temp HOME and project, a PATH limited to the sandbox bin directory, and no network. The real per-item difference files, every `testdata/differences/*.yaml`, apply to the comparison.
+
+The test runs in `go test ./...` and as its own CI step on ubuntu-latest and macos-latest. It takes about a second.
+
+Scenarios that cannot replay yet are listed in `replaySkips` in `internal/golden/replay_skips_test.go`, the one place for that list. Each entry has the form `"<group>/<scenario>": "<reason>"`, for example `CLI command not ported: install`. Skipped scenarios still replay, and they are reported with `t.Skip` and their reason. The list is enforced in both directions:
+
+- A listed scenario that now replays with no unlisted difference fails as `stale skip`. Delete its entry.
+- An unlisted scenario with an unlisted difference fails.
+- A key that names no recorded scenario fails.
+
+A listed scenario whose replay stops on a setup error, such as an edit step on a file that a stub never wrote, also counts as skipped.
+
+RIG-35 and RIG-36 shrink the list as commands land. When a ported scenario still differs from the TypeScript recording, list the difference in that item's `testdata/differences/<item>.yaml` instead of keeping the skip.
+
+`TestReplayRecordedGroups` replays the same recordings through the playback fake, with the empty `testdata/differences/none`. It tests the replayer itself and does not involve a real binary.
+
 ## Normalisation
 
 All text is rewritten into environment-independent form with these tokens:

@@ -1,0 +1,198 @@
+package golden
+
+import (
+	"bytes"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strings"
+	"testing"
+)
+
+// replayVersion is the version stamped into the binary built for the replay.
+const replayVersion = "0.0.0-replay"
+
+// agiRunner returns a RunFunc that executes the built agi binary in the sandbox.
+func agiRunner(bin string) RunFunc {
+	return func(env Env, args []string) (Result, error) {
+		var stdout, stderr bytes.Buffer
+		cmd := exec.Command(bin, args...)
+		cmd.Dir = env.Project
+		cmd.Env = env.Vars()
+		cmd.Stdout = &stdout
+		cmd.Stderr = &stderr
+		res := Result{}
+		if err := cmd.Run(); err != nil {
+			var exitErr *exec.ExitError
+			if !errors.As(err, &exitErr) {
+				return res, err
+			}
+			res.ExitCode = exitErr.ExitCode()
+		}
+		res.Stdout = stdout.String()
+		res.Stderr = stderr.String()
+		return res, nil
+	}
+}
+
+// skipVerdict is the outcome judgeReplay assigns to one replayed scenario.
+type skipVerdict int
+
+const (
+	// verdictPass means the scenario replays with no unlisted difference and is not skipped.
+	verdictPass skipVerdict = iota
+	// verdictSkip means a listed scenario still does not pass.
+	verdictSkip
+	// verdictFail means an unlisted scenario failed to replay or has unlisted differences.
+	verdictFail
+	// verdictStaleSkip means a listed scenario now passes, so its entry must be deleted.
+	verdictStaleSkip
+)
+
+// judgeReplay decides pass, skip, fail or stale skip from the replaySkips entry (reason, skipped),
+// the replay report and the replay error, and returns the message the test should print.
+func judgeReplay(key, reason string, skipped bool, rep *Report, err error) (skipVerdict, string) {
+	if err != nil {
+		// A step can fail to set up when an earlier command was a stub (for example an
+		// edit of a file the stub never wrote); that counts as not passing.
+		if skipped {
+			return verdictSkip, "not ported yet: " + reason + " (replay stopped: " + err.Error() + ")"
+		}
+		return verdictFail, err.Error()
+	}
+	if skipped {
+		if rep.Err() == nil {
+			return verdictStaleSkip, "stale skip: " + key + " now replays with no unlisted difference; delete its entry from replaySkips in replay_skips_test.go"
+		}
+		return verdictSkip, "not ported yet: " + reason
+	}
+	if rep.Err() != nil {
+		return verdictFail, rep.String()
+	}
+	return verdictPass, ""
+}
+
+// TestJudgeReplay covers every (replaySkips entry, report, error) combination.
+func TestJudgeReplay(t *testing.T) {
+	clean := &Report{Scenario: "s"}
+	dirty := &Report{Scenario: "s", Differences: []Difference{{Key: "s/1/stdout", Kind: "differs"}}}
+	boom := errors.New("boom")
+	const reason = "item not ported"
+
+	tests := []struct {
+		name        string
+		skipped     bool
+		rep         *Report
+		err         error
+		want        skipVerdict
+		wantContain []string
+	}{
+		{"listed with error", true, nil, boom, verdictSkip, []string{reason, "replay stopped", "boom"}},
+		{"listed with unlisted difference", true, dirty, nil, verdictSkip, []string{reason}},
+		{"listed and passing", true, clean, nil, verdictStaleSkip, []string{"stale skip", "g/s"}},
+		{"unlisted with error", false, nil, boom, verdictFail, []string{"boom"}},
+		{"unlisted with unlisted difference", false, dirty, nil, verdictFail, []string{"s/1/stdout"}},
+		{"unlisted and passing", false, clean, nil, verdictPass, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := ""
+			if tt.skipped {
+				r = reason
+			}
+			got, msg := judgeReplay("g/s", r, tt.skipped, tt.rep, tt.err)
+			if got != tt.want {
+				t.Fatalf("verdict = %d, want %d (msg %q)", got, tt.want, msg)
+			}
+			for _, sub := range tt.wantContain {
+				if !strings.Contains(msg, sub) {
+					t.Errorf("message %q does not contain %q", msg, sub)
+				}
+			}
+			if tt.want == verdictPass && msg != "" {
+				t.Errorf("pass message = %q, want empty", msg)
+			}
+		})
+	}
+}
+
+// TestReplayRealAgi replays every recorded scenario against the built agi with the real
+// per-item differences. Scenarios that cannot pass yet are listed in replaySkips, which is
+// enforced both ways: a listed scenario that passes fails as a stale skip, and an unlisted
+// scenario that fails is a failure.
+func TestReplayRealAgi(t *testing.T) {
+	repo, err := RepoRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := "agi"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	bin := filepath.Join(t.TempDir(), name)
+	build := exec.Command("go", "build",
+		"-ldflags", "-X github.com/elvisgastelum/agent-config/internal/version.Version="+replayVersion,
+		"-o", bin, "./cmd/agi")
+	build.Dir = repo
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build agi: %v\n%s", err, out)
+	}
+
+	seen := map[string]bool{}
+	for _, group := range []string{"base", "seeded", "cli", "handoff"} {
+		goldenDir := filepath.Join(repo, "testdata", "golden", group)
+		dirs, err := os.ReadDir(goldenDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range dirs {
+			if !d.IsDir() || d.Name() == "_blobs" {
+				continue
+			}
+			scenario := d.Name()
+			key := group + "/" + scenario
+			seen[key] = true
+			t.Run(key, func(t *testing.T) {
+				t.Parallel()
+				rep, err := Replay(Options{
+					GoldenDir:      goldenDir,
+					DifferencesDir: filepath.Join(repo, "testdata", "differences"),
+					Scenario:       scenario,
+					Run:            agiRunner(bin),
+					Version:        replayVersion,
+				})
+				reason, skipped := replaySkips[key]
+				verdict, msg := judgeReplay(key, reason, skipped, rep, err)
+				switch verdict {
+				case verdictSkip:
+					t.Skip(msg)
+				case verdictStaleSkip:
+					t.Error(msg)
+					return
+				case verdictFail:
+					t.Fatal(msg)
+				}
+				for _, dd := range rep.Differences {
+					t.Logf("listed difference %s (%s): %s [decision: %s]", dd.Key, dd.Kind, dd.Entry.Reason, dd.Entry.Decision)
+				}
+			})
+		}
+	}
+
+	keys := make([]string, 0, len(replaySkips))
+	for key := range replaySkips {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		if !seen[key] {
+			t.Errorf("replaySkips names unknown scenario %s; delete it", key)
+		}
+		if replaySkips[key] == "" {
+			t.Errorf("replaySkips entry %s has no reason", key)
+		}
+	}
+}
