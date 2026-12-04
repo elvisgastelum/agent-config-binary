@@ -2,6 +2,7 @@ package golden
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -317,7 +318,8 @@ func TestApplyEdits(t *testing.T) {
 		t.Errorf("a.txt = %q, %v", got, err)
 	}
 	write([]editJSON{{"HOME/missing.txt", "x", true}})
-	if err := r.applyEdits(step); err == nil {
-		t.Error("append to a missing file succeeded")
+	err = fmt.Errorf("s/02: %w", r.applyEdits(step))
+	if !errors.Is(err, ErrEditTargetMissing) || !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("append to a missing file: %v, want ErrEditTargetMissing wrapping fs.ErrNotExist", err)
 	}
 }
