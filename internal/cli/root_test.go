@@ -96,7 +96,7 @@ func TestVersionFlags(t *testing.T) {
 
 func TestStubsNotImplemented(t *testing.T) {
 	for _, name := range []string{
-		"install", "i", "apply", "catalog", "status", "doctor", "config",
+		"install", "i", "apply",
 		"uninstall", "self-update", "u", "update", "fix-claude-code",
 		"delegate", "hook", "statusline",
 	} {

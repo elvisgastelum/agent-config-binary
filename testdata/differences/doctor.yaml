@@ -1,0 +1,11 @@
+# The doctor `node` line (RIG-36). TypeScript printed `ok   node  <NODE_VERSION>` first, the
+# version of the Node runtime running the CLI. agi is a native binary and its hooks run inside
+# agi (see hooks.yaml), so it needs no Node and prints no node line or `node` check.
+# Every other doctor line is compared with the golden by the internal/cli doctor tests.
+differences:
+  - path: "content-[ei]*/*-doctor/stdout"
+    reason: "Missing first line: agi prints no `node` check because it needs no Node runtime; the other lines are unchanged."
+    decision: "parity: RIG-36 open point on the TS node line, Go prints nothing in its place"
+  - path: "content-[ei]*/*-doctor-json/stdout"
+    reason: "Missing first element of checks: agi reports no `node` check because it needs no Node runtime; the other checks are unchanged."
+    decision: "parity: RIG-36 open point on the TS node line, Go prints nothing in its place"
