@@ -50,38 +50,10 @@ func settingFlags() []string { return append([]string{"url"}, figma.Flags()...) 
 // catalogOnlyFlags are the flags that need an item.
 func catalogOnlyFlags() []string { return append([]string{"project"}, settingFlags()...) }
 
-// addCatalogFlags registers the flags of install and uninstall. The delegate and fix flags are
-// registered hidden so that they are refused with the TS text instead of "unknown flag".
-func addCatalogFlags(cmd *cobra.Command) {
-	fs := cmd.Flags()
-	fs.SortFlags = false
-	fs.StringArray("runtime", nil, "")
-	for _, f := range ladderOnlyFlags {
-		if f == "min-lines" {
-			fs.String(f, "", "")
-		} else {
-			fs.StringArray(f, nil, "")
-		}
-	}
-	fs.String("project", "", "")
-	for _, f := range settingFlags() {
-		fs.String(f, "", "")
-	}
-	strictBool(fs, "yes", "y")
-	strictBool(fs, "dry-run", "")
-	strictBool(fs, "force", "")
-	strictBool(fs, "json", "")
-	strictBool(fs, "version", "v")
-	for _, f := range []string{"tier", "cwd", "timeout", "max-time", "verify", "binary", "password-file"} {
-		fs.String(f, "", "")
-	}
-	for _, f := range []string{"no-climb", "password-stdin"} {
-		strictBool(fs, f, "")
-	}
-	for _, f := range append(slices.Clone(delegateOnlyFlags), fixOnlyFlags...) {
-		_ = fs.MarkHidden(f)
-	}
-	_ = fs.MarkHidden("version")
+// useGlobalFlags registers the global flags on a command, hidden where they do not belong, so
+// that they are refused with the TS text instead of "unknown flag".
+func useGlobalFlags(cmd *cobra.Command) {
+	registerGlobalFlags(cmd)
 	cmd.SetFlagErrorFunc(parseArgsError)
 }
 
@@ -277,17 +249,6 @@ func (r *runner) text(s catalog.Setting) (string, error) {
 		}
 		_, _ = fmt.Fprintf(r.out, "Enter %s\n", catalog.SettingExample(s))
 	}
-}
-
-// refuseMisplaced refuses the delegate and fix flags on install and uninstall.
-func refuseMisplaced(v flagValues) error {
-	if g, ok := v.firstGiven(append(slices.Clone(delegateOnlyFlags), fixOnlyFlags...)...); ok {
-		if slices.Contains(fixOnlyFlags, g) {
-			return usageErrorf("--%s only applies to fix-claude-code", g)
-		}
-		return usageErrorf("--%s only applies to delegate", g)
-	}
-	return nil
 }
 
 // refuseCatalogFlags refuses the item flags without an item, the setting flags on uninstall
@@ -733,26 +694,15 @@ func newInstallCommand() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			r := newRunner(cmd)
 			v := newFlagValues(cmd)
-			if v.flag("version") {
-				printVersion(r.out, v.flag("json"))
-				return nil
-			}
-			// newApp moves a legacy layout first, like the TS CLI before every command.
 			r.app = newApp(cmd)
-			if err := refuseMisplaced(v); err != nil {
-				return err
-			}
 			itemID := ""
 			if len(args) > 0 {
 				itemID = args[0]
 			}
-			if err := refuseCatalogFlags(v, itemID, false); err != nil {
-				return err
-			}
 			return r.install(itemID, v)
 		},
 	}
-	addCatalogFlags(cmd)
+	useGlobalFlags(cmd)
 	return cmd
 }
 

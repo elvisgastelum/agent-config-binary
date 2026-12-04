@@ -23,25 +23,15 @@ func newUninstallCommand() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			r := newRunner(cmd)
 			v := newFlagValues(cmd)
-			if v.flag("version") {
-				printVersion(r.out, v.flag("json"))
-				return nil
-			}
 			r.app = newApp(cmd)
-			if err := refuseMisplaced(v); err != nil {
-				return err
-			}
 			itemID := ""
 			if len(args) > 0 {
 				itemID = args[0]
 			}
-			if err := refuseCatalogFlags(v, itemID, true); err != nil {
-				return err
-			}
 			return r.uninstall(itemID, v)
 		},
 	}
-	addCatalogFlags(cmd)
+	useGlobalFlags(cmd)
 	return cmd
 }
 

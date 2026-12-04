@@ -12,7 +12,7 @@ func newConfigCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "config",
 		Short: "print the saved configuration and its path",
-		Args:  cobra.NoArgs,
+		Args:  cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			asJSON, err := jsonFlag(cmd)
 			if err != nil {
@@ -36,6 +36,6 @@ func newConfigCommand() *cobra.Command {
 			return writeOut(cmd.OutOrStdout(), asJSON, data, path+"\n"+strings.TrimSuffix(body, "\n"))
 		},
 	}
-	addJSONFlag(cmd)
+	useGlobalFlags(cmd)
 	return cmd
 }

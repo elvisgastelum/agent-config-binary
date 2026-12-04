@@ -13,7 +13,7 @@ func newDoctorCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "doctor",
 		Short: "check runtimes and prerequisites",
-		Args:  cobra.NoArgs,
+		Args:  cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			asJSON, err := jsonFlag(cmd)
 			if err != nil {
@@ -42,6 +42,6 @@ func newDoctorCommand() *cobra.Command {
 			return writeOut(cmd.OutOrStdout(), asJSON, data, strings.Join(lines, "\n"))
 		},
 	}
-	addJSONFlag(cmd)
+	useGlobalFlags(cmd)
 	return cmd
 }

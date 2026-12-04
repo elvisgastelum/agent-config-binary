@@ -1,3 +1,18 @@
+# Differences from 0.26 that no recorded cli golden shows (RIG-83). A path entry must match a
+# recorded difference or it fails as stale, so these are listed here as comments only:
+# - Colour: TS paints install/uninstall output with picocolors when stdout is a terminal (and
+#   honours NO_COLOR/FORCE_COLOR); Go output is always plain. The goldens are colourless, and
+#   reading those variables would need internal/paths to expose them. Decision: kept plain.
+# - `agi hook <name>` and `agi statusline` are Go-only commands (TS 0.26 shipped .mjs scripts and
+#   answered `unknown command "hook"`). They parse their own arguments: the global flag table,
+#   the --version answer and the misplaced-flag refusals do not apply to them.
+# - `delegate` and `fix-claude-code` check their arguments like 0.26 (nested delegation exit 4,
+#   role, tier, --verify; --json, --yes/--dry-run/--force/--runtime, password flags, --timeout,
+#   targets) and then fail with "not implemented yet" (exit 1) where 0.26 ran the agent or the
+#   fix; `self-update` refuses misplaced flags and then fails the same way. Their ports land
+#   in later tickets.
+# - Node parseArgs messages are reproduced as Node 24 words them; a different Node version
+#   could word them differently in TS.
 # Root output that carries the binary's version (RIG-35). The goldens recorded the TS package
 # version literally in the help banner and in plain --version; <VERSION> normalisation only covers
 # JSON "version" fields and "at <version>" text.

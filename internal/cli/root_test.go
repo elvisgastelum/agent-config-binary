@@ -66,12 +66,23 @@ func TestVersionFlags(t *testing.T) {
 }
 
 func TestStubsNotImplemented(t *testing.T) {
-	for _, name := range []string{
-		"self-update", "u", "update", "fix-claude-code",
-		"delegate", "statusline",
-	} {
+	for _, name := range []string{"self-update", "u", "update", "statusline"} {
 		t.Run(name, func(t *testing.T) {
+			contentEnv(t)
 			code, _, errs := run(name)
+			if code != ExitFailure || !strings.Contains(errs, "not implemented") {
+				t.Errorf("code=%d stderr=%q", code, errs)
+			}
+		})
+	}
+	for _, args := range [][]string{
+		{"delegate", "read", "task"}, {"fix-claude-code", "diagnose"}, {"fix-claude-code", "remote", "h", "fix"},
+	} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			contentEnv(t)
+			t.Setenv("AGENT_CONFIG_DELEGATED", "")
+			t.Setenv("MODEL_LADDER_DELEGATED", "")
+			code, _, errs := run(args...)
 			if code != ExitFailure || !strings.Contains(errs, "not implemented") {
 				t.Errorf("code=%d stderr=%q", code, errs)
 			}
@@ -84,7 +95,6 @@ func TestUsageErrors(t *testing.T) {
 		{"bogus"},
 		{"--bogus"},
 		{},
-		{"catalog", "extra"},
 		{"catalog", "--bogus"},
 		{"install", "--bogus"},
 		{"help"},
@@ -125,5 +135,103 @@ func TestConstants(t *testing.T) {
 		if got[i] != want[i] {
 			t.Errorf("constant %d = %d, want %d", i, got[i], want[i])
 		}
+	}
+}
+
+const usageTail = "Run agent-config --help for usage.\n"
+
+func TestUsageErrorsExpand(t *testing.T) {
+	ambiguous := "error: Option '--model' argument is ambiguous.\nDid you forget to specify the option argument for '--model'?\nTo specify an option argument starting with a dash use '--model=-XYZ'.\n" + parseArgsHint + "\n" + usageTail
+	for _, c := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"status", "--tier", "fast"}, "error: --tier only applies to delegate\n" + usageTail},
+		{[]string{"install", "--binary", "x"}, "error: --binary only applies to fix-claude-code\n" + usageTail},
+		{[]string{"delegate", "read", "--yes", "task"}, "error: --yes does not apply to delegate\n" + usageTail},
+		{[]string{"frobnicate", "--tier", "x"}, "error: --tier only applies to delegate\n" + usageTail},
+		{[]string{"frobnicate"}, "error: unknown command \"frobnicate\"\n" + usageTail},
+		{[]string{"help"}, "error: unknown command \"help\"\n" + usageTail},
+		{[]string{"status", "--model", "-x"}, ambiguous},
+		{[]string{"catalog", "--json=1"}, "error: Option '--json' does not take an argument\n" + parseArgsHint + "\n" + usageTail},
+		{[]string{"delegate"}, "error: delegate expects one of read, explore, research, design, ux, edit, review\n" + usageTail},
+		{[]string{"delegate", "read", "--tier", "x", "t"}, "error: unknown tier \"x\"\n" + usageTail},
+		{[]string{"delegate", "read", "--verify", "ls", "t"}, "error: --verify only applies to delegate edit\n" + usageTail},
+		{[]string{"delegate", "edit", "--verify", " ", "t"}, "error: --verify expects one single-line command\n" + usageTail},
+		{[]string{"fix-claude-code", "--json"}, "error: --json does not apply to fix-claude-code\n" + usageTail},
+		{[]string{"fix-claude-code", "--yes"}, "error: --yes does not apply to fix-claude-code\n" + usageTail},
+		{[]string{"fix-claude-code", "remote"}, "error: remote needs a host (an ssh alias or user@host)\n" + usageTail},
+		{[]string{"fix-claude-code", "remote", "h", "bogus"}, "error: remote <host> takes diagnose or fix\n" + usageTail},
+		{[]string{"fix-claude-code", "bogus"}, "error: fix-claude-code expects diagnose, fix or remote <host>\n" + usageTail},
+		{[]string{"fix-claude-code", "diagnose", "x"}, "error: unexpected argument \"x\"\n" + usageTail},
+		{[]string{"fix-claude-code", "--tier", "x"}, "error: --tier only applies to delegate\n" + usageTail},
+		{[]string{"fix-claude-code", "--timeout", "0", "diagnose"}, "error: --timeout expects a positive number of seconds\n" + usageTail},
+		{[]string{"fix-claude-code", "--password-stdin", "--password-file", "f"}, "error: use either --password-stdin or --password-file, not both\n" + usageTail},
+		{[]string{"fix-claude-code"}, "error: no terminal for the picker; pass diagnose, fix or remote <host> to fix-claude-code\n" + usageTail},
+		{[]string{"uninstall", "--url", "x"}, "error: --url only applies to install (or apply) <item>\n" + usageTail},
+	} {
+		t.Run(strings.Join(c.args, " "), func(t *testing.T) {
+			contentEnv(t)
+			t.Setenv("AGENT_CONFIG_DELEGATED", "")
+			t.Setenv("MODEL_LADDER_DELEGATED", "")
+			code, out, errs := run(c.args...)
+			if code != ExitUsage || out != "" || errs != c.want {
+				t.Errorf("code=%d stdout=%q stderr=%q\nwant %q", code, out, errs, c.want)
+			}
+		})
+	}
+}
+
+func TestDelegateNested(t *testing.T) {
+	for _, env := range []string{"AGENT_CONFIG_DELEGATED", "MODEL_LADDER_DELEGATED"} {
+		contentEnv(t)
+		t.Setenv("AGENT_CONFIG_DELEGATED", "")
+		t.Setenv("MODEL_LADDER_DELEGATED", "")
+		t.Setenv(env, "1")
+		code, out, errs := run("delegate", "read", "task")
+		want := "error: agent-config delegate cannot run inside an agent it started (no nested delegation).\n" +
+			"  fix: answer with what you have, or reply STATUS: escalate so the caller climbs a rung.\n"
+		if code != ExitNested || out != "" || errs != want {
+			t.Errorf("%s: code=%d stdout=%q stderr=%q", env, code, out, errs)
+		}
+	}
+}
+
+func TestVersionBeatsHelpOnly(t *testing.T) {
+	contentEnv(t)
+	code, out, errs := run("install", "--help", "-v")
+	if code != ExitOK || out != version.Version+"\n" || errs != "" {
+		t.Errorf("--help -v: code=%d stdout=%q stderr=%q", code, out, errs)
+	}
+	code, out, errs = run("install", "-h", "--json")
+	if code != ExitOK || out != helpText()+"\n" || errs != "" {
+		t.Errorf("-h --json: code=%d stderr=%q", code, errs)
+	}
+	code, out, errs = run("status", "--version", "--json")
+	if code != ExitOK || out != "{\n  \"version\": \""+version.Version+"\"\n}\n" || errs != "" {
+		t.Errorf("status --version --json: code=%d stdout=%q stderr=%q", code, out, errs)
+	}
+}
+
+func TestExtraPositionalsIgnored(t *testing.T) {
+	contentEnv(t)
+	if code, _, errs := run("status", "extra"); code != ExitOK {
+		t.Errorf("code=%d stderr=%q", code, errs)
+	}
+}
+
+// Ported from cli.test.ts: usage errors exit 2.
+func TestUnknownCommandExits2(t *testing.T) {
+	contentEnv(t)
+	if code, _, _ := run("frobnicate"); code != ExitUsage {
+		t.Errorf("code = %d", code)
+	}
+}
+
+// Ported from cli.test.ts: help names the plan store fallback.
+func TestHelpNamesPlanStoreFallback(t *testing.T) {
+	code, out, _ := run("--help")
+	if code != ExitOK || !strings.Contains(out, "Kaneo or .plans store tickets") {
+		t.Errorf("code=%d out=%q", code, out)
 	}
 }

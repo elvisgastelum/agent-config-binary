@@ -13,7 +13,7 @@ func newStatusCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "status",
 		Short: "list what agent-config installed and whether it changed",
-		Args:  cobra.NoArgs,
+		Args:  cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			asJSON, err := jsonFlag(cmd)
 			if err != nil {
@@ -54,6 +54,6 @@ func newStatusCommand() *cobra.Command {
 			return writeOut(cmd.OutOrStdout(), asJSON, data, text)
 		},
 	}
-	addJSONFlag(cmd)
+	useGlobalFlags(cmd)
 	return cmd
 }

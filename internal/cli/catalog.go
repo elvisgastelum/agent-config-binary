@@ -13,7 +13,7 @@ func newCatalogCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "catalog",
 		Short: "list catalog items and where they are installed",
-		Args:  cobra.NoArgs,
+		Args:  cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			asJSON, err := jsonFlag(cmd)
 			if err != nil {
@@ -74,6 +74,6 @@ func newCatalogCommand() *cobra.Command {
 			return writeOut(cmd.OutOrStdout(), asJSON, catalog.JSON(cfg, files), strings.Join(blocks, "\n\n"))
 		},
 	}
-	addJSONFlag(cmd)
+	useGlobalFlags(cmd)
 	return cmd
 }
