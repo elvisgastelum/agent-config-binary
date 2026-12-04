@@ -3,6 +3,6 @@
 # script under node. The manifest, settings.json, .local/share and .claude/hooks differences
 # that follow from it are listed in hooks.yaml; the printed lines are listed here.
 differences:
-  - path: "commit-*-claude/*/stdout"
-    reason: "Go writes no commit-guard.mjs, so the \"commit-guard hook script\" line and its change are gone from install, status, doctor and uninstall output; at user scope the fixed hook shim's file line takes its place."
+  - path: "commit-*-claude/0[^56]-*/stdout"
+    reason: "Go writes no commit-guard.mjs, so the \"commit-guard hook script\" line and its change are gone from install, status and uninstall output (doctor prints no hook script line; its node and project hooks lines are listed in doctor.yaml); at user scope the fixed hook shim's file line takes its place."
     decision: "user decision 2026-12-04 (RIG-37): follow docs/windows.md, exec-form hook entries"

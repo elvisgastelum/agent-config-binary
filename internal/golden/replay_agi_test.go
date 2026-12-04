@@ -180,6 +180,9 @@ func TestReplayRealAgi(t *testing.T) {
 				case verdictFail:
 					t.Fatal(msg)
 				}
+				for _, p := range checkDoctorOutput(goldenDir, rep) {
+					t.Error(p)
+				}
 				for _, dd := range rep.Differences {
 					t.Logf("listed difference %s (%s): %s [decision: %s]", dd.Key, dd.Kind, dd.Entry.Reason, dd.Entry.Decision)
 				}

@@ -64,6 +64,8 @@ type Difference struct {
 	Kind string
 	// Diff is a unified diff from golden to Go, "" when the entry is not text.
 	Diff string
+	// Golden and Produced are the compared texts of a text entry ("" on the side that is absent), "" when the entry is not text.
+	Golden, Produced string
 	// Note describes non-text deviations such as kind, mode or symlink target.
 	Note string
 	// Entry is the listed entry that explains the difference, nil when unlisted.
@@ -633,11 +635,13 @@ func compareItems(prefix string, golden, produced map[string]item) []Difference 
 		case inG && !inP:
 			d.Kind, d.Note = "missing", g.describe()
 			if g.hasText() {
+				d.Golden = g.text
 				d.Diff = UnifiedDiff("golden/"+d.Key, "go/"+d.Key, g.text, "")
 			}
 		case !inG && inP:
 			d.Kind, d.Note = "extra", p.describe()
 			if p.hasText() {
+				d.Produced = p.text
 				d.Diff = UnifiedDiff("golden/"+d.Key, "go/"+d.Key, "", p.text)
 			}
 		case g == p:
@@ -648,6 +652,7 @@ func compareItems(prefix string, golden, produced map[string]item) []Difference 
 				d.Note = "golden " + g.describe() + ", go " + p.describe()
 			}
 			if g.hasText() && p.hasText() {
+				d.Golden, d.Produced = g.text, p.text
 				d.Diff = UnifiedDiff("golden/"+d.Key, "go/"+d.Key, g.text, p.text)
 			}
 		}
