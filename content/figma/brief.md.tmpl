@@ -1,0 +1,10 @@
+{{.Intro}}
+
+- **Step 1**: after the diagnosis, read the epic's Figma state from the store (`figma_tracks`, `figma_designs`, `figma_gates`), creating the skill's tables when they are missing. For every ticket in a gated track without designs, ask for its Figma mockup URLs and run F1 {{.Gates.F1}} and F2 {{.Gates.F2}} for them; new decisions can add tickets to step 2's missing-tickets question. Then write the missing requirements and their trace, run F4 {{.Gates.F4}} on every pinned design, and F3 {{.Gates.F3}}: confirm nothing from Figma is missing.
+- **Step 2**: in a required track, do not write the brief while F1, F2, F3 or F4 is blocked: ask the open questions, or ask the user for a waiver.
+- **Step 3**: the brief gets a `{{.DesignHeading}}` section after `## Gaps`, from the skill's template, and its `## Loop per ticket` adds:
+  - before **Explore**: F4 {{.Gates.F4}} on the ticket's designs;
+  - **Explore** and **Plan** read the ticket's requirements and elements from the store, and each task names the requirements it covers;
+  - after **Review**: **{{.Gates.F5}}** (F5), from the skill{{.With}}; its fix gaps go to **Fix** like review findings, and the Final check needs no open fix or ask gap;
+  - at the epic close: F5 over the whole epic, F4 again, then F6 {{.Gates.F6}} for {{.Reviewed}} before the epic PR or Done.{{.RoutingRows}}
+- **Read only**: Figma is never changed; every agent only reads it, and what it should fix goes to the design follow-ups.

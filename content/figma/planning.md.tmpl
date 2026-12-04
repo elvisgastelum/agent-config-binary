@@ -1,0 +1,9 @@
+{{.Intro}}
+
+- **Step 2**: after creating the store, create the skill's tables. Beside the kind, classify the plan's track (design-led, frontend, backend, other) and record it in `figma_tracks`. {{.FirstNow}} F1 {{.Gates.F1}} now.
+- **Step 3**: the design tree gets a **Figma** branch: F2 {{.Gates.F2}} over every in-scope screen and flow. A design decision Figma does not contain is a question, never an assumption.
+- **Step 4**: one reviewer also takes the **figma** lens: the `unconfirmed_design`, `stale_design` and `missing_state` rows of `{{.CoverageQuery}}` and the design questions still open; each one is a gap. Untraced elements and requirements wait for step 6: requirements are written in step 5.
+- **Step 5**: every draft handoff adds the line `Figma: record each story's track in figma_tracks (INSERT OR REPLACE, so a redraft can rewrite it); for each story with known designs, write one figma_requirements row per "done when" criterion, traced in figma_trace to its figma_elements, or origin 'not_in_figma' with decided_by.`
+- **Step 6**: {{.AskLater}}{{.PassBefore}}, and a suggested track's rows are shown as open findings.
+- **Step 8**: the report adds each track's Figma gates and the design follow-ups.
+- **Read only**: Figma is never changed; every agent only reads it, and what it should fix goes to the design follow-ups.
