@@ -1,0 +1,7 @@
+{{.Heading}}
+
+{{.Gate}} Load the `{{.Skill}}` skill first.
+
+- **Thread title**: when this thread starts work on a ticket, `t3_thread_update` with `action:"rename"` and `title` `<IDENTIFIER> <ticket title>`, so the thread list reads like the board.
+- **PRs**: after the PR opens, `link_pull_request` it with its full URL beside the Kaneo comment, and `watch_pull_request` it while it waits on checks or reviews. Write a review guide with `write_pull_request_guides` only when the user asks for one: it runs for minutes in a temporary checkout and fails while guides are off. It does not change the PR body, so the `Kaneo:` line above stays the PR's own.
+- **Done**: once the ticket is in its done column, `t3_thread_organize` with `action:"settle"` closes this thread out; `unsettle` undoes it.

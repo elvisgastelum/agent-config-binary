@@ -1,0 +1,11 @@
+{{.Heading}}
+
+{{.Gate}}
+
+Inside T3 Code, load the `{{.Skill}}` skill before delegating, running background work, creating worktrees, messaging another thread or session, or delivering a PR. Where T3 Code's own harness rules are stricter, they win.
+
+- **Questions**: ask with the question tool ({{.QuestionLines}}), as selectable options, the recommended one first, multi-select when choices combine; never as plain text when a question tool exists.
+- **Visuals**: {{.Visual}}
+- **Agents**: a same-provider sub-agent that finishes in this turn keeps the native agent tool. `delegate_task` is for another provider's model, a separate worktree, or background work. Follow its `next`; never poll `task_status`.
+- **Worktrees**: T3 Code manages them. A child that needs its own checkout gets `delegate_task` with `isolation:"worktree"`, never `git worktree add`, and its checkout is never removed with `git worktree remove`.
+- **Threads and sessions**: `t3_thread_read` a thread before answering about it. A new top-level thread (`t3_thread_launch`) is started only when the user picks it.

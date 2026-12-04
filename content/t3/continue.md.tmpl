@@ -1,0 +1,12 @@
+{{.Heading}}
+
+{{.Gate}} Load the `{{.Skill}}` skill first.
+
+- **Sessions**: `{{.StartSession}}` and the orchestrators' session rows use `T3CODE_THREAD_ID` as the session id. Before taking over an in_progress ticket, `t3_thread_read` the thread its last session names; while that thread's run is still going, `t3_thread_wait` for it (end the turn when it returns `next`) instead of starting a second writer on the ticket.
+- **Questions**: {{.Question}}
+- **Show the plan**: the picked tickets, waves and merge order (parallel step 1.6, parallel-wave step 2.4) are shown as a diagram. {{.Visual}}
+- **Parallel step 2**: T3 Code manages the worktrees, so skip `git worktree add`. Have the scribe move each ticket to In Progress.
+- **Parallel step 3**: launch one child per ticket with `delegate_task`, all in the same turn: `isolation:"worktree"`, `role:"implementation"`, `target.model` {{.Deep}}, `title` `<IDENTIFIER> <ticket title>`. Its `task` holds the orchestrator duties listed in step 3 and says: create the branch with `git fetch origin && git checkout -b <branch> origin/<base>`, act as the ladder orchestrator (load the `model-ladder` skill and hand reads, edits and reviews to ladder agents), and report the checkout path. Keep each `taskId` and follow `next` instead of waiting inline. {{.Relay}}
+- **Merge loop**: step 2 runs in the checkout path each child reported. While a PR waits for CI, `watch_pull_request` it instead of polling.
+- **PRs**: after a PR opens, `link_pull_request` it with its full URL.
+- **Clean up**: T3 Code owns the children's checkouts, so skip `git worktree remove`. The report table adds each ticket's thread link.
