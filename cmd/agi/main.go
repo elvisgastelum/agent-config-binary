@@ -6,8 +6,11 @@ import (
 	"os"
 
 	"github.com/elvisgastelum/agent-config/internal/cli"
+	"github.com/elvisgastelum/agent-config/internal/hookcmd"
 )
 
 func main() {
+	// Processes agi starts must be able to reach the hook shim again.
+	os.Unsetenv(hookcmd.ShimEnv)
 	os.Exit(cli.Execute(os.Args[1:], os.Stdout, os.Stderr))
 }

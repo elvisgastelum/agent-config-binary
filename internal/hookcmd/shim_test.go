@@ -207,12 +207,12 @@ func TestShimReentryGuard(t *testing.T) {
 	shim := filepath.Join(root, "bin", "agi")
 	writeExec(t, shim, ShimScript(shim, nil))
 	cmd := exec.Command(shell(t, "sh"), shim)
-	cmd.Env = []string{"PATH=/nonexistent", "AGI_HOOK_SHIM=1"}
+	cmd.Env = []string{"PATH=/nonexistent", ShimEnv + "=1"}
 	var errb bytes.Buffer
 	cmd.Stderr = &errb
 	err := cmd.Run()
 	var ee *exec.ExitError
-	if !errors.As(err, &ee) || ee.ExitCode() != 2 || !strings.Contains(errb.String(), InstallCommand) {
+	if !errors.As(err, &ee) || ee.ExitCode() != 2 || !strings.Contains(errb.String(), "agi: hook shim re-entered itself; check that "+shim+" is not the agi on PATH") {
 		t.Errorf("guard: %v %q", err, errb.String())
 	}
 }
@@ -489,12 +489,14 @@ func TestShimPathChange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan, err = ReconcilePlan(e2, []ops.Planned{pl2}, m.Records)
+	oldHook := findHookRecord(m.Records)
+	plan, err = ReconcilePlan(e2, []ops.Planned{pl2, ops.PlanRemoval(oldHook)}, m.Records)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(plan) != 3 || plan[0].Op.Path != newShim || plan[1].Op.Kind != manifest.KindJSONHook ||
-		plan[2].Action != ops.ActionRemove || plan[2].Record.Path != oldShim {
+	last := plan[len(plan)-1]
+	if len(plan) != 4 || plan[0].Op.Path != newShim || plan[1].Op.Kind != manifest.KindJSONHook ||
+		last.Action != ops.ActionRemove || last.Record.Path != oldShim {
 		t.Fatalf("plan = %+v", plan)
 	}
 
@@ -503,6 +505,107 @@ func TestShimPathChange(t *testing.T) {
 	res, err := PruneShim(e2, false)
 	if err != nil || len(res) != 1 {
 		t.Fatalf("prune: %v %v", res, err)
+	}
+}
+
+func TestShimKeptWhileAHookRunsIt(t *testing.T) {
+	p, e, home := testEnv(t)
+	settings := filepath.Join(home, ".claude", "settings.json")
+	var plan []ops.Planned
+	for _, n := range []string{"a", "b"} {
+		pl, _ := e.PlanOp(userHook(settings, "PreToolUse", n, hookItem(n)).Op(p), nil)
+		plan = append(plan, pl)
+	}
+	plan, err := ReconcilePlan(e, plan, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.ApplyPlan(plan); err != nil {
+		t.Fatal(err)
+	}
+	oldShim := ShimPath(p)
+
+	p2 := paths.New(map[string]string{"HOME": home, "XDG_DATA_HOME": filepath.Join(home, "other-data")}, paths.Posix(), func() string { return home })
+	e2 := &ops.Engine{Paths: p2, Version: "9.9.9"}
+	newShim := ShimPath(p2)
+	if newShim == oldShim {
+		t.Skip("shim path does not follow XDG_DATA_HOME")
+	}
+	m, err := manifest.Load(e2.Paths.StatePaths().Manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recordOf := func(item string) *manifest.Record {
+		for _, r := range m.Records {
+			if r.Kind == manifest.KindJSONHook && r.Item != nil && *r.Item == item {
+				return r
+			}
+		}
+		t.Fatalf("no record for %s", item)
+		return nil
+	}
+	removesOld := func(plan []ops.Planned) bool {
+		for _, pl := range plan {
+			if pl.Action == ops.ActionRemove && pl.Record != nil && isShimRecord(pl.Record) && pl.Record.Path == oldShim {
+				return true
+			}
+		}
+		return false
+	}
+
+	// Only a is moved: b's record still runs the old shim.
+	a2, _ := e2.PlanOp(userHook(settings, "PreToolUse", "a", hookItem("a")).Op(p2), recordOf(hookItem("a")))
+	plan, err = ReconcilePlan(e2, []ops.Planned{a2, ops.PlanRemoval(recordOf(hookItem("a")))}, m.Records)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if removesOld(plan) {
+		t.Fatalf("old shim removed while b runs it: %+v", plan)
+	}
+
+	// Both moved: the old shim goes.
+	b2, _ := e2.PlanOp(userHook(settings, "PreToolUse", "b", hookItem("b")).Op(p2), recordOf(hookItem("b")))
+	plan, err = ReconcilePlan(e2, []ops.Planned{a2, b2, ops.PlanRemoval(recordOf(hookItem("a"))), ops.PlanRemoval(recordOf(hookItem("b")))}, m.Records)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !removesOld(plan) {
+		t.Fatalf("old shim kept after both moved: %+v", plan)
+	}
+}
+
+func TestReconcileDropsCurrentShimRemoval(t *testing.T) {
+	p, e, home := testEnv(t)
+	settings := filepath.Join(home, ".claude", "settings.json")
+	pl, _ := e.PlanOp(userHook(settings, "PreToolUse", "a", hookItem("a")).Op(p), nil)
+	plan, err := ReconcilePlan(e, []ops.Planned{pl}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.ApplyPlan(plan); err != nil {
+		t.Fatal(err)
+	}
+	m, err := manifest.Load(e.Paths.StatePaths().Manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := findShimRecord(ShimPath(p), m.Records)
+	again, _ := e.PlanOp(userHook(settings, "PreToolUse", "a", hookItem("a")).Op(p), findHookRecord(m.Records))
+	plan, err = ReconcilePlan(e, []ops.Planned{again, ops.PlanRemoval(rec)}, m.Records)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shims := 0
+	for _, pl := range plan {
+		if pl.Action == ops.ActionRemove {
+			t.Errorf("removal left in plan: %+v", pl)
+		}
+		if pl.Op.Kind == manifest.KindFile && pl.Op.Item == ShimItem {
+			shims++
+		}
+	}
+	if shims != 1 || plan[0].Op.Item != ShimItem {
+		t.Fatalf("plan = %+v", plan)
 	}
 }
 
