@@ -449,11 +449,49 @@ func TestBaseURL(t *testing.T) {
 		"not a url":                                                       "",
 		"":                                                                "",
 		"https://":                                                        "",
+		"https://k.example.com/a/../b/":                                   "https://k.example.com/b",
+		"https://k.example.com:0443/":                                     "https://k.example.com",
+		"https://k.example.com:8080/":                                     "https://k.example.com:8080",
+		"https://k.example.com:65536/":                                    "",
+		"https://k.example.com:80a/":                                      "",
+		"http://127.1/":                                                   "http://127.0.0.1",
+		"http://0x7f.0.0.1/":                                              "http://127.0.0.1",
+		"http://127.0.0.256/":                                             "",
+		"https:k.example.com":                                             "https://k.example.com",
+		"https:/k.example.com":                                            "https://k.example.com",
+		"https://k.example.com\\path":                                     "https://k.example.com/path",
+		"https://k.example.com/a|b":                                       "https://k.example.com/a|b",
+		"https://k.example.com/a b{c}":                                    "https://k.example.com/a%20b%7Bc%7D",
+		"https://k.example.com/a^b":                                       "https://k.example.com/a%5Eb",
+		"https://k.example.com/\x00":                                      "https://k.example.com",
+		"https://[::ffff:1.2.3.4]":                                        "https://[::ffff:102:304]",
+		"https://%a1":                                                     "",
+		"https://1%bF":                                                    "",
+		"https://.b%baF":                                                  "",
+		"https://ａ.com":                                                   "",
+		"https://bücher.example":                                          "",
 	} {
 		got, ok := kaneo.BaseURL(raw)
 		if got != want || ok != (want != "") {
 			t.Errorf("BaseURL(%q) = %q, %v; want %q", raw, got, ok, want)
 		}
+	}
+}
+
+func TestBaseURLLoopbackShorthandHasNoWarning(t *testing.T) {
+	base, ok := kaneo.BaseURL("http://127.1/")
+	if !ok || kaneo.URLWarning(base) != "" {
+		t.Errorf("BaseURL = %q, %v; warning %q", base, ok, kaneo.URLWarning(base))
+	}
+}
+
+func TestDiscoverKeepsPartialTreeOnSyntaxError(t *testing.T) {
+	e := newEnv(t)
+	item, _ := catalog.Lookup("kaneo")
+	put(t, filepath.Join(e.home, ".claude.json"), `{"mcpServers":{"kaneo":{"type":"http","url":"https://d.example.com/api/mcp"}} !`)
+	got := item.Discover(e.a.Paths())
+	if got["url"] != "https://d.example.com" {
+		t.Errorf("Discover = %v", got)
 	}
 }
 

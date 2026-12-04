@@ -100,10 +100,12 @@ func compareTree(t *testing.T, step string, tree map[string]treeFile, home, proj
 			t.Errorf("%s %s: mode %s, golden %s", step, p, mode, f.mode)
 		}
 	}
+	// Only the apply step skips the shim dir (its bytes are not in the golden); uninstall must
+	// leave nothing behind, so it is compared too.
 	shimDir := filepath.Join(home, ".local", "share", "agent-config", "bin")
 	for _, root := range []struct{ dir, prefix string }{{home, "HOME/"}, {project, "PROJECT/"}} {
 		err := filepath.WalkDir(root.dir, func(p string, d fs.DirEntry, err error) error {
-			if err != nil || d.IsDir() || strings.HasPrefix(p, shimDir+string(filepath.Separator)) {
+			if err != nil || d.IsDir() || (step == "01-apply" && strings.HasPrefix(p, shimDir+string(filepath.Separator))) {
 				return err
 			}
 			rel, err := filepath.Rel(root.dir, p)
@@ -193,6 +195,9 @@ func TestGoldenParity(t *testing.T) {
 					t.Fatal(err)
 				}
 				compareTree(t, "08-uninstall", readTree(t, scenario, "08-uninstall"), home, project, settings, check)
+				if _, err := os.Lstat(hookcmd.ShimPath(p)); !os.IsNotExist(err) {
+					t.Errorf("shim %s still exists after uninstall: %v", hookcmd.ShimPath(p), err)
+				}
 			})
 		}
 	}
