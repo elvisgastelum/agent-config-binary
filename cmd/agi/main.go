@@ -7,6 +7,8 @@ import (
 
 	"github.com/elvisgastelum/agent-config/internal/cli"
 	"github.com/elvisgastelum/agent-config/internal/hookcmd"
+	// Registers every catalog item.
+	_ "github.com/elvisgastelum/agent-config/internal/items/all"
 )
 
 func main() {
