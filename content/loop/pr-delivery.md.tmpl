@@ -1,0 +1,2 @@
+- For a Kaneo ticket, the PR body starts with `{{.KaneoPRLine}}`, and the scribe comments the PR URL on the ticket.
+- For a store ticket, the PR body starts with `{{.StorePRLine}}` and has no Kaneo link line; `{{.PlansDir}}` is untracked, so the path points into the main checkout. After opening the PR, the session or orchestrator that opened it writes the PR URL to `tickets.pr_url` and sets `ended_at` on its `ticket_sessions` row.

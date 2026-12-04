@@ -1,0 +1,15 @@
+An ID that is not a Kaneo ticket can be a ticket or epic in a plan store that the planning action wrote.
+
+**Lookup order.**
+
+1. Kaneo first, when the `kaneo` item is installed and {{.Scribe}} gets an answer from the Kaneo MCP `whoami`. When the ID resolves in Kaneo, Kaneo wins, even when a store has the same ID.
+2. Fall back to the stores only when Kaneo is not installed, `whoami` gets no answer, or Kaneo answers explicitly that no such identifier exists after `whoami` succeeded. Any other Kaneo error (timeouts, permissions, server errors) stops the run: report it, never fall back.
+3. A store plan whose `plan.tracker` is `kaneo` already lives in Kaneo: work its tickets in Kaneo through their `tracker_id`.
+
+**Discovery.** Resolve the main checkout's root to an absolute path (the first `worktree` line of `git worktree list --porcelain`); a worktree has no `{{.PlansDir}}` of its own. Its stores are `{{.StoreGlob}}`. Use only stores whose plan row has `status = '{{.WrittenStatus}}'`, and look the ID up in their `tickets` and `epics`. One match is taken silently. Several matches ask the user which plan, newest first: order the `MM-yyyy` folders by year, then by month, newest first, never as plain text ({{.MonthOrderExample}}). Hand every agent that works a store ticket this absolute store path.
+
+**Reads and writes.** Query with small selects (`sqlite3 -box <store> "SELECT …"`). Start every write with `{{.StoreWritePrefix}}`: a leading `5000` line from a write is the busy_timeout prefix echoing, not an error. {{.PythonFallback}}
+
+**Migration.** Before the first write to a store, including the status update right after reading the ticket at pick, bring it up to date: when `{{.Migration.Check}}` returns no row, run `{{.Migration.AddPRURL}}`; independently, when `{{.Migration.EpicsCheck}}` returns no row, run `{{.Migration.AddEpicPRURL}}` (it adds `{{.EpicPRURLColumn}}`); independently, when `{{.Migration.EpicsMergedCheck}}` returns no row, run `{{.Migration.AddEpicMergedAt}}` (it adds `{{.EpicMergedAtColumn}}`). Each ALTER fails when run twice, so its check always comes first; then run `CREATE TABLE IF NOT EXISTS {{.SessionsTable}}` from the planning schema (`ticket_id` referencing `tickets(id)` with `ON DELETE CASCADE`, `session_id`, `started_at`, `last_seen_at`, `ended_at`, primary key `(ticket_id, session_id)`), which is safe to repeat.
+
+**Sessions.** A session's id is the runtime's session id when the runtime exposes one, otherwise a UUID generated at the start of the run and kept for the whole run. The session or orchestrator working a ticket writes the store itself, at the absolute path it was given, and owns its `{{.SessionsTable}}` row: it inserts the row (`started_at`, `last_seen_at`) when it takes the ticket, updates `last_seen_at` on each of its store writes, writes the PR URL to `{{.PRURLColumn}}` after opening the PR, and sets `ended_at` when the PR is opened, it stops or it fails. Ended sessions never count as active.

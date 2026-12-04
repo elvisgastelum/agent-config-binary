@@ -1,0 +1,16 @@
+| Phase | Agent |
+| --- | --- |
+| Kaneo reads and writes | `{{scribe}}` ({{.Models.Fast}}) |
+| Store reads and writes | the session or orchestrator working the ticket, at the absolute store path it was given; every write starts with `{{.StoreWritePrefix}}` |
+| parallel workers, one per ticket | `{{orchestrator}}` ({{.Models.Deep}}) |
+| explore | `{{agentName "explore" "fast"}}` ({{.Models.Fast}}), `{{agentName "explore" "balanced"}}` ({{.Models.Balanced}}) across several modules |
+| research | `{{agentName "research" "fast"}}` ({{.Models.Fast}}), climbing when sources disagree |
+| design rules from Figma | `{{agentName "design" "balanced"}}` ({{.Models.Balanced}}) |
+| user flows, edge cases and recovery | `{{agentName "ux" "balanced"}}` ({{.Models.Balanced}}), `{{agentName "ux" "deep"}}` for money, data or auth |
+| plan, risk | a `{{orchestrator}}` itself, otherwise `{{agentName "read" "deep"}}` ({{.Models.Deep}}) |
+| edit, fix | `{{agentName "edit" "fast"}}` ({{.Models.Fast}}) for pattern work, `{{agentName "edit" "balanced"}}` ({{.Models.Balanced}}) for new logic, `{{agentName "edit" "deep"}}` only after balanced failed |
+| review | {{.Review}} |
+| final check | the worker or session that owns the ticket |
+| commit titles | `{{commitWriter}}` |
+
+A worker that cannot start agents runs each phase on its rung from its worktree with `agent-config delegate explore|research|design|ux|read|edit|review --runtime {{.Runtime}} --tier <rung> --cwd <worktree> "<handoff>"`; it climbs by itself on a partial reply (`--no-climb` stays on the rung).
