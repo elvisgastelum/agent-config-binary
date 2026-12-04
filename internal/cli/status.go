@@ -36,7 +36,18 @@ func newStatusCommand() *cobra.Command {
 			list := []*jsonc.Value{}
 			for _, e := range entries {
 				v := e.Record.JSON()
-				v.Members = append(v.Members, jsonc.Member{Key: "state", Value: jsonc.NewString(string(e.State))})
+				// Like TS {...record, state}: a state member the record kept is overwritten in place.
+				state := jsonc.NewString(string(e.State))
+				replaced := false
+				for i := range v.Members {
+					if v.Members[i].Key == "state" {
+						v.Members[i].Value = state
+						replaced = true
+					}
+				}
+				if !replaced {
+					v.Members = append(v.Members, jsonc.Member{Key: "state", Value: state})
+				}
 				list = append(list, v)
 			}
 			data := jsonc.NewObject(jsonc.Member{Key: "entries", Value: jsonc.NewArray(list...)})

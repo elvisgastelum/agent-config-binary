@@ -184,7 +184,7 @@ Prints the checks in order, as `{"checks": [...]}`. Each check has a name, a res
 | `checks[].ok` | boolean | `true` when the check passes. `false` is a warning, not an error. |
 | `checks[].detail` | string | Short result text. |
 
-Check names: `claude`, `opencode`, `codex`, `pi`, `codex multi_agent`, `pi subagents`, `gentle-ai`, `managed files`, `installed version`, and one `project hooks` check per project directory that has a problem.
+Check names: `claude`, `opencode`, `codex`, `pi`, `codex multi_agent`, `pi subagents`, `gentle-ai`, `managed files`, `installed version`, and one `project hooks` check per project directory that has a problem. `project hooks` is new in agi (exec-form hooks, see `docs/windows.md`); TypeScript 0.26's `install location` line is reserved for the self-update port and not printed yet.
 
 agi has no `node` check. TypeScript 0.26 printed one first, and agi needs no Node runtime. See `testdata/differences/doctor.yaml`.
 
