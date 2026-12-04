@@ -410,7 +410,7 @@ func hookSwaps(plan []Planned, set *recordSet) map[int]int {
 			if used[oi] || op.Kind != manifest.KindJSONHook ||
 				(p.Action != ActionCreate && p.Action != ActionUpdate) ||
 				op.Path != old.Path || op.Runtime != old.Runtime || op.Component != old.Component ||
-				op.Item != item || op.Event != *old.Event || op.Command == *old.Command ||
+				op.Item != item || op.Event != *old.Event || manifest.HookIdentity(op.Command, op.Args) == manifest.HookIdentity(*old.Command, old.Args) ||
 				set.get(manifest.OpKey(op)) != nil {
 				continue
 			}

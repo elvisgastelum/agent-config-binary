@@ -61,10 +61,26 @@ type Op struct {
 	RequireParent bool
 	// Event, Matcher and Command are for json-hook ops.
 	Event, Matcher, Command string
+	// Args is for json-hook ops: the argument vector of an exec-form entry, written as the
+	// entry's "args". nil is a shell-form entry (the TypeScript behavior). Command and Args
+	// together identify the hook.
+	Args []string
+	// OnFailure is for json-hook ops: "block" or "continue" is written as the entry's
+	// "onFailure"; "" omits it. It is not part of the hook's identity.
+	OnFailure string
 	// Key, FrontmatterValue (the "value" field) and RequireFile are for frontmatter ops.
 	Key              string
 	FrontmatterValue string
 	RequireFile      bool
+}
+
+// HookIdentity is what identifies a hook: its command when args is nil (shell form), else
+// the command and the args joined by the unit separator.
+func HookIdentity(command string, args []string) string {
+	if args == nil {
+		return command
+	}
+	return command + "\x1f" + strings.Join(args, "\x1f")
 }
 
 func key(kind Kind, path, third string) string {
@@ -80,7 +96,7 @@ func OpKey(op Op) string {
 	case KindFrontmatter:
 		third = op.Key
 	case KindJSONHook:
-		third = op.Command
+		third = HookIdentity(op.Command, op.Args)
 	case KindBlock:
 		if len(op.Markers) > 0 {
 			third = op.Markers[0][0]
@@ -99,7 +115,7 @@ func RecordKey(r *Record) string {
 	case r.Key != nil:
 		third = *r.Key
 	case r.Command != nil:
-		third = *r.Command
+		third = HookIdentity(*r.Command, r.Args)
 	case len(r.Markers) > 0:
 		third = r.Markers[0][0]
 	}

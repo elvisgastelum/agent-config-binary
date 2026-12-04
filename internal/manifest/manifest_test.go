@@ -391,3 +391,33 @@ func TestSaveReplacesDanglingLink(t *testing.T) {
 		t.Errorf("dangling target was created: %v", err)
 	}
 }
+
+func TestRecordArgsRoundTrip(t *testing.T) {
+	cmd, item := "agi", LadderItem
+	r := &Record{
+		Kind: KindJSONHook, Runtime: tiers.Claude, Component: "c", Path: "/p", Label: "l",
+		Item: &item, Command: &cmd, Args: []string{"hook", "guard"},
+	}
+	got := Encode(&Manifest{Records: []*Record{r}})
+	if !strings.Contains(got, "\"command\": \"agi\",\n      \"args\": [\n        \"hook\",\n        \"guard\"\n      ]") {
+		t.Fatalf("args not written after command:\n%s", got)
+	}
+	out := filepath.Join(t.TempDir(), "manifest.json")
+	if err := Save(out, &Manifest{Records: []*Record{r}}); err != nil {
+		t.Fatal(err)
+	}
+	again, err := Load(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a := again.Records[0].Args; len(a) != 2 || a[0] != "hook" || a[1] != "guard" {
+		t.Fatalf("args = %v", a)
+	}
+	if Encode(again) != got {
+		t.Error("second round trip changed the manifest")
+	}
+	r.Args = nil
+	if strings.Contains(Encode(&Manifest{Records: []*Record{r}}), "args") {
+		t.Error("nil args written")
+	}
+}

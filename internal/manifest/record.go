@@ -39,6 +39,7 @@ type Record struct {
 	ExistingDepth   *int
 	Event           *string
 	Command         *string
+	Args            []string
 	HookCreated     *HookCreated
 	TrailingNewline *bool
 	ReplacedLinks   []ReplacedLink
@@ -286,6 +287,7 @@ var fields = []field{
 	},
 	optStr("event", func(r *Record) **string { return &r.Event }),
 	optStr("command", func(r *Record) **string { return &r.Command }),
+	strSlice("args", func(r *Record) *[]string { return &r.Args }),
 	optStr("hookCreated", func(r *Record) **HookCreated { return &r.HookCreated }),
 	optBool("trailingNewline", func(r *Record) **bool { return &r.TrailingNewline }),
 	{

@@ -69,6 +69,7 @@ Hook entries use exec form at both scopes on all OSes, never shell form. No entr
   - It runs the `agi.exe` recorded in a target file beside it. It passes stdin, stdout, stderr and the exit code through.
   - When the target is missing it prints an install line to stderr and exits 2.
   - Install channels (`install.ps1`, Scoop) update the target file, never the shim path. A locked running `agi.exe` (finding 15) therefore never blocks the shim.
+  - On Linux and macOS the shim is `$XDG_DATA_HOME/agent-config/bin/agi` (default `~/.local/share/agent-config/bin/agi`), a POSIX sh script written by agi through a file Op. It runs the first `agi` found on PATH, then in the install.sh, Homebrew and AUR bin dirs, and exits 2 with an install line when none is found, so switching channels needs no re-apply.
 - Project scope (committed, used by any teammate), guard events: `{"type":"command","command":"agi","args":["hook","<name>"],"onFailure":"block"}`. Other events omit `onFailure`.
   - A missing `agi` fails to start. With `onFailure: "block"` that blocks like exit 2. This is fail closed in every shell, Git Bash or not.
   - Limit against decision project-hooks: the blocking text is Claude Code's start-failure text, not our install link. The install link lives in `agi doctor` and the README. RIG-37 records the exact text Claude shows.

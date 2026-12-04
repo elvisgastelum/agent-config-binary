@@ -102,21 +102,39 @@ func groupHooksStrict(g *jsonc.Value) ([]*jsonc.Value, error) {
 }
 
 // hookIndexStrict is `hooks.findIndex((h) => h.command === command)`: a null entry reached
-// before a match throws.
-func hookIndexStrict(hooks []*jsonc.Value, command string) (int, error) {
+// before a match throws. With non-nil args an entry must also have an "args" array of
+// strings equal to them; nil args match on the command alone.
+func hookIndexStrict(hooks []*jsonc.Value, command string, args []string) (int, error) {
 	for i, h := range hooks {
 		if h.Kind == jsonc.Null {
 			return -1, nullRead("command")
 		}
-		if c, ok := h.Get("command"); ok && c.Kind == jsonc.String && c.Str == command {
+		if c, ok := h.Get("command"); ok && c.Kind == jsonc.String && c.Str == command && argsMatch(h, args) {
 			return i, nil
 		}
 	}
 	return -1, nil
 }
 
+// argsMatch reports whether the entry's "args" equals want; nil want matches any entry.
+func argsMatch(h *jsonc.Value, want []string) bool {
+	if want == nil {
+		return true
+	}
+	a, ok := h.Get("args")
+	if !ok || a.Kind != jsonc.Array || len(a.Items) != len(want) {
+		return false
+	}
+	for i, it := range a.Items {
+		if it.Kind != jsonc.String || it.Str != want[i] {
+			return false
+		}
+	}
+	return true
+}
+
 // hasHookStrict is hasHook in src/ops.ts, throwing where it throws.
-func hasHookStrict(root *jsonc.Value, event, matcher, command string) (bool, error) {
+func hasHookStrict(root *jsonc.Value, event, matcher, command string, args []string) (bool, error) {
 	for _, g := range hookGroups(root, event) {
 		match, err := groupMatchesStrict(g, matcher)
 		if err != nil {
@@ -129,7 +147,7 @@ func hasHookStrict(root *jsonc.Value, event, matcher, command string) (bool, err
 		if err != nil {
 			return false, err
 		}
-		i, err := hookIndexStrict(hooks, command)
+		i, err := hookIndexStrict(hooks, command, args)
 		if err != nil || i >= 0 {
 			return i >= 0, err
 		}
@@ -138,15 +156,26 @@ func hasHookStrict(root *jsonc.Value, event, matcher, command string) (bool, err
 }
 
 // addHook adds one hook entry in place, touching nothing else in the file.
-func addHook(text, event, matcher, command string) (string, manifest.HookCreated, error) {
+func addHook(text, event, matcher, command string, args []string, onFailure string) (string, manifest.HookCreated, error) {
 	root, err := jsonc.ParseJSON("settings", text)
 	if err != nil {
 		return "", "", err
 	}
-	entry := jsonc.NewObject(
-		jsonc.Member{Key: "type", Value: jsonc.NewString("command")},
-		jsonc.Member{Key: "command", Value: jsonc.NewString(command)},
-	)
+	members := []jsonc.Member{
+		{Key: "type", Value: jsonc.NewString("command")},
+		{Key: "command", Value: jsonc.NewString(command)},
+	}
+	if args != nil {
+		items := make([]*jsonc.Value, len(args))
+		for i, a := range args {
+			items[i] = jsonc.NewString(a)
+		}
+		members = append(members, jsonc.Member{Key: "args", Value: jsonc.NewArray(items...)})
+	}
+	if onFailure != "" {
+		members = append(members, jsonc.Member{Key: "onFailure", Value: jsonc.NewString(onFailure)})
+	}
+	entry := jsonc.NewObject(members...)
 	group := jsonc.NewObject(
 		jsonc.Member{Key: "matcher", Value: jsonc.NewString(matcher)},
 		jsonc.Member{Key: "hooks", Value: jsonc.NewArray(entry)},
@@ -179,7 +208,7 @@ func addHook(text, event, matcher, command string) (string, manifest.HookCreated
 }
 
 // removeHook removes the hook entry and only the containers agent-config created for it.
-func removeHook(text, event, command string, created manifest.HookCreated) (string, error) {
+func removeHook(text, event, command string, args []string, created manifest.HookCreated) (string, error) {
 	root, err := jsonc.ParseJSON("settings", text)
 	if err != nil {
 		return "", err
@@ -192,7 +221,7 @@ func removeHook(text, event, command string, created manifest.HookCreated) (stri
 		if err != nil {
 			return "", err
 		}
-		j, err := hookIndexStrict(hs, command)
+		j, err := hookIndexStrict(hs, command, args)
 		if err != nil {
 			return "", err
 		}

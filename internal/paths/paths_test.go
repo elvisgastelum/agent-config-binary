@@ -146,3 +146,14 @@ func TestNewCopiesEnv(t *testing.T) {
 		t.Errorf("CodexDir = %q after mutation", got)
 	}
 }
+
+func TestDataDir(t *testing.T) {
+	p := New(map[string]string{"HOME": "/h"}, Posix(), nil)
+	if got := p.DataDir(); got != "/h/.local/share/agent-config" {
+		t.Errorf("default DataDir = %q", got)
+	}
+	p = New(map[string]string{"HOME": "/h", "XDG_DATA_HOME": "/x"}, Posix(), nil)
+	if got := p.DataDir(); got != "/x/agent-config" {
+		t.Errorf("XDG DataDir = %q", got)
+	}
+}

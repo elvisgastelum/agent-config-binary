@@ -255,16 +255,16 @@ func TestHookHelpersThrowLikeTypeScript(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			has, err := hasHookStrict(root, "PreToolUse", "Read", "c")
+			has, err := hasHookStrict(root, "PreToolUse", "Read", "c", nil)
 			if text(err) != tc.has || (err == nil && has != tc.hasWant) {
 				t.Errorf("hasHook = %v, %v; want %v, %q", has, err, tc.hasWant, tc.has)
 			}
 			// addHook only throws on a null group, and only before a matching group.
-			_, _, err = addHook(src, "PreToolUse", "Read", "new")
+			_, _, err = addHook(src, "PreToolUse", "Read", "new", nil, "")
 			if text(err) != tc.add {
 				t.Errorf("addHook error = %q, want %q", text(err), tc.add)
 			}
-			out, err := removeHook(src, "PreToolUse", "c", manifest.HookCreatedGroup)
+			out, err := removeHook(src, "PreToolUse", "c", nil, manifest.HookCreatedGroup)
 			if text(err) != tc.remove || (err == nil && (out != src) != tc.removeFound) {
 				t.Errorf("removeHook = %q, %v; want found=%v, %q", out, err, tc.removeFound, tc.remove)
 			}

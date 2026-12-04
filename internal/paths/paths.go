@@ -34,7 +34,7 @@ const LegacyName = "model-ladder"
 const LegacySettingPrefix = "MODEL_LADDER_"
 
 // PathEnvVars are the environment variables only this package may read.
-var PathEnvVars = []string{"HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "PI_CODING_AGENT_DIR"}
+var PathEnvVars = []string{"HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "PI_CODING_AGENT_DIR"}
 
 // RuntimeBin is the runtime's CLI binary, used only to report whether it is installed.
 var RuntimeBin = map[tiers.Runtime]string{
@@ -137,6 +137,17 @@ func (p Paths) configRoot() string {
 	}
 	return p.join(p.Home(), ".config")
 }
+
+func (p Paths) dataRoot() string {
+	if v := p.get("XDG_DATA_HOME"); v != "" {
+		return v
+	}
+	return p.join(p.Home(), ".local", "share")
+}
+
+// DataDir is where agent-config keeps files that are neither state nor configuration, such
+// as the fixed hook shim: $XDG_DATA_HOME/agent-config, default ~/.local/share/agent-config.
+func (p Paths) DataDir() string { return p.join(p.dataRoot(), "agent-config") }
 
 // StatePaths returns the state directory, manifest and backups locations.
 func (p Paths) StatePaths() StatePaths {
