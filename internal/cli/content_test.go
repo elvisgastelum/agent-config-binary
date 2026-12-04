@@ -36,9 +36,13 @@ var goldenCLIDir = func() string {
 func contentEnv(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
+	for _, name := range paths.PathEnvVars {
+		// CI runners set XDG_* variables that would move the config and state folders
+		// out of the sandbox HOME.
+		t.Setenv(name, "")
+	}
 	t.Setenv("HOME", home)
 	t.Setenv("PATH", t.TempDir())
-	t.Setenv("CLAUDE_CONFIG_DIR", "")
 	t.Chdir(t.TempDir())
 	return home
 }
