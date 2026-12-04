@@ -22,5 +22,5 @@ differences:
     reason: The manifest records the exec-form hook entry and the shim instead of the guard script.
     decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
   - path: brief-*-claude/0[12348]-*/stdout
-    reason: Plan, status and uninstall output list the shim and the exec-form hook instead of the brief-guard hook script.
+    reason: "At user scope apply, reapply, status, status --json and uninstall output list the hook shim's line or record in place of the brief-guard hook script. At project scope no shim line appears: the brief-guard hook script line or record is simply gone, and apply prints \"Applied 2 change(s)\" instead of 3. In status --json the hook record runs agi (project scope) or the shim (user scope) with args [\"hook\", \"brief-guard\"] instead of node on brief-guard.mjs."
     decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
