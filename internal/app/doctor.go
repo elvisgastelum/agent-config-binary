@@ -180,17 +180,29 @@ func init() {
 		return []Check{manifest.InstalledVersionCheck(env.Records, env.App.Version())}, nil
 	})
 	RegisterCheck("project hooks", OrderProjectHooks, func(env DoctorEnv) ([]Check, error) {
-		var dirs []string
+		// One project reached by two spellings (macOS temp dirs are /var/... and
+		// /private/var/...) is checked once, under the first spelling.
+		var dirs, seen []string
+		add := func(dir string) {
+			real := dir
+			if r, err := filepath.EvalSymlinks(dir); err == nil {
+				real = r
+			}
+			if !slices.Contains(seen, real) {
+				seen = append(seen, real)
+				dirs = append(dirs, dir)
+			}
+		}
 		cwd := env.App.Cwd
 		if cwd == "" {
 			cwd, _ = os.Getwd()
 		}
 		if cwd != "" {
-			dirs = append(dirs, cwd)
+			add(cwd)
 		}
 		for _, e := range env.Config.Catalog {
-			if e.Project != "" && !slices.Contains(dirs, e.Project) {
-				dirs = append(dirs, e.Project)
+			if e.Project != "" {
+				add(e.Project)
 			}
 		}
 		var out []Check

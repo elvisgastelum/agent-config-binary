@@ -1,6 +1,7 @@
 package app_test
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -104,6 +105,24 @@ func TestDoctorProjectHooks(t *testing.T) {
 	e.found["agi"] = true
 	if got := find(doctor(t, e), "project hooks"); len(got) != 0 {
 		t.Errorf("with agi: %+v", got)
+	}
+}
+
+// TestDoctorProjectHooksOnceForTwoSpellings: a project reached through a symlink (the macOS
+// temp dir is /var/... and /private/var/...) is checked once, not once per spelling.
+func TestDoctorProjectHooksOnceForTwoSpellings(t *testing.T) {
+	e := newEnv(t)
+	put(t, filepath.Join(e.proj, ".claude", "settings.json"),
+		`{"hooks":{"PreToolUse":[{"matcher":"Read","hooks":[{"type":"command","command":"agi","args":["hook","x"]}]}]}}`)
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(e.proj, link); err != nil {
+		t.Skipf("no symlinks: %v", err)
+	}
+	e.a.Cwd = link
+	install(t, e, cfgWith(entry("fake-shared", e.proj, tiers.Codex)), nil)
+	got := find(doctor(t, e), "project hooks")
+	if len(got) != 1 || got[0].OK {
+		t.Fatalf("two spellings of one project: %+v", got)
 	}
 }
 
