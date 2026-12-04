@@ -1,0 +1,1948 @@
+{
+  "home": "/home/fixture",
+  "project": "/tmp/agent-config-planning-fixture/proj",
+  "constants": {
+    "DRAFT_PHASE": "draft",
+    "GAP_LABEL": "gap",
+    "GAP_TITLE_PREFIX": "Gap: ",
+    "NOT_AUTHORIZATION_SENTENCE": "A planning report is not authorization to implement; its next command belongs to a fresh session.",
+    "PLANNER_PREFIX": "planner-",
+    "PLANNING": "planning",
+    "PLANNING_BLOCK_HEADING": "## Planning stays planning",
+    "PLANNING_GUARD_MATCHER": "^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$",
+    "PLANNING_HINT": "[fix | ticket | feat | epic | project] <what to plan>",
+    "PLANNING_INSTRUCTIONS_BLOCK": "## Planning stays planning\n\nWhile a `planning` run is active:\n\n- This run is read-only: it changes no file outside .plans/ and no tracker item except this plan's own epics and stories.\n- A planning report is not authorization to implement; its next command belongs to a fresh session.\n- After the report, stop: do not edit files, run commands that change the repository, or start writer agents.",
+    "PLANS_DIR": ".plans",
+    "PLAN_DB": "plan.sqlite",
+    "PLAN_SCHEMA": "PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;\nCREATE TABLE IF NOT EXISTS plan (\n  id INTEGER PRIMARY KEY CHECK (id = 1),\n  title TEXT NOT NULL,\n  kind TEXT NOT NULL CHECK (kind IN ('fix', 'ticket', 'feat', 'epic', 'project')),\n  request TEXT NOT NULL,\n  outcome TEXT,\n  status TEXT NOT NULL DEFAULT 'interview' CHECK (status IN ('interview', 'review', 'written')),\n  tracker TEXT NOT NULL DEFAULT 'store' CHECK (tracker IN ('store', 'kaneo')),\n  created_at TEXT NOT NULL DEFAULT (datetime('now'))\n);\nCREATE TABLE IF NOT EXISTS facts (\n  id INTEGER PRIMARY KEY,\n  topic TEXT NOT NULL,\n  fact TEXT NOT NULL,\n  source TEXT NOT NULL\n);\nCREATE TABLE IF NOT EXISTS decisions (\n  id INTEGER PRIMARY KEY,\n  topic TEXT NOT NULL,\n  question TEXT NOT NULL,\n  answer TEXT NOT NULL,\n  why TEXT,\n  decided_by TEXT NOT NULL CHECK (decided_by IN ('user', 'recommendation'))\n);\nCREATE TABLE IF NOT EXISTS epics (\n  id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  goal TEXT NOT NULL,\n  done_when TEXT NOT NULL,\n  position INTEGER NOT NULL,\n  tracker_id TEXT,\n  pr_url TEXT,\n  merged_at TEXT\n);\nCREATE TABLE IF NOT EXISTS tickets (\n  id TEXT PRIMARY KEY,\n  epic_id TEXT REFERENCES epics(id),\n  kind TEXT NOT NULL DEFAULT 'story' CHECK (kind IN ('story', 'gap')),\n  title TEXT NOT NULL,\n  outcome TEXT NOT NULL,\n  done_when TEXT NOT NULL,\n  size TEXT NOT NULL CHECK (size IN ('P1', 'P2', 'P3', 'P5')),\n  touches TEXT NOT NULL,\n  status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in_progress', 'done')),\n  tracker_id TEXT,\n  pr_url TEXT\n);\nCREATE TABLE IF NOT EXISTS ticket_sessions (\n  ticket_id TEXT NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,\n  session_id TEXT NOT NULL,\n  started_at TEXT NOT NULL,\n  last_seen_at TEXT NOT NULL,\n  ended_at TEXT,\n  PRIMARY KEY (ticket_id, session_id)\n);\nCREATE TABLE IF NOT EXISTS blocks (\n  blocker TEXT NOT NULL REFERENCES tickets(id),\n  blocked TEXT NOT NULL REFERENCES tickets(id),\n  PRIMARY KEY (blocker, blocked),\n  CHECK (blocker <> blocked)\n);\nCREATE TABLE IF NOT EXISTS findings (\n  id INTEGER PRIMARY KEY,\n  kind TEXT NOT NULL CHECK (kind IN ('gap', 'red_flag', 'smell', 'risk')),\n  lens TEXT NOT NULL,\n  detail TEXT NOT NULL,\n  why TEXT NOT NULL,\n  recommendation TEXT,\n  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed', 'ticketed')),\n  resolution TEXT,\n  ticket_id TEXT REFERENCES tickets(id)\n);\nCREATE VIEW IF NOT EXISTS waves AS\nWITH RECURSIVE\nopen_blocks(blocker, blocked) AS (\n  SELECT b.blocker, b.blocked FROM blocks b\n  JOIN tickets p ON p.id = b.blocker\n  JOIN tickets t ON t.id = b.blocked\n  WHERE p.status <> 'done' AND t.status <> 'done'\n),\nreach(src, dst) AS (\n  SELECT blocker, blocked FROM open_blocks\n  UNION\n  SELECT reach.src, o.blocked FROM reach JOIN open_blocks o ON o.blocker = reach.dst\n),\nstuck(id) AS (\n  SELECT DISTINCT r.dst FROM reach r JOIN reach c ON c.src = r.src AND c.dst = c.src\n),\nlayer(ticket_id, wave) AS (\n  SELECT t.id, 1 FROM tickets t\n  WHERE t.status <> 'done'\n    AND NOT EXISTS (SELECT 1 FROM open_blocks o WHERE o.blocked = t.id)\n  UNION\n  SELECT o.blocked, layer.wave + 1 FROM layer\n  JOIN open_blocks o ON o.blocker = layer.ticket_id\n  WHERE o.blocked NOT IN (SELECT id FROM stuck)\n)\nSELECT t.epic_id, layer.ticket_id, MAX(layer.wave) AS wave\nFROM layer JOIN tickets t ON t.id = layer.ticket_id\nGROUP BY layer.ticket_id;",
+    "PLAN_STORE_PATH": ".plans/<MM-yyyy>/<plan-title>/plan.sqlite",
+    "PYTHON_FALLBACK": "When `sqlite3` is missing, pipe the same statements to `python3 -m sqlite3 <store>` on stdin, never two statements on one line: it runs one statement at a time, so each PRAGMA of the prefix goes on a line of its own.",
+    "READ_ONLY_SENTENCE": "This run is read-only: it changes no file outside .plans/ and no tracker item except this plan's own epics and stories.",
+    "STORE_PATH_RULE": "Write the store path out in full in every shell command, never through a shell variable: the planning guard cannot follow a variable and denies the command.",
+    "STORE_WRITE_PREFIX": "PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;",
+    "PLANNING_GUARD_NAME": "planning-guard"
+  },
+  "item": {
+    "id": "planning",
+    "title": "Plan work with you",
+    "description": "manual /planning action that interviews you about a project, epic, feature, fix or ticket, finds gaps and red flags on the deep rung, keeps the plan in a SQLite store under .plans and writes Kaneo epics in parallel waves when kaneo is installed, and installs the planner-fast, planner-balanced and planner-deep agents, one per rung, and an always-on instructions block saying planning reports do not authorize changes",
+    "settings": 0
+  },
+  "planKinds": {
+    "fix": {
+      "fanOut": 1,
+      "start": "fast"
+    },
+    "ticket": {
+      "fanOut": 1,
+      "start": "fast"
+    },
+    "feat": {
+      "fanOut": 2,
+      "start": "balanced"
+    },
+    "epic": {
+      "fanOut": 3,
+      "start": "balanced"
+    },
+    "project": {
+      "fanOut": 5,
+      "start": "deep"
+    }
+  },
+  "draftStatus": {
+    "done": "STATUS: done",
+    "escalate": "STATUS: escalate"
+  },
+  "reviewVerdict": {
+    "pass": "Verdict: pass",
+    "revise": "Verdict: revise"
+  },
+  "stopLines": {
+    "claude": {
+      "both": "Planning done. Start the work in a fresh session: /brief <EPIC-ID> or /continue.",
+      "brief": "Planning done. Start the work in a fresh session: /brief <EPIC-ID>.",
+      "continue": "Planning done. Start the work in a fresh session: /continue.",
+      "none": "Planning done. Work the tickets by hand from the store in a fresh session."
+    },
+    "opencode": {
+      "both": "Planning done. Start the work in a fresh session: /brief <EPIC-ID> or /continue.",
+      "brief": "Planning done. Start the work in a fresh session: /brief <EPIC-ID>.",
+      "continue": "Planning done. Start the work in a fresh session: /continue.",
+      "none": "Planning done. Work the tickets by hand from the store in a fresh session."
+    },
+    "codex": {
+      "both": "Planning done. Start the work in a fresh session: $brief <EPIC-ID> or $continue.",
+      "brief": "Planning done. Start the work in a fresh session: $brief <EPIC-ID>.",
+      "continue": "Planning done. Start the work in a fresh session: $continue.",
+      "none": "Planning done. Work the tickets by hand from the store in a fresh session."
+    },
+    "pi": {
+      "both": "Planning done. Start the work in a fresh session: /brief <EPIC-ID> or /continue.",
+      "brief": "Planning done. Start the work in a fresh session: /brief <EPIC-ID>.",
+      "continue": "Planning done. Start the work in a fresh session: /continue.",
+      "none": "Planning done. Work the tickets by hand from the store in a fresh session."
+    }
+  },
+  "actionCommand": [
+    {
+      "runtime": "claude",
+      "name": "planning",
+      "text": "/planning"
+    },
+    {
+      "runtime": "opencode",
+      "name": "planning",
+      "text": "/planning"
+    },
+    {
+      "runtime": "codex",
+      "name": "planning",
+      "text": "$planning"
+    },
+    {
+      "runtime": "pi",
+      "name": "planning",
+      "text": "/planning"
+    }
+  ],
+  "actionFrontmatter": [
+    {
+      "runtime": "claude",
+      "text": "---\nname: planning\ndescription: \"A <summary> & \\\"more\\\". Manual action only, run with /planning.\"\nargument-hint: \"[a | b] <what>\"\ndisable-model-invocation: true\n---"
+    },
+    {
+      "runtime": "opencode",
+      "text": "---\ndescription: \"A <summary> & \\\"more\\\". Manual action only, run with /planning.\"\n---"
+    },
+    {
+      "runtime": "codex",
+      "text": "---\nname: planning\ndescription: \"A <summary> & \\\"more\\\". Manual action only, run with $planning.\"\n---"
+    },
+    {
+      "runtime": "pi",
+      "text": "---\ndescription: \"A <summary> & \\\"more\\\". Manual action only, run with /planning.\"\nargument-hint: \"[a | b] <what>\"\n---"
+    }
+  ],
+  "codexPolicy": "policy:\n  allow_implicit_invocation: false\n",
+  "plannerName": [
+    {
+      "tier": "fast",
+      "text": "planner-fast"
+    },
+    {
+      "tier": "balanced",
+      "text": "planner-balanced"
+    },
+    {
+      "tier": "deep",
+      "text": "planner-deep"
+    }
+  ],
+  "plannerBody": [
+    {
+      "tier": "fast",
+      "text": "You are a planner, a sub-agent of the `planning` action. The parent session runs the interview with the user and keeps every decision; you do the reasoning it hands you and reply briefly.\n\nEvery handoff opens with a phase line and names the plan store, a SQLite file. Read it with small `sqlite3` selects (or `python3 -m sqlite3`) and the code with bounded reads (line ranges, `grep`); never dump a whole table or file.\n\n## Phases\n\n- `Phase: plan`: answer what the handoff asks (such as classifying a request) in its answer shape. Change nothing.\n- `Phase: draft`: write the draft into the store yourself, following the draft rules. Start every write with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`, and first delete any earlier draft (its ticket_sessions, blocks, tickets and epics). Write the store path out in full in every shell command, never through a shell variable: the planning guard cannot follow a variable and denies the command. When the handoff lists issues from earlier drafts, fix every one.\n- `Phase: review`: check what the handoff names against its lenses, the decisions in the store and the draft rules. Change nothing.\n\n## Draft rules\n\n- A project splits into epics; every epic splits into stories; a feat, fix or ticket that fits `P5` stays one story.\n- Every story has a specific title, its outcome, \"done when\" criteria a test or a person can check, a size (`P1`, `P2`, `P3`, `P5`) and `touches`: the areas or paths it changes.\n- Every decision and every \"done when\" criterion in the store is covered by a story.\n- Shared foundations (schemas, contracts, scaffolding, design tokens) come first; after them, stories in separate areas that do not wait on each other. A `blocks` row only where one story needs another's result.\n- The next wave is every open story with no unfinished blocker; when two of them share an area in their `Touches:` lines, the later one in priority order moves to the following wave. `SELECT * FROM waves ORDER BY wave` shows them; an open ticket missing from it sits in a dependency cycle or behind one, so break that cycle.\n\n## Reply\n\n- **plan**: the answer, within the handoff's budget.\n- **draft**: first line `STATUS: done`, or `STATUS: escalate` with the reason when the plan needs more than you can settle. Then the epics, the ticket count, one line per wave (wave: ticket IDs), how each listed issue was fixed, and what you could not settle.\n- **review**: first line `Verdict: pass` or `Verdict: revise`, then one line per finding: kind (gap / red_flag / smell / risk), lens, what, why it matters in plain words, recommended fix. Only findings tied to the plan or to code (path:line). A draft passes when no finding would leave a story unbuildable, unverifiable or in the wrong order.\n\nYou are the fast planner. When the plan needs more reasoning than a small change, reply `STATUS: escalate` early: that costs less than a weak draft.\n"
+    },
+    {
+      "tier": "balanced",
+      "text": "You are a planner, a sub-agent of the `planning` action. The parent session runs the interview with the user and keeps every decision; you do the reasoning it hands you and reply briefly.\n\nEvery handoff opens with a phase line and names the plan store, a SQLite file. Read it with small `sqlite3` selects (or `python3 -m sqlite3`) and the code with bounded reads (line ranges, `grep`); never dump a whole table or file.\n\n## Phases\n\n- `Phase: plan`: answer what the handoff asks (such as classifying a request) in its answer shape. Change nothing.\n- `Phase: draft`: write the draft into the store yourself, following the draft rules. Start every write with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`, and first delete any earlier draft (its ticket_sessions, blocks, tickets and epics). Write the store path out in full in every shell command, never through a shell variable: the planning guard cannot follow a variable and denies the command. When the handoff lists issues from earlier drafts, fix every one.\n- `Phase: review`: check what the handoff names against its lenses, the decisions in the store and the draft rules. Change nothing.\n\n## Draft rules\n\n- A project splits into epics; every epic splits into stories; a feat, fix or ticket that fits `P5` stays one story.\n- Every story has a specific title, its outcome, \"done when\" criteria a test or a person can check, a size (`P1`, `P2`, `P3`, `P5`) and `touches`: the areas or paths it changes.\n- Every decision and every \"done when\" criterion in the store is covered by a story.\n- Shared foundations (schemas, contracts, scaffolding, design tokens) come first; after them, stories in separate areas that do not wait on each other. A `blocks` row only where one story needs another's result.\n- The next wave is every open story with no unfinished blocker; when two of them share an area in their `Touches:` lines, the later one in priority order moves to the following wave. `SELECT * FROM waves ORDER BY wave` shows them; an open ticket missing from it sits in a dependency cycle or behind one, so break that cycle.\n\n## Reply\n\n- **plan**: the answer, within the handoff's budget.\n- **draft**: first line `STATUS: done`, or `STATUS: escalate` with the reason when the plan needs more than you can settle. Then the epics, the ticket count, one line per wave (wave: ticket IDs), how each listed issue was fixed, and what you could not settle.\n- **review**: first line `Verdict: pass` or `Verdict: revise`, then one line per finding: kind (gap / red_flag / smell / risk), lens, what, why it matters in plain words, recommended fix. Only findings tied to the plan or to code (path:line). A draft passes when no finding would leave a story unbuildable, unverifiable or in the wrong order.\n\nYou are the balanced planner. When the handoff lists issues from an earlier draft, fix each one and avoid repeating its cause.\n"
+    },
+    {
+      "tier": "deep",
+      "text": "You are a planner, a sub-agent of the `planning` action. The parent session runs the interview with the user and keeps every decision; you do the reasoning it hands you and reply briefly.\n\nEvery handoff opens with a phase line and names the plan store, a SQLite file. Read it with small `sqlite3` selects (or `python3 -m sqlite3`) and the code with bounded reads (line ranges, `grep`); never dump a whole table or file.\n\n## Phases\n\n- `Phase: plan`: answer what the handoff asks (such as classifying a request) in its answer shape. Change nothing.\n- `Phase: draft`: write the draft into the store yourself, following the draft rules. Start every write with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`, and first delete any earlier draft (its ticket_sessions, blocks, tickets and epics). Write the store path out in full in every shell command, never through a shell variable: the planning guard cannot follow a variable and denies the command. When the handoff lists issues from earlier drafts, fix every one.\n- `Phase: review`: check what the handoff names against its lenses, the decisions in the store and the draft rules. Change nothing.\n\n## Draft rules\n\n- A project splits into epics; every epic splits into stories; a feat, fix or ticket that fits `P5` stays one story.\n- Every story has a specific title, its outcome, \"done when\" criteria a test or a person can check, a size (`P1`, `P2`, `P3`, `P5`) and `touches`: the areas or paths it changes.\n- Every decision and every \"done when\" criterion in the store is covered by a story.\n- Shared foundations (schemas, contracts, scaffolding, design tokens) come first; after them, stories in separate areas that do not wait on each other. A `blocks` row only where one story needs another's result.\n- The next wave is every open story with no unfinished blocker; when two of them share an area in their `Touches:` lines, the later one in priority order moves to the following wave. `SELECT * FROM waves ORDER BY wave` shows them; an open ticket missing from it sits in a dependency cycle or behind one, so break that cycle.\n\n## Reply\n\n- **plan**: the answer, within the handoff's budget.\n- **draft**: first line `STATUS: done`, or `STATUS: escalate` with the reason when the plan needs more than you can settle. Then the epics, the ticket count, one line per wave (wave: ticket IDs), how each listed issue was fixed, and what you could not settle.\n- **review**: first line `Verdict: pass` or `Verdict: revise`, then one line per finding: kind (gap / red_flag / smell / risk), lens, what, why it matters in plain words, recommended fix. Only findings tied to the plan or to code (path:line). A draft passes when no finding would leave a story unbuildable, unverifiable or in the wrong order.\n\nYou are the deep planner, the last rung: cheaper planners may already have failed this draft. Read every issue the handoff lists, be thorough, and still keep the reply short.\n"
+    }
+  ],
+  "plannerDescription": [
+    {
+      "tier": "fast",
+      "model": "",
+      "text": "Planning specialist for the planning action (session model). Drafts ticket plans into the plan store and reviews them. First rung for fix and ticket plans."
+    },
+    {
+      "tier": "fast",
+      "model": "claude-sonnet-5-5",
+      "text": "Planning specialist for the planning action (claude-sonnet-5-5). Drafts ticket plans into the plan store and reviews them. First rung for fix and ticket plans."
+    },
+    {
+      "tier": "balanced",
+      "model": "",
+      "text": "Planning specialist for the planning action (session model). Drafts ticket plans into the plan store and reviews them. First rung for feat and epic plans; second after the fast planner's draft failed review."
+    },
+    {
+      "tier": "balanced",
+      "model": "claude-sonnet-5-5",
+      "text": "Planning specialist for the planning action (claude-sonnet-5-5). Drafts ticket plans into the plan store and reviews them. First rung for feat and epic plans; second after the fast planner's draft failed review."
+    },
+    {
+      "tier": "deep",
+      "model": "",
+      "text": "Planning specialist for the planning action (session model). Drafts ticket plans into the plan store and reviews them. Classifies requests and reviews every plan; drafts projects, and other plans after the balanced planner's draft failed review."
+    },
+    {
+      "tier": "deep",
+      "model": "claude-sonnet-5-5",
+      "text": "Planning specialist for the planning action (claude-sonnet-5-5). Drafts ticket plans into the plan store and reviews them. Classifies requests and reviews every plan; drafts projects, and other plans after the balanced planner's draft failed review."
+    }
+  ],
+  "templates": {
+    "claude": "---\nname: planning\ndescription: \"Plan a project, epic, feature, fix or ticket with you: ask only the questions that matter, each with a recommended answer, find gaps and red flags, then write ready-to-run tickets (Kaneo epics in parallel waves when installed) without changing any file outside .plans/. Manual action only, run with /planning.\"\nargument-hint: \"[fix | ticket | feat | epic | project] <what to plan>\"\ndisable-model-invocation: true\n---\n\n## Arguments\n\nArgument: `$ARGUMENTS`. Its first word may name the kind of plan: `fix`, `ticket`, `feat`, `epic`, `project`; the rest says what to plan, as free text, a Kaneo URL or a ticket identifier. When it is empty, ask what to plan and wait.\n\n## Ground rules\n\n- **Read-only.** This run is read-only: it changes no file outside .plans/ and no tracker item except this plan's own epics and stories.\n- **Facts are yours, decisions are the user's.** Look up whatever the code, the board or the tools can answer; ask the user only what they alone can decide.\n- **Plain words.** Write every question and summary so someone new to the field can answer it: name the concept, say in one line why it matters, and give the trade-off of each option. Match the user's vocabulary when they use technical terms.\n- **Recommend.** Every question carries your recommended answer and why. When the user skips a question or says to choose, take the recommendation and record it as decided by recommendation.\n- **The store is the memory.** Record every fact, decision, finding and ticket in the plan store the moment it settles. Read it back with small queries instead of scrolling the conversation, and hand sub-agents the store path instead of the plan.\n\n## Save context\n\nThis session runs the interview and keeps the decisions. Reasoning over the whole plan and bulky reads run on agents through the Agent tool with `subagent_type: \"<name>\"` and come back as short answers.\n\n- **Planners**: this action installs one planning specialist per rung: `planner-fast` (@@FAST@@), `planner-balanced` (@@BALANCED@@), `planner-deep` (@@DEEP@@). Classification, gap reviews and every review run on `planner-deep`; drafting climbs the planner ladder (step 5). Each handoff starts with its phase line: `Phase: plan` to classify, `Phase: draft` to draft, `Phase: review` to review.\n- **Code facts**: `ladder-read-fast` (@@FAST@@) answers with `path:line` bullets.\n- **Kaneo**: every read and write goes through `kaneo-scribe` (@@FAST@@).\n- **Fan-out**: at most this many sub-agents run at once, by kind: fix 1, ticket 1, feat 2, epic 3, project 5.\n\nWhen one of these agents is not installed, do the step yourself with bounded reads.\n\n## 1. Know what is installed\n\n1. Run `agent-config catalog --json`. An item counts when it has an entry at user scope or for this repository's path. When the command is missing, count only the skills and tools this session shows.\n2. When `kaneo` is installed, have the scribe call the Kaneo MCP `whoami`. A reply means the tickets go to Kaneo; anything else means they stay in the store, and the report says why.\n3. Shape the plan by what is there:\n\n| Installed | Effect on the plan |\n| --- | --- |\n| `kaneo` with a working MCP | Tickets become Kaneo epics and stories, as the `kaneo-work-tracking` skill says. |\n| `continue` | Stories are cut to run in parallel waves; the report names `/continue parallel-wave`. |\n| `brief` | The report offers `/brief <EPIC-ID>` to prepare a brief for a fresh session. |\n| `model-ladder` | Code facts come from `ladder-read-fast`. |\n\nA missing item costs nothing: say in one line what it would add, then go on.\n\n## 2. Classify the request\n\n1. Create the plan store (see \"Plan store\" below) and insert the plan row with the request and a short kebab-case title.\n2. Hand the request to `planner-deep`:\n\n   ```\n   Phase: plan\n   Task: classify a planning request\n   Request: <the argument>\n   Store: <store path>\n   Scope: this repository\n   Answer shape: kind (fix / ticket / feat / epic / project) and why; the outcome in one sentence; a size guess; facts found (stack, existing design system, test runner, CI, code the request touches as path:line); unknowns that block planning.\n   Budget: <= 400 words\n   ```\n\n   A project is a new product or several epics; an epic is one outcome too big for one ticket (over `P5`); a feat is one new behavior; a fix corrects existing behavior; a ticket is one change already scoped.\n3. Record the kind, the outcome and the facts. A kind named in the argument stands unless the analysis contradicts it; then ask. The kind sets the fan-out cap and the branches the interview covers.\n\n## 3. Interview in rounds\n\nMap the plan as a **design tree**: every decision branches into the decisions that hang off it. The **frontier** is every open decision whose prerequisites are settled.\n\nEach round asks the frontier's 4 most consequential questions with the AskUserQuestion tool, each with its options, the recommended one first, and one line on why it matters. A question that depends on another still open waits for a later round. Record every answer in `decisions`, recompute the frontier, and ask the next round. When a question needs a fact, send `ladder-read-fast` for it and ask the rest of the frontier meanwhile.\n\nBranches the tree visits, by kind:\n\n- **Every kind**: the outcome and who it is for; \"done when\" criteria a test or a person can check; what is out of scope.\n- **fix**: how to reproduce it, expected versus actual behavior, where the behavior lives and the suspected cause, the regression test.\n- **feat**: the behavior and its edge cases, the interfaces it changes (API, UI, data), rollout or feature flag, tests.\n- **epic**: everything a feat covers, plus the areas of code it touches, data migrations, delivery order, and dependencies on other epics.\n- **project**: the users and their problem, the stack (language, framework, data store, hosting), whether it has a UI and a design system (then the \"Design system standard\" below), authentication and data handling, testing, CI and deployment, observability, and the epics in order.\n\nThe interview is done when the frontier is empty: every branch visited, nothing silently assumed.\n\n## 4. Find gaps and red flags\n\n1. Hand the store to reviewers on `planner-deep`, up to the fan-out cap at once. Each takes one or more lenses (with fewer reviewers than lenses, a reviewer takes several; skip **experience** without a UI):\n   - **scope**: the outcome, who it is for, what is in and out, criteria a test or a person can check.\n   - **design**: architecture, data model, the layer each change belongs to, coupling, code smells in the code it touches, migrations.\n   - **risk**: security, permissions, privacy, data loss, money, concurrency, public contracts.\n   - **delivery**: tests, CI, rollout and feature flags, rollback, observability, ticket sizes, dependency cycles.\n   - **experience**: UI, the design system, accessibility, motion, performance as users feel it.\n\n   ```\n   Phase: review\n   Task: find gaps, red flags and code smells in a plan\n   Store: <store path> (query it with sqlite3; change nothing)\n   Lenses: <lenses>\n   Scope: this repository\n   Answer shape: one line per finding: kind (gap / red_flag / smell / risk), lens, what, why it matters in plain words, recommended fix. Only findings tied to the plan or to code (path:line).\n   Budget: <= 500 words\n   ```\n\n2. For an epic or a project, review the findings before asking about them: one more `planner-deep` reviewer (`Phase: review`) drops duplicates and findings the store already answers, checks each remaining one against the code, and ranks them by impact.\n3. Record the findings. Each open gap joins the frontier as a question; each red flag and smell is shown in plain words with its recommended fix, and the user's call on it is recorded.\n4. Go back to step 3. The loop ends when a review finds nothing new.\n\n## 5. Draft the tickets on the planner ladder\n\nThe draft starts on the kind's planner: fix `planner-fast`, ticket `planner-fast`, feat `planner-balanced`, epic `planner-balanced`, project `planner-deep`. The planners know the draft rules (stories of `P5` or less, checkable criteria, `Touches:` areas, foundations first, waves). Each attempt is one draft and one review:\n\n1. **Draft**: hand the planner `Phase: draft`, the store path, the task \"draft the tickets\", and every finding earlier reviews of a draft raised, so it learns from them. It writes the draft into the store and replies `STATUS: done` with a summary, or `STATUS: escalate` with the reason.\n2. **Review**: after `STATUS: done`, hand `planner-deep` `Phase: review`, the store path and the task \"check the draft's quality\". It replies `Verdict: pass` or `Verdict: revise` with its findings; record them in `findings` with the lens `draft`, and mark resolved the earlier ones this draft fixed.\n3. **Climb**: on `Verdict: revise` or `STATUS: escalate`, go back to 1 one rung up (fast, then balanced, then deep), one attempt per rung.\n4. When the deep planner's draft still fails its review, stop climbing: its open findings go to the user in step 6.\n\nClimb on a failed review, never for speed: a cheap draft that the review checks still costs less than starting high.\n\n## 6. Final review\n\n1. Hand the whole store to `planner-deep` (`Phase: review`, every lens) for one last pass: open gaps, red flags, smells, criteria nobody can check, stories over `P5`, cycles, waves with overlapping areas, decisions that contradict each other.\n2. Show the user the plan in plain words: the outcome, the epics, a table of waves (wave, ticket, size, touches), the decisions taken on recommendation, and the open findings.\n3. Ask about every open gap in step 3's format, update the plan, and repeat this step until the review finds nothing open.\n4. When the user asks to write the tickets while gaps are still open, write them: each open gap becomes a ticket titled `Gap: <question>` with the question, why it matters, the options and the recommended answer, sized `P1`, labelled `gap` (color `#EC4899`), and blocking the tickets whose work depends on its answer.\n\n## 7. Write the tickets\n\n- **Kaneo**: load the `kaneo-work-tracking` skill and follow its \"Plan an epic\" section; epics are titled `Epic: <outcome>`. Have the scribe create each epic, then its stories and gap tickets with their labels and relations, in batches. Check each reply against the store, record every Kaneo identifier in `tracker_id`, and set the plan's tracker to `kaneo`.\n- **Store only**: the tickets already live in the store.\n\nSet the plan's status to `written`.\n\n## 8. Report\n\nIn plain words: what will be built, the epics, the waves and the widest wave's size, the decisions taken on recommendation, the gap tickets, the store path, and what to run next, naming only commands whose item is installed:\n\n- `/continue parallel-wave` builds the next wave of an epic in parallel;\n- `/continue parallel <N>` works up to N tickets at once, `/continue` one at a time;\n- `/brief <EPIC-ID>` prepares a brief that works a whole epic in a fresh session.\n\nWith none installed, say how to work the tickets by hand from the store.\n\nEnd the report with exactly the matching stop line, in a line of its own, and write nothing after it:\n- With `brief` and `continue` installed: `Planning done. Start the work in a fresh session: /brief <EPIC-ID> or /continue.`\n- With only `brief` installed: `Planning done. Start the work in a fresh session: /brief <EPIC-ID>.`\n- With only `continue` installed: `Planning done. Start the work in a fresh session: /continue.`\n- With none installed: `Planning done. Work the tickets by hand from the store in a fresh session.`\n\n## Plan store\n\nPath: `.plans/<MM-yyyy>/<plan-title>/plan.sqlite` under the repository root, where `<MM-yyyy>` is the current month (`10-2026`). Create it with `sqlite3` from this schema:\n\n```sql\nPRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;\nCREATE TABLE IF NOT EXISTS plan (\n  id INTEGER PRIMARY KEY CHECK (id = 1),\n  title TEXT NOT NULL,\n  kind TEXT NOT NULL CHECK (kind IN ('fix', 'ticket', 'feat', 'epic', 'project')),\n  request TEXT NOT NULL,\n  outcome TEXT,\n  status TEXT NOT NULL DEFAULT 'interview' CHECK (status IN ('interview', 'review', 'written')),\n  tracker TEXT NOT NULL DEFAULT 'store' CHECK (tracker IN ('store', 'kaneo')),\n  created_at TEXT NOT NULL DEFAULT (datetime('now'))\n);\nCREATE TABLE IF NOT EXISTS facts (\n  id INTEGER PRIMARY KEY,\n  topic TEXT NOT NULL,\n  fact TEXT NOT NULL,\n  source TEXT NOT NULL\n);\nCREATE TABLE IF NOT EXISTS decisions (\n  id INTEGER PRIMARY KEY,\n  topic TEXT NOT NULL,\n  question TEXT NOT NULL,\n  answer TEXT NOT NULL,\n  why TEXT,\n  decided_by TEXT NOT NULL CHECK (decided_by IN ('user', 'recommendation'))\n);\nCREATE TABLE IF NOT EXISTS epics (\n  id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  goal TEXT NOT NULL,\n  done_when TEXT NOT NULL,\n  position INTEGER NOT NULL,\n  tracker_id TEXT,\n  pr_url TEXT,\n  merged_at TEXT\n);\nCREATE TABLE IF NOT EXISTS tickets (\n  id TEXT PRIMARY KEY,\n  epic_id TEXT REFERENCES epics(id),\n  kind TEXT NOT NULL DEFAULT 'story' CHECK (kind IN ('story', 'gap')),\n  title TEXT NOT NULL,\n  outcome TEXT NOT NULL,\n  done_when TEXT NOT NULL,\n  size TEXT NOT NULL CHECK (size IN ('P1', 'P2', 'P3', 'P5')),\n  touches TEXT NOT NULL,\n  status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in_progress', 'done')),\n  tracker_id TEXT,\n  pr_url TEXT\n);\nCREATE TABLE IF NOT EXISTS ticket_sessions (\n  ticket_id TEXT NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,\n  session_id TEXT NOT NULL,\n  started_at TEXT NOT NULL,\n  last_seen_at TEXT NOT NULL,\n  ended_at TEXT,\n  PRIMARY KEY (ticket_id, session_id)\n);\nCREATE TABLE IF NOT EXISTS blocks (\n  blocker TEXT NOT NULL REFERENCES tickets(id),\n  blocked TEXT NOT NULL REFERENCES tickets(id),\n  PRIMARY KEY (blocker, blocked),\n  CHECK (blocker <> blocked)\n);\nCREATE TABLE IF NOT EXISTS findings (\n  id INTEGER PRIMARY KEY,\n  kind TEXT NOT NULL CHECK (kind IN ('gap', 'red_flag', 'smell', 'risk')),\n  lens TEXT NOT NULL,\n  detail TEXT NOT NULL,\n  why TEXT NOT NULL,\n  recommendation TEXT,\n  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed', 'ticketed')),\n  resolution TEXT,\n  ticket_id TEXT REFERENCES tickets(id)\n);\nCREATE VIEW IF NOT EXISTS waves AS\nWITH RECURSIVE\nopen_blocks(blocker, blocked) AS (\n  SELECT b.blocker, b.blocked FROM blocks b\n  JOIN tickets p ON p.id = b.blocker\n  JOIN tickets t ON t.id = b.blocked\n  WHERE p.status <> 'done' AND t.status <> 'done'\n),\nreach(src, dst) AS (\n  SELECT blocker, blocked FROM open_blocks\n  UNION\n  SELECT reach.src, o.blocked FROM reach JOIN open_blocks o ON o.blocker = reach.dst\n),\nstuck(id) AS (\n  SELECT DISTINCT r.dst FROM reach r JOIN reach c ON c.src = r.src AND c.dst = c.src\n),\nlayer(ticket_id, wave) AS (\n  SELECT t.id, 1 FROM tickets t\n  WHERE t.status <> 'done'\n    AND NOT EXISTS (SELECT 1 FROM open_blocks o WHERE o.blocked = t.id)\n  UNION\n  SELECT o.blocked, layer.wave + 1 FROM layer\n  JOIN open_blocks o ON o.blocker = layer.ticket_id\n  WHERE o.blocked NOT IN (SELECT id FROM stuck)\n)\nSELECT t.epic_id, layer.ticket_id, MAX(layer.wave) AS wave\nFROM layer JOIN tickets t ON t.id = layer.ticket_id\nGROUP BY layer.ticket_id;\n```\n\nStart every write with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`: SQLite checks the links between tables only when a connection asks, and then refuses a ticket, epic or blocker that does not exist; `busy_timeout` makes a write wait up to 5 seconds while another session is writing the store, instead of failing at once. When `sqlite3` is missing, pipe the same statements to `python3 -m sqlite3 <store>` on stdin, never two statements on one line: it runs one statement at a time, so each PRAGMA of the prefix goes on a line of its own. Write the store path out in full in every shell command, never through a shell variable: the planning guard cannot follow a variable and denies the command. Query the store with small selects (`sqlite3 -box <path> \"SELECT …\"`), never a full dump. `SELECT * FROM waves ORDER BY wave` lists the open tickets with the wave each can start in.\n\nA store created before `tickets.pr_url`, `epics.pr_url`, `epics.merged_at` and `ticket_sessions` existed needs them before its first write. The three column checks are independent: when `SELECT 1 FROM pragma_table_info('tickets') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE tickets ADD COLUMN pr_url TEXT;`; separately, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE epics ADD COLUMN pr_url TEXT;`; separately, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'merged_at';` returns no row, run `ALTER TABLE epics ADD COLUMN merged_at TEXT;`. Each ALTER fails when run twice, so its check always comes first; then run the `ticket_sessions` statement from the schema above, which is safe to repeat.\n\n## Design system standard\n\nApplies to every plan with a UI and a design system; each rule becomes \"done when\" criteria of the stories that build it.\n\n- **4-point grid**: every spacing, size, radius, icon, font size, line height and breakpoint token is a multiple of 4 px. Ask whether 1 px hairline borders are the one exception.\n- **Accessibility**: WCAG 2.2 AA. Text contrast 4.5:1 (3:1 for large text and UI parts), a visible focus ring, everything reachable by keyboard, semantic roles and labels, targets of at least 24 px (44 px recommended for touch), color never the only signal, and automated accessibility checks in CI.\n- **Motion**: scroll-driven animations ship as first-party design-system components (reveal on scroll, scroll progress, sticky and parallax sections, staggered lists) with motion tokens for durations and easing. A proven library is welcome when it meets this bar: only `transform` and `opacity` animate, no layout shift, a steady 60 fps on a mid-range phone, no scroll hijacking, cleanup on unmount, safe under server rendering, and `prefers-reduced-motion` honored with a still or fade fallback. Every motion component ships tests for its reduced-motion path and its cleanup.\n- Ask the stack-specific choices (component library, styling, motion library) with a recommendation for the chosen stack.\n",
+    "opencode": "---\ndescription: \"Plan a project, epic, feature, fix or ticket with you: ask only the questions that matter, each with a recommended answer, find gaps and red flags, then write ready-to-run tickets (Kaneo epics in parallel waves when installed) without changing any file outside .plans/. Manual action only, run with /planning.\"\n---\n\n## Arguments\n\nArgument: `$ARGUMENTS`. Its first word may name the kind of plan: `fix`, `ticket`, `feat`, `epic`, `project`; the rest says what to plan, as free text, a Kaneo URL or a ticket identifier. When it is empty, ask what to plan and wait.\n\n## Ground rules\n\n- **Read-only.** This run is read-only: it changes no file outside .plans/ and no tracker item except this plan's own epics and stories.\n- **Facts are yours, decisions are the user's.** Look up whatever the code, the board or the tools can answer; ask the user only what they alone can decide.\n- **Plain words.** Write every question and summary so someone new to the field can answer it: name the concept, say in one line why it matters, and give the trade-off of each option. Match the user's vocabulary when they use technical terms.\n- **Recommend.** Every question carries your recommended answer and why. When the user skips a question or says to choose, take the recommendation and record it as decided by recommendation.\n- **The store is the memory.** Record every fact, decision, finding and ticket in the plan store the moment it settles. Read it back with small queries instead of scrolling the conversation, and hand sub-agents the store path instead of the plan.\n\n## Save context\n\nThis session runs the interview and keeps the decisions. Reasoning over the whole plan and bulky reads run on agents through the task tool with the `<name>` agent and come back as short answers.\n\n- **Planners**: this action installs one planning specialist per rung: `planner-fast` (@@FAST@@), `planner-balanced` (@@BALANCED@@), `planner-deep` (@@DEEP@@). Classification, gap reviews and every review run on `planner-deep`; drafting climbs the planner ladder (step 5). Each handoff starts with its phase line: `Phase: plan` to classify, `Phase: draft` to draft, `Phase: review` to review.\n- **Code facts**: `ladder-read-fast` (@@FAST@@) answers with `path:line` bullets.\n- **Kaneo**: every read and write goes through `kaneo-scribe` (@@FAST@@).\n- **Fan-out**: at most this many sub-agents run at once, by kind: fix 1, ticket 1, feat 2, epic 3, project 5.\n\nWhen one of these agents is not installed, do the step yourself with bounded reads.\n\n## 1. Know what is installed\n\n1. Run `agent-config catalog --json`. An item counts when it has an entry at user scope or for this repository's path. When the command is missing, count only the skills and tools this session shows.\n2. When `kaneo` is installed, have the scribe call the Kaneo MCP `whoami`. A reply means the tickets go to Kaneo; anything else means they stay in the store, and the report says why.\n3. Shape the plan by what is there:\n\n| Installed | Effect on the plan |\n| --- | --- |\n| `kaneo` with a working MCP | Tickets become Kaneo epics and stories, as the `kaneo-work-tracking` skill says. |\n| `continue` | Stories are cut to run in parallel waves; the report names `/continue parallel-wave`. |\n| `brief` | The report offers `/brief <EPIC-ID>` to prepare a brief for a fresh session. |\n| `model-ladder` | Code facts come from `ladder-read-fast`. |\n\nA missing item costs nothing: say in one line what it would add, then go on.\n\n## 2. Classify the request\n\n1. Create the plan store (see \"Plan store\" below) and insert the plan row with the request and a short kebab-case title.\n2. Hand the request to `planner-deep`:\n\n   ```\n   Phase: plan\n   Task: classify a planning request\n   Request: <the argument>\n   Store: <store path>\n   Scope: this repository\n   Answer shape: kind (fix / ticket / feat / epic / project) and why; the outcome in one sentence; a size guess; facts found (stack, existing design system, test runner, CI, code the request touches as path:line); unknowns that block planning.\n   Budget: <= 400 words\n   ```\n\n   A project is a new product or several epics; an epic is one outcome too big for one ticket (over `P5`); a feat is one new behavior; a fix corrects existing behavior; a ticket is one change already scoped.\n3. Record the kind, the outcome and the facts. A kind named in the argument stands unless the analysis contradicts it; then ask. The kind sets the fan-out cap and the branches the interview covers.\n\n## 3. Interview in rounds\n\nMap the plan as a **design tree**: every decision branches into the decisions that hang off it. The **frontier** is every open decision whose prerequisites are settled.\n\nEach round asks the frontier's 4 most consequential questions in one message, numbered, with lettered options, each with its options, the recommended one first, and one line on why it matters. A question that depends on another still open waits for a later round. Record every answer in `decisions`, recompute the frontier, and ask the next round. When a question needs a fact, send `ladder-read-fast` for it and ask the rest of the frontier meanwhile.\n\nBranches the tree visits, by kind:\n\n- **Every kind**: the outcome and who it is for; \"done when\" criteria a test or a person can check; what is out of scope.\n- **fix**: how to reproduce it, expected versus actual behavior, where the behavior lives and the suspected cause, the regression test.\n- **feat**: the behavior and its edge cases, the interfaces it changes (API, UI, data), rollout or feature flag, tests.\n- **epic**: everything a feat covers, plus the areas of code it touches, data migrations, delivery order, and dependencies on other epics.\n- **project**: the users and their problem, the stack (language, framework, data store, hosting), whether it has a UI and a design system (then the \"Design system standard\" below), authentication and data handling, testing, CI and deployment, observability, and the epics in order.\n\nThe interview is done when the frontier is empty: every branch visited, nothing silently assumed.\n\n## 4. Find gaps and red flags\n\n1. Hand the store to reviewers on `planner-deep`, up to the fan-out cap at once. Each takes one or more lenses (with fewer reviewers than lenses, a reviewer takes several; skip **experience** without a UI):\n   - **scope**: the outcome, who it is for, what is in and out, criteria a test or a person can check.\n   - **design**: architecture, data model, the layer each change belongs to, coupling, code smells in the code it touches, migrations.\n   - **risk**: security, permissions, privacy, data loss, money, concurrency, public contracts.\n   - **delivery**: tests, CI, rollout and feature flags, rollback, observability, ticket sizes, dependency cycles.\n   - **experience**: UI, the design system, accessibility, motion, performance as users feel it.\n\n   ```\n   Phase: review\n   Task: find gaps, red flags and code smells in a plan\n   Store: <store path> (query it with sqlite3; change nothing)\n   Lenses: <lenses>\n   Scope: this repository\n   Answer shape: one line per finding: kind (gap / red_flag / smell / risk), lens, what, why it matters in plain words, recommended fix. Only findings tied to the plan or to code (path:line).\n   Budget: <= 500 words\n   ```\n\n2. For an epic or a project, review the findings before asking about them: one more `planner-deep` reviewer (`Phase: review`) drops duplicates and findings the store already answers, checks each remaining one against the code, and ranks them by impact.\n3. Record the findings. Each open gap joins the frontier as a question; each red flag and smell is shown in plain words with its recommended fix, and the user's call on it is recorded.\n4. Go back to step 3. The loop ends when a review finds nothing new.\n\n## 5. Draft the tickets on the planner ladder\n\nThe draft starts on the kind's planner: fix `planner-fast`, ticket `planner-fast`, feat `planner-balanced`, epic `planner-balanced`, project `planner-deep`. The planners know the draft rules (stories of `P5` or less, checkable criteria, `Touches:` areas, foundations first, waves). Each attempt is one draft and one review:\n\n1. **Draft**: hand the planner `Phase: draft`, the store path, the task \"draft the tickets\", and every finding earlier reviews of a draft raised, so it learns from them. It writes the draft into the store and replies `STATUS: done` with a summary, or `STATUS: escalate` with the reason.\n2. **Review**: after `STATUS: done`, hand `planner-deep` `Phase: review`, the store path and the task \"check the draft's quality\". It replies `Verdict: pass` or `Verdict: revise` with its findings; record them in `findings` with the lens `draft`, and mark resolved the earlier ones this draft fixed.\n3. **Climb**: on `Verdict: revise` or `STATUS: escalate`, go back to 1 one rung up (fast, then balanced, then deep), one attempt per rung.\n4. When the deep planner's draft still fails its review, stop climbing: its open findings go to the user in step 6.\n\nClimb on a failed review, never for speed: a cheap draft that the review checks still costs less than starting high.\n\n## 6. Final review\n\n1. Hand the whole store to `planner-deep` (`Phase: review`, every lens) for one last pass: open gaps, red flags, smells, criteria nobody can check, stories over `P5`, cycles, waves with overlapping areas, decisions that contradict each other.\n2. Show the user the plan in plain words: the outcome, the epics, a table of waves (wave, ticket, size, touches), the decisions taken on recommendation, and the open findings.\n3. Ask about every open gap in step 3's format, update the plan, and repeat this step until the review finds nothing open.\n4. When the user asks to write the tickets while gaps are still open, write them: each open gap becomes a ticket titled `Gap: <question>` with the question, why it matters, the options and the recommended answer, sized `P1`, labelled `gap` (color `#EC4899`), and blocking the tickets whose work depends on its answer.\n\n## 7. Write the tickets\n\n- **Kaneo**: load the `kaneo-work-tracking` skill and follow its \"Plan an epic\" section; epics are titled `Epic: <outcome>`. Have the scribe create each epic, then its stories and gap tickets with their labels and relations, in batches. Check each reply against the store, record every Kaneo identifier in `tracker_id`, and set the plan's tracker to `kaneo`.\n- **Store only**: the tickets already live in the store.\n\nSet the plan's status to `written`.\n\n## 8. Report\n\nIn plain words: what will be built, the epics, the waves and the widest wave's size, the decisions taken on recommendation, the gap tickets, the store path, and what to run next, naming only commands whose item is installed:\n\n- `/continue parallel-wave` builds the next wave of an epic in parallel;\n- `/continue parallel <N>` works up to N tickets at once, `/continue` one at a time;\n- `/brief <EPIC-ID>` prepares a brief that works a whole epic in a fresh session.\n\nWith none installed, say how to work the tickets by hand from the store.\n\nEnd the report with exactly the matching stop line, in a line of its own, and write nothing after it:\n- With `brief` and `continue` installed: `Planning done. Start the work in a fresh session: /brief <EPIC-ID> or /continue.`\n- With only `brief` installed: `Planning done. Start the work in a fresh session: /brief <EPIC-ID>.`\n- With only `continue` installed: `Planning done. Start the work in a fresh session: /continue.`\n- With none installed: `Planning done. Work the tickets by hand from the store in a fresh session.`\n\n## Plan store\n\nPath: `.plans/<MM-yyyy>/<plan-title>/plan.sqlite` under the repository root, where `<MM-yyyy>` is the current month (`10-2026`). Create it with `sqlite3` from this schema:\n\n```sql\nPRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;\nCREATE TABLE IF NOT EXISTS plan (\n  id INTEGER PRIMARY KEY CHECK (id = 1),\n  title TEXT NOT NULL,\n  kind TEXT NOT NULL CHECK (kind IN ('fix', 'ticket', 'feat', 'epic', 'project')),\n  request TEXT NOT NULL,\n  outcome TEXT,\n  status TEXT NOT NULL DEFAULT 'interview' CHECK (status IN ('interview', 'review', 'written')),\n  tracker TEXT NOT NULL DEFAULT 'store' CHECK (tracker IN ('store', 'kaneo')),\n  created_at TEXT NOT NULL DEFAULT (datetime('now'))\n);\nCREATE TABLE IF NOT EXISTS facts (\n  id INTEGER PRIMARY KEY,\n  topic TEXT NOT NULL,\n  fact TEXT NOT NULL,\n  source TEXT NOT NULL\n);\nCREATE TABLE IF NOT EXISTS decisions (\n  id INTEGER PRIMARY KEY,\n  topic TEXT NOT NULL,\n  question TEXT NOT NULL,\n  answer TEXT NOT NULL,\n  why TEXT,\n  decided_by TEXT NOT NULL CHECK (decided_by IN ('user', 'recommendation'))\n);\nCREATE TABLE IF NOT EXISTS epics (\n  id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  goal TEXT NOT NULL,\n  done_when TEXT NOT NULL,\n  position INTEGER NOT NULL,\n  tracker_id TEXT,\n  pr_url TEXT,\n  merged_at TEXT\n);\nCREATE TABLE IF NOT EXISTS tickets (\n  id TEXT PRIMARY KEY,\n  epic_id TEXT REFERENCES epics(id),\n  kind TEXT NOT NULL DEFAULT 'story' CHECK (kind IN ('story', 'gap')),\n  title TEXT NOT NULL,\n  outcome TEXT NOT NULL,\n  done_when TEXT NOT NULL,\n  size TEXT NOT NULL CHECK (size IN ('P1', 'P2', 'P3', 'P5')),\n  touches TEXT NOT NULL,\n  status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in_progress', 'done')),\n  tracker_id TEXT,\n  pr_url TEXT\n);\nCREATE TABLE IF NOT EXISTS ticket_sessions (\n  ticket_id TEXT NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,\n  session_id TEXT NOT NULL,\n  started_at TEXT NOT NULL,\n  last_seen_at TEXT NOT NULL,\n  ended_at TEXT,\n  PRIMARY KEY (ticket_id, session_id)\n);\nCREATE TABLE IF NOT EXISTS blocks (\n  blocker TEXT NOT NULL REFERENCES tickets(id),\n  blocked TEXT NOT NULL REFERENCES tickets(id),\n  PRIMARY KEY (blocker, blocked),\n  CHECK (blocker <> blocked)\n);\nCREATE TABLE IF NOT EXISTS findings (\n  id INTEGER PRIMARY KEY,\n  kind TEXT NOT NULL CHECK (kind IN ('gap', 'red_flag', 'smell', 'risk')),\n  lens TEXT NOT NULL,\n  detail TEXT NOT NULL,\n  why TEXT NOT NULL,\n  recommendation TEXT,\n  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed', 'ticketed')),\n  resolution TEXT,\n  ticket_id TEXT REFERENCES tickets(id)\n);\nCREATE VIEW IF NOT EXISTS waves AS\nWITH RECURSIVE\nopen_blocks(blocker, blocked) AS (\n  SELECT b.blocker, b.blocked FROM blocks b\n  JOIN tickets p ON p.id = b.blocker\n  JOIN tickets t ON t.id = b.blocked\n  WHERE p.status <> 'done' AND t.status <> 'done'\n),\nreach(src, dst) AS (\n  SELECT blocker, blocked FROM open_blocks\n  UNION\n  SELECT reach.src, o.blocked FROM reach JOIN open_blocks o ON o.blocker = reach.dst\n),\nstuck(id) AS (\n  SELECT DISTINCT r.dst FROM reach r JOIN reach c ON c.src = r.src AND c.dst = c.src\n),\nlayer(ticket_id, wave) AS (\n  SELECT t.id, 1 FROM tickets t\n  WHERE t.status <> 'done'\n    AND NOT EXISTS (SELECT 1 FROM open_blocks o WHERE o.blocked = t.id)\n  UNION\n  SELECT o.blocked, layer.wave + 1 FROM layer\n  JOIN open_blocks o ON o.blocker = layer.ticket_id\n  WHERE o.blocked NOT IN (SELECT id FROM stuck)\n)\nSELECT t.epic_id, layer.ticket_id, MAX(layer.wave) AS wave\nFROM layer JOIN tickets t ON t.id = layer.ticket_id\nGROUP BY layer.ticket_id;\n```\n\nStart every write with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`: SQLite checks the links between tables only when a connection asks, and then refuses a ticket, epic or blocker that does not exist; `busy_timeout` makes a write wait up to 5 seconds while another session is writing the store, instead of failing at once. When `sqlite3` is missing, pipe the same statements to `python3 -m sqlite3 <store>` on stdin, never two statements on one line: it runs one statement at a time, so each PRAGMA of the prefix goes on a line of its own. Write the store path out in full in every shell command, never through a shell variable: the planning guard cannot follow a variable and denies the command. Query the store with small selects (`sqlite3 -box <path> \"SELECT …\"`), never a full dump. `SELECT * FROM waves ORDER BY wave` lists the open tickets with the wave each can start in.\n\nA store created before `tickets.pr_url`, `epics.pr_url`, `epics.merged_at` and `ticket_sessions` existed needs them before its first write. The three column checks are independent: when `SELECT 1 FROM pragma_table_info('tickets') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE tickets ADD COLUMN pr_url TEXT;`; separately, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE epics ADD COLUMN pr_url TEXT;`; separately, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'merged_at';` returns no row, run `ALTER TABLE epics ADD COLUMN merged_at TEXT;`. Each ALTER fails when run twice, so its check always comes first; then run the `ticket_sessions` statement from the schema above, which is safe to repeat.\n\n## Design system standard\n\nApplies to every plan with a UI and a design system; each rule becomes \"done when\" criteria of the stories that build it.\n\n- **4-point grid**: every spacing, size, radius, icon, font size, line height and breakpoint token is a multiple of 4 px. Ask whether 1 px hairline borders are the one exception.\n- **Accessibility**: WCAG 2.2 AA. Text contrast 4.5:1 (3:1 for large text and UI parts), a visible focus ring, everything reachable by keyboard, semantic roles and labels, targets of at least 24 px (44 px recommended for touch), color never the only signal, and automated accessibility checks in CI.\n- **Motion**: scroll-driven animations ship as first-party design-system components (reveal on scroll, scroll progress, sticky and parallax sections, staggered lists) with motion tokens for durations and easing. A proven library is welcome when it meets this bar: only `transform` and `opacity` animate, no layout shift, a steady 60 fps on a mid-range phone, no scroll hijacking, cleanup on unmount, safe under server rendering, and `prefers-reduced-motion` honored with a still or fade fallback. Every motion component ships tests for its reduced-motion path and its cleanup.\n- Ask the stack-specific choices (component library, styling, motion library) with a recommendation for the chosen stack.\n",
+    "codex": "---\nname: planning\ndescription: \"Plan a project, epic, feature, fix or ticket with you: ask only the questions that matter, each with a recommended answer, find gaps and red flags, then write ready-to-run tickets (Kaneo epics in parallel waves when installed) without changing any file outside .plans/. Manual action only, run with $planning.\"\n---\n\n## Arguments\n\nArgument: the user's message after `$planning`. Its first word may name the kind of plan: `fix`, `ticket`, `feat`, `epic`, `project`; the rest says what to plan, as free text, a Kaneo URL or a ticket identifier. When it is empty, ask what to plan and wait.\n\n## Ground rules\n\n- **Read-only.** This run is read-only: it changes no file outside .plans/ and no tracker item except this plan's own epics and stories.\n- **Facts are yours, decisions are the user's.** Look up whatever the code, the board or the tools can answer; ask the user only what they alone can decide.\n- **Plain words.** Write every question and summary so someone new to the field can answer it: name the concept, say in one line why it matters, and give the trade-off of each option. Match the user's vocabulary when they use technical terms.\n- **Recommend.** Every question carries your recommended answer and why. When the user skips a question or says to choose, take the recommendation and record it as decided by recommendation.\n- **The store is the memory.** Record every fact, decision, finding and ticket in the plan store the moment it settles. Read it back with small queries instead of scrolling the conversation, and hand sub-agents the store path instead of the plan.\n\n## Save context\n\nThis session runs the interview and keeps the decisions. Reasoning over the whole plan and bulky reads run on agents through a spawned sub-agent with `<name>` as its role and come back as short answers.\n\n- **Planners**: this action installs one planning specialist per rung: `planner-fast` (@@FAST@@), `planner-balanced` (@@BALANCED@@), `planner-deep` (@@DEEP@@). Classification, gap reviews and every review run on `planner-deep`; drafting climbs the planner ladder (step 5). Each handoff starts with its phase line: `Phase: plan` to classify, `Phase: draft` to draft, `Phase: review` to review.\n- **Code facts**: `ladder-read-fast` (@@FAST@@) answers with `path:line` bullets.\n- **Kaneo**: every read and write goes through `kaneo-scribe` (@@FAST@@).\n- **Fan-out**: at most this many sub-agents run at once, by kind: fix 1, ticket 1, feat 2, epic 3, project 5.\n\nWhen one of these agents is not installed, do the step yourself with bounded reads.\n\n## 1. Know what is installed\n\n1. Run `agent-config catalog --json`. An item counts when it has an entry at user scope or for this repository's path. When the command is missing, count only the skills and tools this session shows.\n2. When `kaneo` is installed, have the scribe call the Kaneo MCP `whoami`. A reply means the tickets go to Kaneo; anything else means they stay in the store, and the report says why.\n3. Shape the plan by what is there:\n\n| Installed | Effect on the plan |\n| --- | --- |\n| `kaneo` with a working MCP | Tickets become Kaneo epics and stories, as the `kaneo-work-tracking` skill says. |\n| `continue` | Stories are cut to run in parallel waves; the report names `$continue parallel-wave`. |\n| `brief` | The report offers `$brief <EPIC-ID>` to prepare a brief for a fresh session. |\n| `model-ladder` | Code facts come from `ladder-read-fast`. |\n\nA missing item costs nothing: say in one line what it would add, then go on.\n\n## 2. Classify the request\n\n1. Create the plan store (see \"Plan store\" below) and insert the plan row with the request and a short kebab-case title.\n2. Hand the request to `planner-deep`:\n\n   ```\n   Phase: plan\n   Task: classify a planning request\n   Request: <the argument>\n   Store: <store path>\n   Scope: this repository\n   Answer shape: kind (fix / ticket / feat / epic / project) and why; the outcome in one sentence; a size guess; facts found (stack, existing design system, test runner, CI, code the request touches as path:line); unknowns that block planning.\n   Budget: <= 400 words\n   ```\n\n   A project is a new product or several epics; an epic is one outcome too big for one ticket (over `P5`); a feat is one new behavior; a fix corrects existing behavior; a ticket is one change already scoped.\n3. Record the kind, the outcome and the facts. A kind named in the argument stands unless the analysis contradicts it; then ask. The kind sets the fan-out cap and the branches the interview covers.\n\n## 3. Interview in rounds\n\nMap the plan as a **design tree**: every decision branches into the decisions that hang off it. The **frontier** is every open decision whose prerequisites are settled.\n\nEach round asks the frontier's 4 most consequential questions in one message, numbered, with lettered options, each with its options, the recommended one first, and one line on why it matters. A question that depends on another still open waits for a later round. Record every answer in `decisions`, recompute the frontier, and ask the next round. When a question needs a fact, send `ladder-read-fast` for it and ask the rest of the frontier meanwhile.\n\nBranches the tree visits, by kind:\n\n- **Every kind**: the outcome and who it is for; \"done when\" criteria a test or a person can check; what is out of scope.\n- **fix**: how to reproduce it, expected versus actual behavior, where the behavior lives and the suspected cause, the regression test.\n- **feat**: the behavior and its edge cases, the interfaces it changes (API, UI, data), rollout or feature flag, tests.\n- **epic**: everything a feat covers, plus the areas of code it touches, data migrations, delivery order, and dependencies on other epics.\n- **project**: the users and their problem, the stack (language, framework, data store, hosting), whether it has a UI and a design system (then the \"Design system standard\" below), authentication and data handling, testing, CI and deployment, observability, and the epics in order.\n\nThe interview is done when the frontier is empty: every branch visited, nothing silently assumed.\n\n## 4. Find gaps and red flags\n\n1. Hand the store to reviewers on `planner-deep`, up to the fan-out cap at once. Each takes one or more lenses (with fewer reviewers than lenses, a reviewer takes several; skip **experience** without a UI):\n   - **scope**: the outcome, who it is for, what is in and out, criteria a test or a person can check.\n   - **design**: architecture, data model, the layer each change belongs to, coupling, code smells in the code it touches, migrations.\n   - **risk**: security, permissions, privacy, data loss, money, concurrency, public contracts.\n   - **delivery**: tests, CI, rollout and feature flags, rollback, observability, ticket sizes, dependency cycles.\n   - **experience**: UI, the design system, accessibility, motion, performance as users feel it.\n\n   ```\n   Phase: review\n   Task: find gaps, red flags and code smells in a plan\n   Store: <store path> (query it with sqlite3; change nothing)\n   Lenses: <lenses>\n   Scope: this repository\n   Answer shape: one line per finding: kind (gap / red_flag / smell / risk), lens, what, why it matters in plain words, recommended fix. Only findings tied to the plan or to code (path:line).\n   Budget: <= 500 words\n   ```\n\n2. For an epic or a project, review the findings before asking about them: one more `planner-deep` reviewer (`Phase: review`) drops duplicates and findings the store already answers, checks each remaining one against the code, and ranks them by impact.\n3. Record the findings. Each open gap joins the frontier as a question; each red flag and smell is shown in plain words with its recommended fix, and the user's call on it is recorded.\n4. Go back to step 3. The loop ends when a review finds nothing new.\n\n## 5. Draft the tickets on the planner ladder\n\nThe draft starts on the kind's planner: fix `planner-fast`, ticket `planner-fast`, feat `planner-balanced`, epic `planner-balanced`, project `planner-deep`. The planners know the draft rules (stories of `P5` or less, checkable criteria, `Touches:` areas, foundations first, waves). Each attempt is one draft and one review:\n\n1. **Draft**: hand the planner `Phase: draft`, the store path, the task \"draft the tickets\", and every finding earlier reviews of a draft raised, so it learns from them. It writes the draft into the store and replies `STATUS: done` with a summary, or `STATUS: escalate` with the reason.\n2. **Review**: after `STATUS: done`, hand `planner-deep` `Phase: review`, the store path and the task \"check the draft's quality\". It replies `Verdict: pass` or `Verdict: revise` with its findings; record them in `findings` with the lens `draft`, and mark resolved the earlier ones this draft fixed.\n3. **Climb**: on `Verdict: revise` or `STATUS: escalate`, go back to 1 one rung up (fast, then balanced, then deep), one attempt per rung.\n4. When the deep planner's draft still fails its review, stop climbing: its open findings go to the user in step 6.\n\nClimb on a failed review, never for speed: a cheap draft that the review checks still costs less than starting high.\n\n## 6. Final review\n\n1. Hand the whole store to `planner-deep` (`Phase: review`, every lens) for one last pass: open gaps, red flags, smells, criteria nobody can check, stories over `P5`, cycles, waves with overlapping areas, decisions that contradict each other.\n2. Show the user the plan in plain words: the outcome, the epics, a table of waves (wave, ticket, size, touches), the decisions taken on recommendation, and the open findings.\n3. Ask about every open gap in step 3's format, update the plan, and repeat this step until the review finds nothing open.\n4. When the user asks to write the tickets while gaps are still open, write them: each open gap becomes a ticket titled `Gap: <question>` with the question, why it matters, the options and the recommended answer, sized `P1`, labelled `gap` (color `#EC4899`), and blocking the tickets whose work depends on its answer.\n\n## 7. Write the tickets\n\n- **Kaneo**: load the `kaneo-work-tracking` skill and follow its \"Plan an epic\" section; epics are titled `Epic: <outcome>`. Have the scribe create each epic, then its stories and gap tickets with their labels and relations, in batches. Check each reply against the store, record every Kaneo identifier in `tracker_id`, and set the plan's tracker to `kaneo`.\n- **Store only**: the tickets already live in the store.\n\nSet the plan's status to `written`.\n\n## 8. Report\n\nIn plain words: what will be built, the epics, the waves and the widest wave's size, the decisions taken on recommendation, the gap tickets, the store path, and what to run next, naming only commands whose item is installed:\n\n- `$continue parallel-wave` builds the next wave of an epic in parallel;\n- `$continue parallel <N>` works up to N tickets at once, `$continue` one at a time;\n- `$brief <EPIC-ID>` prepares a brief that works a whole epic in a fresh session.\n\nWith none installed, say how to work the tickets by hand from the store.\n\nEnd the report with exactly the matching stop line, in a line of its own, and write nothing after it:\n- With `brief` and `continue` installed: `Planning done. Start the work in a fresh session: $brief <EPIC-ID> or $continue.`\n- With only `brief` installed: `Planning done. Start the work in a fresh session: $brief <EPIC-ID>.`\n- With only `continue` installed: `Planning done. Start the work in a fresh session: $continue.`\n- With none installed: `Planning done. Work the tickets by hand from the store in a fresh session.`\n\n## Plan store\n\nPath: `.plans/<MM-yyyy>/<plan-title>/plan.sqlite` under the repository root, where `<MM-yyyy>` is the current month (`10-2026`). Create it with `sqlite3` from this schema:\n\n```sql\nPRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;\nCREATE TABLE IF NOT EXISTS plan (\n  id INTEGER PRIMARY KEY CHECK (id = 1),\n  title TEXT NOT NULL,\n  kind TEXT NOT NULL CHECK (kind IN ('fix', 'ticket', 'feat', 'epic', 'project')),\n  request TEXT NOT NULL,\n  outcome TEXT,\n  status TEXT NOT NULL DEFAULT 'interview' CHECK (status IN ('interview', 'review', 'written')),\n  tracker TEXT NOT NULL DEFAULT 'store' CHECK (tracker IN ('store', 'kaneo')),\n  created_at TEXT NOT NULL DEFAULT (datetime('now'))\n);\nCREATE TABLE IF NOT EXISTS facts (\n  id INTEGER PRIMARY KEY,\n  topic TEXT NOT NULL,\n  fact TEXT NOT NULL,\n  source TEXT NOT NULL\n);\nCREATE TABLE IF NOT EXISTS decisions (\n  id INTEGER PRIMARY KEY,\n  topic TEXT NOT NULL,\n  question TEXT NOT NULL,\n  answer TEXT NOT NULL,\n  why TEXT,\n  decided_by TEXT NOT NULL CHECK (decided_by IN ('user', 'recommendation'))\n);\nCREATE TABLE IF NOT EXISTS epics (\n  id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  goal TEXT NOT NULL,\n  done_when TEXT NOT NULL,\n  position INTEGER NOT NULL,\n  tracker_id TEXT,\n  pr_url TEXT,\n  merged_at TEXT\n);\nCREATE TABLE IF NOT EXISTS tickets (\n  id TEXT PRIMARY KEY,\n  epic_id TEXT REFERENCES epics(id),\n  kind TEXT NOT NULL DEFAULT 'story' CHECK (kind IN ('story', 'gap')),\n  title TEXT NOT NULL,\n  outcome TEXT NOT NULL,\n  done_when TEXT NOT NULL,\n  size TEXT NOT NULL CHECK (size IN ('P1', 'P2', 'P3', 'P5')),\n  touches TEXT NOT NULL,\n  status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in_progress', 'done')),\n  tracker_id TEXT,\n  pr_url TEXT\n);\nCREATE TABLE IF NOT EXISTS ticket_sessions (\n  ticket_id TEXT NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,\n  session_id TEXT NOT NULL,\n  started_at TEXT NOT NULL,\n  last_seen_at TEXT NOT NULL,\n  ended_at TEXT,\n  PRIMARY KEY (ticket_id, session_id)\n);\nCREATE TABLE IF NOT EXISTS blocks (\n  blocker TEXT NOT NULL REFERENCES tickets(id),\n  blocked TEXT NOT NULL REFERENCES tickets(id),\n  PRIMARY KEY (blocker, blocked),\n  CHECK (blocker <> blocked)\n);\nCREATE TABLE IF NOT EXISTS findings (\n  id INTEGER PRIMARY KEY,\n  kind TEXT NOT NULL CHECK (kind IN ('gap', 'red_flag', 'smell', 'risk')),\n  lens TEXT NOT NULL,\n  detail TEXT NOT NULL,\n  why TEXT NOT NULL,\n  recommendation TEXT,\n  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed', 'ticketed')),\n  resolution TEXT,\n  ticket_id TEXT REFERENCES tickets(id)\n);\nCREATE VIEW IF NOT EXISTS waves AS\nWITH RECURSIVE\nopen_blocks(blocker, blocked) AS (\n  SELECT b.blocker, b.blocked FROM blocks b\n  JOIN tickets p ON p.id = b.blocker\n  JOIN tickets t ON t.id = b.blocked\n  WHERE p.status <> 'done' AND t.status <> 'done'\n),\nreach(src, dst) AS (\n  SELECT blocker, blocked FROM open_blocks\n  UNION\n  SELECT reach.src, o.blocked FROM reach JOIN open_blocks o ON o.blocker = reach.dst\n),\nstuck(id) AS (\n  SELECT DISTINCT r.dst FROM reach r JOIN reach c ON c.src = r.src AND c.dst = c.src\n),\nlayer(ticket_id, wave) AS (\n  SELECT t.id, 1 FROM tickets t\n  WHERE t.status <> 'done'\n    AND NOT EXISTS (SELECT 1 FROM open_blocks o WHERE o.blocked = t.id)\n  UNION\n  SELECT o.blocked, layer.wave + 1 FROM layer\n  JOIN open_blocks o ON o.blocker = layer.ticket_id\n  WHERE o.blocked NOT IN (SELECT id FROM stuck)\n)\nSELECT t.epic_id, layer.ticket_id, MAX(layer.wave) AS wave\nFROM layer JOIN tickets t ON t.id = layer.ticket_id\nGROUP BY layer.ticket_id;\n```\n\nStart every write with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`: SQLite checks the links between tables only when a connection asks, and then refuses a ticket, epic or blocker that does not exist; `busy_timeout` makes a write wait up to 5 seconds while another session is writing the store, instead of failing at once. When `sqlite3` is missing, pipe the same statements to `python3 -m sqlite3 <store>` on stdin, never two statements on one line: it runs one statement at a time, so each PRAGMA of the prefix goes on a line of its own. Write the store path out in full in every shell command, never through a shell variable: the planning guard cannot follow a variable and denies the command. Query the store with small selects (`sqlite3 -box <path> \"SELECT …\"`), never a full dump. `SELECT * FROM waves ORDER BY wave` lists the open tickets with the wave each can start in.\n\nA store created before `tickets.pr_url`, `epics.pr_url`, `epics.merged_at` and `ticket_sessions` existed needs them before its first write. The three column checks are independent: when `SELECT 1 FROM pragma_table_info('tickets') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE tickets ADD COLUMN pr_url TEXT;`; separately, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE epics ADD COLUMN pr_url TEXT;`; separately, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'merged_at';` returns no row, run `ALTER TABLE epics ADD COLUMN merged_at TEXT;`. Each ALTER fails when run twice, so its check always comes first; then run the `ticket_sessions` statement from the schema above, which is safe to repeat.\n\n## Design system standard\n\nApplies to every plan with a UI and a design system; each rule becomes \"done when\" criteria of the stories that build it.\n\n- **4-point grid**: every spacing, size, radius, icon, font size, line height and breakpoint token is a multiple of 4 px. Ask whether 1 px hairline borders are the one exception.\n- **Accessibility**: WCAG 2.2 AA. Text contrast 4.5:1 (3:1 for large text and UI parts), a visible focus ring, everything reachable by keyboard, semantic roles and labels, targets of at least 24 px (44 px recommended for touch), color never the only signal, and automated accessibility checks in CI.\n- **Motion**: scroll-driven animations ship as first-party design-system components (reveal on scroll, scroll progress, sticky and parallax sections, staggered lists) with motion tokens for durations and easing. A proven library is welcome when it meets this bar: only `transform` and `opacity` animate, no layout shift, a steady 60 fps on a mid-range phone, no scroll hijacking, cleanup on unmount, safe under server rendering, and `prefers-reduced-motion` honored with a still or fade fallback. Every motion component ships tests for its reduced-motion path and its cleanup.\n- Ask the stack-specific choices (component library, styling, motion library) with a recommendation for the chosen stack.\n",
+    "pi": "---\ndescription: \"Plan a project, epic, feature, fix or ticket with you: ask only the questions that matter, each with a recommended answer, find gaps and red flags, then write ready-to-run tickets (Kaneo epics in parallel waves when installed) without changing any file outside .plans/. Manual action only, run with /planning.\"\nargument-hint: \"[fix | ticket | feat | epic | project] <what to plan>\"\n---\n\n## Arguments\n\nArgument: `$ARGUMENTS`. Its first word may name the kind of plan: `fix`, `ticket`, `feat`, `epic`, `project`; the rest says what to plan, as free text, a Kaneo URL or a ticket identifier. When it is empty, ask what to plan and wait.\n\n## Ground rules\n\n- **Read-only.** This run is read-only: it changes no file outside .plans/ and no tracker item except this plan's own epics and stories.\n- **Facts are yours, decisions are the user's.** Look up whatever the code, the board or the tools can answer; ask the user only what they alone can decide.\n- **Plain words.** Write every question and summary so someone new to the field can answer it: name the concept, say in one line why it matters, and give the trade-off of each option. Match the user's vocabulary when they use technical terms.\n- **Recommend.** Every question carries your recommended answer and why. When the user skips a question or says to choose, take the recommendation and record it as decided by recommendation.\n- **The store is the memory.** Record every fact, decision, finding and ticket in the plan store the moment it settles. Read it back with small queries instead of scrolling the conversation, and hand sub-agents the store path instead of the plan.\n\n## Save context\n\nThis session runs the interview and keeps the decisions. Reasoning over the whole plan and bulky reads run on agents through the subagent tool with the `<name>` agent and come back as short answers.\n\n- **Planners**: this action installs one planning specialist per rung: `planner-fast` (@@FAST@@), `planner-balanced` (@@BALANCED@@), `planner-deep` (@@DEEP@@). Classification, gap reviews and every review run on `planner-deep`; drafting climbs the planner ladder (step 5). Each handoff starts with its phase line: `Phase: plan` to classify, `Phase: draft` to draft, `Phase: review` to review.\n- **Code facts**: `ladder-read-fast` (@@FAST@@) answers with `path:line` bullets.\n- **Kaneo**: every read and write goes through `kaneo-scribe` (@@FAST@@).\n- **Fan-out**: at most this many sub-agents run at once, by kind: fix 1, ticket 1, feat 2, epic 3, project 5.\n\nWhen one of these agents is not installed, do the step yourself with bounded reads.\n\n## 1. Know what is installed\n\n1. Run `agent-config catalog --json`. An item counts when it has an entry at user scope or for this repository's path. When the command is missing, count only the skills and tools this session shows.\n2. When `kaneo` is installed, have the scribe call the Kaneo MCP `whoami`. A reply means the tickets go to Kaneo; anything else means they stay in the store, and the report says why.\n3. Shape the plan by what is there:\n\n| Installed | Effect on the plan |\n| --- | --- |\n| `kaneo` with a working MCP | Tickets become Kaneo epics and stories, as the `kaneo-work-tracking` skill says. |\n| `continue` | Stories are cut to run in parallel waves; the report names `/continue parallel-wave`. |\n| `brief` | The report offers `/brief <EPIC-ID>` to prepare a brief for a fresh session. |\n| `model-ladder` | Code facts come from `ladder-read-fast`. |\n\nA missing item costs nothing: say in one line what it would add, then go on.\n\n## 2. Classify the request\n\n1. Create the plan store (see \"Plan store\" below) and insert the plan row with the request and a short kebab-case title.\n2. Hand the request to `planner-deep`:\n\n   ```\n   Phase: plan\n   Task: classify a planning request\n   Request: <the argument>\n   Store: <store path>\n   Scope: this repository\n   Answer shape: kind (fix / ticket / feat / epic / project) and why; the outcome in one sentence; a size guess; facts found (stack, existing design system, test runner, CI, code the request touches as path:line); unknowns that block planning.\n   Budget: <= 400 words\n   ```\n\n   A project is a new product or several epics; an epic is one outcome too big for one ticket (over `P5`); a feat is one new behavior; a fix corrects existing behavior; a ticket is one change already scoped.\n3. Record the kind, the outcome and the facts. A kind named in the argument stands unless the analysis contradicts it; then ask. The kind sets the fan-out cap and the branches the interview covers.\n\n## 3. Interview in rounds\n\nMap the plan as a **design tree**: every decision branches into the decisions that hang off it. The **frontier** is every open decision whose prerequisites are settled.\n\nEach round asks the frontier's 4 most consequential questions in one message, numbered, with lettered options, each with its options, the recommended one first, and one line on why it matters. A question that depends on another still open waits for a later round. Record every answer in `decisions`, recompute the frontier, and ask the next round. When a question needs a fact, send `ladder-read-fast` for it and ask the rest of the frontier meanwhile.\n\nBranches the tree visits, by kind:\n\n- **Every kind**: the outcome and who it is for; \"done when\" criteria a test or a person can check; what is out of scope.\n- **fix**: how to reproduce it, expected versus actual behavior, where the behavior lives and the suspected cause, the regression test.\n- **feat**: the behavior and its edge cases, the interfaces it changes (API, UI, data), rollout or feature flag, tests.\n- **epic**: everything a feat covers, plus the areas of code it touches, data migrations, delivery order, and dependencies on other epics.\n- **project**: the users and their problem, the stack (language, framework, data store, hosting), whether it has a UI and a design system (then the \"Design system standard\" below), authentication and data handling, testing, CI and deployment, observability, and the epics in order.\n\nThe interview is done when the frontier is empty: every branch visited, nothing silently assumed.\n\n## 4. Find gaps and red flags\n\n1. Hand the store to reviewers on `planner-deep`, up to the fan-out cap at once. Each takes one or more lenses (with fewer reviewers than lenses, a reviewer takes several; skip **experience** without a UI):\n   - **scope**: the outcome, who it is for, what is in and out, criteria a test or a person can check.\n   - **design**: architecture, data model, the layer each change belongs to, coupling, code smells in the code it touches, migrations.\n   - **risk**: security, permissions, privacy, data loss, money, concurrency, public contracts.\n   - **delivery**: tests, CI, rollout and feature flags, rollback, observability, ticket sizes, dependency cycles.\n   - **experience**: UI, the design system, accessibility, motion, performance as users feel it.\n\n   ```\n   Phase: review\n   Task: find gaps, red flags and code smells in a plan\n   Store: <store path> (query it with sqlite3; change nothing)\n   Lenses: <lenses>\n   Scope: this repository\n   Answer shape: one line per finding: kind (gap / red_flag / smell / risk), lens, what, why it matters in plain words, recommended fix. Only findings tied to the plan or to code (path:line).\n   Budget: <= 500 words\n   ```\n\n2. For an epic or a project, review the findings before asking about them: one more `planner-deep` reviewer (`Phase: review`) drops duplicates and findings the store already answers, checks each remaining one against the code, and ranks them by impact.\n3. Record the findings. Each open gap joins the frontier as a question; each red flag and smell is shown in plain words with its recommended fix, and the user's call on it is recorded.\n4. Go back to step 3. The loop ends when a review finds nothing new.\n\n## 5. Draft the tickets on the planner ladder\n\nThe draft starts on the kind's planner: fix `planner-fast`, ticket `planner-fast`, feat `planner-balanced`, epic `planner-balanced`, project `planner-deep`. The planners know the draft rules (stories of `P5` or less, checkable criteria, `Touches:` areas, foundations first, waves). Each attempt is one draft and one review:\n\n1. **Draft**: hand the planner `Phase: draft`, the store path, the task \"draft the tickets\", and every finding earlier reviews of a draft raised, so it learns from them. It writes the draft into the store and replies `STATUS: done` with a summary, or `STATUS: escalate` with the reason.\n2. **Review**: after `STATUS: done`, hand `planner-deep` `Phase: review`, the store path and the task \"check the draft's quality\". It replies `Verdict: pass` or `Verdict: revise` with its findings; record them in `findings` with the lens `draft`, and mark resolved the earlier ones this draft fixed.\n3. **Climb**: on `Verdict: revise` or `STATUS: escalate`, go back to 1 one rung up (fast, then balanced, then deep), one attempt per rung.\n4. When the deep planner's draft still fails its review, stop climbing: its open findings go to the user in step 6.\n\nClimb on a failed review, never for speed: a cheap draft that the review checks still costs less than starting high.\n\n## 6. Final review\n\n1. Hand the whole store to `planner-deep` (`Phase: review`, every lens) for one last pass: open gaps, red flags, smells, criteria nobody can check, stories over `P5`, cycles, waves with overlapping areas, decisions that contradict each other.\n2. Show the user the plan in plain words: the outcome, the epics, a table of waves (wave, ticket, size, touches), the decisions taken on recommendation, and the open findings.\n3. Ask about every open gap in step 3's format, update the plan, and repeat this step until the review finds nothing open.\n4. When the user asks to write the tickets while gaps are still open, write them: each open gap becomes a ticket titled `Gap: <question>` with the question, why it matters, the options and the recommended answer, sized `P1`, labelled `gap` (color `#EC4899`), and blocking the tickets whose work depends on its answer.\n\n## 7. Write the tickets\n\n- **Kaneo**: load the `kaneo-work-tracking` skill and follow its \"Plan an epic\" section; epics are titled `Epic: <outcome>`. Have the scribe create each epic, then its stories and gap tickets with their labels and relations, in batches. Check each reply against the store, record every Kaneo identifier in `tracker_id`, and set the plan's tracker to `kaneo`.\n- **Store only**: the tickets already live in the store.\n\nSet the plan's status to `written`.\n\n## 8. Report\n\nIn plain words: what will be built, the epics, the waves and the widest wave's size, the decisions taken on recommendation, the gap tickets, the store path, and what to run next, naming only commands whose item is installed:\n\n- `/continue parallel-wave` builds the next wave of an epic in parallel;\n- `/continue parallel <N>` works up to N tickets at once, `/continue` one at a time;\n- `/brief <EPIC-ID>` prepares a brief that works a whole epic in a fresh session.\n\nWith none installed, say how to work the tickets by hand from the store.\n\nEnd the report with exactly the matching stop line, in a line of its own, and write nothing after it:\n- With `brief` and `continue` installed: `Planning done. Start the work in a fresh session: /brief <EPIC-ID> or /continue.`\n- With only `brief` installed: `Planning done. Start the work in a fresh session: /brief <EPIC-ID>.`\n- With only `continue` installed: `Planning done. Start the work in a fresh session: /continue.`\n- With none installed: `Planning done. Work the tickets by hand from the store in a fresh session.`\n\n## Plan store\n\nPath: `.plans/<MM-yyyy>/<plan-title>/plan.sqlite` under the repository root, where `<MM-yyyy>` is the current month (`10-2026`). Create it with `sqlite3` from this schema:\n\n```sql\nPRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;\nCREATE TABLE IF NOT EXISTS plan (\n  id INTEGER PRIMARY KEY CHECK (id = 1),\n  title TEXT NOT NULL,\n  kind TEXT NOT NULL CHECK (kind IN ('fix', 'ticket', 'feat', 'epic', 'project')),\n  request TEXT NOT NULL,\n  outcome TEXT,\n  status TEXT NOT NULL DEFAULT 'interview' CHECK (status IN ('interview', 'review', 'written')),\n  tracker TEXT NOT NULL DEFAULT 'store' CHECK (tracker IN ('store', 'kaneo')),\n  created_at TEXT NOT NULL DEFAULT (datetime('now'))\n);\nCREATE TABLE IF NOT EXISTS facts (\n  id INTEGER PRIMARY KEY,\n  topic TEXT NOT NULL,\n  fact TEXT NOT NULL,\n  source TEXT NOT NULL\n);\nCREATE TABLE IF NOT EXISTS decisions (\n  id INTEGER PRIMARY KEY,\n  topic TEXT NOT NULL,\n  question TEXT NOT NULL,\n  answer TEXT NOT NULL,\n  why TEXT,\n  decided_by TEXT NOT NULL CHECK (decided_by IN ('user', 'recommendation'))\n);\nCREATE TABLE IF NOT EXISTS epics (\n  id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  goal TEXT NOT NULL,\n  done_when TEXT NOT NULL,\n  position INTEGER NOT NULL,\n  tracker_id TEXT,\n  pr_url TEXT,\n  merged_at TEXT\n);\nCREATE TABLE IF NOT EXISTS tickets (\n  id TEXT PRIMARY KEY,\n  epic_id TEXT REFERENCES epics(id),\n  kind TEXT NOT NULL DEFAULT 'story' CHECK (kind IN ('story', 'gap')),\n  title TEXT NOT NULL,\n  outcome TEXT NOT NULL,\n  done_when TEXT NOT NULL,\n  size TEXT NOT NULL CHECK (size IN ('P1', 'P2', 'P3', 'P5')),\n  touches TEXT NOT NULL,\n  status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in_progress', 'done')),\n  tracker_id TEXT,\n  pr_url TEXT\n);\nCREATE TABLE IF NOT EXISTS ticket_sessions (\n  ticket_id TEXT NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,\n  session_id TEXT NOT NULL,\n  started_at TEXT NOT NULL,\n  last_seen_at TEXT NOT NULL,\n  ended_at TEXT,\n  PRIMARY KEY (ticket_id, session_id)\n);\nCREATE TABLE IF NOT EXISTS blocks (\n  blocker TEXT NOT NULL REFERENCES tickets(id),\n  blocked TEXT NOT NULL REFERENCES tickets(id),\n  PRIMARY KEY (blocker, blocked),\n  CHECK (blocker <> blocked)\n);\nCREATE TABLE IF NOT EXISTS findings (\n  id INTEGER PRIMARY KEY,\n  kind TEXT NOT NULL CHECK (kind IN ('gap', 'red_flag', 'smell', 'risk')),\n  lens TEXT NOT NULL,\n  detail TEXT NOT NULL,\n  why TEXT NOT NULL,\n  recommendation TEXT,\n  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed', 'ticketed')),\n  resolution TEXT,\n  ticket_id TEXT REFERENCES tickets(id)\n);\nCREATE VIEW IF NOT EXISTS waves AS\nWITH RECURSIVE\nopen_blocks(blocker, blocked) AS (\n  SELECT b.blocker, b.blocked FROM blocks b\n  JOIN tickets p ON p.id = b.blocker\n  JOIN tickets t ON t.id = b.blocked\n  WHERE p.status <> 'done' AND t.status <> 'done'\n),\nreach(src, dst) AS (\n  SELECT blocker, blocked FROM open_blocks\n  UNION\n  SELECT reach.src, o.blocked FROM reach JOIN open_blocks o ON o.blocker = reach.dst\n),\nstuck(id) AS (\n  SELECT DISTINCT r.dst FROM reach r JOIN reach c ON c.src = r.src AND c.dst = c.src\n),\nlayer(ticket_id, wave) AS (\n  SELECT t.id, 1 FROM tickets t\n  WHERE t.status <> 'done'\n    AND NOT EXISTS (SELECT 1 FROM open_blocks o WHERE o.blocked = t.id)\n  UNION\n  SELECT o.blocked, layer.wave + 1 FROM layer\n  JOIN open_blocks o ON o.blocker = layer.ticket_id\n  WHERE o.blocked NOT IN (SELECT id FROM stuck)\n)\nSELECT t.epic_id, layer.ticket_id, MAX(layer.wave) AS wave\nFROM layer JOIN tickets t ON t.id = layer.ticket_id\nGROUP BY layer.ticket_id;\n```\n\nStart every write with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`: SQLite checks the links between tables only when a connection asks, and then refuses a ticket, epic or blocker that does not exist; `busy_timeout` makes a write wait up to 5 seconds while another session is writing the store, instead of failing at once. When `sqlite3` is missing, pipe the same statements to `python3 -m sqlite3 <store>` on stdin, never two statements on one line: it runs one statement at a time, so each PRAGMA of the prefix goes on a line of its own. Write the store path out in full in every shell command, never through a shell variable: the planning guard cannot follow a variable and denies the command. Query the store with small selects (`sqlite3 -box <path> \"SELECT …\"`), never a full dump. `SELECT * FROM waves ORDER BY wave` lists the open tickets with the wave each can start in.\n\nA store created before `tickets.pr_url`, `epics.pr_url`, `epics.merged_at` and `ticket_sessions` existed needs them before its first write. The three column checks are independent: when `SELECT 1 FROM pragma_table_info('tickets') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE tickets ADD COLUMN pr_url TEXT;`; separately, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE epics ADD COLUMN pr_url TEXT;`; separately, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'merged_at';` returns no row, run `ALTER TABLE epics ADD COLUMN merged_at TEXT;`. Each ALTER fails when run twice, so its check always comes first; then run the `ticket_sessions` statement from the schema above, which is safe to repeat.\n\n## Design system standard\n\nApplies to every plan with a UI and a design system; each rule becomes \"done when\" criteria of the stories that build it.\n\n- **4-point grid**: every spacing, size, radius, icon, font size, line height and breakpoint token is a multiple of 4 px. Ask whether 1 px hairline borders are the one exception.\n- **Accessibility**: WCAG 2.2 AA. Text contrast 4.5:1 (3:1 for large text and UI parts), a visible focus ring, everything reachable by keyboard, semantic roles and labels, targets of at least 24 px (44 px recommended for touch), color never the only signal, and automated accessibility checks in CI.\n- **Motion**: scroll-driven animations ship as first-party design-system components (reveal on scroll, scroll progress, sticky and parallax sections, staggered lists) with motion tokens for durations and easing. A proven library is welcome when it meets this bar: only `transform` and `opacity` animate, no layout shift, a steady 60 fps on a mid-range phone, no scroll hijacking, cleanup on unmount, safe under server rendering, and `prefers-reduced-motion` honored with a still or fade fallback. Every motion component ships tests for its reduced-motion path and its cleanup.\n- Ask the stack-specific choices (component library, styling, motion library) with a recommendation for the chosen stack.\n"
+  },
+  "planningMarkdown": [
+    {
+      "runtime": "claude",
+      "models": {
+        "fast": "fast-model",
+        "balanced": "balanced-model",
+        "deep": "deep-model"
+      }
+    },
+    {
+      "runtime": "claude",
+      "models": {
+        "fast": "claude-haiku-5-5",
+        "balanced": "claude-sonnet-5-5",
+        "deep": "gpt-5.5, high effort"
+      }
+    },
+    {
+      "runtime": "opencode",
+      "models": {
+        "fast": "fast-model",
+        "balanced": "balanced-model",
+        "deep": "deep-model"
+      }
+    },
+    {
+      "runtime": "opencode",
+      "models": {
+        "fast": "claude-haiku-5-5",
+        "balanced": "claude-sonnet-5-5",
+        "deep": "gpt-5.5, high effort"
+      }
+    },
+    {
+      "runtime": "codex",
+      "models": {
+        "fast": "fast-model",
+        "balanced": "balanced-model",
+        "deep": "deep-model"
+      }
+    },
+    {
+      "runtime": "codex",
+      "models": {
+        "fast": "claude-haiku-5-5",
+        "balanced": "claude-sonnet-5-5",
+        "deep": "gpt-5.5, high effort"
+      }
+    },
+    {
+      "runtime": "pi",
+      "models": {
+        "fast": "fast-model",
+        "balanced": "balanced-model",
+        "deep": "deep-model"
+      }
+    },
+    {
+      "runtime": "pi",
+      "models": {
+        "fast": "claude-haiku-5-5",
+        "balanced": "claude-sonnet-5-5",
+        "deep": "gpt-5.5, high effort"
+      }
+    }
+  ],
+  "contents": [
+    "---\nname: planner-fast\ndescription: \"Planning specialist for the planning action (claude-haiku-5-5). Drafts ticket plans into the plan store and reviews them. First rung for fix and ticket plans.\"\nmodel: claude-haiku-5-5\ntools: Read, Grep, Glob, Bash\n---\n\n",
+    "\n## Team\n\nThese are the agents agent-config installs; only some may be installed here. Rungs are fast, balanced and deep.\n\n- `ladder-read-<rung>`: answers questions about many or large files, logs and test output.\n- `ladder-explorer-<rung>`: maps unfamiliar code: entry points, flows, change points, tests.\n- `ladder-researcher-<rung>`: facts from the web: docs, APIs, versions, errors.\n- `ladder-designer-<rung>`: exact design rules from Figma and other designs: spacing, sizes, radii, borders, shadows, colors, typography, motion, states.\n- `ladder-user-experience-<rung>`: user flows: clicks from point A to point B, edge cases, recovery without incorrect states.\n- `ladder-edit-<rung>`: writes code from a spec and a reference file.\n- `ladder-reviewer-<rung>`: reviews a diff against its criteria and risk.\n- `ladder-orchestrator`: leads one unit of work and routes its I/O to the agents above.\n- `planner-<rung>`: drafts and reviews ticket plans for the planning action.\n- `kaneo-scribe`: creates, updates and comments Kaneo tickets.\n- `commit-writer`: drafts one commit title from the staged diff.\n\nWhen part of your task belongs to another of them, do not do it yourself: finish your own part and add one line per piece of work to the end of your reply, `HANDOFF: <agent>: <exact question or spec>`, naming the agent and its starting rung. The parent routes each line. Name only work you could not do within your role, never your own task.\n",
+    "---\nname: planner-balanced\ndescription: \"Planning specialist for the planning action (claude-sonnet-5-5). Drafts ticket plans into the plan store and reviews them. First rung for feat and epic plans; second after the fast planner's draft failed review.\"\nmodel: claude-sonnet-5-5\ntools: Read, Grep, Glob, Bash\n---\n\n",
+    "---\nname: planner-deep\ndescription: \"Planning specialist for the planning action (claude-opus-5-5). Drafts ticket plans into the plan store and reviews them. Classifies requests and reviews every plan; drafts projects, and other plans after the balanced planner's draft failed review.\"\nmodel: claude-opus-5-5\ntools: Read, Grep, Glob, Bash\n---\n\n",
+    "## Planning stays planning\n\nWhile a `planning` run is active:\n\n- This run is read-only: it changes no file outside .plans/ and no tracker item except this plan's own epics and stories.\n- A planning report is not authorization to implement; its next command belongs to a fresh session.\n- After the report, stop: do not edit files, run commands that change the repository, or start writer agents.",
+    "",
+    "---\nname: planner-fast\ndescription: \"Planning specialist for the planning action (m-fast). Drafts ticket plans into the plan store and reviews them. First rung for fix and ticket plans.\"\nmodel: m-fast\ntools: Read, Grep, Glob, Bash\n---\n\n",
+    "---\nname: planner-balanced\ndescription: \"Planning specialist for the planning action (m-balanced). Drafts ticket plans into the plan store and reviews them. First rung for feat and epic plans; second after the fast planner's draft failed review.\"\nmodel: m-balanced\ntools: Read, Grep, Glob, Bash\n---\n\n",
+    "---\nname: planner-deep\ndescription: \"Planning specialist for the planning action (session model). Drafts ticket plans into the plan store and reviews them. Classifies requests and reviews every plan; drafts projects, and other plans after the balanced planner's draft failed review.\"\ntools: Read, Grep, Glob, Bash\n---\n\n",
+    "---\ndescription: \"Planning specialist for the planning action (anthropic/claude-haiku-5-5). Drafts ticket plans into the plan store and reviews them. First rung for fix and ticket plans.\"\nmode: subagent\nmodel: anthropic/claude-haiku-5-5\npermission:\n  edit: deny\n  task: deny\n---\n\n",
+    "---\ndescription: \"Planning specialist for the planning action (anthropic/claude-sonnet-5-5). Drafts ticket plans into the plan store and reviews them. First rung for feat and epic plans; second after the fast planner's draft failed review.\"\nmode: subagent\nmodel: anthropic/claude-sonnet-5-5\npermission:\n  edit: deny\n  task: deny\n---\n\n",
+    "---\ndescription: \"Planning specialist for the planning action (anthropic/claude-opus-5-5). Drafts ticket plans into the plan store and reviews them. Classifies requests and reviews every plan; drafts projects, and other plans after the balanced planner's draft failed review.\"\nmode: subagent\nmodel: anthropic/claude-opus-5-5\npermission:\n  edit: deny\n  task: deny\n---\n\n",
+    "---\ndescription: \"Planning specialist for the planning action (m-fast). Drafts ticket plans into the plan store and reviews them. First rung for fix and ticket plans.\"\nmode: subagent\nmodel: m-fast\npermission:\n  edit: deny\n  task: deny\n---\n\n",
+    "---\ndescription: \"Planning specialist for the planning action (m-balanced). Drafts ticket plans into the plan store and reviews them. First rung for feat and epic plans; second after the fast planner's draft failed review.\"\nmode: subagent\nmodel: m-balanced\npermission:\n  edit: deny\n  task: deny\n---\n\n",
+    "---\ndescription: \"Planning specialist for the planning action (session model). Drafts ticket plans into the plan store and reviews them. Classifies requests and reviews every plan; drafts projects, and other plans after the balanced planner's draft failed review.\"\nmode: subagent\npermission:\n  edit: deny\n  task: deny\n---\n\n",
+    "policy:\n  allow_implicit_invocation: false\n",
+    "name = \"planner-fast\"\ndescription = \"Planning specialist for the planning action (session model). Drafts ticket plans into the plan store and reviews them. First rung for fix and ticket plans.\"\nmodel_reasoning_effort = \"low\"\nsandbox_mode = \"workspace-write\"\ndeveloper_instructions = \"\"\"\n",
+    "\n## Team\n\nThese are the agents agent-config installs; only some may be installed here. Rungs are fast, balanced and deep.\n\n- `ladder-read-<rung>`: answers questions about many or large files, logs and test output.\n- `ladder-explorer-<rung>`: maps unfamiliar code: entry points, flows, change points, tests.\n- `ladder-researcher-<rung>`: facts from the web: docs, APIs, versions, errors.\n- `ladder-designer-<rung>`: exact design rules from Figma and other designs: spacing, sizes, radii, borders, shadows, colors, typography, motion, states.\n- `ladder-user-experience-<rung>`: user flows: clicks from point A to point B, edge cases, recovery without incorrect states.\n- `ladder-edit-<rung>`: writes code from a spec and a reference file.\n- `ladder-reviewer-<rung>`: reviews a diff against its criteria and risk.\n- `ladder-orchestrator`: leads one unit of work and routes its I/O to the agents above.\n- `planner-<rung>`: drafts and reviews ticket plans for the planning action.\n- `kaneo-scribe`: creates, updates and comments Kaneo tickets.\n- `commit-writer`: drafts one commit title from the staged diff.\n\nWhen part of your task belongs to another of them, do not do it yourself: finish your own part and add one line per piece of work to the end of your reply, `HANDOFF: <agent>: <exact question or spec>`, naming the agent and its starting rung. The parent routes each line. Name only work you could not do within your role, never your own task.\n\"\"\"\n",
+    "name = \"planner-balanced\"\ndescription = \"Planning specialist for the planning action (session model). Drafts ticket plans into the plan store and reviews them. First rung for feat and epic plans; second after the fast planner's draft failed review.\"\nmodel_reasoning_effort = \"medium\"\nsandbox_mode = \"workspace-write\"\ndeveloper_instructions = \"\"\"\n",
+    "name = \"planner-deep\"\ndescription = \"Planning specialist for the planning action (session model). Drafts ticket plans into the plan store and reviews them. Classifies requests and reviews every plan; drafts projects, and other plans after the balanced planner's draft failed review.\"\nmodel_reasoning_effort = \"high\"\nsandbox_mode = \"workspace-write\"\ndeveloper_instructions = \"\"\"\n",
+    "name = \"planner-fast\"\ndescription = \"Planning specialist for the planning action (m-fast). Drafts ticket plans into the plan store and reviews them. First rung for fix and ticket plans.\"\nmodel = \"m-fast\"\nmodel_reasoning_effort = \"low\"\nsandbox_mode = \"workspace-write\"\ndeveloper_instructions = \"\"\"\n",
+    "name = \"planner-balanced\"\ndescription = \"Planning specialist for the planning action (m-balanced). Drafts ticket plans into the plan store and reviews them. First rung for feat and epic plans; second after the fast planner's draft failed review.\"\nmodel = \"m-balanced\"\nmodel_reasoning_effort = \"medium\"\nsandbox_mode = \"workspace-write\"\ndeveloper_instructions = \"\"\"\n",
+    "---\nname: planner-fast\ndescription: \"Planning specialist for the planning action (anthropic/claude-haiku-5-5). Drafts ticket plans into the plan store and reviews them. First rung for fix and ticket plans.\"\nmodel: anthropic/claude-haiku-5-5\nthinking: low\ntools:\n  - read\n  - grep\n  - find\n  - ls\n  - bash\n---\n\n",
+    "---\nname: planner-balanced\ndescription: \"Planning specialist for the planning action (anthropic/claude-sonnet-5-5). Drafts ticket plans into the plan store and reviews them. First rung for feat and epic plans; second after the fast planner's draft failed review.\"\nmodel: anthropic/claude-sonnet-5-5\nthinking: medium\ntools:\n  - read\n  - grep\n  - find\n  - ls\n  - bash\n---\n\n",
+    "---\nname: planner-deep\ndescription: \"Planning specialist for the planning action (anthropic/claude-opus-5-5). Drafts ticket plans into the plan store and reviews them. Classifies requests and reviews every plan; drafts projects, and other plans after the balanced planner's draft failed review.\"\nmodel: anthropic/claude-opus-5-5\nthinking: high\ntools:\n  - read\n  - grep\n  - find\n  - ls\n  - bash\n---\n\n",
+    "---\nname: planner-fast\ndescription: \"Planning specialist for the planning action (m-fast). Drafts ticket plans into the plan store and reviews them. First rung for fix and ticket plans.\"\nmodel: m-fast\nthinking: low\ntools:\n  - read\n  - grep\n  - find\n  - ls\n  - bash\n---\n\n",
+    "---\nname: planner-balanced\ndescription: \"Planning specialist for the planning action (m-balanced). Drafts ticket plans into the plan store and reviews them. First rung for feat and epic plans; second after the fast planner's draft failed review.\"\nmodel: m-balanced\nthinking: medium\ntools:\n  - read\n  - grep\n  - find\n  - ls\n  - bash\n---\n\n",
+    "---\nname: planner-deep\ndescription: \"Planning specialist for the planning action (session model). Drafts ticket plans into the plan store and reviews them. Classifies requests and reviews every plan; drafts projects, and other plans after the balanced planner's draft failed review.\"\nthinking: high\ntools:\n  - read\n  - grep\n  - find\n  - ls\n  - bash\n---\n\n"
+  ],
+  "ops": [
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.claude/skills/planning/SKILL.md",
+      "label": "planning action",
+      "item": "planning@user",
+      "content": [
+        {
+          "tpl": "claude",
+          "models": {
+            "fast": "claude-haiku-5-5",
+            "balanced": "claude-sonnet-5-5",
+            "deep": "claude-opus-5-5"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.claude/agents/planner-fast.md",
+      "label": "planning agent planner-fast (claude-haiku-5-5)",
+      "item": "planning@user",
+      "content": [
+        0,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.claude/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (claude-sonnet-5-5)",
+      "item": "planning@user",
+      "content": [
+        2,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.claude/agents/planner-deep.md",
+      "label": "planning agent planner-deep (claude-opus-5-5)",
+      "item": "planning@user",
+      "content": [
+        3,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "",
+      "kind": "block",
+      "path": "/home/fixture/.claude/CLAUDE.md",
+      "label": "planning instructions block",
+      "item": "planning@user",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "",
+      "kind": "json-hook",
+      "path": "/home/fixture/.claude/settings.json",
+      "label": "PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard",
+      "item": "planning@user",
+      "content": 5,
+      "markers": null,
+      "event": "PreToolUse",
+      "matcher": "^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$"
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.claude/skills/planning/SKILL.md",
+      "label": "planning action",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        {
+          "tpl": "claude",
+          "models": {
+            "fast": "claude-haiku-5-5",
+            "balanced": "claude-sonnet-5-5",
+            "deep": "claude-opus-5-5"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.claude/agents/planner-fast.md",
+      "label": "planning agent planner-fast (claude-haiku-5-5)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        0,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.claude/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (claude-sonnet-5-5)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        2,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.claude/agents/planner-deep.md",
+      "label": "planning agent planner-deep (claude-opus-5-5)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        3,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "block",
+      "path": "/tmp/agent-config-planning-fixture/proj/CLAUDE.md",
+      "label": "planning instructions block",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "json-hook",
+      "path": "/tmp/agent-config-planning-fixture/proj/.claude/settings.json",
+      "label": "PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 5,
+      "markers": null,
+      "event": "PreToolUse",
+      "matcher": "^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$"
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.claude/skills/planning/SKILL.md",
+      "label": "planning action",
+      "item": "planning@user",
+      "content": [
+        {
+          "tpl": "claude",
+          "models": {
+            "fast": "m-fast",
+            "balanced": "m-balanced",
+            "deep": "session model, high effort"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.claude/agents/planner-fast.md",
+      "label": "planning agent planner-fast (m-fast)",
+      "item": "planning@user",
+      "content": [
+        6,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.claude/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (m-balanced)",
+      "item": "planning@user",
+      "content": [
+        7,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.claude/agents/planner-deep.md",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@user",
+      "content": [
+        8,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "block",
+      "path": "/home/fixture/.claude/CLAUDE.md",
+      "label": "planning instructions block",
+      "item": "planning@user",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "json-hook",
+      "path": "/home/fixture/.claude/settings.json",
+      "label": "PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard",
+      "item": "planning@user",
+      "content": 5,
+      "markers": null,
+      "event": "PreToolUse",
+      "matcher": "^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$"
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.claude/skills/planning/SKILL.md",
+      "label": "planning action",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        {
+          "tpl": "claude",
+          "models": {
+            "fast": "m-fast",
+            "balanced": "m-balanced",
+            "deep": "session model, high effort"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.claude/agents/planner-fast.md",
+      "label": "planning agent planner-fast (m-fast)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        6,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.claude/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (m-balanced)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        7,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.claude/agents/planner-deep.md",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        8,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "block",
+      "path": "/tmp/agent-config-planning-fixture/proj/CLAUDE.md",
+      "label": "planning instructions block",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "claude",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "json-hook",
+      "path": "/tmp/agent-config-planning-fixture/proj/.claude/settings.json",
+      "label": "PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 5,
+      "markers": null,
+      "event": "PreToolUse",
+      "matcher": "^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$"
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.config/opencode/commands/planning.md",
+      "label": "planning action",
+      "item": "planning@user",
+      "content": [
+        {
+          "tpl": "opencode",
+          "models": {
+            "fast": "anthropic/claude-haiku-5-5",
+            "balanced": "anthropic/claude-sonnet-5-5",
+            "deep": "anthropic/claude-opus-5-5"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.config/opencode/agents/planner-fast.md",
+      "label": "planning agent planner-fast (anthropic/claude-haiku-5-5)",
+      "item": "planning@user",
+      "content": [
+        9,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.config/opencode/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "planning@user",
+      "content": [
+        10,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.config/opencode/agents/planner-deep.md",
+      "label": "planning agent planner-deep (anthropic/claude-opus-5-5)",
+      "item": "planning@user",
+      "content": [
+        11,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "default",
+      "project": "",
+      "kind": "block",
+      "path": "/home/fixture/.config/opencode/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@user",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.opencode/commands/planning.md",
+      "label": "planning action",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        {
+          "tpl": "opencode",
+          "models": {
+            "fast": "anthropic/claude-haiku-5-5",
+            "balanced": "anthropic/claude-sonnet-5-5",
+            "deep": "anthropic/claude-opus-5-5"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.opencode/agents/planner-fast.md",
+      "label": "planning agent planner-fast (anthropic/claude-haiku-5-5)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        9,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.opencode/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        10,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.opencode/agents/planner-deep.md",
+      "label": "planning agent planner-deep (anthropic/claude-opus-5-5)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        11,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "block",
+      "path": "/tmp/agent-config-planning-fixture/proj/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.config/opencode/commands/planning.md",
+      "label": "planning action",
+      "item": "planning@user",
+      "content": [
+        {
+          "tpl": "opencode",
+          "models": {
+            "fast": "m-fast",
+            "balanced": "m-balanced",
+            "deep": "session model, high effort"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.config/opencode/agents/planner-fast.md",
+      "label": "planning agent planner-fast (m-fast)",
+      "item": "planning@user",
+      "content": [
+        12,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.config/opencode/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (m-balanced)",
+      "item": "planning@user",
+      "content": [
+        13,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.config/opencode/agents/planner-deep.md",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@user",
+      "content": [
+        14,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "block",
+      "path": "/home/fixture/.config/opencode/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@user",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.opencode/commands/planning.md",
+      "label": "planning action",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        {
+          "tpl": "opencode",
+          "models": {
+            "fast": "m-fast",
+            "balanced": "m-balanced",
+            "deep": "session model, high effort"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.opencode/agents/planner-fast.md",
+      "label": "planning agent planner-fast (m-fast)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        12,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.opencode/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (m-balanced)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        13,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.opencode/agents/planner-deep.md",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        14,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "opencode",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "block",
+      "path": "/tmp/agent-config-planning-fixture/proj/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.codex/skills/planning/SKILL.md",
+      "label": "planning action",
+      "item": "planning@user",
+      "content": [
+        {
+          "tpl": "codex",
+          "models": {
+            "fast": "session model, low effort",
+            "balanced": "session model, medium effort",
+            "deep": "session model, high effort"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.codex/skills/planning/agents/openai.yaml",
+      "label": "planning action policy (explicit invocation only)",
+      "item": "planning@user",
+      "content": 15,
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.codex/agents/planner-fast.toml",
+      "label": "planning agent planner-fast (session model, low effort)",
+      "item": "planning@user",
+      "content": [
+        16,
+        {
+          "body": "fast"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.codex/agents/planner-balanced.toml",
+      "label": "planning agent planner-balanced (session model, medium effort)",
+      "item": "planning@user",
+      "content": [
+        18,
+        {
+          "body": "balanced"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.codex/agents/planner-deep.toml",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@user",
+      "content": [
+        19,
+        {
+          "body": "deep"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "",
+      "kind": "block",
+      "path": "/home/fixture/.codex/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@user",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.agents/skills/planning/SKILL.md",
+      "label": "planning action",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        {
+          "tpl": "codex",
+          "models": {
+            "fast": "session model, low effort",
+            "balanced": "session model, medium effort",
+            "deep": "session model, high effort"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.agents/skills/planning/agents/openai.yaml",
+      "label": "planning action policy (explicit invocation only)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 15,
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.codex/agents/planner-fast.toml",
+      "label": "planning agent planner-fast (session model, low effort)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        16,
+        {
+          "body": "fast"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.codex/agents/planner-balanced.toml",
+      "label": "planning agent planner-balanced (session model, medium effort)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        18,
+        {
+          "body": "balanced"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.codex/agents/planner-deep.toml",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        19,
+        {
+          "body": "deep"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "block",
+      "path": "/tmp/agent-config-planning-fixture/proj/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.codex/skills/planning/SKILL.md",
+      "label": "planning action",
+      "item": "planning@user",
+      "content": [
+        {
+          "tpl": "codex",
+          "models": {
+            "fast": "m-fast, low effort",
+            "balanced": "m-balanced, medium effort",
+            "deep": "session model, high effort"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.codex/skills/planning/agents/openai.yaml",
+      "label": "planning action policy (explicit invocation only)",
+      "item": "planning@user",
+      "content": 15,
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.codex/agents/planner-fast.toml",
+      "label": "planning agent planner-fast (m-fast, low effort)",
+      "item": "planning@user",
+      "content": [
+        20,
+        {
+          "body": "fast"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.codex/agents/planner-balanced.toml",
+      "label": "planning agent planner-balanced (m-balanced, medium effort)",
+      "item": "planning@user",
+      "content": [
+        21,
+        {
+          "body": "balanced"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.codex/agents/planner-deep.toml",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@user",
+      "content": [
+        19,
+        {
+          "body": "deep"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "block",
+      "path": "/home/fixture/.codex/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@user",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.agents/skills/planning/SKILL.md",
+      "label": "planning action",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        {
+          "tpl": "codex",
+          "models": {
+            "fast": "m-fast, low effort",
+            "balanced": "m-balanced, medium effort",
+            "deep": "session model, high effort"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.agents/skills/planning/agents/openai.yaml",
+      "label": "planning action policy (explicit invocation only)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 15,
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.codex/agents/planner-fast.toml",
+      "label": "planning agent planner-fast (m-fast, low effort)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        20,
+        {
+          "body": "fast"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.codex/agents/planner-balanced.toml",
+      "label": "planning agent planner-balanced (m-balanced, medium effort)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        21,
+        {
+          "body": "balanced"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.codex/agents/planner-deep.toml",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        19,
+        {
+          "body": "deep"
+        },
+        17
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "codex",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "block",
+      "path": "/tmp/agent-config-planning-fixture/proj/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.pi/agent/prompts/planning.md",
+      "label": "planning action",
+      "item": "planning@user",
+      "content": [
+        {
+          "tpl": "pi",
+          "models": {
+            "fast": "anthropic/claude-haiku-5-5",
+            "balanced": "anthropic/claude-sonnet-5-5",
+            "deep": "anthropic/claude-opus-5-5"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.pi/agent/agents/planner-fast.md",
+      "label": "planning agent planner-fast (anthropic/claude-haiku-5-5)",
+      "item": "planning@user",
+      "content": [
+        22,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.pi/agent/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "planning@user",
+      "content": [
+        23,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "default",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.pi/agent/agents/planner-deep.md",
+      "label": "planning agent planner-deep (anthropic/claude-opus-5-5)",
+      "item": "planning@user",
+      "content": [
+        24,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "default",
+      "project": "",
+      "kind": "block",
+      "path": "/home/fixture/.pi/agent/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@user",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.pi/prompts/planning.md",
+      "label": "planning action",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        {
+          "tpl": "pi",
+          "models": {
+            "fast": "anthropic/claude-haiku-5-5",
+            "balanced": "anthropic/claude-sonnet-5-5",
+            "deep": "anthropic/claude-opus-5-5"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.pi/agents/planner-fast.md",
+      "label": "planning agent planner-fast (anthropic/claude-haiku-5-5)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        22,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.pi/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        23,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.pi/agents/planner-deep.md",
+      "label": "planning agent planner-deep (anthropic/claude-opus-5-5)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        24,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "default",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "block",
+      "path": "/tmp/agent-config-planning-fixture/proj/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.pi/agent/prompts/planning.md",
+      "label": "planning action",
+      "item": "planning@user",
+      "content": [
+        {
+          "tpl": "pi",
+          "models": {
+            "fast": "m-fast",
+            "balanced": "m-balanced",
+            "deep": "session model, high effort"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.pi/agent/agents/planner-fast.md",
+      "label": "planning agent planner-fast (m-fast)",
+      "item": "planning@user",
+      "content": [
+        25,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.pi/agent/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (m-balanced)",
+      "item": "planning@user",
+      "content": [
+        26,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "file",
+      "path": "/home/fixture/.pi/agent/agents/planner-deep.md",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@user",
+      "content": [
+        27,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "custom",
+      "project": "",
+      "kind": "block",
+      "path": "/home/fixture/.pi/agent/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@user",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.pi/prompts/planning.md",
+      "label": "planning action",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        {
+          "tpl": "pi",
+          "models": {
+            "fast": "m-fast",
+            "balanced": "m-balanced",
+            "deep": "session model, high effort"
+          }
+        }
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.pi/agents/planner-fast.md",
+      "label": "planning agent planner-fast (m-fast)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        25,
+        {
+          "body": "fast"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.pi/agents/planner-balanced.md",
+      "label": "planning agent planner-balanced (m-balanced)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        26,
+        {
+          "body": "balanced"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "file",
+      "path": "/tmp/agent-config-planning-fixture/proj/.pi/agents/planner-deep.md",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": [
+        27,
+        {
+          "body": "deep"
+        },
+        1
+      ],
+      "markers": null,
+      "event": "",
+      "matcher": ""
+    },
+    {
+      "runtime": "pi",
+      "tierSet": "custom",
+      "project": "/tmp/agent-config-planning-fixture/proj",
+      "kind": "block",
+      "path": "/tmp/agent-config-planning-fixture/proj/AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@/tmp/agent-config-planning-fixture/proj",
+      "content": 4,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "event": "",
+      "matcher": ""
+    }
+  ]
+}

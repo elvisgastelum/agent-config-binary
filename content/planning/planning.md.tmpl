@@ -1,0 +1,154 @@
+{{.Frontmatter}}
+
+## Arguments
+
+{{.Args}} Its first word may name the kind of plan: {{.KindsCode}}; the rest says what to plan, as free text, a Kaneo URL or a ticket identifier. When it is empty, ask what to plan and wait.
+
+## Ground rules
+
+- **Read-only.** {{.ReadOnly}}
+- **Facts are yours, decisions are the user's.** Look up whatever the code, the board or the tools can answer; ask the user only what they alone can decide.
+- **Plain words.** Write every question and summary so someone new to the field can answer it: name the concept, say in one line why it matters, and give the trade-off of each option. Match the user's vocabulary when they use technical terms.
+- **Recommend.** Every question carries your recommended answer and why. When the user skips a question or says to choose, take the recommendation and record it as decided by recommendation.
+- **The store is the memory.** Record every fact, decision, finding and ticket in the plan store the moment it settles. Read it back with small queries instead of scrolling the conversation, and hand sub-agents the store path instead of the plan.
+
+## Save context
+
+This session runs the interview and keeps the decisions. Reasoning over the whole plan and bulky reads run on agents through {{.CallName}} and come back as short answers.
+
+- **Planners**: this action installs one planning specialist per rung: {{.Planners}}. Classification, gap reviews and every review run on `{{.Deep}}`; drafting climbs the planner ladder (step 5). Each handoff starts with its phase line: `{{.PhasePlan}}` to classify, `{{.PhaseDraft}}` to draft, `{{.PhaseReview}}` to review.
+- **Code facts**: `{{.Fast}}` ({{.FastModel}}) answers with `path:line` bullets.
+- **Kaneo**: every read and write goes through `{{.Scribe}}` ({{.FastModel}}).
+- **Fan-out**: at most this many sub-agents run at once, by kind: {{.Caps}}.
+
+When one of these agents is not installed, do the step yourself with bounded reads.
+
+## 1. Know what is installed
+
+1. Run `agent-config catalog --json`. An item counts when it has an entry at user scope or for this repository's path. When the command is missing, count only the skills and tools this session shows.
+2. When `{{.KaneoItem}}` is installed, have the scribe call the Kaneo MCP `whoami`. A reply means the tickets go to Kaneo; anything else means they stay in the store, and the report says why.
+3. Shape the plan by what is there:
+
+| Installed | Effect on the plan |
+| --- | --- |
+| `{{.KaneoItem}}` with a working MCP | Tickets become Kaneo epics and stories, as the `{{.KaneoSkill}}` skill says. |
+| `{{.Continue}}` | Stories are cut to run in parallel waves; the report names `{{.ContParallel}}`. |
+| `{{.Brief}}` | The report offers `{{.BriefEpic}}` to prepare a brief for a fresh session. |
+| `{{.LadderItem}}` | Code facts come from `{{.Fast}}`. |
+
+A missing item costs nothing: say in one line what it would add, then go on.
+
+## 2. Classify the request
+
+1. Create the plan store (see "Plan store" below) and insert the plan row with the request and a short kebab-case title.
+2. Hand the request to `{{.Deep}}`:
+
+   ```
+   {{.PhasePlan}}
+   Task: classify a planning request
+   Request: <the argument>
+   Store: <store path>
+   Scope: this repository
+   Answer shape: kind ({{.KindNames}}) and why; the outcome in one sentence; a size guess; facts found (stack, existing design system, test runner, CI, code the request touches as path:line); unknowns that block planning.
+   Budget: <= 400 words
+   ```
+
+   A project is a new product or several epics; an epic is one outcome too big for one ticket (over `{{.MaxStorySize}}`); a feat is one new behavior; a fix corrects existing behavior; a ticket is one change already scoped.
+3. Record the kind, the outcome and the facts. A kind named in the argument stands unless the analysis contradicts it; then ask. The kind sets the fan-out cap and the branches the interview covers.
+
+## 3. Interview in rounds
+
+Map the plan as a **design tree**: every decision branches into the decisions that hang off it. The **frontier** is every open decision whose prerequisites are settled.
+
+Each round asks the frontier's {{.RoundSize}} most consequential questions {{.Ask}}, each with its options, the recommended one first, and one line on why it matters. A question that depends on another still open waits for a later round. Record every answer in `decisions`, recompute the frontier, and ask the next round. When a question needs a fact, send `{{.Fast}}` for it and ask the rest of the frontier meanwhile.
+
+Branches the tree visits, by kind:
+
+- **Every kind**: the outcome and who it is for; "done when" criteria a test or a person can check; what is out of scope.
+- **fix**: how to reproduce it, expected versus actual behavior, where the behavior lives and the suspected cause, the regression test.
+- **feat**: the behavior and its edge cases, the interfaces it changes (API, UI, data), rollout or feature flag, tests.
+- **epic**: everything a feat covers, plus the areas of code it touches, data migrations, delivery order, and dependencies on other epics.
+- **project**: the users and their problem, the stack (language, framework, data store, hosting), whether it has a UI and a design system (then the "Design system standard" below), authentication and data handling, testing, CI and deployment, observability, and the epics in order.
+
+The interview is done when the frontier is empty: every branch visited, nothing silently assumed.
+
+## 4. Find gaps and red flags
+
+1. Hand the store to reviewers on `{{.Deep}}`, up to the fan-out cap at once. Each takes one or more lenses (with fewer reviewers than lenses, a reviewer takes several; skip **experience** without a UI):
+{{.Lenses}}
+
+   ```
+   {{.PhaseReview}}
+   Task: find gaps, red flags and code smells in a plan
+   Store: <store path> (query it with sqlite3; change nothing)
+   Lenses: <lenses>
+   Scope: this repository
+   Answer shape: one line per finding: kind (gap / red_flag / smell / risk), lens, what, why it matters in plain words, recommended fix. Only findings tied to the plan or to code (path:line).
+   Budget: <= 500 words
+   ```
+
+2. For an epic or a project, review the findings before asking about them: one more `{{.Deep}}` reviewer (`{{.PhaseReview}}`) drops duplicates and findings the store already answers, checks each remaining one against the code, and ranks them by impact.
+3. Record the findings. Each open gap joins the frontier as a question; each red flag and smell is shown in plain words with its recommended fix, and the user's call on it is recorded.
+4. Go back to step 3. The loop ends when a review finds nothing new.
+
+## 5. Draft the tickets on the planner ladder
+
+The draft starts on the kind's planner: {{.Starts}}. The planners know the draft rules (stories of `{{.MaxStorySize}}` or less, checkable criteria, `{{.TouchesLine}}` areas, foundations first, waves). Each attempt is one draft and one review:
+
+1. **Draft**: hand the planner `{{.PhaseDraft}}`, the store path, the task "draft the tickets", and every finding earlier reviews of a draft raised, so it learns from them. It writes the draft into the store and replies `{{.DraftDone}}` with a summary, or `{{.DraftEscalate}}` with the reason.
+2. **Review**: after `{{.DraftDone}}`, hand `{{.Deep}}` `{{.PhaseReview}}`, the store path and the task "check the draft's quality". It replies `{{.VerdictPass}}` or `{{.VerdictRevise}}` with its findings; record them in `findings` with the lens `{{.DraftLens}}`, and mark resolved the earlier ones this draft fixed.
+3. **Climb**: on `{{.VerdictRevise}}` or `{{.DraftEscalate}}`, go back to 1 one rung up (fast, then balanced, then deep), one attempt per rung.
+4. When the deep planner's draft still fails its review, stop climbing: its open findings go to the user in step 6.
+
+Climb on a failed review, never for speed: a cheap draft that the review checks still costs less than starting high.
+
+## 6. Final review
+
+1. Hand the whole store to `{{.Deep}}` (`{{.PhaseReview}}`, every lens) for one last pass: open gaps, red flags, smells, criteria nobody can check, stories over `{{.MaxStorySize}}`, cycles, waves with overlapping areas, decisions that contradict each other.
+2. Show the user the plan in plain words: the outcome, the epics, a table of waves (wave, ticket, size, touches), the decisions taken on recommendation, and the open findings.
+3. Ask about every open gap in step 3's format, update the plan, and repeat this step until the review finds nothing open.
+4. When the user asks to write the tickets while gaps are still open, write them: each open gap becomes a ticket titled `{{.GapTitlePrefix}}<question>` with the question, why it matters, the options and the recommended answer, sized `{{.GapSize}}`, labelled `{{.GapLabel}}` (color `{{.GapLabelColor}}`), and blocking the tickets whose work depends on its answer.
+
+## 7. Write the tickets
+
+- **Kaneo**: load the `{{.KaneoSkill}}` skill and follow its "Plan an epic" section; epics are titled `{{.EpicTitlePrefix}}<outcome>`. Have the scribe create each epic, then its stories and gap tickets with their labels and relations, in batches. Check each reply against the store, record every Kaneo identifier in `tracker_id`, and set the plan's tracker to `kaneo`.
+- **Store only**: the tickets already live in the store.
+
+Set the plan's status to `written`.
+
+## 8. Report
+
+In plain words: what will be built, the epics, the waves and the widest wave's size, the decisions taken on recommendation, the gap tickets, the store path, and what to run next, naming only commands whose item is installed:
+
+- `{{.ContParallel}}` builds the next wave of an epic in parallel;
+- `{{.Cont}} parallel <N>` works up to N tickets at once, `{{.Cont}}` one at a time;
+- `{{.BriefEpic}}` prepares a brief that works a whole epic in a fresh session.
+
+With none installed, say how to work the tickets by hand from the store.
+
+End the report with exactly the matching stop line, in a line of its own, and write nothing after it:
+- With `{{.Brief}}` and `{{.Continue}}` installed: `{{.StopBoth}}`
+- With only `{{.Brief}}` installed: `{{.StopBrief}}`
+- With only `{{.Continue}}` installed: `{{.StopContinue}}`
+- With none installed: `{{.StopNone}}`
+
+## Plan store
+
+Path: `{{.PlanStorePath}}` under the repository root, where `<MM-yyyy>` is the current month (`10-2026`). Create it with `sqlite3` from this schema:
+
+```sql
+{{.PlanSchema}}
+```
+
+Start every write with `{{.StoreWritePrefix}}`: SQLite checks the links between tables only when a connection asks, and then refuses a ticket, epic or blocker that does not exist; `busy_timeout` makes a write wait up to 5 seconds while another session is writing the store, instead of failing at once. {{.PythonFallback}} {{.StorePathRule}} Query the store with small selects (`sqlite3 -box <path> "SELECT …"`), never a full dump. `SELECT * FROM waves ORDER BY wave` lists the open tickets with the wave each can start in.
+
+A store created before `tickets.pr_url`, `epics.pr_url`, `epics.merged_at` and `ticket_sessions` existed needs them before its first write. The three column checks are independent: when `{{.Migration.Check}}` returns no row, run `{{.Migration.AddPRURL}}`; separately, when `{{.Migration.EpicsCheck}}` returns no row, run `{{.Migration.AddEpicPRURL}}`; separately, when `{{.Migration.EpicsMergedCheck}}` returns no row, run `{{.Migration.AddEpicMergedAt}}`. Each ALTER fails when run twice, so its check always comes first; then run the `ticket_sessions` statement from the schema above, which is safe to repeat.
+
+## Design system standard
+
+Applies to every plan with a UI and a design system; each rule becomes "done when" criteria of the stories that build it.
+
+- **4-point grid**: every spacing, size, radius, icon, font size, line height and breakpoint token is a multiple of 4 px. Ask whether 1 px hairline borders are the one exception.
+- **Accessibility**: WCAG 2.2 AA. Text contrast 4.5:1 (3:1 for large text and UI parts), a visible focus ring, everything reachable by keyboard, semantic roles and labels, targets of at least 24 px (44 px recommended for touch), color never the only signal, and automated accessibility checks in CI.
+- **Motion**: scroll-driven animations ship as first-party design-system components (reveal on scroll, scroll progress, sticky and parallax sections, staggered lists) with motion tokens for durations and easing. A proven library is welcome when it meets this bar: only `transform` and `opacity` animate, no layout shift, a steady 60 fps on a mid-range phone, no scroll hijacking, cleanup on unmount, safe under server rendering, and `prefers-reduced-motion` honored with a still or fade fallback. Every motion component ships tests for its reduced-motion path and its cleanup.
+- Ask the stack-specific choices (component library, styling, motion library) with a recommendation for the chosen stack.
