@@ -239,6 +239,44 @@ func TestRenderAgentGolden(t *testing.T) {
 	}
 }
 
+func TestRenderAgentTierAndEffort(t *testing.T) {
+	a := Agent{
+		Name: "x", Description: "d", Body: "b", Tier: tiers.Deep, Effort: tiers.EffortMedium,
+		ClaudeTools: []string{"Read"}, OpencodeDeny: []string{"edit"},
+		CodexSandbox: "workspace-write", PiTools: []string{"read"},
+	}
+	team := content.TeamSection()
+	body := "b\n\n" + team + "\n"
+	cases := []struct {
+		runtime tiers.Runtime
+		path    string
+		want    string
+	}{
+		{tiers.Claude, "/a/x.md", "---\nname: x\ndescription: \"d\"\nmodel: claude-opus-5-5\ntools: Read\n---\n\n" + body},
+		{tiers.OpenCode, "/a/x.md", "---\ndescription: \"d\"\nmode: subagent\nmodel: anthropic/claude-opus-5-5\npermission:\n  edit: deny\n---\n\n" + body},
+		{tiers.Codex, "/a/x.toml", "name = \"x\"\ndescription = \"d\"\nmodel_reasoning_effort = \"medium\"\nsandbox_mode = \"workspace-write\"\ndeveloper_instructions = " + tomlMultiline(body) + "\n"},
+		{tiers.Pi, "/a/x.md", "---\nname: x\ndescription: \"d\"\nmodel: anthropic/claude-opus-5-5\nthinking: medium\ntools:\n  - read\n---\n\n" + body},
+	}
+	for _, c := range cases {
+		t.Run(string(c.runtime), func(t *testing.T) {
+			path, got := RenderAgent(c.runtime, "/a", tiers.DefaultTierMap(c.runtime), a)
+			if path != c.path {
+				t.Error(path)
+			}
+			if got != c.want {
+				t.Errorf("content differs:\n got %q\nwant %q", got, c.want)
+			}
+		})
+	}
+	// An unset effort takes the rung's effort, deep's high on codex.
+	unset := a
+	unset.Effort = ""
+	_, got := RenderAgent(tiers.Codex, "/a", tiers.DefaultTierMap(tiers.Codex), unset)
+	if !strings.Contains(got, "model_reasoning_effort = \"high\"\n") {
+		t.Error(got)
+	}
+}
+
 func TestComposeOrdering(t *testing.T) {
 	withRegistry(t)
 	// Registered T3 first: Figma must still come first.
