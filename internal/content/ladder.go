@@ -100,11 +100,11 @@ func OrchestratorBody(runtime tiers.Runtime, models Models) string {
 
 // TeamSection renders the section every agent carries, naming who does what so an agent can
 // hand work that is not its own to the right one.
-func TeamSection() string { return MustRender("shared/team.md.tmpl", nil) }
+func TeamSection() string { return fragment("team") }
 
 // ReviewByRisk says which reviewer rung each risk calls for: the riskier the change, the
 // smarter the reviewer.
-func ReviewByRisk() string { return MustRender("shared/review-by-risk.md.tmpl", nil) }
+func ReviewByRisk() string { return fragment("review-by-risk") }
 
 var roleSummary = map[tiers.Role]string{
 	tiers.RoleRead:     "Read-only: answers questions about many or large files, logs and test output with terse path:line bullets, so their contents stay out of the main context.",

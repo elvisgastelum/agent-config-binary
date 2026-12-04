@@ -48,6 +48,26 @@ func parse(p string) (*template.Template, error) {
 	return t, nil
 }
 
+// sharedOnce parses every fragment in shared/ once, for fragment.
+var sharedOnce = sync.OnceValues(func() (*template.Template, error) {
+	return template.New(sharedDir).Funcs(funcs).Option("missingkey=error").
+		ParseFS(root.FS, sharedDir+"/*"+templateSuffix)
+})
+
+// fragment executes the {{define}} block name from shared/ with no data. It panics on error,
+// like MustRender, because the fragments are embedded and fixed.
+func fragment(name string) string {
+	t, err := sharedOnce()
+	if err != nil {
+		panic(fmt.Errorf("parse %s: %w", sharedDir, err))
+	}
+	var b strings.Builder
+	if err := t.ExecuteTemplate(&b, name, nil); err != nil {
+		panic(fmt.Errorf("render fragment %s: %w", name, err))
+	}
+	return b.String()
+}
+
 // Render executes the template at p (relative to the content directory, such as
 // "ladder/skill.md.tmpl") with data. Every fragment in shared/ is available to it, and a
 // missing key is an error.
@@ -91,10 +111,9 @@ type Output struct {
 	Template string
 }
 
-// LadderOutputs lists every text the ladder item installs.
-var LadderOutputs = ladderOutputs()
-
-func ladderOutputs() []Output {
+// LadderOutputs lists every text the ladder item installs. It returns a fresh slice on each call,
+// so callers cannot change the list.
+func LadderOutputs() []Output {
 	outs := []Output{
 		{KindSkill, SkillName, "ladder/skill.md.tmpl"},
 		{KindBlock, SkillName, "ladder/block.md.tmpl"},
@@ -117,9 +136,23 @@ func SharedFragments() []string {
 	return out
 }
 
+// shadowsShared says whether a template outside shared/ has the base name of a shared
+// fragment. parse loads both into one template set by base name, so the fragment would
+// shadow it.
+func shadowsShared(p string) bool {
+	base := path.Base(p)
+	for _, f := range SharedFragments() {
+		if path.Base(f) == base {
+			return true
+		}
+	}
+	return false
+}
+
 // CheckOutputs verifies that every template under content/dir is used by exactly one output
 // and that every output of that dir names a template that exists. The shared dir holds
-// fragments and is exempt from the one-output rule.
+// fragments and is exempt from the one-output rule. A template may not share its base name
+// with a shared fragment.
 func CheckOutputs(dir string, outputs []Output) error {
 	var errs []error
 	uses := map[string]int{}
@@ -138,6 +171,9 @@ func CheckOutputs(dir string, outputs []Output) error {
 		}
 		if d.IsDir() || !strings.HasSuffix(p, templateSuffix) || dir == sharedDir || strings.HasPrefix(p, sharedDir+"/") {
 			return nil
+		}
+		if shadowsShared(p) {
+			errs = append(errs, fmt.Errorf("template %s shadows shared fragment of the same base name", p))
 		}
 		switch n := uses[p]; {
 		case n == 0:

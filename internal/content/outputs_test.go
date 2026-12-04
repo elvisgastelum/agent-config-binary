@@ -11,13 +11,13 @@ import (
 )
 
 func TestCheckOutputsLadder(t *testing.T) {
-	if err := CheckOutputs("ladder", LadderOutputs); err != nil {
+	if err := CheckOutputs("ladder", LadderOutputs()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestEveryOutputRenders(t *testing.T) {
-	for _, o := range LadderOutputs {
+	for _, o := range LadderOutputs() {
 		t.Run(o.Template, func(t *testing.T) {
 			var got string
 			switch {
@@ -60,9 +60,9 @@ func TestCheckOutputsErrors(t *testing.T) {
 		outs []Output
 		want string
 	}{
-		{"template used by two outputs", append(append([]Output{}, LadderOutputs...), Output{KindAgent, "dup", "ladder/block.md.tmpl"}), "used by 2 outputs"},
-		{"unused template", LadderOutputs[1:], "used by no output"},
-		{"missing template", append(append([]Output{}, LadderOutputs...), Output{KindAgent, "ghost", "ladder/nope.md.tmpl"}), "names a missing template"},
+		{"template used by two outputs", append(append([]Output{}, LadderOutputs()...), Output{KindAgent, "dup", "ladder/block.md.tmpl"}), "used by 2 outputs"},
+		{"unused template", LadderOutputs()[1:], "used by no output"},
+		{"missing template", append(append([]Output{}, LadderOutputs()...), Output{KindAgent, "ghost", "ladder/nope.md.tmpl"}), "names a missing template"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -135,5 +135,32 @@ func TestEmbeddedFilesAreTemplates(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestTeamSectionText(t *testing.T) {
+	team := TeamSection()
+	mustContain(t, "TeamSection", team, "## Team\n\nThese are the agents agent-config installs")
+	if !strings.HasPrefix(team, "## Team\n\nThese are the agents agent-config installs") {
+		t.Errorf("TeamSection does not start with the Team heading: %q", team[:min(len(team), 60)])
+	}
+	if body := AgentBody(tiers.RoleRead, tiers.Fast); !strings.HasSuffix(body, "\n\n"+team+"\n") {
+		t.Errorf("AgentBody does not end with the team section")
+	}
+}
+
+func TestReviewByRiskText(t *testing.T) {
+	want := "none and low risk: `ladder-reviewer-balanced`; medium and high: `ladder-reviewer-deep`; `ladder-reviewer-fast` only when the user approved it"
+	if got := ReviewByRisk(); got != want {
+		t.Errorf("ReviewByRisk() = %q, want %q", got, want)
+	}
+}
+
+func TestShadowsShared(t *testing.T) {
+	if !shadowsShared("kaneo/team.md.tmpl") {
+		t.Error(`"kaneo/team.md.tmpl" should shadow shared/team.md.tmpl`)
+	}
+	if shadowsShared("ladder/skill.md.tmpl") {
+		t.Error(`"ladder/skill.md.tmpl" should not shadow a shared fragment`)
 	}
 }
