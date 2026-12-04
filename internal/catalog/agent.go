@@ -110,6 +110,11 @@ func RenderAgent(runtime tiers.Runtime, dir string, tm tiers.TierMap, a Agent) (
 // contentTeam is the team section every catalog agent ends with.
 func contentTeam() string { return content.TeamSection() }
 
+// TomlMultiline is a TOML multi-line basic string for text: it escapes backslashes, quote runs
+// and control characters (src/runtimes.ts tomlMultiline), as the agent files of the model
+// ladder need.
+func TomlMultiline(text string) string { return tomlMultiline(text) }
+
 // tomlMultiline is a TOML multi-line basic string: it escapes backslashes, quote runs and
 // control characters (src/runtimes.ts tomlMultiline).
 func tomlMultiline(text string) string {

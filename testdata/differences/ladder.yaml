@@ -1,0 +1,3 @@
+# Model ladder scenarios (RIG-26). The read-guard.mjs removal and the exec-form hook entries
+# of the Claude scenarios are listed in hooks.yaml (RIG-37), so nothing else is listed here.
+differences: []
