@@ -155,6 +155,61 @@ func hasHookStrict(root *jsonc.Value, event, matcher, command string, args []str
 	return false, nil
 }
 
+// findHookEntry locates the entry hasHookStrict finds: its group index, entry index and value.
+func findHookEntry(root *jsonc.Value, event, matcher, command string, args []string) (int, int, *jsonc.Value, error) {
+	for gi, g := range hookGroups(root, event) {
+		match, err := groupMatchesStrict(g, matcher)
+		if err != nil {
+			return -1, -1, nil, err
+		}
+		if !match {
+			continue
+		}
+		hooks, err := groupHooksStrict(g)
+		if err != nil {
+			return -1, -1, nil, err
+		}
+		i, err := hookIndexStrict(hooks, command, args)
+		if err != nil || i >= 0 {
+			if i < 0 {
+				return -1, -1, nil, err
+			}
+			return gi, i, hooks[i], err
+		}
+	}
+	return -1, -1, nil, nil
+}
+
+// onFailureOf is the entry's "onFailure" string; "" when it is missing or no string.
+func onFailureOf(h *jsonc.Value) string {
+	if v, ok := h.Get("onFailure"); ok && v.Kind == jsonc.String {
+		return v.Str
+	}
+	return ""
+}
+
+// setHookOnFailure sets the matching entry's "onFailure" in place (removing it when
+// onFailure is ""), touching nothing else. found is false when no entry matches.
+func setHookOnFailure(text string, op manifest.Op) (out string, found bool, err error) {
+	root, err := jsonc.ParseJSON("settings", text)
+	if err != nil {
+		return "", false, err
+	}
+	gi, hi, h, err := findHookEntry(root, op.Event, op.Matcher, op.Command, op.Args)
+	if err != nil || h == nil {
+		return text, false, err
+	}
+	if onFailureOf(h) == op.OnFailure {
+		return text, true, nil
+	}
+	var v *jsonc.Value
+	if op.OnFailure != "" {
+		v = jsonc.NewString(op.OnFailure)
+	}
+	out, err = jsonc.SetJSON(text, []any{"hooks", op.Event, gi, "hooks", hi, "onFailure"}, v)
+	return out, true, err
+}
+
 // addHook adds one hook entry in place, touching nothing else in the file.
 func addHook(text, event, matcher, command string, args []string, onFailure string) (string, manifest.HookCreated, error) {
 	root, err := jsonc.ParseJSON("settings", text)

@@ -1,6 +1,8 @@
 # Exec-form hook entries (RIG-37, docs/windows.md "Hook shell, entry form and the fixed shim").
 # TypeScript wrote shell-form `node ...mjs` hooks; Go writes exec-form entries that call agi
 # (user scope: the fixed shim) so no shell, quoting or .mjs file is involved.
+# Stdout and status lines for the hook scripts and the shim are left to the item and app stories
+# (RIG-25/26/27/30/31), which list them when their replays run.
 differences:
   - path: "brief-user-claude/*/manifest.json"
     reason: "The json-hook records carry the shim path as command and args [\"hook\", <name>] instead of the node command, and the manifest lists the shim file record."

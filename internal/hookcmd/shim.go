@@ -34,33 +34,45 @@ func shQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) 
 
 // ShimScript is the POSIX sh shim written at shimPath. Its content is fixed for a given
 // shimPath and binDirs: no timestamps and no agi path. It runs the first executable "agi"
-// found in each PATH entry (empty entries skipped), then in each of binDirs, other than
-// the shim itself, passing arguments, stdin, stdout, stderr and the exit code through.
-// When there is none it prints an install line to stderr and exits 2, which Claude Code
-// treats as a block. It uses no external command.
+// found in each PATH entry (empty entries skipped, no glob expansion), then in each of
+// binDirs, other than the shim itself, passing arguments, stdin, stdout, stderr and the
+// exit code through. The shim is skipped by path and by file identity (-ef), so a PATH
+// entry spelled differently or a symlink to the shim does not match; as a last resort an
+// exported AGI_HOOK_SHIM stops a shim that runs itself again. When there is no agi it
+// prints an install line to stderr and exits 2, which Claude Code treats as a block. It
+// uses no external command.
 func ShimScript(shimPath string, binDirs []string) string {
+	notFound := shQuote("agi: not found; install it with: " + InstallCommand + " (" + InstallURL + ")")
 	var b strings.Builder
 	b.WriteString("#!/bin/sh\n")
 	b.WriteString("# Written by agent-config. Runs the installed agi, wherever the install channel put it.\n")
+	b.WriteString("if [ -n \"$AGI_HOOK_SHIM\" ]; then\n")
+	b.WriteString("  echo " + notFound + " >&2\n")
+	b.WriteString("  exit 2\n")
+	b.WriteString("fi\n")
+	b.WriteString("AGI_HOOK_SHIM=1\n")
+	b.WriteString("export AGI_HOOK_SHIM\n")
 	b.WriteString("self=" + shQuote(shimPath) + "\n")
+	b.WriteString("set -f\n")
 	b.WriteString("IFS=:\n")
 	b.WriteString("for d in $PATH; do\n")
 	b.WriteString("  [ -n \"$d\" ] || continue\n")
-	b.WriteString("  if [ \"$d/agi\" != \"$self\" ] && [ -f \"$d/agi\" ] && [ -x \"$d/agi\" ]; then\n")
+	b.WriteString("  if [ \"$d/agi\" != \"$self\" ] && ! [ \"$d/agi\" -ef \"$self\" ] && [ -f \"$d/agi\" ] && [ -x \"$d/agi\" ]; then\n")
 	b.WriteString("    exec \"$d/agi\" \"$@\"\n")
 	b.WriteString("  fi\n")
 	b.WriteString("done\n")
 	b.WriteString("unset IFS\n")
+	b.WriteString("set +f\n")
 	b.WriteString("for d in")
 	for _, d := range binDirs {
 		b.WriteString(" " + shQuote(d))
 	}
 	b.WriteString("; do\n")
-	b.WriteString("  if [ \"$d/agi\" != \"$self\" ] && [ -f \"$d/agi\" ] && [ -x \"$d/agi\" ]; then\n")
+	b.WriteString("  if [ \"$d/agi\" != \"$self\" ] && ! [ \"$d/agi\" -ef \"$self\" ] && [ -f \"$d/agi\" ] && [ -x \"$d/agi\" ]; then\n")
 	b.WriteString("    exec \"$d/agi\" \"$@\"\n")
 	b.WriteString("  fi\n")
 	b.WriteString("done\n")
-	b.WriteString("echo " + shQuote("agi: not found; install it with: "+InstallCommand+" ("+InstallURL+")") + " >&2\n")
+	b.WriteString("echo " + notFound + " >&2\n")
 	b.WriteString("exit 2\n")
 	return b.String()
 }
@@ -104,13 +116,14 @@ func NeedsShim(p paths.Paths, hookOps []manifest.Op, records []*manifest.Record)
 	return false
 }
 
-func isShimRecord(shim string, r *manifest.Record) bool {
-	return r.Kind == manifest.KindFile && r.Path == shim
+// isShimRecord reports whether r is a shim file record, whatever path it was written at.
+func isShimRecord(r *manifest.Record) bool {
+	return r.Kind == manifest.KindFile && r.Item != nil && *r.Item == ShimItem
 }
 
 func findShimRecord(shim string, records []*manifest.Record) *manifest.Record {
 	for _, r := range records {
-		if isShimRecord(shim, r) {
+		if isShimRecord(r) && r.Path == shim {
 			return r
 		}
 	}
@@ -120,25 +133,28 @@ func findShimRecord(shim string, records []*manifest.Record) *manifest.Record {
 // ReconcilePlan completes plan so the shim is installed exactly while a hook needs it. The
 // hooks that remain are the recorded json-hook records the plan does not remove plus the
 // planned json-hook ops that are created, updated or unchanged. When they need the shim it
-// appends the shim op (unless plan has it); when they do not and a shim record exists it
-// appends the shim's removal, after the hooks.
+// inserts the shim op (unless plan has it) before the first json-hook op, so no hook points
+// at a missing shim if the write fails. Removals go at the end, after the hooks: the shim
+// when nothing needs it any more, and any shim record written at another path than the
+// current one (the data dir moved).
 func ReconcilePlan(e *ops.Engine, plan []ops.Planned, recorded []*manifest.Record) ([]ops.Planned, error) {
 	shim := ShimPath(e.Paths)
 	removed := map[string]bool{}
 	var hookOps []manifest.Op
-	hasShim, removesShim := false, false
-	for _, pl := range plan {
+	hasShim := false
+	firstHook := -1
+	for i, pl := range plan {
 		switch pl.Action {
 		case ops.ActionRemove:
 			if pl.Record != nil {
 				removed[manifest.RecordKey(pl.Record)] = true
-				if isShimRecord(shim, pl.Record) {
-					removesShim = true
-				}
 			}
 		case ops.ActionCreate, ops.ActionUpdate, ops.ActionUnchanged:
 			if pl.Op.Kind == manifest.KindJSONHook {
 				hookOps = append(hookOps, pl.Op)
+				if firstHook < 0 {
+					firstHook = i
+				}
 			}
 			if pl.Op.Kind == manifest.KindFile && pl.Op.Path == shim {
 				hasShim = true
@@ -151,11 +167,10 @@ func ReconcilePlan(e *ops.Engine, plan []ops.Planned, recorded []*manifest.Recor
 			remaining = append(remaining, r)
 		}
 	}
+	needs := NeedsShim(e.Paths, hookOps, remaining)
 	shimRec := findShimRecord(shim, recorded)
-	if NeedsShim(e.Paths, hookOps, remaining) {
-		if hasShim {
-			return plan, nil
-		}
+	out := plan
+	if needs && !hasShim {
 		op, err := ShimOp(e.Paths)
 		if err != nil {
 			return plan, err
@@ -164,24 +179,43 @@ func ReconcilePlan(e *ops.Engine, plan []ops.Planned, recorded []*manifest.Recor
 		if err != nil {
 			return plan, err
 		}
-		return append(plan, pl), nil
+		at := firstHook
+		if at < 0 {
+			at = len(plan)
+		}
+		out = make([]ops.Planned, 0, len(plan)+1)
+		out = append(out, plan[:at]...)
+		out = append(out, pl)
+		out = append(out, plan[at:]...)
 	}
-	if shimRec != nil && !removesShim {
-		return append(plan, ops.PlanRemoval(shimRec)), nil
+	for _, r := range recorded {
+		if !isShimRecord(r) || removed[manifest.RecordKey(r)] {
+			continue
+		}
+		if r.Path != shim || !needs {
+			out = append(out, ops.PlanRemoval(r))
+		}
 	}
-	return plan, nil
+	return out, nil
 }
 
 // PruneShim removes the shim after Engine.Uninstall when no remaining manifest record needs
-// it, and does nothing otherwise. force is passed to the uninstall.
+// it, and does nothing otherwise. A shim record at a stale path is pruned too once no hook
+// record runs it. force is passed to the uninstall.
 func PruneShim(e *ops.Engine, force bool) ([]ops.UndoResult, error) {
 	m, err := manifest.Load(e.Paths.StatePaths().Manifest)
 	if err != nil {
 		return nil, err
 	}
-	if NeedsShim(e.Paths, nil, m.Records) {
-		return nil, nil
-	}
-	shim := ShimPath(e.Paths)
-	return e.Uninstall(func(r *manifest.Record) bool { return isShimRecord(shim, r) }, force)
+	return e.Uninstall(func(r *manifest.Record) bool {
+		if !isShimRecord(r) {
+			return false
+		}
+		for _, o := range m.Records {
+			if recordNeedsShim(r.Path, o) {
+				return false
+			}
+		}
+		return true
+	}, force)
 }

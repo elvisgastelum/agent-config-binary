@@ -2,15 +2,18 @@ package hookcmd
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/elvisgastelum/agent-config/internal/manifest"
 	"github.com/elvisgastelum/agent-config/internal/ops"
+	"github.com/elvisgastelum/agent-config/internal/paths"
 )
 
 // shell returns the absolute path of sh or bash, skipping the test when it is missing.
@@ -47,12 +50,17 @@ type result struct {
 // run starts argv with only PATH set, feeding stdin.
 func run(t *testing.T, pathEnv string, stdin string, argv ...string) result {
 	t.Helper()
-	cmd := exec.Command(argv[0], argv[1:]...)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	cmd.Env = []string{"PATH=" + pathEnv}
 	cmd.Stdin = strings.NewReader(stdin)
 	var out, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errb
 	err := cmd.Run()
+	if ctx.Err() != nil {
+		t.Fatalf("%v: timed out (the shim loops?)", argv)
+	}
 	code := 0
 	var ee *exec.ExitError
 	if errors.As(err, &ee) {
@@ -152,6 +160,60 @@ func TestShimSkipsItself(t *testing.T) {
 				t.Errorf("with agi: %+v", r)
 			}
 		})
+	}
+}
+
+func TestShimSelfSpellings(t *testing.T) {
+	root := t.TempDir()
+	bin := filepath.Join(root, "bin")
+	shimDir := filepath.Join(root, "data", "bin")
+	shim := filepath.Join(shimDir, "agi")
+	writeExec(t, shim, ShimScript(shim, []string{bin}))
+	link := filepath.Join(root, "link")
+	if err := os.Symlink(shimDir, link); err != nil {
+		t.Skipf("symlink: %v", err)
+	}
+	linkBin := filepath.Join(root, "linkbin")
+	if err := os.MkdirAll(linkBin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(shim, filepath.Join(linkBin, "agi")); err != nil {
+		t.Fatal(err)
+	}
+	paths := map[string]string{
+		"trailing slash":  shimDir + "/",
+		"symlinked dir":   link,
+		"symlink to shim": linkBin,
+		"double slash":    shimDir + "//",
+	}
+	for label, pathEnv := range paths {
+		for name, argv := range invocations(t, shim) {
+			t.Run(label+"/"+name, func(t *testing.T) {
+				os.Remove(filepath.Join(bin, "agi"))
+				if r := run(t, pathEnv, "", argv...); r.code != 2 || !strings.Contains(r.stderr, InstallCommand) {
+					t.Errorf("no agi: %+v", r)
+				}
+				writeExec(t, filepath.Join(bin, "agi"), fakeAgi("bin"))
+				if r := run(t, pathEnv, "s\n", argv...); r.stdout != "bin hook x\nstdin=s\n" || r.code != 3 {
+					t.Errorf("with agi: %+v", r)
+				}
+			})
+		}
+	}
+}
+
+func TestShimReentryGuard(t *testing.T) {
+	root := t.TempDir()
+	shim := filepath.Join(root, "bin", "agi")
+	writeExec(t, shim, ShimScript(shim, nil))
+	cmd := exec.Command(shell(t, "sh"), shim)
+	cmd.Env = []string{"PATH=/nonexistent", "AGI_HOOK_SHIM=1"}
+	var errb bytes.Buffer
+	cmd.Stderr = &errb
+	err := cmd.Run()
+	var ee *exec.ExitError
+	if !errors.As(err, &ee) || ee.ExitCode() != 2 || !strings.Contains(errb.String(), InstallCommand) {
+		t.Errorf("guard: %v %q", err, errb.String())
 	}
 }
 
@@ -304,7 +366,7 @@ func TestShimLifetime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(plan) != 3 || plan[2].Op.Item != ShimItem || plan[2].Action != ops.ActionCreate {
+	if len(plan) != 3 || plan[0].Op.Item != ShimItem || plan[0].Action != ops.ActionCreate {
 		t.Fatalf("plan = %+v", plan)
 	}
 	if _, err := e.ApplyPlan(plan); err != nil {
@@ -395,4 +457,60 @@ func TestReconcilePlan(t *testing.T) {
 			t.Fatalf("kept = %+v, %v", kept, err)
 		}
 	})
+}
+
+func TestShimPathChange(t *testing.T) {
+	p, e, home := testEnv(t)
+	settings := filepath.Join(home, ".claude", "settings.json")
+	a := userHook(settings, "PreToolUse", "a", hookItem("a")).Op(p)
+	pl, _ := e.PlanOp(a, nil)
+	plan, err := ReconcilePlan(e, []ops.Planned{pl}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.ApplyPlan(plan); err != nil {
+		t.Fatal(err)
+	}
+	oldShim := ShimPath(p)
+
+	// The data dir moves between runs.
+	p2 := paths.New(map[string]string{"HOME": home, "XDG_DATA_HOME": filepath.Join(home, "other-data")}, paths.Posix(), func() string { return home })
+	e2 := &ops.Engine{Paths: p2, Version: "9.9.9"}
+	newShim := ShimPath(p2)
+	if newShim == oldShim {
+		t.Skip("shim path does not follow XDG_DATA_HOME")
+	}
+	m, err := manifest.Load(e2.Paths.StatePaths().Manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a2 := userHook(settings, "PreToolUse", "a", hookItem("a")).Op(p2)
+	pl2, err := e2.PlanOp(a2, findHookRecord(m.Records))
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err = ReconcilePlan(e2, []ops.Planned{pl2}, m.Records)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan) != 3 || plan[0].Op.Path != newShim || plan[1].Op.Kind != manifest.KindJSONHook ||
+		plan[2].Action != ops.ActionRemove || plan[2].Record.Path != oldShim {
+		t.Fatalf("plan = %+v", plan)
+	}
+
+	// Pruning removes a stale shim record once no hook runs it.
+	uninstallItem(t, e2, hookItem("a"))
+	res, err := PruneShim(e2, false)
+	if err != nil || len(res) != 1 {
+		t.Fatalf("prune: %v %v", res, err)
+	}
+}
+
+func findHookRecord(records []*manifest.Record) *manifest.Record {
+	for _, r := range records {
+		if r.Kind == manifest.KindJSONHook {
+			return r
+		}
+	}
+	return nil
 }

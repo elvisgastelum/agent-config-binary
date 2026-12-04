@@ -1,6 +1,7 @@
 package ops
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -116,5 +117,64 @@ func TestNilArgsMatchesByCommandOnly(t *testing.T) {
 	}
 	if p := mustPlan(t, e, execHook(path, "Read", "other"), nil); p.Action != ActionUpdate {
 		t.Errorf("different args plan = %v, want update", p.Action)
+	}
+}
+
+func TestExecFormOnFailureUpgraded(t *testing.T) {
+	for name, start := range map[string]string{
+		"missing":  `{"hooks":{"PreToolUse":[{"matcher":"Read","hooks":[{"type":"command","command":"agi","args":["hook","guard"]}]}]}}`,
+		"continue": `{"hooks":{"PreToolUse":[{"matcher":"Read","hooks":[{"type":"command","command":"agi","args":["hook","guard"],"onFailure":"continue"}]}]}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			e, home := newEngine(t)
+			path := filepath.Join(home, ".claude", "settings.json")
+			writeFile(t, path, start)
+			op := execHook(path, "Read", "guard")
+			op.OnFailure = "block"
+			if p := mustPlan(t, e, op, nil); p.Action != ActionUpdate || p.Reason == "" {
+				t.Fatalf("plan = %+v", p)
+			}
+			apply(t, e, op)
+			got := strings.Join(strings.Fields(read(t, path)), "")
+			want := `{"hooks":{"PreToolUse":[{"matcher":"Read","hooks":[{"type":"command","command":"agi","args":["hook","guard"],"onFailure":"block"}]}]}}`
+			if got != want {
+				t.Errorf("settings = %s", got)
+			}
+			if p := mustPlan(t, e, op, nil); p.Action != ActionUnchanged {
+				t.Errorf("re-plan = %v", p.Action)
+			}
+		})
+	}
+}
+
+func TestExecFormOnFailureRemoved(t *testing.T) {
+	e, home := newEngine(t)
+	path := filepath.Join(home, ".claude", "settings.json")
+	writeFile(t, path, `{"hooks":{"PreToolUse":[{"matcher":"Read","hooks":[{"type":"command","command":"agi","args":["hook","guard"],"onFailure":"block"}]}]}}`)
+	op := execHook(path, "Read", "guard")
+	apply(t, e, op)
+	if strings.Contains(read(t, path), "onFailure") || strings.Count(read(t, path), `"agi"`) != 1 {
+		t.Errorf("settings = %s", read(t, path))
+	}
+}
+
+func TestNilArgsIgnoreOnFailure(t *testing.T) {
+	e, home := newEngine(t)
+	path := filepath.Join(home, ".claude", "settings.json")
+	writeFile(t, path, `{"hooks":{"PreToolUse":[{"matcher":"Read","hooks":[{"type":"command","command":"agi"}]}]}}`)
+	op := itemHook(path, "Read", "agi")
+	op.OnFailure = "block"
+	if p := mustPlan(t, e, op, nil); p.Action != ActionUnchanged {
+		t.Errorf("nil-args plan = %v, want unchanged", p.Action)
+	}
+}
+
+func writeFile(t *testing.T, path, text string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }

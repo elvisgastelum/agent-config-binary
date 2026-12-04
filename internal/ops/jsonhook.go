@@ -23,6 +23,15 @@ func (jsonHookHandler) plan(_ *Engine, op manifest.Op, current *string, _ *manif
 		return Planned{}, err
 	}
 	if has {
+		if op.Args != nil {
+			_, _, h, err := findHookEntry(root, op.Event, op.Matcher, op.Command, op.Args)
+			if err != nil {
+				return Planned{}, err
+			}
+			if h != nil && onFailureOf(h) != op.OnFailure {
+				return Planned{Op: op, Action: ActionUpdate, Reason: "onFailure differs from \"" + op.OnFailure + "\""}, nil
+			}
+		}
 		return Planned{Op: op, Action: ActionUnchanged}, nil
 	}
 	return Planned{Op: op, Action: ActionUpdate}, nil
@@ -82,7 +91,18 @@ func (jsonHookHandler) write(e *Engine, w *writeCtx) (*manifest.Record, error) {
 		var next string
 		var created manifest.HookCreated
 		var err error
-		if w.existing != nil && w.existing.Command != nil && hookChanged(w.existing, op) && w.current != nil {
+		swapping := w.existing != nil && w.existing.Command != nil && hookChanged(w.existing, op)
+		fixed := false
+		if op.Args != nil && w.current != nil && !swapping {
+			// The entry is there with another onFailure: fix it in place, add nothing.
+			next, fixed, err = setHookOnFailure(text, op)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if fixed {
+			created = ""
+		} else if swapping && w.current != nil {
 			next, created, err = swapHook(text, op, w.existing)
 		} else {
 			next, created, err = addHook(text, op.Event, op.Matcher, op.Command, op.Args, op.OnFailure)
@@ -93,7 +113,7 @@ func (jsonHookHandler) write(e *Engine, w *writeCtx) (*manifest.Record, error) {
 		if err := e.writeAtomic(op.Path, next, false); err != nil {
 			return nil, err
 		}
-		if hookCreated == nil || (w.existing != nil && w.existing.Command != nil && hookChanged(w.existing, op)) {
+		if !fixed && (hookCreated == nil || swapping) {
 			hookCreated = &created
 		}
 	}
