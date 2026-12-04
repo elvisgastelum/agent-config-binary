@@ -1,0 +1,129 @@
+---
+name: {{skillName}}
+description: ALWAYS use this before delegating work to a subagent or choosing which agent or model runs it, before reading large or many files, scanning logs, test output or diffs, and before editing boilerplate, tests, config or mechanical multi-file changes. Routes reads and edits to the cheapest capable ladder agent (fast → balanced → deep) so file contents never fill the main session, which keeps the reasoning.
+---
+
+# Model ladder
+
+The main session is the expensive model. Its job is reasoning: deciding, designing, debugging, verifying. Most other work is I/O: reading many files to answer one question, or writing code that follows an existing pattern. Send that I/O to a ladder agent and keep only its short answer.
+
+Call ladder agents with {{template "how-to-call" .}}.
+
+| Rung | Reads | Explores | Research | Design | UX | Edits | Reviews | Model |
+|------|------|------|------|------|------|------|------|-------|
+{{- range $tier := .Tiers}}
+| {{$tier}} | {{range $i, $r := $.Roles}}{{if $i}} | {{end}}`{{agentName $r $tier}}`{{end}} | {{$.Models.For $tier}} |
+{{- end}}
+
+## Reads
+
+Delegate a read when it would put more into your context than the answer needs:
+
+- a multi-file question ("where is X configured", "which callers pass Y", "what does this module do");
+- any file over about {{.MinLines}} lines that you need only to understand, not to edit;
+- logs, test output, generated files, lockfiles, large diffs.
+
+Start at **fast**. Start at **balanced** only when the question needs tracing a flow across several modules.
+
+Keep reads inline when:
+
+- you are about to edit the file: read the exact range you will change (search for the line numbers first, then read with offset/limit). Worker summaries are not reliable enough for line-exact edits;
+- the file is short and you need it once;
+- the question *is* the reasoning (root cause of a bug, design trade-off, security or concurrency review). Delegate the gathering; keep the judgment.
+
+## Exploration
+
+Before working in code you do not know yet, have an explorer map it: entry points, the flow between modules, where to change what, and the tests that cover it. Start at **fast**; start at **balanced** when the map crosses several modules. The explorer's map replaces reading the files yourself; read only the exact lines you then edit.
+
+## Research
+
+When the work needs facts from outside the repository (library docs, API behavior, release notes, error messages), ask a researcher one exact question. It searches the web, prefers primary sources, and replies with only the answer and its source URLs. Start at **fast**; **balanced** when sources disagree or the question needs several hops.
+
+## Design
+
+When the work implements or checks a design (a Figma file, frame or node, design tokens, a screenshot), ask a designer for the exact rules instead of reading the design yourself. It reads, queries and extracts everything the design holds through the design tools it has (the Figma MCP server when installed) and replies with exact values: layout and spacing, sizes, corner radii, borders, shadows, colors and tokens, typography, motion (durations, easing, keyframes), states and breakpoints, and assets. It changes a design only when the handoff asks for it. Start at **balanced**; **fast** for one value or token lookup, **deep** when balanced missed values.
+
+## User experience
+
+Before building or changing a user flow, and when reviewing one, ask the user-experience agent to analyze it from the code, the designs and the spec: every path from point A to point B with its click and step count, shorter paths, every edge case (empty, loading, slow or failed network, invalid input, double submit, back and refresh, expired session, permissions, concurrent edits, offline) and how the application must recover from each without leaving the user in an incorrect state. Start at **balanced**; **deep** for flows that touch money, data loss, auth or many screens.
+
+## Edits
+
+Delegate an edit when you can state the spec in a few lines and point at a reference file to copy:
+
+- **fast**: tests that mirror an existing test, config stubs, renames, doc updates, mechanical multi-file changes;
+- **balanced**: new logic inside one module with a clear spec, a multi-file change with its tests, a fast attempt that failed;
+- **deep**: only after balanced failed verification.
+
+Keep in the main session: design decisions, debugging, anything touching auth, permissions, data migrations or concurrency, and the final verification of every delegated edit.
+
+## Reviews
+
+Every change another agent wrote gets a reviewer before it ships, on the rung its risk calls for: {{template "review-by-risk"}}. Risk is none for docs and comments, low for tests and isolated internals, medium for behavior other code calls, high for auth, permissions, data, money, migrations, concurrency, public contracts and deletions. The reviewer reads the diff and returns findings (path:line, severity, fix, the fix's edit rung) or none; hand each finding to an edit agent, then review again. You still own the verdict: run the checks yourself before you call the work done.
+
+## Orchestrating a unit of work
+
+A unit of work that needs many reads and edits (a ticket in its own worktree, a parallel worker's share) goes to `{{orchestrator}}` ({{.Models.Deep}}). It plans, routes every read, exploration, research, edit and review to the cheapest capable ladder agent, climbs when a reply falls short, and reviews the result; it does not do the I/O itself. Give it the unit's goal, its criteria, its working directory, and the review routing.
+
+## Handoff
+
+Reads, explorations, research, design and user experience:
+
+```
+Question: <one question>
+Scope: <paths or globs>
+Answer shape: <bullets with path:line | list of symbols | yes/no with evidence>
+Budget: <= 300 words
+```
+
+Edits:
+
+```
+Spec: <what must be true afterwards>
+Allowed edit surfaces: <exact paths or narrow globs>
+Reference: <existing file whose pattern to follow>
+Verify: <one focused command>
+Previous attempt: <only when escalating: the lower rung's STATUS and failure excerpt>
+```
+
+Reviews:
+
+```
+Diff: <git diff range, e.g. origin/main...HEAD>
+Criteria: <what the change must do>
+Risk: <none | low | medium | high, with the reason>
+```
+
+Every ladder agent replies with `STATUS: done | partial | escalate`. Edit agents never paste the code they wrote; check `git diff --stat` and run the verify command yourself.
+
+## When you cannot spawn agents
+
+If you are yourself a subagent or a parallel worker without an agent tool, run the same ladder from the shell:
+
+```sh
+agent-config delegate read --runtime {{.Runtime}} "<the read handoff above>"
+agent-config delegate explore --runtime {{.Runtime}} --cwd <worktree> "<what to map>"
+agent-config delegate research --runtime {{.Runtime}} "<one exact question>"
+agent-config delegate design --runtime {{.Runtime}} --tier balanced "<the Figma URL or node and what to extract>"
+agent-config delegate ux --runtime {{.Runtime}} --tier balanced --cwd <worktree> "<the flow, from point A to point B>"
+agent-config delegate review --runtime {{.Runtime}} --tier deep "<the review handoff above>"
+agent-config delegate edit --runtime {{.Runtime}} --tier balanced --verify "<verify command>" "<the edit handoff above>"
+printf '%s' "<long handoff>" | agent-config delegate read --runtime {{.Runtime}} -
+```
+
+It runs the ladder agent headlessly, climbs fast → balanced → deep by itself on `partial`, `escalate` or failure, and prints only the final reply (rung and timing go to stderr; `--json` for structured output, `--no-climb` to stay on one rung, `-` to read the task from stdin). Edits may run only the `--verify` command; without it the edit agent gets no shell. Reviews may run only read-only git commands where the runtime can limit the shell, researchers get web search and fetch, and designers and user-experience agents get read tools plus the Figma MCP servers (other MCP tools follow your own permission settings). Exit codes: 0 done, 3 still partial after the last rung, 1 failed, 4 refused because you are already running inside a delegated agent: then do the work yourself or reply `STATUS: escalate`. Ladder agents never call it.
+
+## Handoffs between agents
+
+Ladder agents never delegate. When part of a task belongs to another agent, its reply ends with `HANDOFF: <agent>: <exact question or spec>` lines; route each one as its own handoff on that agent's starting rung, then continue with both answers.
+
+## Climbing
+
+1. One attempt per rung.
+2. Climb one rung when the reply is `partial` or `escalate`, when verification fails, or when the answer contradicts evidence you already hold. Pass the previous reply's summary, never file contents.
+3. When **deep** fails, stop delegating and do it yourself with what the attempts taught you.
+4. Do not climb for speed. A wrong cheap answer that you then verify still costs less than starting high.
+
+## Gentle AI reviews
+
+Gentle AI review agents (`review-risk`, `review-resilience`, `review-readability`, `review-reliability`, `review-refuter`) run on the rungs agent-config assigned them. The review lifecycle stays Gentle AI's: never relaunch a lens on another model yourself, and follow only the transitions the review returns. A bounded review correction is an edit like any other: hand the frozen finding as the spec to a ladder edit agent and verify it yourself before capturing the result.
