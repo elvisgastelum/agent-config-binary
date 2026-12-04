@@ -312,3 +312,33 @@ func TestConfigMatchesGolden(t *testing.T) {
 		t.Errorf("config --json differs:\n got: %q\nwant: %q", out, want)
 	}
 }
+
+// TestStatusOverwritesKeptStateMember: like TS {...record, state}, a state member a manifest
+// record kept is overwritten in place, not repeated.
+func TestStatusOverwritesKeptStateMember(t *testing.T) {
+	home := contentEnv(t)
+	installKaneoState(t, home)
+	file := app.New(paths.FromOS()).Paths().StatePaths().Manifest
+	data, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Replace(string(data), `"kind": "file",`, `"kind": "file", "state": "stale",`, 1)
+	if text == string(data) {
+		t.Fatal("manifest has no file record to seed")
+	}
+	if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := runOK(t, "status", "--json")
+	entries, ok := parseJSON(t, out)["entries"].([]any)
+	if !ok || len(entries) == 0 {
+		t.Fatalf("entries = %v", parseJSON(t, out)["entries"])
+	}
+	if n := strings.Count(out, `"state"`); n != len(entries) {
+		t.Fatalf(`"state" appears %d times for %d entries`, n, len(entries))
+	}
+	if !strings.Contains(out, "\"kind\": \"file\",\n      \"state\": \"missing\",") {
+		t.Fatalf("state not overwritten in place:\n%s", out[:min(len(out), 400)])
+	}
+}
