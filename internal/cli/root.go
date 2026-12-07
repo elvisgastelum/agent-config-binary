@@ -117,6 +117,11 @@ func printVersion(w io.Writer, asJSON bool) {
 
 // Execute runs the CLI with args and returns the process exit code.
 func Execute(args []string, stdout, stderr io.Writer) int {
+	return executeWith(args, nil, stdout, stderr)
+}
+
+// executeWith is Execute reading stdin from stdin, or os.Stdin when it is nil.
+func executeWith(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root := NewRootCommand()
 	// One parseArgs call covers every command in TS; hook and statusline parse their own.
 	positionals, err := checkParseArgs(args)
@@ -128,6 +133,9 @@ func Execute(args []string, stdout, stderr io.Writer) int {
 	}
 	args = hoistCommand(root, args, positionals)
 	root.SetArgs(args)
+	if stdin != nil {
+		root.SetIn(stdin)
+	}
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 	if err := root.Execute(); err != nil {
