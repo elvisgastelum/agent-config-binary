@@ -41,6 +41,11 @@ func contentEnv(t *testing.T) string {
 		// out of the sandbox HOME.
 		t.Setenv(name, "")
 	}
+	// A MODEL_LADDER_* variable in the developer's shell would make every command refuse
+	// an older layout.
+	for _, name := range paths.FromOS().LegacySettings() {
+		t.Setenv(name, "")
+	}
 	t.Setenv("HOME", home)
 	t.Setenv("PATH", t.TempDir())
 	t.Chdir(t.TempDir())
@@ -68,6 +73,20 @@ func runOK(t *testing.T, args ...string) string {
 	}
 	if errOut != "" {
 		t.Fatalf("%v: stderr = %q", args, errOut)
+	}
+	return out
+}
+
+// runOKWithTSNotice is runOK for a home seeded with a TypeScript manifest: stderr must be
+// exactly the one-line start-up notice about the TypeScript install.
+func runOKWithTSNotice(t *testing.T, args ...string) string {
+	t.Helper()
+	code, out, errOut := run(args...)
+	if code != ExitOK {
+		t.Fatalf("%v: code = %d, stderr %q", args, code, errOut)
+	}
+	if !strings.HasPrefix(errOut, "agent-config: notice: a TypeScript agent-config install is not taken over yet (") || strings.Count(errOut, "\n") != 1 {
+		t.Fatalf("%v: stderr = %q, want the TypeScript install notice", args, errOut)
 	}
 	return out
 }
@@ -222,14 +241,14 @@ func TestCatalogWithSavedEntry(t *testing.T) {
 	home := contentEnv(t)
 	installKaneoState(t, home)
 
-	out := runOK(t, "catalog")
+	out := runOKWithTSNotice(t, "catalog")
 	want, _ := textBlocks(t, expand(readGolden(t, "content-installed/03-catalog/stdout"), home))
 	got, _ := textBlocks(t, out)
 	if got["kaneo"] != want["kaneo"] {
 		t.Errorf("kaneo block:\n got: %q\nwant: %q", got["kaneo"], want["kaneo"])
 	}
 
-	jout := runOK(t, "catalog", "--json")
+	jout := runOKWithTSNotice(t, "catalog", "--json")
 	gotItems, _ := parseItems(t, jout)
 	wantItems, _ := parseItems(t, expand(readGolden(t, "content-installed/04-catalog-json/stdout"), home))
 	if !reflect.DeepEqual(gotItems["kaneo"], wantItems["kaneo"]) {
@@ -241,7 +260,7 @@ func TestStatusAgainstTypeScriptManifest(t *testing.T) {
 	home := contentEnv(t)
 	installKaneoState(t, home)
 
-	out := runOK(t, "status")
+	out := runOKWithTSNotice(t, "status")
 	golden := strings.ReplaceAll(readGolden(t, "content-installed/05-status/stdout"), "<HOME>", home)
 	var wantLines []string
 	for _, l := range strings.Split(golden, "\n") {
@@ -252,7 +271,7 @@ func TestStatusAgainstTypeScriptManifest(t *testing.T) {
 		t.Errorf("status lines differ:\n got: %q\nwant: %q", gotLines, wantLines)
 	}
 
-	jout := runOK(t, "status", "--json")
+	jout := runOKWithTSNotice(t, "status", "--json")
 	got := parseJSON(t, jout)
 	want := parseJSON(t, strings.ReplaceAll(readGolden(t, "content-installed/06-status-json/stdout"), "<HOME>", home))
 	wantEntries, _ := want["entries"].([]any)
@@ -334,7 +353,7 @@ func TestStatusOverwritesKeptStateMember(t *testing.T) {
 	if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	out := runOK(t, "status", "--json")
+	out := runOKWithTSNotice(t, "status", "--json")
 	entries, ok := parseJSON(t, out)["entries"].([]any)
 	if !ok || len(entries) == 0 {
 		t.Fatalf("entries = %v", parseJSON(t, out)["entries"])

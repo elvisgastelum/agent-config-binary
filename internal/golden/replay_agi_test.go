@@ -15,7 +15,7 @@ import (
 )
 
 // replayVersion is the version stamped into the binary built for the replay.
-const replayVersion = "0.0.0-replay"
+const replayVersion = "0.30.0-replay"
 
 // agiRunner returns a RunFunc that executes the built agi binary in the sandbox.
 func agiRunner(bin string) RunFunc {

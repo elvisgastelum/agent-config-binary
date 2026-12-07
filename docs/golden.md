@@ -139,7 +139,7 @@ Full TS 0.26 installs with no uninstall, so the whole installed tree is recorded
 
 ## Replay against the real agi
 
-`TestReplayRealAgi` (`internal/golden/replay_agi_test.go`) builds `./cmd/agi` once with `go build`, stamping the version as `0.0.0-replay`, which the `<VERSION>` rule normalises. It then replays every scenario of the base, seeded, cli and handoff groups against that binary. Each replay runs in a temp sandbox: a temp HOME and project, a PATH limited to the sandbox bin directory, and no network. The real per-item difference files, every `testdata/differences/*.yaml`, apply to the comparison.
+`TestReplayRealAgi` (`internal/golden/replay_agi_test.go`) builds `./cmd/agi` once with `go build`, stamping the version as `0.30.0-replay`, which the `<VERSION>` rule normalises. It then replays every scenario of the base, seeded, cli and handoff groups against that binary. Each replay runs in a temp sandbox: a temp HOME and project, a PATH limited to the sandbox bin directory, and no network. The real per-item difference files, every `testdata/differences/*.yaml`, apply to the comparison.
 
 The test runs in `go test ./...` and as its own CI step on ubuntu-latest and macos-latest. It takes about a second.
 

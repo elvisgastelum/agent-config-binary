@@ -6,6 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/elvisgastelum/agent-config/internal/handoff/detect"
 	"github.com/elvisgastelum/agent-config/internal/jsonc"
 )
 
@@ -39,7 +40,16 @@ func newDoctorCommand() *cobra.Command {
 				))
 			}
 			data := jsonc.NewObject(jsonc.Member{Key: "checks", Value: jsonc.NewArray(list...)})
-			return writeOut(cmd.OutOrStdout(), asJSON, data, strings.Join(lines, "\n"))
+			if err := writeOut(cmd.OutOrStdout(), asJSON, data, strings.Join(lines, "\n")); err != nil {
+				return err
+			}
+			// A TypeScript install not taken over fails doctor, in text and --json alike.
+			for _, c := range checks {
+				if c.Name == detect.CheckName && !c.OK {
+					return exitPrinted(ExitFailure)
+				}
+			}
+			return nil
 		},
 	}
 	useGlobalFlags(cmd)

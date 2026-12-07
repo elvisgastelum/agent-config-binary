@@ -9,6 +9,7 @@ import (
 	"sort"
 
 	"github.com/elvisgastelum/agent-config/internal/config"
+	"github.com/elvisgastelum/agent-config/internal/handoff/detect"
 	"github.com/elvisgastelum/agent-config/internal/hookcmd"
 	"github.com/elvisgastelum/agent-config/internal/manifest"
 	"github.com/elvisgastelum/agent-config/internal/ops"
@@ -51,6 +52,8 @@ const (
 	OrderInstalledVersion = 800
 	// OrderProjectHooks is the project hooks lines.
 	OrderProjectHooks = 900
+	// OrderHandoff is the TypeScript install line; it runs last.
+	OrderHandoff = 1000
 )
 
 type registeredCheck struct {
@@ -108,6 +111,13 @@ var multiAgentRe = regexp.MustCompile(`(?m)^\s*multi_agent\s*=\s*true`)
 var piSubagentRe = regexp.MustCompile(`subagent|gentle-pi`)
 
 func init() {
+	RegisterCheck(detect.CheckName, OrderHandoff, func(env DoctorEnv) ([]Check, error) {
+		t := detect.FindTSInstall(env.App.Paths())
+		if !t.Found() {
+			return nil, nil
+		}
+		return []Check{{Name: detect.CheckName, OK: false, Detail: t.Summary(env.App.Tildify) + "; run `" + detect.FinishCommand + "`"}}, nil
+	})
 	RegisterCheck("runtimes", OrderRuntimes, func(env DoctorEnv) ([]Check, error) {
 		var out []Check
 		for _, d := range env.App.Detect() {
