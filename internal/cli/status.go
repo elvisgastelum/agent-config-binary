@@ -1,11 +1,9 @@
 package cli
 
 import (
-	"fmt"
-	"strings"
-
 	"github.com/spf13/cobra"
 
+	"github.com/elvisgastelum/agent-config/internal/app"
 	"github.com/elvisgastelum/agent-config/internal/jsonc"
 )
 
@@ -24,15 +22,7 @@ func newStatusCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			text := "Nothing installed."
-			if len(entries) > 0 {
-				lines := make([]string, 0, len(entries))
-				for _, e := range entries {
-					lines = append(lines, fmt.Sprintf("%-8s %-9s %s  %s",
-						e.State, e.Record.Runtime, e.Record.Label, a.Tildify(e.Record.Path)))
-				}
-				text = strings.Join(lines, "\n")
-			}
+			text := app.StatusText(entries, a.Tildify)
 			list := []*jsonc.Value{}
 			for _, e := range entries {
 				v := e.Record.JSON()

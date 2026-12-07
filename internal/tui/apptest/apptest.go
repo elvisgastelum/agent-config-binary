@@ -172,9 +172,23 @@ func (h *Harness) DiffGolden(scenario, step string) {
 	}
 }
 
+// DiffGoldenIn is DiffGolden for testdata/golden/<group>, such as "cli".
+func (h *Harness) DiffGoldenIn(group, scenario, step string) {
+	h.T.Helper()
+	for _, d := range DiffIn(h.T, h.Env, group, scenario, step) {
+		h.T.Error(d)
+	}
+}
+
 // Diff returns the unlisted differences between the sandbox state of env and the golden step,
 // one message each, and logs the listed ones.
 func Diff(t testing.TB, env golden.Env, scenario, step string) []string {
+	t.Helper()
+	return DiffIn(t, env, "base", scenario, step)
+}
+
+// DiffIn is Diff for testdata/golden/<group>.
+func DiffIn(t testing.TB, env golden.Env, group, scenario, step string) []string {
 	t.Helper()
 	repo, err := golden.RepoRoot()
 	if err != nil {
@@ -184,7 +198,7 @@ func Diff(t testing.TB, env golden.Env, scenario, step string) []string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	stepDir := filepath.Join(repo, "testdata", "golden", "base", scenario, step)
+	stepDir := filepath.Join(repo, "testdata", "golden", group, scenario, step)
 	if _, err := os.Stat(stepDir); err != nil {
 		t.Fatalf("golden step: %v", err)
 	}

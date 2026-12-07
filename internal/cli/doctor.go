@@ -1,11 +1,9 @@
 package cli
 
 import (
-	"fmt"
-	"strings"
-
 	"github.com/spf13/cobra"
 
+	"github.com/elvisgastelum/agent-config/internal/app"
 	"github.com/elvisgastelum/agent-config/internal/handoff/detect"
 	"github.com/elvisgastelum/agent-config/internal/jsonc"
 )
@@ -25,14 +23,8 @@ func newDoctorCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			lines := make([]string, 0, len(checks))
 			list := []*jsonc.Value{}
 			for _, c := range checks {
-				mark := "warn"
-				if c.OK {
-					mark = "ok  "
-				}
-				lines = append(lines, fmt.Sprintf("%s %-18s %s", mark, c.Name, c.Detail))
 				list = append(list, jsonc.NewObject(
 					jsonc.Member{Key: "name", Value: jsonc.NewString(c.Name)},
 					jsonc.Member{Key: "ok", Value: jsonc.NewBool(c.OK)},
@@ -40,7 +32,7 @@ func newDoctorCommand() *cobra.Command {
 				))
 			}
 			data := jsonc.NewObject(jsonc.Member{Key: "checks", Value: jsonc.NewArray(list...)})
-			if err := writeOut(cmd.OutOrStdout(), asJSON, data, strings.Join(lines, "\n")); err != nil {
+			if err := writeOut(cmd.OutOrStdout(), asJSON, data, app.DoctorText(checks)); err != nil {
 				return err
 			}
 			// A TypeScript install not taken over fails doctor, in text and --json alike.

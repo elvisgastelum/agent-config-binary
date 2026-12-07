@@ -125,8 +125,15 @@ type Model struct {
 	standalone bool
 }
 
-// New builds the shell over env with entries (DefaultEntries when nil).
+// New builds the shell over env with entries (DefaultEntries when nil). A registered start
+// flow with something to show (RegisterStartFlow) opens before the menu.
 func New(env *Env, entries []Entry) *Model {
+	m := newModel(env, entries)
+	m.flow = startFlow(env)
+	return m
+}
+
+func newModel(env *Env, entries []Entry) *Model {
 	if entries == nil {
 		entries = DefaultEntries()
 	}
@@ -139,7 +146,7 @@ func New(env *Env, entries []Entry) *Model {
 // menu, like TS runFixTui: when the flow closes (Back or a nil Flow) the app quits with ExitOK,
 // and a flow that cancels returns Quit(ExitCancelled) itself.
 func NewStandalone(env *Env, open func(env *Env) Flow) *Model {
-	m := New(env, nil)
+	m := newModel(env, nil)
 	m.flow, m.standalone = open(env), true
 	return m
 }

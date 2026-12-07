@@ -6,7 +6,6 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
-	"fmt"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -58,9 +57,7 @@ func sha256Hex(b []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func fakeBundle(identity string, checksums []byte) []byte {
-	return []byte("fake-bundle " + identity + " " + sha256Hex(checksums))
-}
+func fakeBundle(identity string, checksums []byte) []byte { return FakeBundle(identity, checksums) }
 
 // release is a written dist dir.
 type release struct {
@@ -165,38 +162,6 @@ func serveReleases(t *testing.T, stable, pre *release) string {
 	}))
 	t.Cleanup(front.Close)
 	return front.URL
-}
-
-// fakeVerify stands in for Sigstore: it accepts only the fake bundle made for
-// this identity and these checksums.
-func fakeVerify(checksums, bundle []byte, identity string) (fileVerifier, error) {
-	if !bytes.Equal(bundle, fakeBundle(identity, checksums)) {
-		return nil, fmt.Errorf("fake bundle does not match checksums for %s", identity)
-	}
-	sums := map[string]string{}
-	for _, line := range strings.Split(string(checksums), "\n") {
-		if sum, name, ok := strings.Cut(line, "  "); ok {
-			sums[name] = sum
-		}
-	}
-	return fakeFiles(sums), nil
-}
-
-type fakeFiles map[string]string
-
-func (f fakeFiles) VerifyFile(asset, path string) error {
-	want, ok := f[asset]
-	if !ok {
-		return fmt.Errorf("no checksum for %s", asset)
-	}
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	if got := sha256Hex(data); got != want {
-		return fmt.Errorf("checksum mismatch for %s", asset)
-	}
-	return nil
 }
 
 const oldBinary = "old-binary\n"

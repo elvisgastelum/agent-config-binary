@@ -1,14 +1,12 @@
 package tuiapp
 
 import (
-	"fmt"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/elvisgastelum/agent-config/internal/app"
 	"github.com/elvisgastelum/agent-config/internal/catalog"
-	"github.com/elvisgastelum/agent-config/internal/ops"
 	"github.com/elvisgastelum/agent-config/internal/version"
 )
 
@@ -89,7 +87,8 @@ func errorFlow(title string, err error) Flow {
 	return TextFlow{Title: title, Lines: []string{"error: " + err.Error()}}
 }
 
-// StatusFlow lists what agent-config installed, like statusFlow in TS src/tui.ts.
+// StatusFlow lists what agent-config installed (statusFlow in TS src/tui.ts) with the same
+// text as `agi status` (app.StatusText).
 func StatusFlow(env *Env) Flow {
 	const title = "Installed by agent-config"
 	entries, err := env.App.Status()
@@ -97,41 +96,19 @@ func StatusFlow(env *Env) Flow {
 		return errorFlow(title, err)
 	}
 	if len(entries) == 0 {
-		return TextFlow{Title: "Status", Lines: []string{"Nothing installed yet."}}
+		return TextFlow{Title: "Status", Lines: []string{app.StatusText(nil, env.App.Tildify)}}
 	}
-	lines := make([]string, 0, len(entries))
-	for _, e := range entries {
-		state := fmt.Sprintf("%-8s", e.State)
-		if env.Color {
-			state = "\x1b[" + stateColor[e.State] + "m" + state + "\x1b[0m"
-		}
-		lines = append(lines, fmt.Sprintf("%s %-9s %s %s", state, e.Record.Runtime, e.Record.Label,
-			env.App.Tildify(e.Record.Path)))
-	}
-	return TextFlow{Title: title, Lines: lines}
+	return TextFlow{Title: title, Lines: strings.Split(app.StatusText(entries, env.App.Tildify), "\n")}
 }
 
-var stateColor = map[ops.RecordState]string{ops.StateOK: "32", ops.StateDrifted: "33", ops.StateMissing: "31"}
-
-// DoctorFlow lists the doctor checks, like doctorFlow in TS src/tui.ts.
+// DoctorFlow lists the doctor checks (doctorFlow in TS src/tui.ts) with the same text as
+// `agi doctor` (app.DoctorText).
 func DoctorFlow(env *Env) Flow {
 	checks, err := env.App.Doctor()
 	if err != nil {
 		return errorFlow("Doctor", err)
 	}
-	ok, warn := "✔", "!"
-	if env.Accessible {
-		ok = "ok"
-	}
-	lines := make([]string, 0, len(checks))
-	for _, c := range checks {
-		mark := warn
-		if c.OK {
-			mark = ok
-		}
-		lines = append(lines, fmt.Sprintf("%-2s %-18s %s", mark, c.Name, c.Detail))
-	}
-	return TextFlow{Title: "Doctor", Lines: lines}
+	return TextFlow{Title: "Doctor", Lines: strings.Split(app.DoctorText(checks), "\n")}
 }
 
 // ResetMessage is what Reset ladder choices reports, from TS src/tui.ts.

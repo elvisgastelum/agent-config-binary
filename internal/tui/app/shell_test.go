@@ -74,8 +74,8 @@ func TestNavigation(t *testing.T) {
 		keys []string
 		want string
 	}{
-		{"arrows", []string{"down", "enter"}, "Nothing installed yet."},
-		{"j and k", []string{"j", "j", "k", "enter"}, "Nothing installed yet."},
+		{"arrows", []string{"down", "enter"}, "Nothing installed."},
+		{"j and k", []string{"j", "j", "k", "enter"}, "Nothing installed."},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
