@@ -765,13 +765,35 @@ func (g *Guard) changeDir(args []string, cwd where) where {
 	return known(g.resolve(cwd.dir, dir))
 }
 
+// inheritedEnv is what Node's process.env gives, as a string, for the Object.prototype names
+// when no such variable is set: the TypeScript splitter reads process.env[name], so an unset
+// ${toString} expands to the function's source text.
+var inheritedEnv = map[string]string{
+	"constructor":          "function () { [native code] }",
+	"__defineGetter__":     "function __defineGetter__() { [native code] }",
+	"__defineSetter__":     "function __defineSetter__() { [native code] }",
+	"hasOwnProperty":       "function hasOwnProperty() { [native code] }",
+	"__lookupGetter__":     "function __lookupGetter__() { [native code] }",
+	"__lookupSetter__":     "function __lookupSetter__() { [native code] }",
+	"isPrototypeOf":        "function isPrototypeOf() { [native code] }",
+	"propertyIsEnumerable": "function propertyIsEnumerable() { [native code] }",
+	"toString":             "function toString() { [native code] }",
+	"valueOf":              "function valueOf() { [native code] }",
+	"toLocaleString":       "function toLocaleString() { [native code] }",
+	"__proto__":            "[object Object]",
+}
+
 // splitEnv is the environment the command splitter expands variables from: every name the
-// command could reference, looked up through the host.
+// command could reference, looked up through the host as process.env would read it.
 func (g *Guard) splitEnv(command string) map[string]string {
 	env := map[string]string{}
 	for _, m := range shellVariableName.FindAllStringSubmatch(command, -1) {
-		if _, done := env[m[1]]; !done {
-			env[m[1]] = g.host.Env(m[1])
+		name := m[1]
+		if _, done := env[name]; done {
+			continue
+		}
+		if env[name] = g.host.Env(name); env[name] == "" {
+			env[name] = inheritedEnv[name]
 		}
 	}
 	return env

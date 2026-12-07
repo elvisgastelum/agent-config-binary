@@ -2,11 +2,13 @@ package planningguard
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"syscall"
 	"testing"
@@ -304,6 +306,59 @@ func FuzzRun(f *testing.F) {
 			if out.Len() != 0 && !strings.HasPrefix(out.String(), `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"`) {
 				t.Fatalf("stdout %q", out.String())
 			}
+		}
+	})
+}
+
+// TestDeepNesting: JSON.parse takes input nested past encoding/json's 10000-level limit, so the
+// guard must too, on stdin and in a transcript line, or it would let the call through.
+func TestDeepNesting(t *testing.T) {
+	root := gitRepo(t)
+	deep := strings.Repeat("[", 20000) + strings.Repeat("]", 20000)
+	transcript := writeTranscript(t, t.TempDir(), `{"type":"user","x":`+deep+`,"message":{"content":"<command-name>/planning</command-name>"}}`)
+	if !PlanningActive(strings.NewReader(`{"type":"user","x":` + deep + `,"message":{"content":"<command-name>/planning</command-name>"}}`)) {
+		t.Error("deeply nested /planning line not read")
+	}
+	stdin := `{"tool_name":"Write","cwd":"` + root + `","transcript_path":"` + transcript + `","tool_input":{"file_path":"/etc/x","x":` + deep + `}}`
+	var out bytes.Buffer
+	Run(strings.NewReader(stdin), &out, testHost(root, nil))
+	if !strings.Contains(out.String(), `"permissionDecision":"deny"`) {
+		t.Errorf("deeply nested Write passed: %q", out.String())
+	}
+}
+
+// TestInheritedEnvNames: the TypeScript splitter reads process.env[name], which finds the
+// Object.prototype names. Here the two passes read the heredoc delimiter differently, so the
+// splitter expands ${toString} instead of masking it, and the path stays outside .plans/.
+func TestInheritedEnvNames(t *testing.T) {
+	root := gitRepo(t)
+	input := map[string]any{"tool_name": "Bash", "cwd": root, "tool_input": map[string]any{
+		"command": "cat <<\\E\\F\nEF\nrm q/.${toString}./.plans/y\nE\\F"}}
+	if got := ShellWriteRule(New(testHost(root, nil)), input); got != ShellWriteDetail {
+		t.Errorf("got %q", got)
+	}
+}
+
+// FuzzParseJSON: parseJSON agrees with encoding/json (UseNumber) on everything encoding/json
+// can decode, and accepts nothing it rejects for any reason but nesting depth.
+func FuzzParseJSON(f *testing.F) {
+	for _, s := range []string{"", "{}", "[]", `{"a":[1,-2.5e+3,true,false,null,"é😀\ud800x"]}`,
+		`{"a":1,"a":2}`, "01", "1.", "-", `"\x01"`, `"\uZZZZ"`, "[1,]", `{"a":1,}`, " \t\r\n1 ", "\xff", `"\xff"`,
+		`[[[]]]`, `{"":{"":[{}]}}`, "nul", "1e", "-0", `"\/"`} {
+		f.Add([]byte(s))
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		got, ok := parseJSON(data)
+		dec := json.NewDecoder(bytes.NewReader(data))
+		dec.UseNumber()
+		var want any
+		err := dec.Decode(&want)
+		wantOK := err == nil && dec.InputOffset() == int64(len(bytes.TrimRight(data, " \t\r\n")))
+		if ok != wantOK {
+			t.Fatalf("parseJSON(%q) ok = %v, encoding/json %v (%v)", data, ok, wantOK, err)
+		}
+		if ok && !reflect.DeepEqual(got, want) {
+			t.Fatalf("parseJSON(%q) = %#v, encoding/json %#v", data, got, want)
 		}
 	})
 }

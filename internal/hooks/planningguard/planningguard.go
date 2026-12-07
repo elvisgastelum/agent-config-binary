@@ -27,7 +27,6 @@ package planningguard
 import (
 	"bufio"
 	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -194,18 +193,6 @@ func transcriptActive(path any) bool {
 		return false
 	}
 	return PlanningActive(f)
-}
-
-// parseJSON is JSON.parse: one JSON value with only JSON whitespace around it. Numbers stay
-// json.Number, so one too large for a float64 (JSON.parse makes it Infinity) still parses.
-func parseJSON(data []byte) (any, bool) {
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
-	var v any
-	if dec.Decode(&v) != nil || dec.InputOffset() != int64(len(bytes.TrimRight(data, " \t\r\n"))) {
-		return nil, false
-	}
-	return v, true
 }
 
 // ---------------------------------------------------------------- deny message
