@@ -228,7 +228,7 @@ func CommandName(words Command) string {
 		}
 		if wrappers[name] {
 			wrapped = true
-		} else if !(wrapped && strings.HasPrefix(w.Text, optionPrefix)) {
+		} else if !wrapped || !strings.HasPrefix(w.Text, optionPrefix) {
 			return name
 		}
 	}
