@@ -1,0 +1,71 @@
+# DISABLED ON PURPOSE: GitHub Actions minutes are exhausted, so by user
+# decision this workflow only runs when started by hand (Actions tab, "Run
+# workflow", or `gh workflow run snapshot.yml`). It has no push, pull_request,
+# schedule or tag triggers and spends no minutes on its own.
+#
+# To re-enable per-PR runs, replace the `on:` block below with:
+#
+#   on:
+#     pull_request:
+#
+# docs/release.md, "Local release server", describes the release server this
+# workflow starts and how later install, package and hand-off jobs reuse it.
+name: snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # Unsigned snapshot build: no tag, no publishing, no cosign.
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign
+
+      # The one documented way a job starts the local release server: it serves
+      # dist/ as a GitHub release and exports its base URL to later steps.
+      - name: Start release server
+        run: |
+          go run ./tools/releaseserver/cmd/releaseserver -dir dist -url-file "$RUNNER_TEMP/release-url" > "$RUNNER_TEMP/releaseserver.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            [ -s "$RUNNER_TEMP/release-url" ] && break
+            sleep 1
+          done
+          if [ ! -s "$RUNNER_TEMP/release-url" ]; then
+            echo "release server did not write its URL within 60s" >&2
+            cat "$RUNNER_TEMP/releaseserver.log" >&2
+            exit 1
+          fi
+          echo "AGI_RELEASE_BASE_URL=$(cat "$RUNNER_TEMP/release-url")" >> "$GITHUB_ENV"
+
+      - name: Smoke test
+        run: |
+          archive=$(ls dist/agent-config_*_linux_amd64.tar.gz)
+          name=$(basename "$archive")
+          version=${name#agent-config_}
+          version=${version%_linux_amd64.tar.gz}
+          tag="v$version"
+          work=$(mktemp -d)
+          for repo in agent-config-binary agent-config; do
+            base="$AGI_RELEASE_BASE_URL/elvisgastelum/$repo/releases/download/$tag"
+            mkdir -p "$work/$repo"
+            curl -fsS -o "$work/$repo/checksums.txt" "$base/checksums.txt"
+            curl -fsS -o "$work/$repo/$name" "$base/$name"
+            (cd "$work/$repo" && sha256sum --check --ignore-missing checksums.txt)
+          done
+          curl -fsS "$AGI_RELEASE_BASE_URL/repos/elvisgastelum/agent-config-binary/releases" | grep -q "$tag"

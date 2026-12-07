@@ -174,25 +174,44 @@ func TestGoreleaserContract(t *testing.T) {
 	}
 }
 
-func TestReleaseWorkflowIsManualOnly(t *testing.T) {
-	doc := loadYAML(t, repoPath(".github", "workflows", "release.yml"))
+func TestWorkflowsAreManualOnly(t *testing.T) {
+	dir := repoPath(".github", "workflows")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatalf("read workflows dir: %v", err)
+	}
+	for _, e := range entries {
+		name := e.Name()
+		path := filepath.Join(dir, name)
+		doc := loadYAML(t, path)
 
-	var on any
-	found := false
-	for _, k := range []any{"on", true} {
-		if v, ok := doc[toKey(k)]; ok {
-			on, found = v, true
+		var on any
+		found := false
+		for _, k := range []any{"on", true} {
+			if v, ok := doc[toKey(k)]; ok {
+				on, found = v, true
+			}
 		}
-	}
-	if !found {
-		t.Fatalf("release.yml has no top-level on mapping")
-	}
-	triggers := asMap(t, on, "on")
-	if len(triggers) != 1 {
-		t.Errorf("release.yml must be manual only (workflow_dispatch), got triggers %v", triggers)
-	}
-	if _, ok := triggers["workflow_dispatch"]; !ok {
-		t.Errorf("release.yml must be triggered by workflow_dispatch, got triggers %v", triggers)
+		if !found {
+			t.Errorf("%s has no top-level on mapping", name)
+			continue
+		}
+		triggers, ok := on.(map[string]any)
+		if !ok {
+			t.Errorf("%s on must be a mapping with only workflow_dispatch, got %T (%v)", name, on, on)
+			continue
+		}
+		if _, ok := triggers["workflow_dispatch"]; len(triggers) != 1 || !ok {
+			t.Errorf("%s must be manual only (exactly workflow_dispatch), got triggers %v", name, triggers)
+		}
+
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("read %s: %v", path, err)
+		}
+		if !strings.HasPrefix(string(data), "# DISABLED ON PURPOSE") {
+			t.Errorf("%s must start with a # DISABLED ON PURPOSE comment", name)
+		}
 	}
 }
 
@@ -205,17 +224,25 @@ func toKey(k any) string {
 	return k.(string)
 }
 
-func TestOnlyReleaseWorkflow(t *testing.T) {
+func TestWorkflowsAllowed(t *testing.T) {
 	entries, err := os.ReadDir(repoPath(".github", "workflows"))
 	if err != nil {
 		t.Fatalf("read workflows dir: %v", err)
 	}
-	var names []string
+	hasRelease := false
 	for _, e := range entries {
-		names = append(names, e.Name())
+		switch name := e.Name(); name {
+		case "release.yml":
+			hasRelease = true
+		case "snapshot.yml":
+		case "ci.yml", "golden-pin.yml":
+			t.Errorf("%s was removed by user decision (Actions minutes are exhausted) and must stay removed", name)
+		default:
+			t.Errorf("workflows dir may hold only release.yml and snapshot.yml, found %s", name)
+		}
 	}
-	if !reflect.DeepEqual(names, []string{"release.yml"}) {
-		t.Errorf("workflows dir must hold only release.yml (Actions minutes are exhausted, no other workflows), got %v", names)
+	if !hasRelease {
+		t.Errorf("workflows dir must contain release.yml")
 	}
 }
 

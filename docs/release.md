@@ -5,15 +5,18 @@ started by [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 [`tools/release/config_test.go`](../tools/release/config_test.go) checks the
 parts of this contract that other tooling relies on (targets, version ldflag,
 archive and checksum names, `prerelease: auto`, `skip_upload: auto`, the
-cosign signing and attestation setup, and the manual-only workflow), so `go test ./...` fails if they drift.
+cosign signing and attestation setup, and the manual-only workflows), so `go test ./...` fails if they drift.
 
 ## The workflow is manual-only
 
-GitHub Actions minutes are exhausted, so by user decision `release.yml` has a
-single trigger, `workflow_dispatch`: no push, pull request, schedule, tag or
-release triggers. It never runs on its own. It is also the only workflow in the
-repository: there is no CI workflow, and the merge gate is local
-(`go vet ./...`, `go test ./...`, and the snapshot below).
+There are two workflows, `release.yml` and `snapshot.yml`, and both are
+manual-only: GitHub Actions minutes are exhausted, so by user decision each has
+a single trigger, `workflow_dispatch`, with no push, pull request, schedule, tag
+or release triggers. Neither runs on its own. They are the only workflows in the
+repository: there is no CI workflow (`ci.yml` and `golden-pin.yml` stay removed),
+and the merge gate is local (`go vet ./...`, `go test ./...`, and the snapshot
+below). [`tools/release/config_test.go`](../tools/release/config_test.go) fails
+on any other workflow or any other trigger.
 
 Run a release once the tag exists on the remote:
 
@@ -61,6 +64,92 @@ works in place of `goreleaser`. Every snapshot is versioned
 above `0.30.0-0`, so its records never count as TypeScript-era, and below
 every real release, so self-update always offers a release over it.
 
+[`.github/workflows/snapshot.yml`](../.github/workflows/snapshot.yml) builds the
+same snapshot and smoke-tests it through the local release server. It is
+manual-only and runs by hand with `gh workflow run snapshot.yml`; it would run on
+every PR once its trigger is switched to `pull_request` (see the comment at the
+top of the file).
+
+## Local release server
+
+Installer, package and hand-off tests run against the snapshot of the change
+itself, not the last published release. The local release server,
+[`tools/releaseserver`](../tools/releaseserver), serves the top-level release
+assets of a dist directory in the GitHub Releases layout: the archives,
+`checksums.txt`, and the sigstore bundles if present. Nothing else in the
+directory is served.
+
+It listens on a loopback IP only: `127.0.0.1` on an ephemeral port by default,
+and non-loopback addresses are refused. It serves the release under both
+`elvisgastelum/agent-config` and `elvisgastelum/agent-config-binary`. One base
+URL stands in for both `https://github.com` and `https://api.github.com`:
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /<owner>/<repo>/releases/download/<tag>/<asset>` | Asset bytes |
+| `GET /<owner>/<repo>/releases/latest/download/<asset>` | Asset bytes, if the release is not a pre-release |
+| `GET /repos/<owner>/<repo>/releases` | JSON list with the one release |
+| `GET /repos/<owner>/<repo>/releases/latest` | JSON release; 404 for a pre-release |
+| `GET /repos/<owner>/<repo>/releases/tags/<tag>` | JSON release |
+
+Snapshot versions are pre-releases, so `/releases/latest` answers 404, as on
+GitHub, unless the server runs with `-stable`. Everything else is a 404.
+
+### CLI
+
+```sh
+go run ./tools/releaseserver/cmd/releaseserver -dir dist
+```
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-dir` | `dist` | GoReleaser dist directory to serve |
+| `-addr` | `127.0.0.1:0` | Loopback host:port to listen on; port 0 picks a free one |
+| `-repo` | both repositories | `owner/name` to serve, repeatable |
+| `-tag` | `v<version>` | Release tag; by default read from the archive names |
+| `-stable` | off | Publish as a stable release, so `/releases/latest` serves it |
+| `-url-file` | none | Also write the bare base URL to this file once listening |
+
+On start it prints `AGI_RELEASE_BASE_URL=http://127.0.0.1:<port>` on stdout,
+then serves until SIGINT or SIGTERM. For background use, pass `-url-file` and
+wait for the file, as the "Start release server" step in `snapshot.yml` does:
+
+```sh
+go run ./tools/releaseserver/cmd/releaseserver -dir dist -url-file "$RUNNER_TEMP/release-url" > "$RUNNER_TEMP/releaseserver.log" 2>&1 &
+for _ in $(seq 1 60); do
+  [ -s "$RUNNER_TEMP/release-url" ] && break
+  sleep 1
+done
+echo "AGI_RELEASE_BASE_URL=$(cat "$RUNNER_TEMP/release-url")"
+```
+
+Install, package and hand-off jobs (RIG-56, RIG-57, the hand-off tests) start
+the server with this same step; any such workflow stays manual-only too.
+
+### Go API
+
+Tests start the server with `releaseserver.StartT`, which closes it when the
+test ends:
+
+```go
+srv := releaseserver.StartT(t, releaseserver.Options{Dir: dist})
+```
+
+`StartT` returns a `*Server` with `.URL` (the base URL), `.Release` (the tag,
+version, pre-release flag and assets) and `.DownloadURL(repo, asset)`. Outside
+tests, `releaseserver.Start` returns the same `*Server` and `Close` stops it.
+`releaseserver.EnvBaseURL` is the variable name, `AGI_RELEASE_BASE_URL`.
+
+### AGI_RELEASE_BASE_URL is test-only
+
+`install.sh` (RIG-56) and self-update (RIG-51) replace `https://github.com` and
+`https://api.github.com` with the value of `AGI_RELEASE_BASE_URL` when it is
+set. Production never sets it. Checksum verification stays on with it set.
+
+Snapshot tests run with cosign and `gh` off `PATH`, so they exercise the
+checksum-only path, which prints a warning, since snapshots carry no signature.
+The signature paths are tested against published pre-releases instead.
+
 ## Versions
 
 The tag is `v` plus semver. GoReleaser's `{{ .Version }}` is the tag without
@@ -102,7 +191,7 @@ Every release (pre-release or stable) carries exactly these assets, where
   `https://github.com/<owner>/<repo>/releases/download/v<version>/<asset>`.
 
 Signing and attestations are described in [verify.md](verify.md). The local
-release server (RIG-59), install.sh (RIG-56) and release verification
+release server ([RIG-59](#local-release-server)), install.sh (RIG-56) and release verification
 (RIG-52) build on these names; a change here is a breaking change for them.
 
 ## Where releases and tags land
