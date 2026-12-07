@@ -1,0 +1,2 @@
+{"type":"user","message":{"role":"user","content":"<command-name>/planning</command-name>\n<command-message>planning</command-message>\n<command-args>x</command-args>"}}
+{"type":"user","message":{"role":"user","content":"This session is being continued from a previous conversation..."},"isCompactSummary":true}

@@ -1,0 +1,2 @@
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"<command-name>/planning</command-name>"}]}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"try /planning later"}]}}

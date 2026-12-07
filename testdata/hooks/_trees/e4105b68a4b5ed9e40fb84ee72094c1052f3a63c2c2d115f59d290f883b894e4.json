@@ -1,0 +1,34 @@
+[
+  {
+    "path": "home",
+    "dir": true
+  },
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000021",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000021/.claude",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000021/.claude/skills",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000021/.claude/skills/brief",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000021/.claude/skills/brief/SKILL.md",
+    "blob": "efc2e1d50e5d0846dc9c003ef8873947c7cf8d953dde3ce222316abdb1cc4bc0"
+  }
+]

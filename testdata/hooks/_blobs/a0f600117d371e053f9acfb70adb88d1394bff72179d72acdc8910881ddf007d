@@ -1,0 +1,21 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(?:Agent|Task|Bash|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"{sandbox}/tmp/agent-config-hook-000023/.claude/hooks/agent-config/brief-guard.mjs\""
+          }
+        ]
+      },
+      {"matcher":"Bash","hooks":[{"type":"command","command":"node \"{sandbox}/tmp/agent-config-hook-000023/.claude/hooks/agent-config/commit-guard.mjs\""}]}
+    ]
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "includeCoAuthoredBy": false
+}

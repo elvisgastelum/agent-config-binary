@@ -1,0 +1,27 @@
+{
+  "ts_ref": "v0.26.0",
+  "ts_commit": "edadfb8a5bab3cdbbe2af7d5ebb13b7e3b9f75f8",
+  "node": "v26.14.0",
+  "tools": {
+    "bash": "GNU bash, version 5.3.20(1)-release (aarch64-unknown-linux-gnu)",
+    "git": "git version 2.56.0",
+    "jq": "jq-1.8.2"
+  },
+  "assets": {
+    "brief-guard.mjs": "ffff326666a80b5360918eb41bd8f0755778f6ccedd06db5b3614213acc6428d",
+    "commit-guard.mjs": "216491824cf49e9fb42bc3739e779d59afc5bcd225469ed81abd94d7ea24c8c8",
+    "planning-guard.mjs": "e3461c7770c7d4ef5ff1605b80657be58e593507d8efa46e31054120dd3e8fb8",
+    "read-guard.mjs": "f6c2f7752c910787f38907f18c2f044f103b8ec6a9cf7f923d21a2cd0df5b60a",
+    "shell-split.mjs": "443d5e270053485286bd4bc1688611e8622eff9e8fb3153b0b4da988ca4d474e",
+    "statusline.sh": "1dd20920b8e0c14fc160ec359bf65b76c19cfcda029b69975dc4065459485f92"
+  },
+  "statusline_script": "testdata/golden/base/_blobs/1dd20920b8e0c14fc160ec359bf65b76c19cfcda029b69975dc4065459485f92",
+  "cases": {
+    "brief-guard": 139,
+    "commit-guard": 16,
+    "planning-guard": 317,
+    "read-guard": 33,
+    "shell-split": 26,
+    "statusline": 25
+  }
+}

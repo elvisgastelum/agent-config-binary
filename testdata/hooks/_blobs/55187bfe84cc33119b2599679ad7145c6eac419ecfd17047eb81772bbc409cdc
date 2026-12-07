@@ -1,0 +1,5 @@
+{"type":"user","message":{"role":"user","content":"<command-name>/planning</command-name>\n<command-message>planning</command-message>\n<command-args>x</command-args>"},"sessionId":"s1"}
+{"type":"user","message":{"role":"user","content":"answer one"},"sessionId":"s1"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Skill","input":{"skill":"brief"}}]}}
+{"type":"user","message":{"role":"user","content":"after resume"},"sessionId":"s2"}
+{"type":"user","message":{"role":"user","content":"more"},"sessionId":"s2"}

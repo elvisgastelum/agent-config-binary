@@ -1,0 +1,100 @@
+[
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/CLAUDE.md",
+    "blob": "b7e3cd6bf94a8e11c08262887a23f29862148f474704ccc47354d85b2f81d73a"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/agents",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/agents/commit-writer.md",
+    "blob": "1238df4ad9f762beb62ab1353ecd4986555137b815eb656d51078941c4bbb6b3"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks/agent-config/brief-guard.mjs",
+    "blob": "733efc7a4f186b05f01c787840110361e1ef7d619bd9cb51bfa88b7dffeba5a7",
+    "exec": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks/agent-config/commit-guard.mjs",
+    "blob": "216491824cf49e9fb42bc3739e779d59afc5bcd225469ed81abd94d7ea24c8c8",
+    "exec": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/settings.json",
+    "blob": "a0f600117d371e053f9acfb70adb88d1394bff72179d72acdc8910881ddf007d"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/skills",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/skills/brief",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/skills/brief/SKILL.md",
+    "blob": "d80bf547e7f4d57524c56e99ab163d40110ddc32a197ffcfe902ddcb0cfe2d7b"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/skills/commit",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/skills/commit/SKILL.md",
+    "blob": "97d4b7ba1bc2a96ba428ee23aea339605a74ec280364ab10f200be234d4b59de"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.config",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.config/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.config/agent-config/config.json",
+    "blob": "98578159844ad9f0115a76fa0897e580b58fd4318e9f35ef6e198423daf377b3"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.local",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.local/state",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.local/state/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.local/state/agent-config/manifest.json",
+    "blob": "857eed2825c3b6525968feb6d72285e7fd993f16fd598a19a784f501eecefc9e"
+  }
+]

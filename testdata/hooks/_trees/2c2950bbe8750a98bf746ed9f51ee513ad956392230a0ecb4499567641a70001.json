@@ -1,0 +1,22 @@
+[
+  {
+    "path": "home",
+    "dir": true
+  },
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-000007",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-000007/transcript.jsonl",
+    "blob": "55187bfe84cc33119b2599679ad7145c6eac419ecfd17047eb81772bbc409cdc"
+  }
+]

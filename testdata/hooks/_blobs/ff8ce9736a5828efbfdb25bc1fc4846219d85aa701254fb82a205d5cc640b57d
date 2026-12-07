@@ -1,0 +1,2 @@
+{"type":"user","message":{"role":"user","content":"<command-name>/planning</command-name>\n<command-message>planning</command-message>\n<command-args>x</command-args>"}}
+{"type":"user","message":{"role":"user","content":"<command-name>/continue</command-name>\n<command-args></command-args>"}}

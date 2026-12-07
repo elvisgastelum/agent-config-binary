@@ -1,0 +1,476 @@
+[
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/CLAUDE.md",
+    "blob": "b7e3cd6bf94a8e11c08262887a23f29862148f474704ccc47354d85b2f81d73a"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/agents",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/agents/commit-writer.md",
+    "blob": "1238df4ad9f762beb62ab1353ecd4986555137b815eb656d51078941c4bbb6b3"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks/agent-config/brief-guard.mjs",
+    "blob": "733efc7a4f186b05f01c787840110361e1ef7d619bd9cb51bfa88b7dffeba5a7",
+    "exec": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks/agent-config/commit-guard.mjs",
+    "blob": "216491824cf49e9fb42bc3739e779d59afc5bcd225469ed81abd94d7ea24c8c8",
+    "exec": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/settings.json",
+    "blob": "a0f600117d371e053f9acfb70adb88d1394bff72179d72acdc8910881ddf007d"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/skills",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/skills/brief",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/skills/brief/SKILL.md",
+    "blob": "d80bf547e7f4d57524c56e99ab163d40110ddc32a197ffcfe902ddcb0cfe2d7b"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/skills/commit",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/skills/commit/SKILL.md",
+    "blob": "97d4b7ba1bc2a96ba428ee23aea339605a74ec280364ab10f200be234d4b59de"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.config",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.config/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.config/agent-config/config.json",
+    "blob": "98578159844ad9f0115a76fa0897e580b58fd4318e9f35ef6e198423daf377b3"
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.local",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.local/state",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.local/state/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.local/state/agent-config/manifest.json",
+    "blob": "857eed2825c3b6525968feb6d72285e7fd993f16fd598a19a784f501eecefc9e"
+  },
+  {
+    "path": "tmp/brief dir 000007",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief dir 000007/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief dir 000007/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief dir 000007/agent-config/briefs/FEX-6.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000001",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000001/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000001/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000001/agent-config/briefs/FEX-1.md",
+    "blob": "31a8b4fbd7651949104e39ccb58fa997b510f69dfc850797302ab3bb35c05576"
+  },
+  {
+    "path": "tmp/brief-000002",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000002/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000002/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000002/agent-config/briefs/FEX-1.md",
+    "blob": "f83f66d0820d69942e452dc85fb1c914b23db99cd2dbe64a805fc8507aea81fe"
+  },
+  {
+    "path": "tmp/brief-000003",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000003/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000003/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000003/agent-config/briefs/FEX-1.md",
+    "blob": "9fa7b94d6143f36d6d72bd1b38566aa488ce487054d0c3e78b1c507642f1b125"
+  },
+  {
+    "path": "tmp/brief-000004",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000004/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000004/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000004/agent-config/briefs/FEX-1.md",
+    "blob": "b13becae888212272c6f7865d75bcb8ec6f9867ae2e6d880523e4f3593eb25ce"
+  },
+  {
+    "path": "tmp/brief-000005",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000005/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000005/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000005/agent-config/briefs/FEX-2.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000006",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000006/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000006/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000006/agent-config/briefs/FEX-3.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000008",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000008/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000008/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000008/agent-config/briefs/FEX-14.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000009",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000009/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000009/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000009/agent-config/briefs/FEX-15.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000010",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000010/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000010/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000010/agent-config/briefs/FEX-16.md",
+    "blob": "31a8b4fbd7651949104e39ccb58fa997b510f69dfc850797302ab3bb35c05576"
+  },
+  {
+    "path": "tmp/brief-000011",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000011/.local",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000011/.local/state",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000011/.local/state/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000011/.local/state/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000011/.local/state/agent-config/briefs/FEX-19.md",
+    "blob": "31a8b4fbd7651949104e39ccb58fa997b510f69dfc850797302ab3bb35c05576"
+  },
+  {
+    "path": "tmp/brief-000011/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000011/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000011/agent-config/briefs/FEX-19.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000012",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000012/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000012/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000012/agent-config/briefs/FEX-7.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000013",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000013/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000013/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000013/agent-config/briefs/FEX-4.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000014",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000015",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000015/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000015/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000015/agent-config/briefs/FEX-9.md",
+    "blob": "31a8b4fbd7651949104e39ccb58fa997b510f69dfc850797302ab3bb35c05576"
+  },
+  {
+    "path": "tmp/brief-000016",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000016/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000016/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000016/agent-config/briefs/FEX-18.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000017",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000017/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000017/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000017/agent-config/briefs/FEX-10.md",
+    "blob": "31a8b4fbd7651949104e39ccb58fa997b510f69dfc850797302ab3bb35c05576"
+  },
+  {
+    "path": "tmp/brief-000017/agent-config/briefs/FEX-11.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000018",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000018/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000018/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000018/agent-config/briefs/FEX-12.md",
+    "blob": "31a8b4fbd7651949104e39ccb58fa997b510f69dfc850797302ab3bb35c05576"
+  },
+  {
+    "path": "tmp/brief-000019",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000019/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000019/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000019/agent-config/briefs/FEX-22.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  },
+  {
+    "path": "tmp/brief-000020",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000020/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000020/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000020/agent-config/briefs/FEX-23.md",
+    "blob": "31a8b4fbd7651949104e39ccb58fa997b510f69dfc850797302ab3bb35c05576"
+  },
+  {
+    "path": "tmp/brief-000021",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000021/.claude",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000021/.claude/skills",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000021/.claude/skills/brief",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000021/.claude/skills/brief/SKILL.md",
+    "blob": "efc2e1d50e5d0846dc9c003ef8873947c7cf8d953dde3ce222316abdb1cc4bc0"
+  },
+  {
+    "path": "tmp/brief-000021/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000021/briefs/SKILL.md",
+    "blob": "efc2e1d50e5d0846dc9c003ef8873947c7cf8d953dde3ce222316abdb1cc4bc0"
+  },
+  {
+    "path": "tmp/brief-000022",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000022/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000022/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000022/agent-config/briefs/FEX-20.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  }
+]

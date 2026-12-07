@@ -1,0 +1,34 @@
+[
+  {
+    "path": "home",
+    "dir": true
+  },
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-repo-000042",
+    "git": "master"
+  },
+  {
+    "path": "tmp/planning-guard-repo-000042/.plans",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-repo-000042/.plans/10-2026",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-repo-000042/.plans/10-2026/p",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-repo-000042/src",
+    "dir": true
+  }
+]

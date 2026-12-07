@@ -1,0 +1,1154 @@
+{
+  "name": "read-guard",
+  "test": "tests/read-guard.test.ts",
+  "asset": "assets/read-guard.mjs",
+  "cases": [
+    {
+      "name": "001-decide",
+      "test": "Read > denies a whole read of a large file in the main session",
+      "src": "tests/read-guard.test.ts:24",
+      "via": [
+        "tests/read-guard.test.ts:18"
+      ],
+      "assert": "expect(read({})).toContain(\"ladder-read-fast\");",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/big.ts"
+          }
+        },
+        {}
+      ],
+      "result": "agent-config: {sandbox}/tmp/model-ladder-guard-000001/big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (Agent tool, subagent_type \"ladder-read-fast\") and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/big.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"agent-config: {sandbox}/tmp/model-ladder-guard-000001/big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (Agent tool, subagent_type \\\"ladder-read-fast\\\") and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "002-decide",
+      "test": "Read > allows ranged reads, small files and subagents",
+      "src": "tests/read-guard.test.ts:27",
+      "via": [
+        "tests/read-guard.test.ts:18"
+      ],
+      "assert": "expect(read({ offset: 10, limit: 50 })).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/big.ts",
+            "offset": 10,
+            "limit": 50
+          }
+        },
+        {}
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/big.ts\",\"offset\":10,\"limit\":50}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "003-decide",
+      "test": "Read > allows ranged reads, small files and subagents",
+      "src": "tests/read-guard.test.ts:28",
+      "assert": "expect(decide({ tool_name: \"Read\", tool_input: { file_path: small } }, env)).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/small.ts"
+          }
+        },
+        {}
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "696c35f1fb1dbea4df3020242daf60fbf1dadfffc93e344c1f38100193a6e48a",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/small.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "004-decide",
+      "test": "Read > allows ranged reads, small files and subagents",
+      "src": "tests/read-guard.test.ts:29",
+      "via": [
+        "tests/read-guard.test.ts:18"
+      ],
+      "assert": "expect(read({}, { agent_id: \"a1\", agent_type: \"ladder-read-fast\" })).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/big.ts"
+          },
+          "agent_id": "a1",
+          "agent_type": "ladder-read-fast"
+        },
+        {}
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/big.ts\"},\"agent_id\":\"a1\",\"agent_type\":\"ladder-read-fast\"}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "005-decide",
+      "test": "Read > guards the orchestrator subagent and points it at agent-config delegate",
+      "src": "tests/read-guard.test.ts:32",
+      "via": [
+        "tests/read-guard.test.ts:18"
+      ],
+      "assert": "const reason = read({}, { agent_id: \"a1\", agent_type: \"ladder-orchestrator\" });",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/big.ts"
+          },
+          "agent_id": "a1",
+          "agent_type": "ladder-orchestrator"
+        },
+        {}
+      ],
+      "result": "agent-config: {sandbox}/tmp/model-ladder-guard-000001/big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (`agent-config delegate read --runtime claude \"<question>\"`, or `delegate explore` to map unfamiliar code) and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/big.ts\"},\"agent_id\":\"a1\",\"agent_type\":\"ladder-orchestrator\"}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"agent-config: {sandbox}/tmp/model-ladder-guard-000001/big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (`agent-config delegate read --runtime claude \\\"<question>\\\"`, or `delegate explore` to map unfamiliar code) and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "006-decide",
+      "test": "Read > guards the orchestrator subagent and points it at agent-config delegate",
+      "src": "tests/read-guard.test.ts:35",
+      "via": [
+        "tests/read-guard.test.ts:18"
+      ],
+      "assert": "expect(read({ offset: 1, limit: 20 }, { agent_type: \"ladder-orchestrator\" })).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/big.ts",
+            "offset": 1,
+            "limit": 20
+          },
+          "agent_type": "ladder-orchestrator"
+        },
+        {}
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/big.ts\",\"offset\":1,\"limit\":20},\"agent_type\":\"ladder-orchestrator\"}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "007-decide",
+      "test": "Read > honours the threshold and the off switch",
+      "src": "tests/read-guard.test.ts:39",
+      "assert": "expect(\ndecide(\n{ tool_name: \"Read\", tool_input: { file_path: big } },\n{ AGENT_CONFIG_MIN_LINES: \"500\" },\n),\n).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/big.ts"
+          }
+        },
+        {
+          "AGENT_CONFIG_MIN_LINES": "500"
+        }
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "f4cbf1af8c04a62d289fd55ddfb94c67aca3d861dab2c6577c5e34f8799ced7a",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/big.ts\"}}",
+        "env": {
+          "AGENT_CONFIG_MIN_LINES": "500"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "008-decide",
+      "test": "Read > honours the threshold and the off switch",
+      "src": "tests/read-guard.test.ts:45",
+      "assert": "expect(\ndecide({ tool_name: \"Read\", tool_input: { file_path: big } }, { AGENT_CONFIG_GUARD: \"off\" }),\n).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/big.ts"
+          }
+        },
+        {
+          "AGENT_CONFIG_GUARD": "off"
+        }
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "f4cbf1af8c04a62d289fd55ddfb94c67aca3d861dab2c6577c5e34f8799ced7a",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/big.ts\"}}",
+        "env": {
+          "AGENT_CONFIG_GUARD": "off"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "009-decide",
+      "test": "Read > honours the threshold and the off switch",
+      "src": "tests/read-guard.test.ts:49",
+      "assert": "expect(\ndecide({ tool_name: \"Read\", tool_input: { file_path: big } }, { MODEL_LADDER_GUARD: \"off\" }),\n).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/big.ts"
+          }
+        },
+        {
+          "MODEL_LADDER_GUARD": "off"
+        }
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "f4cbf1af8c04a62d289fd55ddfb94c67aca3d861dab2c6577c5e34f8799ced7a",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/big.ts\"}}",
+        "env": {
+          "MODEL_LADDER_GUARD": "off"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "010-decide",
+      "test": "Read > honours the threshold and the off switch",
+      "src": "tests/read-guard.test.ts:52",
+      "assert": "expect(\ndecide(\n{ tool_name: \"Read\", tool_input: { file_path: big } },\n{ MODEL_LADDER_MIN_LINES: \"500\" },\n),\n).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/big.ts"
+          }
+        },
+        {
+          "MODEL_LADDER_MIN_LINES": "500"
+        }
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "f4cbf1af8c04a62d289fd55ddfb94c67aca3d861dab2c6577c5e34f8799ced7a",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/big.ts\"}}",
+        "env": {
+          "MODEL_LADDER_MIN_LINES": "500"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "011-decide",
+      "test": "Read > ignores missing and non-text files",
+      "src": "tests/read-guard.test.ts:59",
+      "via": [
+        "tests/read-guard.test.ts:18"
+      ],
+      "assert": "expect(read({ file_path: join(dir, \"nope.ts\") })).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/nope.ts"
+          }
+        },
+        {}
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/nope.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "012-decide",
+      "test": "Read > ignores missing and non-text files",
+      "src": "tests/read-guard.test.ts:60",
+      "via": [
+        "tests/read-guard.test.ts:18"
+      ],
+      "assert": "expect(read({ file_path: join(dir, \"shot.png\") })).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "file_path": "{sandbox}/tmp/model-ladder-guard-000001/shot.png"
+          }
+        },
+        {}
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/shot.png\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "013-decide",
+      "test": "Bash > denies cat of a large file, relative to cwd",
+      "src": "tests/read-guard.test.ts:66",
+      "via": [
+        "tests/read-guard.test.ts:20"
+      ],
+      "assert": "expect(bash(\"cat big.ts\")).toContain(\"big.ts\");",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "command": "cat big.ts"
+          }
+        },
+        {}
+      ],
+      "result": "agent-config: big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (Agent tool, subagent_type \"ladder-read-fast\") and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"command\":\"cat big.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"agent-config: big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (Agent tool, subagent_type \\\"ladder-read-fast\\\") and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "014-decide",
+      "test": "Bash > allows pipes, short head/tail and small files",
+      "src": "tests/read-guard.test.ts:69",
+      "via": [
+        "tests/read-guard.test.ts:20"
+      ],
+      "assert": "expect(bash(\"cat big.ts | grep x\")).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "command": "cat big.ts | grep x"
+          }
+        },
+        {}
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"command\":\"cat big.ts | grep x\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "015-decide",
+      "test": "Bash > allows pipes, short head/tail and small files",
+      "src": "tests/read-guard.test.ts:70",
+      "via": [
+        "tests/read-guard.test.ts:20"
+      ],
+      "assert": "expect(bash(\"head -n 20 big.ts\")).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "command": "head -n 20 big.ts"
+          }
+        },
+        {}
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"command\":\"head -n 20 big.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "016-decide",
+      "test": "Bash > allows pipes, short head/tail and small files",
+      "src": "tests/read-guard.test.ts:71",
+      "via": [
+        "tests/read-guard.test.ts:20"
+      ],
+      "assert": "expect(bash(\"tail big.ts\")).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "command": "tail big.ts"
+          }
+        },
+        {}
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"command\":\"tail big.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "017-decide",
+      "test": "Bash > allows pipes, short head/tail and small files",
+      "src": "tests/read-guard.test.ts:72",
+      "via": [
+        "tests/read-guard.test.ts:20"
+      ],
+      "assert": "expect(bash(\"cat small.ts\")).toBeUndefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "command": "cat small.ts"
+          }
+        },
+        {}
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"command\":\"cat small.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "018-decide",
+      "test": "Bash > denies head/tail with a count at or over the threshold",
+      "src": "tests/read-guard.test.ts:75",
+      "via": [
+        "tests/read-guard.test.ts:20"
+      ],
+      "assert": "expect(bash(\"head -n 500 big.ts\")).toBeDefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "command": "head -n 500 big.ts"
+          }
+        },
+        {}
+      ],
+      "result": "agent-config: big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (Agent tool, subagent_type \"ladder-read-fast\") and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"command\":\"head -n 500 big.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"agent-config: big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (Agent tool, subagent_type \\\"ladder-read-fast\\\") and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "019-decide",
+      "test": "Bash > denies head/tail with a count at or over the threshold",
+      "src": "tests/read-guard.test.ts:76",
+      "via": [
+        "tests/read-guard.test.ts:20"
+      ],
+      "assert": "expect(bash(\"tail -n +1 big.ts\")).toBeDefined();",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "cwd": "{sandbox}/tmp/model-ladder-guard-000001",
+          "tool_input": {
+            "command": "tail -n +1 big.ts"
+          }
+        },
+        {}
+      ],
+      "result": "agent-config: big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (Agent tool, subagent_type \"ladder-read-fast\") and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"cwd\":\"{sandbox}/tmp/model-ladder-guard-000001\",\"tool_input\":{\"command\":\"tail -n +1 big.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"agent-config: big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (Agent tool, subagent_type \\\"ladder-read-fast\\\") and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "020-bashTargets",
+      "test": "Bash > denies head/tail with a count at or over the threshold",
+      "src": "tests/read-guard.test.ts:77",
+      "assert": "expect(bashTargets(\"head -400 a b\", 350)).toEqual([\"a\", \"b\"]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "bashTargets",
+      "args": [
+        "head -400 a b",
+        350
+      ],
+      "result": [
+        "a",
+        "b"
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "021-bashTargets",
+      "test": "Bash parsing > sees through quotes, ~, $HOME and leading env assignments",
+      "src": "tests/read-guard.test.ts:84",
+      "assert": "expect(bashTargets('cat \"big.ts\"', 350, env)).toEqual([\"big.ts\"]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "bashTargets",
+      "args": [
+        "cat \"big.ts\"",
+        350,
+        {
+          "HOME": "{sandbox}/tmp/model-ladder-guard-000001"
+        }
+      ],
+      "result": [
+        "big.ts"
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0"
+    },
+    {
+      "name": "022-bashTargets",
+      "test": "Bash parsing > sees through quotes, ~, $HOME and leading env assignments",
+      "src": "tests/read-guard.test.ts:85",
+      "assert": "expect(bashTargets(\"cat ~/big.ts\", 350, env)).toEqual([`${dir}/big.ts`]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "bashTargets",
+      "args": [
+        "cat ~/big.ts",
+        350,
+        {
+          "HOME": "{sandbox}/tmp/model-ladder-guard-000001"
+        }
+      ],
+      "result": [
+        "{sandbox}/tmp/model-ladder-guard-000001/big.ts"
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0"
+    },
+    {
+      "name": "023-bashTargets",
+      "test": "Bash parsing > sees through quotes, ~, $HOME and leading env assignments",
+      "src": "tests/read-guard.test.ts:86",
+      "assert": "expect(bashTargets(\"cat $HOME/big.ts\", 350, env)).toEqual([`${dir}/big.ts`]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "bashTargets",
+      "args": [
+        "cat $HOME/big.ts",
+        350,
+        {
+          "HOME": "{sandbox}/tmp/model-ladder-guard-000001"
+        }
+      ],
+      "result": [
+        "{sandbox}/tmp/model-ladder-guard-000001/big.ts"
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0"
+    },
+    {
+      "name": "024-bashTargets",
+      "test": "Bash parsing > sees through quotes, ~, $HOME and leading env assignments",
+      "src": "tests/read-guard.test.ts:87",
+      "assert": "expect(bashTargets(\"LC_ALL=C cat big.ts\", 350, env)).toEqual([\"big.ts\"]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "bashTargets",
+      "args": [
+        "LC_ALL=C cat big.ts",
+        350,
+        {
+          "HOME": "{sandbox}/tmp/model-ladder-guard-000001"
+        }
+      ],
+      "result": [
+        "big.ts"
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0"
+    },
+    {
+      "name": "025-words",
+      "test": "Bash parsing > sees through quotes, ~, $HOME and leading env assignments",
+      "src": "tests/read-guard.test.ts:88",
+      "assert": "expect(words(\"cat 'a b' c\\\\ d\", env)).toEqual([\"cat\", \"a b\", \"c d\"]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "words",
+      "args": [
+        "cat 'a b' c\\ d",
+        {
+          "HOME": "{sandbox}/tmp/model-ladder-guard-000001"
+        }
+      ],
+      "result": [
+        "cat",
+        "a b",
+        "c d"
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "7d1cfedd2d894a2203dc93b10f25e1185b4d813b8765b4a1dab5867b4d4bf2b0"
+    },
+    {
+      "name": "026-bashTargets",
+      "test": "Bash parsing > lets ranged bat, other variables and substitutions through",
+      "src": "tests/read-guard.test.ts:91",
+      "assert": "expect(bashTargets(\"bat -r 1:10 big.ts\", 350)).toEqual([]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "bashTargets",
+      "args": [
+        "bat -r 1:10 big.ts",
+        350
+      ],
+      "result": [],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "027-bashTargets",
+      "test": "Bash parsing > lets ranged bat, other variables and substitutions through",
+      "src": "tests/read-guard.test.ts:92",
+      "assert": "expect(bashTargets(\"bat --line-range=1:10 big.ts\", 350)).toEqual([]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "bashTargets",
+      "args": [
+        "bat --line-range=1:10 big.ts",
+        350
+      ],
+      "result": [],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "028-bashTargets",
+      "test": "Bash parsing > lets ranged bat, other variables and substitutions through",
+      "src": "tests/read-guard.test.ts:93",
+      "assert": "expect(bashTargets(\"cat $FILE\", 350)).toEqual([]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "bashTargets",
+      "args": [
+        "cat $FILE",
+        350
+      ],
+      "result": [],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "029-bashTargets",
+      "test": "Bash parsing > lets ranged bat, other variables and substitutions through",
+      "src": "tests/read-guard.test.ts:94",
+      "assert": "expect(bashTargets(\"cat $(ls)\", 350)).toEqual([]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "bashTargets",
+      "args": [
+        "cat $(ls)",
+        350
+      ],
+      "result": [],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "030-bashTargets",
+      "test": "Bash parsing > lets ranged bat, other variables and substitutions through",
+      "src": "tests/read-guard.test.ts:95",
+      "assert": "expect(bashTargets(\"cat 'unterminated\", 350)).toEqual([]);",
+      "kind": "call",
+      "asset": "read-guard.mjs",
+      "func": "bashTargets",
+      "args": [
+        "cat 'unterminated",
+        350
+      ],
+      "result": [],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "031-spawn",
+      "test": "runs as a hook: JSON deny on stdout, silence otherwise",
+      "src": "tests/read-guard.test.ts:107",
+      "via": [
+        "tests/read-guard.test.ts:102"
+      ],
+      "assert": "const out = JSON.parse(run({ tool_name: \"Read\", tool_input: { file_path: big } }));",
+      "kind": "spawn",
+      "argv": [
+        "node",
+        "{ts}/assets/read-guard.mjs"
+      ],
+      "tree": "2b915bc3139e0c191978ba3690ea090f3d17232410c938ed47cfbc52ad00cbbe",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/big.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"agent-config: {sandbox}/tmp/model-ladder-guard-000001/big.ts has 350+ lines; reading it whole fills the main context. To understand it, delegate the question to the ladder-read-fast agent (Agent tool, subagent_type \\\"ladder-read-fast\\\") and keep only its answer. To edit it, find the lines with Grep (-n) and Read just that range with offset/limit. (Threshold: AGENT_CONFIG_MIN_LINES=350; AGENT_CONFIG_GUARD=off disables this guard.)\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "032-spawn",
+      "test": "runs as a hook: JSON deny on stdout, silence otherwise",
+      "src": "tests/read-guard.test.ts:110",
+      "via": [
+        "tests/read-guard.test.ts:102"
+      ],
+      "assert": "expect(run({ tool_name: \"Read\", tool_input: { file_path: small } })).toBe(\"\");",
+      "kind": "spawn",
+      "argv": [
+        "node",
+        "{ts}/assets/read-guard.mjs"
+      ],
+      "tree": "4611ed83a19b86adce72a7b30163a3e4106fdbf22fcf0de0ac704e0da034aac0",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"{sandbox}/tmp/model-ladder-guard-000001/small.ts\"}}",
+        "env": {},
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "033-spawn",
+      "test": "runs as a hook: JSON deny on stdout, silence otherwise",
+      "src": "tests/read-guard.test.ts:111",
+      "assert": "expect(execFileSync(\"node\", [script], { input: \"not json\", encoding: \"utf8\" })).toBe(\"\");",
+      "kind": "spawn",
+      "argv": [
+        "node",
+        "{ts}/assets/read-guard.mjs"
+      ],
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "not json",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    }
+  ]
+}

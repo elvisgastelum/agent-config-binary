@@ -1,0 +1,42 @@
+[
+  {
+    "path": "home",
+    "dir": true
+  },
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-000170",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-000170/transcript.jsonl",
+    "blob": "79b3aa023b10ba93378ec64c515751213cf86a6453ee1be845cc4bb342eb990b"
+  },
+  {
+    "path": "tmp/planning-guard-repo-000166",
+    "git": "master"
+  },
+  {
+    "path": "tmp/planning-guard-repo-000166/.plans",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-repo-000166/.plans/10-2026",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-repo-000166/.plans/10-2026/p",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-repo-000166/src",
+    "dir": true
+  }
+]

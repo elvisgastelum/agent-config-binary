@@ -1,0 +1,22 @@
+[
+  {
+    "path": "home",
+    "dir": true
+  },
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/planning-guard-repo-000017",
+    "git": "master"
+  },
+  {
+    "path": "tmp/planning-guard-repo-000017/src",
+    "dir": true
+  }
+]

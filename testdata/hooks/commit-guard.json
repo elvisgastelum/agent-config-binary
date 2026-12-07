@@ -1,0 +1,673 @@
+{
+  "name": "commit-guard",
+  "test": "tests/commit-guard.test.ts",
+  "asset": "assets/commit-guard.mjs",
+  "cases": [
+    {
+      "name": "001-decide",
+      "test": "commit guard > allows one title line and commands that are not commits",
+      "src": "tests/commit-guard.test.ts:11",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash('git commit -m \"fix(auth): refresh token before expiry\"')).toBeUndefined();",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git commit -m \"fix(auth): refresh token before expiry\""
+          }
+        }
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -m \\\"fix(auth): refresh token before expiry\\\"\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "002-decide",
+      "test": "commit guard > allows one title line and commands that are not commits",
+      "src": "tests/commit-guard.test.ts:12",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash('git -C repo commit -am \"docs: add readme\"')).toBeUndefined();",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git -C repo commit -am \"docs: add readme\""
+          }
+        }
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git -C repo commit -am \\\"docs: add readme\\\"\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "003-decide",
+      "test": "commit guard > allows one title line and commands that are not commits",
+      "src": "tests/commit-guard.test.ts:13",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash(\"git commit --amend --no-edit\")).toBeUndefined();",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git commit --amend --no-edit"
+          }
+        }
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit --amend --no-edit\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "004-decide",
+      "test": "commit guard > allows one title line and commands that are not commits",
+      "src": "tests/commit-guard.test.ts:14",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash('git log --oneline -n 10 && echo \"a\\nb\"')).toBeUndefined();",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git log --oneline -n 10 && echo \"a\nb\""
+          }
+        }
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git log --oneline -n 10 && echo \\\"a\\nb\\\"\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "005-decide",
+      "test": "commit guard > allows one title line and commands that are not commits",
+      "src": "tests/commit-guard.test.ts:15",
+      "assert": "expect(decide({ tool_name: \"Read\", tool_input: { file_path: \"x\" } })).toBeUndefined();",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Read",
+          "tool_input": {
+            "file_path": "x"
+          }
+        }
+      ],
+      "result": {
+        "$undefined": true
+      },
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"x\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "006-decide",
+      "test": "commit guard > blocks attribution trailers",
+      "src": "tests/commit-guard.test.ts:19",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash('git commit -m \"fix: x Co-Authored-By: Claude\"')).toContain(\"attribution\");",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git commit -m \"fix: x Co-Authored-By: Claude\""
+          }
+        }
+      ],
+      "result": "commit-guard: commit attribution trailers (Co-Authored-By / Generated with Claude Code) are not allowed.\nUse a single title line: git commit -m \"type(scope): summary\" (see the commit skill).",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -m \\\"fix: x Co-Authored-By: Claude\\\"\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"commit-guard: commit attribution trailers (Co-Authored-By / Generated with Claude Code) are not allowed.\\nUse a single title line: git commit -m \\\"type(scope): summary\\\" (see the commit skill).\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "007-decide",
+      "test": "commit guard > blocks attribution trailers",
+      "src": "tests/commit-guard.test.ts:20",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash('git commit -m \"fix: x 🤖 Generated with [Claude Code]\"')).toContain(\"attribution\");",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git commit -m \"fix: x 🤖 Generated with [Claude Code]\""
+          }
+        }
+      ],
+      "result": "commit-guard: commit attribution trailers (Co-Authored-By / Generated with Claude Code) are not allowed.\nUse a single title line: git commit -m \"type(scope): summary\" (see the commit skill).",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -m \\\"fix: x 🤖 Generated with [Claude Code]\\\"\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"commit-guard: commit attribution trailers (Co-Authored-By / Generated with Claude Code) are not allowed.\\nUse a single title line: git commit -m \\\"type(scope): summary\\\" (see the commit skill).\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "008-decide",
+      "test": "commit guard > blocks heredocs and message files",
+      "src": "tests/commit-guard.test.ts:24",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash(\"git commit -F msg.txt\")).toContain(\"-F/--file\");",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git commit -F msg.txt"
+          }
+        }
+      ],
+      "result": "commit-guard: heredocs and -F/--file commit messages are not allowed.\nUse a single title line: git commit -m \"type(scope): summary\" (see the commit skill).",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -F msg.txt\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"commit-guard: heredocs and -F/--file commit messages are not allowed.\\nUse a single title line: git commit -m \\\"type(scope): summary\\\" (see the commit skill).\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "009-decide",
+      "test": "commit guard > blocks heredocs and message files",
+      "src": "tests/commit-guard.test.ts:25",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash(\"git commit --file=msg.txt\")).toContain(\"-F/--file\");",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git commit --file=msg.txt"
+          }
+        }
+      ],
+      "result": "commit-guard: heredocs and -F/--file commit messages are not allowed.\nUse a single title line: git commit -m \"type(scope): summary\" (see the commit skill).",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit --file=msg.txt\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"commit-guard: heredocs and -F/--file commit messages are not allowed.\\nUse a single title line: git commit -m \\\"type(scope): summary\\\" (see the commit skill).\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "010-decide",
+      "test": "commit guard > blocks heredocs and message files",
+      "src": "tests/commit-guard.test.ts:26",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash('git commit -m \"$(cat <<EOF\\nfix: x\\nEOF\\n)\"')).toContain(\"heredocs\");",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git commit -m \"$(cat <<EOF\nfix: x\nEOF\n)\""
+          }
+        }
+      ],
+      "result": "commit-guard: heredocs and -F/--file commit messages are not allowed.\nUse a single title line: git commit -m \"type(scope): summary\" (see the commit skill).",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -m \\\"$(cat <<EOF\\nfix: x\\nEOF\\n)\\\"\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"commit-guard: heredocs and -F/--file commit messages are not allowed.\\nUse a single title line: git commit -m \\\"type(scope): summary\\\" (see the commit skill).\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "011-decide",
+      "test": "commit guard > blocks a body from a second -m or a multi-line message",
+      "src": "tests/commit-guard.test.ts:30",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash('git commit -m \"fix: x\" -m \"body\"')).toContain(\"multiple -m\");",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git commit -m \"fix: x\" -m \"body\""
+          }
+        }
+      ],
+      "result": "commit-guard: multiple -m flags create a commit body.\nUse a single title line: git commit -m \"type(scope): summary\" (see the commit skill).",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -m \\\"fix: x\\\" -m \\\"body\\\"\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"commit-guard: multiple -m flags create a commit body.\\nUse a single title line: git commit -m \\\"type(scope): summary\\\" (see the commit skill).\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "012-decide",
+      "test": "commit guard > blocks a body from a second -m or a multi-line message",
+      "src": "tests/commit-guard.test.ts:31",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash('git commit --message=\"fix: x\" -m \"body\"')).toContain(\"multiple -m\");",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git commit --message=\"fix: x\" -m \"body\""
+          }
+        }
+      ],
+      "result": "commit-guard: multiple -m flags create a commit body.\nUse a single title line: git commit -m \"type(scope): summary\" (see the commit skill).",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit --message=\\\"fix: x\\\" -m \\\"body\\\"\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"commit-guard: multiple -m flags create a commit body.\\nUse a single title line: git commit -m \\\"type(scope): summary\\\" (see the commit skill).\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "013-decide",
+      "test": "commit guard > blocks a body from a second -m or a multi-line message",
+      "src": "tests/commit-guard.test.ts:32",
+      "via": [
+        "tests/commit-guard.test.ts:7"
+      ],
+      "assert": "expect(bash('git commit -m \"fix: x\\n\\nbody\"')).toContain(\"multi-line\");",
+      "kind": "call",
+      "asset": "commit-guard.mjs",
+      "func": "decide",
+      "args": [
+        {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "git commit -m \"fix: x\n\nbody\""
+          }
+        }
+      ],
+      "result": "commit-guard: multi-line commit commands are not allowed (the message must be one line).\nUse a single title line: git commit -m \"type(scope): summary\" (see the commit skill).",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -m \\\"fix: x\\n\\nbody\\\"\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"commit-guard: multi-line commit commands are not allowed (the message must be one line).\\nUse a single title line: git commit -m \\\"type(scope): summary\\\" (see the commit skill).\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "014-spawn",
+      "test": "commit guard > runs as a hook: denies through stdout and lets anything else through",
+      "src": "tests/commit-guard.test.ts:39",
+      "via": [
+        "tests/commit-guard.test.ts:37"
+      ],
+      "assert": "hook(JSON.stringify({ tool_name: \"Bash\", tool_input: { command: \"git commit -F m\" } })),\n);",
+      "kind": "spawn",
+      "argv": [
+        "node",
+        "{ts}/assets/commit-guard.mjs"
+      ],
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -F m\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"commit-guard: heredocs and -F/--file commit messages are not allowed.\\nUse a single title line: git commit -m \\\"type(scope): summary\\\" (see the commit skill).\"}}",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "015-spawn",
+      "test": "commit guard > runs as a hook: denies through stdout and lets anything else through",
+      "src": "tests/commit-guard.test.ts:43",
+      "via": [
+        "tests/commit-guard.test.ts:37"
+      ],
+      "assert": "expect(hook(JSON.stringify({ tool_name: \"Bash\", tool_input: { command: \"ls\" } }))).toBe(\"\");",
+      "kind": "spawn",
+      "argv": [
+        "node",
+        "{ts}/assets/commit-guard.mjs"
+      ],
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"ls\"}}",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "016-spawn",
+      "test": "commit guard > runs as a hook: denies through stdout and lets anything else through",
+      "src": "tests/commit-guard.test.ts:44",
+      "via": [
+        "tests/commit-guard.test.ts:37"
+      ],
+      "assert": "expect(hook(\"not json\")).toBe(\"\");",
+      "kind": "spawn",
+      "argv": [
+        "node",
+        "{ts}/assets/commit-guard.mjs"
+      ],
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832",
+      "hook": {
+        "stdin": "not json",
+        "env": {
+          "HOME": "{sandbox}/home",
+          "LC_ALL": "C",
+          "NO_COLOR": "1",
+          "TMPDIR": "{sandbox}/tmp",
+          "TZ": "UTC"
+        },
+        "cwd": "{sandbox}/project",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      }
+    }
+  ]
+}

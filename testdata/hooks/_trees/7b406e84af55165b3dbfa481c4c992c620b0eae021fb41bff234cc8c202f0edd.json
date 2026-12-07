@@ -1,0 +1,35 @@
+[
+  {
+    "path": "home",
+    "dir": true
+  },
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/agent-config-hook-000023/.claude/hooks/agent-config/brief-guard.mjs",
+    "blob": "733efc7a4f186b05f01c787840110361e1ef7d619bd9cb51bfa88b7dffeba5a7",
+    "exec": true
+  }
+]

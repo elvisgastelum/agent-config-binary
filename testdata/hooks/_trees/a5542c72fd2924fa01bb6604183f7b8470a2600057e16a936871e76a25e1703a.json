@@ -1,0 +1,30 @@
+[
+  {
+    "path": "home",
+    "dir": true
+  },
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000004",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000004/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000004/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000004/agent-config/briefs/FEX-1.md",
+    "blob": "b13becae888212272c6f7865d75bcb8ec6f9867ae2e6d880523e4f3593eb25ce"
+  }
+]

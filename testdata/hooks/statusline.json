@@ -1,0 +1,363 @@
+{
+  "script": "testdata/golden/base/_blobs/1dd20920b8e0c14fc160ec359bf65b76c19cfcda029b69975dc4065459485f92",
+  "cases": [
+    {
+      "name": "full-clean-repo",
+      "note": "every field, clean git repository",
+      "stdin": "{\"workspace\":{\"current_dir\":\"{sandbox}/project/repo\"},\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"},\"context_window\":{\"used_percentage\":42.4},\"rate_limits\":{\"five_hour\":{\"used_percentage\":12.5},\"seven_day\":{\"used_percentage\":80.6}}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "tree": "d88338ad1df7e96fd06080383659f919592fa7670c0057605ff7b16ab10c73ff",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mrepo\u001b[0m \u001b[34m(\u001b[35m main\u001b[34m)\u001b[0m \u001b[2m|\u001b[0m Opus 5.5 \u001b[2m|\u001b[0m ctx 42% \u001b[2m|\u001b[0m 5h:12% 7d:81%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "full-dirty-repo",
+      "note": "untracked file marks the branch dirty",
+      "stdin": "{\"workspace\":{\"current_dir\":\"{sandbox}/project/repo\"},\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"},\"context_window\":{\"used_percentage\":42.4},\"rate_limits\":{\"five_hour\":{\"used_percentage\":12.5},\"seven_day\":{\"used_percentage\":80.6}}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "tree": "497f5109f0cfc655f97d874d06853f246da8ef9e4ebe5ebf708ce3fe05faa673",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mrepo\u001b[0m \u001b[34m(\u001b[31m*\u001b[35m main\u001b[34m)\u001b[0m \u001b[2m|\u001b[0m Opus 5.5 \u001b[2m|\u001b[0m ctx 42% \u001b[2m|\u001b[0m 5h:12% 7d:81%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "branch-with-slash",
+      "note": "branch name with a slash",
+      "stdin": "{\"workspace\":{\"current_dir\":\"{sandbox}/project/repo\"},\"model\":{\"id\":\"claude-x\",\"display_name\":\"Sonnet 5.5\"}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "tree": "e67e7f1d1a8e8264a8019ee843e0ce99fea1bafbf5dda400a63ae1412df346eb",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mrepo\u001b[0m \u001b[34m(\u001b[35m feat/x\u001b[34m)\u001b[0m \u001b[2m|\u001b[0m Sonnet 5.5",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "plain-dir",
+      "note": "directory that is not a git repository",
+      "stdin": "{\"workspace\":{\"current_dir\":\"{sandbox}/project/plain\"},\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"},\"context_window\":{\"used_percentage\":5}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "tree": "14a3e7e4bec10749b9211bac45f891ce72cd3c8046741fb988e3eed5aebe3a2b",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mplain\u001b[0m \u001b[2m|\u001b[0m Opus 5.5 \u001b[2m|\u001b[0m ctx 5%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "dir-with-spaces",
+      "note": "directory name with spaces",
+      "stdin": "{\"workspace\":{\"current_dir\":\"{sandbox}/project/my dir\"},\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "tree": "2648874a56736b310d7eb427147fb3cc0f4f5e7ceb8e8da9b91d2303c214c82a",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mmy dir\u001b[0m \u001b[2m|\u001b[0m Opus 5.5",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "missing-dir",
+      "note": "workspace directory that does not exist",
+      "stdin": "{\"workspace\":{\"current_dir\":\"{sandbox}/project/gone\"},\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mgone\u001b[0m \u001b[2m|\u001b[0m Opus 5.5",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "cwd-fallback",
+      "note": "no workspace: the cwd field names the directory",
+      "stdin": "{\"cwd\":\"{sandbox}/project/repo\",\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"},\"context_window\":{\"used_percentage\":10}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "tree": "d88338ad1df7e96fd06080383659f919592fa7670c0057605ff7b16ab10c73ff",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mrepo\u001b[0m \u001b[34m(\u001b[35m main\u001b[34m)\u001b[0m \u001b[2m|\u001b[0m Opus 5.5 \u001b[2m|\u001b[0m ctx 10%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "empty-workspace-dir",
+      "note": "empty workspace.current_dir falls back to cwd",
+      "stdin": "{\"workspace\":{\"current_dir\":\"\"},\"cwd\":\"{sandbox}/project/repo\"}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "tree": "d88338ad1df7e96fd06080383659f919592fa7670c0057605ff7b16ab10c73ff",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mrepo\u001b[0m \u001b[34m(\u001b[35m main\u001b[34m)\u001b[0m",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "pwd-fallback",
+      "note": "no directory at all: basename of $PWD",
+      "stdin": "{\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project/repo",
+      "tree": "d88338ad1df7e96fd06080383659f919592fa7670c0057605ff7b16ab10c73ff",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mrepo\u001b[0m \u001b[2m|\u001b[0m Opus 5.5",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "empty-object",
+      "note": "{} prints only the prompt and $PWD",
+      "stdin": "{}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "empty-stdin",
+      "note": "no input at all",
+      "stdin": "",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "invalid-json",
+      "note": "input that is not JSON",
+      "stdin": "not json",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "null-fields",
+      "note": "null values count as absent",
+      "stdin": "{\"workspace\":{\"current_dir\":null},\"cwd\":null,\"model\":{\"display_name\":null},\"context_window\":{\"used_percentage\":null},\"rate_limits\":{\"five_hour\":{\"used_percentage\":null},\"seven_day\":{\"used_percentage\":null}}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "only-model",
+      "note": "model only",
+      "stdin": "{\"model\":{\"id\":\"claude-x\",\"display_name\":\"Haiku 5.5\"}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m Haiku 5.5",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "only-context",
+      "note": "context only",
+      "stdin": "{\"context_window\":{\"used_percentage\":73.2}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m ctx 73%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "only-five-hour",
+      "note": "five hour limit only",
+      "stdin": "{\"rate_limits\":{\"five_hour\":{\"used_percentage\":33.3}}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m 5h:33%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "only-seven-day",
+      "note": "seven day limit only: no leading space",
+      "stdin": "{\"rate_limits\":{\"seven_day\":{\"used_percentage\":66.6}}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m 7d:67%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "round-halves-low",
+      "note": "printf %.0f on .5 values",
+      "stdin": "{\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"},\"context_window\":{\"used_percentage\":0.5},\"rate_limits\":{\"five_hour\":{\"used_percentage\":1.5},\"seven_day\":{\"used_percentage\":2.5}}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m Opus 5.5 \u001b[2m|\u001b[0m ctx 0% \u001b[2m|\u001b[0m 5h:2% 7d:2%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "round-halves-high",
+      "note": "printf %.0f on larger .5 values",
+      "stdin": "{\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"},\"context_window\":{\"used_percentage\":99.5},\"rate_limits\":{\"five_hour\":{\"used_percentage\":50.5},\"seven_day\":{\"used_percentage\":3.5}}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m Opus 5.5 \u001b[2m|\u001b[0m ctx 100% \u001b[2m|\u001b[0m 5h:50% 7d:4%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "integers-and-zero",
+      "note": "zero is present, not absent",
+      "stdin": "{\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"},\"context_window\":{\"used_percentage\":0},\"rate_limits\":{\"five_hour\":{\"used_percentage\":0},\"seven_day\":{\"used_percentage\":100}}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m Opus 5.5 \u001b[2m|\u001b[0m ctx 0% \u001b[2m|\u001b[0m 5h:0% 7d:100%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "many-decimals",
+      "note": "long fractions",
+      "stdin": "{\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5\"},\"context_window\":{\"used_percentage\":12.3456},\"rate_limits\":{\"five_hour\":{\"used_percentage\":0.0001},\"seven_day\":{\"used_percentage\":99.999}}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m Opus 5.5 \u001b[2m|\u001b[0m ctx 12% \u001b[2m|\u001b[0m 5h:0% 7d:100%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "string-numbers",
+      "note": "percentages given as strings",
+      "stdin": "{\"model\":{\"display_name\":\"Opus 5.5\"},\"context_window\":{\"used_percentage\":\"33.3\"},\"rate_limits\":{\"five_hour\":{\"used_percentage\":\"7\"}}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m Opus 5.5 \u001b[2m|\u001b[0m ctx 33% \u001b[2m|\u001b[0m 5h:7%",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "unicode-model",
+      "note": "display name with spaces and unicode",
+      "stdin": "{\"model\":{\"id\":\"claude-x\",\"display_name\":\"Opus 5.5 (1M context) ✓\"}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m Opus 5.5 (1M context) ✓",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "false-model",
+      "note": "false display name counts as absent",
+      "stdin": "{\"model\":{\"display_name\":false}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "name": "nested-wrong-type",
+      "note": "rate_limits as a string",
+      "stdin": "{\"rate_limits\":\"none\",\"model\":{\"display_name\":\"Opus 5.5\"}}",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "cwd": "{sandbox}/project",
+      "stdout": "\u001b[1;33m⚡\u001b[1;32m➜ \u001b[36mproject\u001b[0m \u001b[2m|\u001b[0m Opus 5.5",
+      "stderr": "",
+      "exit_code": 0
+    }
+  ]
+}

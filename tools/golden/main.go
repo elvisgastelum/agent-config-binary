@@ -1,6 +1,6 @@
 // Command golden records parity goldens from the pinned TypeScript agent-config CLI.
 //
-// Usage: go run ./tools/golden <record|pin-check|list> [flags]
+// Usage: go run ./tools/golden <record|hooks|pin-check|list> [flags]
 package main
 
 import (
@@ -25,13 +25,15 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		_, _ = fmt.Fprintln(stderr, "usage: golden <record|pin-check|list> [flags]")
+		_, _ = fmt.Fprintln(stderr, "usage: golden <record|hooks|pin-check|list> [flags]")
 		return 2
 	}
 	var err error
 	switch args[0] {
 	case "record":
 		err = cmdRecord(args[1:], stderr)
+	case "hooks":
+		err = cmdHooks(args[1:], stderr)
 	case "pin-check":
 		err = cmdPinCheck(args[1:], stdout, stderr)
 	case "list":

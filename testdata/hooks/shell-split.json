@@ -1,0 +1,1210 @@
+{
+  "name": "shell-split",
+  "test": "tests/shell-split.test.ts",
+  "asset": "assets/shell-split.mjs",
+  "cases": [
+    {
+      "name": "001-parse",
+      "test": "shell split > splits pipelines on pipes and on list operators",
+      "src": "tests/shell-split.test.ts:25",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"a | b\")).toEqual([[[\"a\"], [\"b\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "a | b"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "a",
+              "output": false,
+              "input": false
+            }
+          ],
+          [
+            {
+              "text": "b",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "002-parse",
+      "test": "shell split > splits pipelines on pipes and on list operators",
+      "src": "tests/shell-split.test.ts:26",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"a |& b\")).toEqual([[[\"a\"], [\"b\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "a |& b"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "a",
+              "output": false,
+              "input": false
+            }
+          ],
+          [
+            {
+              "text": "b",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "003-parse",
+      "test": "shell split > splits pipelines on pipes and on list operators",
+      "src": "tests/shell-split.test.ts:27",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"a && b\")).toEqual([[[\"a\"]], [[\"b\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "a && b"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "a",
+              "output": false,
+              "input": false
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "text": "b",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "004-parse",
+      "test": "shell split > splits pipelines on pipes and on list operators",
+      "src": "tests/shell-split.test.ts:28",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"a || b\")).toEqual([[[\"a\"]], [[\"b\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "a || b"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "a",
+              "output": false,
+              "input": false
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "text": "b",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "005-parse",
+      "test": "shell split > splits pipelines on pipes and on list operators",
+      "src": "tests/shell-split.test.ts:29",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"a; b\")).toEqual([[[\"a\"]], [[\"b\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "a; b"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "a",
+              "output": false,
+              "input": false
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "text": "b",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "006-parse",
+      "test": "shell split > splits pipelines on pipes and on list operators",
+      "src": "tests/shell-split.test.ts:30",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"a & b\")).toEqual([[[\"a\"]], [[\"b\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "a & b"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "a",
+              "output": false,
+              "input": false
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "text": "b",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "007-parse",
+      "test": "shell split > splits pipelines on pipes and on list operators",
+      "src": "tests/shell-split.test.ts:31",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"a\\nb\")).toEqual([[[\"a\"]], [[\"b\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "a\nb"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "a",
+              "output": false,
+              "input": false
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "text": "b",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "008-parse",
+      "test": "shell split > keeps the pipes of one pipeline together",
+      "src": "tests/shell-split.test.ts:35",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"a | b |& c\")).toEqual([[[\"a\"], [\"b\"], [\"c\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "a | b |& c"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "a",
+              "output": false,
+              "input": false
+            }
+          ],
+          [
+            {
+              "text": "b",
+              "output": false,
+              "input": false
+            }
+          ],
+          [
+            {
+              "text": "c",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "009-parse",
+      "test": "shell split > reads a subshell's commands as their own pipelines",
+      "src": "tests/shell-split.test.ts:39",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"(a; b)\")).toEqual([[[\"a\"]], [[\"b\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "(a; b)"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "a",
+              "output": false,
+              "input": false
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "text": "b",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "010-parse",
+      "test": "shell split > keeps operators inside quotes and removes the quotes",
+      "src": "tests/shell-split.test.ts:43",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(`echo \"a | b\" 'c && d' e`)).toEqual([[[\"echo\", \"a | b\", \"c && d\", \"e\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "echo \"a | b\" 'c && d' e"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "echo",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "a | b",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "c && d",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "e",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "011-parse",
+      "test": "shell split > resolves escapes",
+      "src": "tests/shell-split.test.ts:47",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"echo e\\\\ f a\\\\|b\")).toEqual([[[\"echo\", \"e f\", \"a|b\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "echo e\\ f a\\|b"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "echo",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "e f",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "a|b",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "012-parse",
+      "test": "shell split > expands variables, with defaults for unset ones",
+      "src": "tests/shell-split.test.ts:55",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(\ntexts(`echo $${HOME_VARIABLE} \\${${HOME_VARIABLE}} \\${${UNSET_VARIABLE}:-fallback}`),\n).toEqual([[[\"echo\", HOME_VALUE, HOME_VALUE, \"fallback\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "echo $SHELL_SPLIT_TEST_HOME ${SHELL_SPLIT_TEST_HOME} ${SHELL_SPLIT_TEST_UNSET:-fallback}"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "echo",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "/test/home",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "/test/home",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "fallback",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "SHELL_SPLIT_TEST_HOME": "/test/home",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "013-parse",
+      "test": "shell split > marks output and input redirect targets",
+      "src": "tests/shell-split.test.ts:63",
+      "via": [
+        "tests/shell-split.test.ts:17"
+      ],
+      "assert": "expect(splitLine(\"cmd > out 2> err &> both < in\")).toEqual([\n[\n[\n{ text: \"cmd\", output: false, input: false },\n{ text: \"out\", output: true, input: false },\n{ text: \"err\", output: true, input: false },\n{ text: \"both\", output: true, input: false },\n{ text: \"in\", output: false, input: true },\n],\n],\n]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "cmd > out 2> err &> both < in"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "cmd",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "out",
+              "output": true,
+              "input": false
+            },
+            {
+              "text": "err",
+              "output": true,
+              "input": false
+            },
+            {
+              "text": "both",
+              "output": true,
+              "input": false
+            },
+            {
+              "text": "in",
+              "output": false,
+              "input": true
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "014-parse",
+      "test": "shell split > does not produce a word for a descriptor duplicate",
+      "src": "tests/shell-split.test.ts:77",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(\"cmd 2>&1 | tee log\")).toEqual([[[\"cmd\"], [\"tee\", \"log\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "cmd 2>&1 | tee log"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "cmd",
+              "output": false,
+              "input": false
+            }
+          ],
+          [
+            {
+              "text": "tee",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "log",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "015-parse",
+      "test": "shell split > reads a heredoc body as input, not as code",
+      "src": "tests/shell-split.test.ts:81",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(HEREDOC_CAT)).toEqual([[[\"cat\"]], [[\"echo\", \"x\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "cat <<EOF\n a | b\nEOF\necho x"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "cat",
+              "output": false,
+              "input": false
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "text": "echo",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "x",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "016-parse",
+      "test": "shell split > reads a <<- heredoc body with leading tabs as input, not as code",
+      "src": "tests/shell-split.test.ts:85",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:21"
+      ],
+      "assert": "expect(texts(HEREDOC_TABS)).toEqual([[[\"cat\"]], [[\"echo\", \"z\"]]]);",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "cat <<-EOF\n\tx | y\n\tEOF\necho z"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "cat",
+              "output": false,
+              "input": false
+            }
+          ]
+        ],
+        [
+          [
+            {
+              "text": "echo",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "z",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "017-parse",
+      "test": "shell split > names a command without its directory, wrappers, or assignments",
+      "src": "tests/shell-split.test.ts:90",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:89"
+      ],
+      "assert": "expect(nameOf(\"FOO=1 bar --x\")).toBe(\"bar\");",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "FOO=1 bar --x"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "FOO=1",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "bar",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "--x",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "018-commandName",
+      "test": "shell split > names a command without its directory, wrappers, or assignments",
+      "src": "tests/shell-split.test.ts:90",
+      "via": [
+        "tests/shell-split.test.ts:89"
+      ],
+      "assert": "expect(nameOf(\"FOO=1 bar --x\")).toBe(\"bar\");",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "commandName",
+      "args": [
+        [
+          {
+            "text": "FOO=1",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "bar",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "--x",
+            "output": false,
+            "input": false
+          }
+        ]
+      ],
+      "result": "bar",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "019-parse",
+      "test": "shell split > names a command without its directory, wrappers, or assignments",
+      "src": "tests/shell-split.test.ts:91",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:89"
+      ],
+      "assert": "expect(nameOf(\"env X=1 tee\")).toBe(\"tee\");",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "env X=1 tee"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "env",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "X=1",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "tee",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "020-commandName",
+      "test": "shell split > names a command without its directory, wrappers, or assignments",
+      "src": "tests/shell-split.test.ts:91",
+      "via": [
+        "tests/shell-split.test.ts:89"
+      ],
+      "assert": "expect(nameOf(\"env X=1 tee\")).toBe(\"tee\");",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "commandName",
+      "args": [
+        [
+          {
+            "text": "env",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "X=1",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "tee",
+            "output": false,
+            "input": false
+          }
+        ]
+      ],
+      "result": "tee",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "021-parse",
+      "test": "shell split > names a command without its directory, wrappers, or assignments",
+      "src": "tests/shell-split.test.ts:92",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:89"
+      ],
+      "assert": "expect(nameOf(\"command ls -la\")).toBe(\"ls\");",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "command ls -la"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "command",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "ls",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "-la",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "022-commandName",
+      "test": "shell split > names a command without its directory, wrappers, or assignments",
+      "src": "tests/shell-split.test.ts:92",
+      "via": [
+        "tests/shell-split.test.ts:89"
+      ],
+      "assert": "expect(nameOf(\"command ls -la\")).toBe(\"ls\");",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "commandName",
+      "args": [
+        [
+          {
+            "text": "command",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "ls",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "-la",
+            "output": false,
+            "input": false
+          }
+        ]
+      ],
+      "result": "ls",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "023-parse",
+      "test": "shell split > names a command without its directory, wrappers, or assignments",
+      "src": "tests/shell-split.test.ts:93",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:89"
+      ],
+      "assert": "expect(nameOf(\"sudo -n tee -a log\")).toBe(\"tee\");",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "sudo -n tee -a log"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "sudo",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "-n",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "tee",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "-a",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "log",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "024-commandName",
+      "test": "shell split > names a command without its directory, wrappers, or assignments",
+      "src": "tests/shell-split.test.ts:93",
+      "via": [
+        "tests/shell-split.test.ts:89"
+      ],
+      "assert": "expect(nameOf(\"sudo -n tee -a log\")).toBe(\"tee\");",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "commandName",
+      "args": [
+        [
+          {
+            "text": "sudo",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "-n",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "tee",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "-a",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "log",
+            "output": false,
+            "input": false
+          }
+        ]
+      ],
+      "result": "tee",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "025-parse",
+      "test": "shell split > names a command without its directory, wrappers, or assignments",
+      "src": "tests/shell-split.test.ts:94",
+      "via": [
+        "tests/shell-split.test.ts:17",
+        "tests/shell-split.test.ts:89"
+      ],
+      "assert": "expect(nameOf(\"/usr/bin/tee log\")).toBe(\"tee\");",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "parse",
+      "args": [
+        "/usr/bin/tee log"
+      ],
+      "result": [
+        [
+          [
+            {
+              "text": "/usr/bin/tee",
+              "output": false,
+              "input": false
+            },
+            {
+              "text": "log",
+              "output": false,
+              "input": false
+            }
+          ]
+        ]
+      ],
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    },
+    {
+      "name": "026-commandName",
+      "test": "shell split > names a command without its directory, wrappers, or assignments",
+      "src": "tests/shell-split.test.ts:94",
+      "via": [
+        "tests/shell-split.test.ts:89"
+      ],
+      "assert": "expect(nameOf(\"/usr/bin/tee log\")).toBe(\"tee\");",
+      "kind": "call",
+      "asset": "shell-split.mjs",
+      "func": "commandName",
+      "args": [
+        [
+          {
+            "text": "/usr/bin/tee",
+            "output": false,
+            "input": false
+          },
+          {
+            "text": "log",
+            "output": false,
+            "input": false
+          }
+        ]
+      ],
+      "result": "tee",
+      "cwd": "{sandbox}/project",
+      "env": {
+        "HOME": "{sandbox}/home",
+        "LC_ALL": "C",
+        "NO_COLOR": "1",
+        "TMPDIR": "{sandbox}/tmp",
+        "TZ": "UTC"
+      },
+      "tree": "12d447eef1868e2fa14102655a53cde24e1c3162e102702149888122ce77a832"
+    }
+  ]
+}

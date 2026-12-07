@@ -1,0 +1,22 @@
+[
+  {
+    "path": "home",
+    "dir": true
+  },
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/model-ladder-guard-000001",
+    "dir": true
+  },
+  {
+    "path": "tmp/model-ladder-guard-000001/small.ts",
+    "blob": "2fe86ac51db858710d520463c4f4d0e83df528ae3c2f851e0d0f662ac0e62f5b"
+  }
+]

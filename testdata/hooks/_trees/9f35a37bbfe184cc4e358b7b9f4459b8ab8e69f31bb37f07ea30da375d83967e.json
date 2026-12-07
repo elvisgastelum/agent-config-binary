@@ -1,0 +1,34 @@
+[
+  {
+    "path": "home",
+    "dir": true
+  },
+  {
+    "path": "project",
+    "dir": true
+  },
+  {
+    "path": "tmp",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000017",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000017/agent-config",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000017/agent-config/briefs",
+    "dir": true
+  },
+  {
+    "path": "tmp/brief-000017/agent-config/briefs/FEX-10.md",
+    "blob": "31a8b4fbd7651949104e39ccb58fa997b510f69dfc850797302ab3bb35c05576"
+  },
+  {
+    "path": "tmp/brief-000017/agent-config/briefs/FEX-11.md",
+    "blob": "170c6c8fec1631f0bdaa6c66480293005e51e194850f4803e447d5d58463ec0e"
+  }
+]
