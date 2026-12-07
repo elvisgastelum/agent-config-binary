@@ -1,0 +1,98 @@
+# DISABLED ON PURPOSE: GitHub Actions minutes are exhausted, so by user
+# decision this workflow only runs when started by hand (Actions tab, "Run
+# workflow", or `gh workflow run install.yml -f source=snapshot`). It has no
+# push, pull_request, schedule or tag triggers and spends no minutes on its own.
+#
+# To re-enable automatic runs, replace the `on:` block below with:
+#
+#   on:
+#     pull_request:
+#     schedule:
+#       - cron: "0 6 * * *"
+#     workflow_dispatch:
+#       ...
+#
+# and update tools/release/config_test.go (TestWorkflowsAreManualOnly and
+# TestWorkflowsAllowed) to match. docs/install.md, "Tests", describes what
+# this workflow checks.
+name: install
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "snapshot: build a local release and test install.sh against it; published-pre: install the newest published pre-release"
+        type: choice
+        options:
+          - snapshot
+          - published-pre
+        default: snapshot
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    if: inputs.source == 'snapshot'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # Unsigned snapshot build: no tag, no publishing, no cosign.
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign
+
+      # The one documented way a job starts the local release server: it serves
+      # dist/ as a GitHub release and exports its base URL to later steps.
+      - name: Start release server
+        run: |
+          go run ./tools/releaseserver/cmd/releaseserver -dir dist -url-file "$RUNNER_TEMP/url" > "$RUNNER_TEMP/releaseserver.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            [ -s "$RUNNER_TEMP/url" ] && break
+            sleep 1
+          done
+          if [ ! -s "$RUNNER_TEMP/url" ]; then
+            echo "release server did not write its URL within 60s" >&2
+            cat "$RUNNER_TEMP/releaseserver.log" >&2
+            exit 1
+          fi
+          echo "AGI_RELEASE_BASE_URL=$(cat "$RUNNER_TEMP/url")" >> "$GITHUB_ENV"
+
+      - name: Test install.sh
+        run: go test ./tests/install/
+
+      - name: Install from snapshot
+        run: |
+          AGI_RELEASE_BASE_URL="$(cat "$RUNNER_TEMP/url")" AGENT_CONFIG_BIN_DIR="$RUNNER_TEMP/bin" sh install.sh --pre
+          "$RUNNER_TEMP/bin/agi" --version
+
+  published-pre:
+    if: inputs.source == 'published-pre'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install published pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AGENT_CONFIG_BIN_DIR: ${{ runner.temp }}/bin
+        run: sh install.sh --pre --require-signature
+
+      - name: Check installed agi
+        run: |
+          "$RUNNER_TEMP/bin/agi" --version

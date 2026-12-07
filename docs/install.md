@@ -1,0 +1,245 @@
+# Installing agi
+
+`install.sh` installs `agi` from GitHub releases on Linux and macOS. The same
+script is the path `agi` uses to self-update (RIG-51). Windows is not
+supported here; see [windows.md](windows.md).
+
+The script needs `sh`, `curl` or `wget`, `tar`, `awk`, `mktemp` and `sha256sum`
+or `shasum`. It never uses `sudo`.
+
+## Usage
+
+Install the newest stable release:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.sh | sh
+```
+
+Install the newest release, pre-releases included:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.sh | sh -s -- --pre
+```
+
+Run `install.sh --help` for the options. To see what would happen without
+changing anything, add `--dry-run`.
+
+## Options
+
+| Option | Meaning |
+| --- | --- |
+| `--pre` | Install the newest release, pre-releases included. |
+| `--version <v>` | Install exactly this version. Also `--version=<v>` or `AGI_VERSION`. |
+| `--bin-dir <dir>` | Install into `<dir>`. Also `--bin-dir=<dir>` or `AGENT_CONFIG_BIN_DIR`. Default: `$HOME/.local/bin`. |
+| `--require-signature` | Fail unless cosign or `gh` verifies the signature. |
+| `--dry-run` | Show what would be installed; change nothing. |
+| `--json` | Print one JSON document to stdout. Progress goes to stderr. |
+| `--uninstall` | Remove `agi`, its aliases and the install receipt. |
+| `-h`, `--help` | Show the help text. |
+
+The install directory must be an absolute path. It must not contain whitespace
+or any of `*`, `?` and `[`. A trailing `/` is dropped.
+
+`AGI_RELEASE_BASE_URL` is for tests only. It replaces `https://github.com` and
+`https://api.github.com` with a base URL. The value must be an `https://` URL
+or a loopback `http://` URL with a port, such as `http://127.0.0.1:<port>`.
+Production never sets it. See [release.md](release.md).
+
+## Release selection
+
+- Stable (default): the newest release tag in `elvisgastelum/agent-config`
+  that is not a pre-release and is at least 0.30.0. Older tags are the
+  TypeScript CLI and are never installed. If no stable release exists yet, the
+  script exits non-zero and names `--pre` in its message.
+- `--pre`: the newest of two sets. One is the pre-releases of
+  `elvisgastelum/agent-config-binary`. The other is the stable releases of
+  `elvisgastelum/agent-config`. The higher version wins.
+- Pinned version (`--version` or `AGI_VERSION`): a version with a pre-release
+  part, such as `0.31.0-rc.1`, comes from `elvisgastelum/agent-config-binary`
+  and sets the channel to `pre`. Any other version comes from
+  `elvisgastelum/agent-config`. A leading `v` is allowed. A version below
+  0.30.0 is refused.
+
+## Verification
+
+Every download is checked in this order:
+
+1. The signature is checked first, when a tool is available:
+   - cosign v3 or later verifies the signed `checksums.txt` with
+     `cosign verify-blob`. The bundle is `checksums.txt.sigstore.json`. An
+     older cosign is not used; a warning says it is not v3 or later.
+   - Otherwise `gh attestation verify` checks the archive, only when `gh` is
+     signed in. The bundle is `attestation.sigstore.json`. A `gh` that is not
+     signed in is not used; a warning says so, and a missing login is not
+     treated as a bad signature.
+   - Otherwise the script prints a warning. Only the checksum is checked.
+2. The SHA-256 checksum is always checked after that. `checksums.txt` must
+   list the archive exactly once, and the archive must match that entry. The
+   entry is two fields, a 64-character hex hash (either case) and the archive
+   name, which may carry a leading `*` binary marker. A duplicate line, a line
+   with CRLF endings or a malformed line makes the entry invalid.
+
+The certificate identities and the OIDC issuer are the ones listed in
+[verify.md](verify.md). Pre-releases come from the `agent-config-binary`
+workflow, and stable releases come from the `agent-config` workflow.
+
+`--require-signature` turns the warning into a failure. A signature that fails
+to verify is always a failure.
+
+When the download uses `wget` because `curl` is missing, the script warns that
+`wget` cannot refuse a redirect to plain `http`. Install cosign or `gh`, or
+pass `--require-signature`, for a signed download.
+
+Any failed check aborts the install. Nothing is installed, and the temporary
+directory `${TMPDIR:-/tmp}/agi-install.*` is removed.
+
+## What gets installed
+
+- `agi` is written to the install directory. It is staged in that directory
+  and moved into place with an atomic rename. An existing regular `agi` file
+  is replaced.
+- An existing `agi` symlink, such as a TypeScript `agent-config` install, is
+  replaced by the rename, not followed: the link's old target is not changed.
+  A warning says "replacing the symlink" and points to `agi finish-upgrade`.
+- The receipt is written right after `agi` and before the aliases, so
+  `--uninstall` can always clean up.
+- `agent-config` and `model-ladder` are symlinks to `agi`.
+- An alias path is replaced only when it is missing or is already a symlink to
+  `agi`. Any other file at that path is left in place, and a warning says so.
+  After a TypeScript install, `agi finish-upgrade` takes over.
+- If `agi` or `agi.receipt.json` exists and is neither a regular file nor a
+  symlink (for example a directory, or a symlink to one), the install stops
+  before it changes anything. Remove it or pass another `--bin-dir`.
+- The script never uses `sudo`. If the install directory is not writable, it
+  stops.
+- If the install directory is not on `PATH`, the script prints the line to add
+  to your shell profile.
+
+## Receipt
+
+The install writes `agi.receipt.json` next to `agi`, after `agi` and before
+the aliases. The file looks like this:
+
+```json
+{
+  "schema": 1,
+  "method": "install.sh",
+  "channel": "stable",
+  "version": "0.30.0",
+  "repo": "elvisgastelum/agent-config",
+  "asset": "agent-config_0.30.0_linux_amd64.tar.gz",
+  "sha256": "<64 hex characters>",
+  "signature": "cosign",
+  "installed_at": "2026-01-01T00:00:00Z"
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `schema` | Receipt format version. Always `1`. |
+| `method` | Always `install.sh`. `--uninstall` only removes a receipt that says this. |
+| `channel` | `stable` or `pre`. |
+| `version` | The installed version, without a leading `v`. |
+| `repo` | The release repository the archive came from. |
+| `asset` | The archive name. |
+| `sha256` | The SHA-256 of the downloaded archive. |
+| `signature` | `cosign`, `gh` or `none`, for the check that ran. |
+| `installed_at` | The install time in UTC, as `YYYY-MM-DDTHH:MM:SSZ`. |
+
+## JSON output
+
+With `--json`, stdout carries only the JSON document. Each document is printed
+with its keys in the order shown.
+
+Install:
+
+```json
+{
+  "ok": true,
+  "action": "install",
+  "dry_run": false,
+  "version": "0.30.0",
+  "channel": "stable",
+  "repo": "elvisgastelum/agent-config",
+  "asset": "agent-config_0.30.0_linux_amd64.tar.gz",
+  "bin_dir": "/home/user/.local/bin",
+  "binary": "/home/user/.local/bin/agi",
+  "aliases": ["/home/user/.local/bin/agent-config", "/home/user/.local/bin/model-ladder"],
+  "receipt": "/home/user/.local/bin/agi.receipt.json",
+  "signature": "cosign"
+}
+```
+
+`aliases` lists only the links that were created. An alias that was left in
+place is not listed.
+
+Dry run:
+
+```json
+{
+  "ok": true,
+  "action": "install",
+  "dry_run": true,
+  "version": "0.30.0",
+  "channel": "stable",
+  "repo": "elvisgastelum/agent-config",
+  "asset": "agent-config_0.30.0_linux_amd64.tar.gz",
+  "bin_dir": "/home/user/.local/bin"
+}
+```
+
+Uninstall:
+
+```json
+{
+  "ok": true,
+  "action": "uninstall",
+  "dry_run": false,
+  "removed": ["/home/user/.local/bin/agent-config", "/home/user/.local/bin/model-ladder", "/home/user/.local/bin/agi", "/home/user/.local/bin/agi.receipt.json"]
+}
+```
+
+With `--dry-run`, `dry_run` is `true` and nothing is removed. `removed` still
+lists the paths that would be removed.
+
+Error:
+
+```json
+{
+  "ok": false,
+  "error": "<message>"
+}
+```
+
+An error also prints `install.sh: error: <message>` to stderr and exits with
+status 1. The message names the failed check. A failed check always leaves
+nothing installed.
+
+## Uninstall
+
+`install.sh --uninstall` needs the receipt in the install directory. If the
+receipt is missing, or it was not written by `install.sh`, the script refuses
+and removes nothing.
+
+With a valid receipt, the script removes:
+
+- `agent-config` and `model-ladder`, only when they are symlinks to `agi`,
+- `agi`, when it is a regular file,
+- `agi.receipt.json`.
+
+Use `--bin-dir` or `AGENT_CONFIG_BIN_DIR` to point at the same directory that
+the install used. Add `--dry-run` to see the list first.
+
+## Tests
+
+The install tests are a Go harness in `tests/install/`. It runs `install.sh`
+against `tools/releaseserver`, a loopback release server that serves a local
+GoReleaser `dist/` directory. The harness sets `AGI_RELEASE_BASE_URL` to that
+server.
+
+`.github/workflows/install.yml` runs the same checks by hand. It is
+manual-only by user decision, because GitHub Actions minutes are exhausted.
+Start it from the Actions tab, or with
+`gh workflow run install.yml -f source=snapshot`. The `published-pre` source
+installs the newest published pre-release and checks the signature with
+`--require-signature`.

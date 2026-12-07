@@ -145,6 +145,7 @@ tests, `releaseserver.Start` returns the same `*Server` and `Close` stops it.
 `install.sh` (RIG-56) and self-update (RIG-51) replace `https://github.com` and
 `https://api.github.com` with the value of `AGI_RELEASE_BASE_URL` when it is
 set. Production never sets it. Checksum verification stays on with it set.
+The install script and its options are in [install.md](install.md).
 
 Snapshot tests run with cosign and `gh` off `PATH`, so they exercise the
 checksum-only path, which prints a warning, since snapshots carry no signature.

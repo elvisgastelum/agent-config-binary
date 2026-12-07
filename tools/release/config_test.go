@@ -234,11 +234,11 @@ func TestWorkflowsAllowed(t *testing.T) {
 		switch name := e.Name(); name {
 		case "release.yml":
 			hasRelease = true
-		case "snapshot.yml":
+		case "snapshot.yml", "install.yml":
 		case "ci.yml", "golden-pin.yml":
 			t.Errorf("%s was removed by user decision (Actions minutes are exhausted) and must stay removed", name)
 		default:
-			t.Errorf("workflows dir may hold only release.yml and snapshot.yml, found %s", name)
+			t.Errorf("workflows dir may hold only release.yml, snapshot.yml and install.yml, found %s", name)
 		}
 	}
 	if !hasRelease {
