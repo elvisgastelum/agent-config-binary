@@ -278,6 +278,20 @@ func findCheckout(p paths.Paths) (string, []string) {
 	return checkout, wrappers
 }
 
+// IsWrapper reports whether path is a TypeScript wrapper as FindTSInstall recognizes it,
+// following a symlink (the agi link) to the script it points at.
+func IsWrapper(path string) bool {
+	_, ok := WrapperHome(path)
+	return ok
+}
+
+// WrapperHome reads a TypeScript wrapper as IsWrapper does and returns the checkout it runs,
+// its exported AGENT_CONFIG_HOME ("" when missing or relative).
+func WrapperHome(path string) (home string, ok bool) {
+	home, _, ok = readWrapper(path)
+	return home, ok
+}
+
 // readWrapper parses a TypeScript wrapper script, returning its home and bin directories
 // (empty when missing or relative).
 func readWrapper(path string) (home, binDir string, ok bool) {
