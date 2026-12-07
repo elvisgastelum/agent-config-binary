@@ -7,6 +7,8 @@ import (
 	"golang.org/x/term"
 
 	tuiapp "github.com/elvisgastelum/agent-config/internal/tui/app"
+	// The model ladder flow registers itself as tuiapp.LadderFlow.
+	_ "github.com/elvisgastelum/agent-config/internal/tui/ladder"
 )
 
 // stdioIsTerminal reports whether stdin and stdout are both a terminal, as TS checks
