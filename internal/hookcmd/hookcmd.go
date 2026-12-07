@@ -25,7 +25,7 @@ const (
 const ProjectCommand = "agi"
 
 // MinClaudeCodeVersion is the first Claude Code version with the hook "onFailure" field.
-// agi doctor warns below it. Raise it if "args" turns out to be newer.
+// agi doctor does not check it yet. Raise it if "args" turns out to be newer.
 const MinClaudeCodeVersion = "2.1.295"
 
 // InstallCommand installs agi on Linux and macOS.
