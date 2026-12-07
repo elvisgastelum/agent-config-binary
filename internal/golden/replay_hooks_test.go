@@ -389,8 +389,7 @@ func TestReplayRealAgiInstalledHooks(t *testing.T) {
 	// treats as a block. A host agi in one of the shim's fixed bin dirs would answer instead.
 	for _, d := range hookcmd.DefaultBinDirs(p)[1:] {
 		if _, err := os.Stat(filepath.Join(d, "agi")); err == nil {
-			t.Logf("skipping the user-scope absent-agi check: the host has %s/agi, which the shim searches", d)
-			return
+			t.Skipf("user-scope and statusLine absent-agi checks skipped: the host has %s/agi, which the shim searches", d)
 		}
 	}
 	wantErr := "agi: not found; install it with: " + hookcmd.InstallCommand + " (" + hookcmd.InstallURL + ")\n"
