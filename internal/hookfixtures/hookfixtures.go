@@ -107,7 +107,9 @@ type Case struct {
 	// Argv is the spawned command line, "node" first (KindSpawn).
 	Argv []string `json:"argv,omitempty"`
 
-	// Tree is the id of the sandbox file tree at the call, "" when empty.
+	// Tree is the id of the sandbox file tree at the call, "" when empty, pruned to the
+	// paths the case names. The recorder reran every Hook against it; trees of cases
+	// without a Hook are pruned the same way but were not replay-checked.
 	Tree string `json:"tree,omitempty"`
 	// Hook is the hook script run for this case: every spawn, and every decide
 	// call whose input is plain JSON, replayed with that input on stdin.

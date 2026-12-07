@@ -230,9 +230,17 @@ func RecordHooks(opts HooksOptions, log io.Writer) error {
 	if err := writeShim(shim); err != nil {
 		return err
 	}
-	if err := os.RemoveAll(out); err != nil {
+	// Record into a sibling directory and swap it in at the end, so a failed
+	// recording leaves the old fixtures untouched.
+	final := out
+	if err := os.MkdirAll(filepath.Dir(final), 0o755); err != nil {
 		return err
 	}
+	out, err = os.MkdirTemp(filepath.Dir(final), ".hooks-recording-*")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.RemoveAll(out) }()
 	for _, d := range []string{"_blobs", "_trees"} {
 		if err := os.MkdirAll(filepath.Join(out, d), 0o755); err != nil {
 			return err
@@ -261,7 +269,16 @@ func RecordHooks(opts HooksOptions, log io.Writer) error {
 	if err := os.WriteFile(filepath.Join(out, "README.md"), []byte(hooksReadme(ref, commit, nodeVersion)), 0o644); err != nil {
 		return err
 	}
-	_, _ = fmt.Fprintf(log, "recorded %d blobs, %d trees into %s\n", len(r.w.blobs), len(r.w.trees), out)
+	if err := os.Chmod(out, 0o755); err != nil {
+		return err
+	}
+	if err := os.RemoveAll(final); err != nil {
+		return err
+	}
+	if err := os.Rename(out, final); err != nil {
+		return err
+	}
+	_, _ = fmt.Fprintf(log, "recorded %d blobs, %d trees into %s\n", len(r.w.blobs), len(r.w.trees), final)
 	return nil
 }
 
@@ -669,7 +686,7 @@ func hooksReadme(ref, commit, node string) string {
 		"- `source.json`: the TS tag and commit, the node version, the sha256 of every assets/ file, the status line script and the case count of every suite.",
 		fmt.Sprintf("- `<suite>.json` for %s: one case per call or hook spawn the TS test made, in order, with the test name, the asserting line (`src`) and its statement (`assert`).", suites),
 		"- `statusline.json`: status line JSON inputs and what the recorded statusline.sh printed for each.",
-		"- `_trees/<sha256>.json`: the sandbox file tree a case ran in; `_blobs/<sha256>`: file contents.",
+		"- `_trees/<sha256>.json`: the sandbox file tree a case ran in, pruned to the paths the case names, their parents and everything under them; `_blobs/<sha256>`: file contents. Every case with a hook run was rerun against its pruned tree and matched (or keeps the whole tree); trees of calls without a hook run (non-decide helpers, decide with function arguments) are pruned the same way but not replay-checked.",
 		"",
 		fmt.Sprintf("Paths inside the sandbox are written as `%s` and the TS checkout as `%s`. Recorded environments leave PATH out: it was the recorder's own (node and git for the hooks; jq, git, basename and cat for the status line).", hookfixtures.Placeholder, hookfixtures.TSPlaceholder),
 		"",

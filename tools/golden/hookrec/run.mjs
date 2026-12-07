@@ -213,6 +213,8 @@ function recordSpawn(file, args, opts) {
   const options = opts ?? {};
   const env = options.env ?? process.env;
   const cwd = options.cwd ?? process.cwd();
+  // Snapshot before the run, as calls are, so a hook that wrote files could not leak its writes.
+  const tree = snapshot();
   const res = realChild.spawnSync(process.execPath, args, {
     input: options.input,
     env: { ...env, PATH: process.env.PATH },
@@ -224,7 +226,7 @@ function recordSpawn(file, args, opts) {
     argv: ["node", ...args],
     env_given: options.env !== undefined,
     ...site,
-    tree: snapshot(),
+    tree,
     hook: {
       stdin: typeof options.input === "string" ? options.input : "",
       env: envOf(env),
