@@ -113,6 +113,9 @@ var (
 // outside .plans/). The hook runs `agi hook planning-guard`, so no script file is installed
 // (catalog.ts planningGuardOps).
 func planningGuardOps(p paths.Paths, project string) []manifest.Op {
+	if !hookcmd.Implemented(PlanningGuardName) {
+		return nil
+	}
 	dir, scope := p.ClaudeDir(), hookcmd.ScopeUser
 	if project != "" {
 		dir, scope = filepath.Join(project, ".claude"), hookcmd.ScopeProject

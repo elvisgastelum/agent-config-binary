@@ -107,12 +107,15 @@ func guardOps(ctx catalog.Context, project string) []manifest.Op {
 	}.Op(ctx.Paths)
 	// The TypeScript label, so status and install lines read the same.
 	hook.Label = "PreToolUse hook (Bash) commit guard"
-	return []manifest.Op{
-		hook,
+	var ops []manifest.Op
+	if hookcmd.Implemented(GuardHook) {
+		ops = append(ops, hook)
+	}
+	return append(ops,
 		set(`attribution.commit = ""`, jsonc.NewString(""), "attribution", "commit"),
 		set(`attribution.pr = ""`, jsonc.NewString(""), "attribution", "pr"),
 		set("includeCoAuthoredBy = false", jsonc.NewBool(false), "includeCoAuthoredBy"),
-	}
+	)
 }
 
 // Item returns the commit catalog item.

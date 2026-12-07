@@ -2,6 +2,9 @@
 # exec-form hook entry (docs/windows.md, internal/hookcmd), so Claude installs no brief-guard.mjs
 # and the user scope writes the fixed hook shim. Only the claude scenarios differ; the other
 # runtimes match 0.26 byte for byte (internal/items/brief/app_test.go).
+# Until RIG-41 ports the guard, agi installs no brief-guard hook entry and so no shim (RIG-39
+# interim, see hooks.yaml); RIG-41 restores the "brief-user-claude/0[12]-*/HOME/.local/share/**"
+# entry (the user-scope hook entry runs the fixed shim, which agi writes under the data dir).
 differences:
   - path: brief-*-claude/0[12]-*/*/.claude/hooks/agent-config/brief-guard.mjs
     reason: Go installs no guard script; the guard is the `agi hook brief-guard` subcommand.
@@ -13,14 +16,11 @@ differences:
     reason: The guard script's folder is not created because Go installs no guard script.
     decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
   - path: brief-*-claude/0[12]-*/*/.claude/settings.json
-    reason: 'The PreToolUse entry under the same matcher is exec form, {"type":"command","command":<shim path at user scope, agi at project scope>,"args":["hook","brief-guard"],"onFailure":"block"}, instead of `node ".../brief-guard.mjs"`.'
+    reason: 'The PreToolUse entry under the same matcher is exec form, {"type":"command","command":<shim path at user scope, agi at project scope>,"args":["hook","brief-guard"],"onFailure":"block"}, instead of `node ".../brief-guard.mjs"`. RIG-39 interim: until RIG-41 ports brief-guard, agi writes no hook entry for it, so here that entry and its json-hook op and record are missing (and the shim when no other agi hook is installed); RIG-41 drops this note.'
     decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
-  - path: brief-user-claude/0[12]-*/HOME/.local/share/**
-    reason: The user-scope hook entry runs the fixed shim, which agi writes under the data dir.
-    decision: "docs/windows.md hook entry form (RIG-37): fixed user-scope shim"
   - path: brief-*-claude/0[12]-*/manifest.json
-    reason: The manifest records the exec-form hook entry and the shim instead of the guard script.
+    reason: "The manifest records the exec-form hook entry and the shim instead of the guard script. RIG-39 interim: until RIG-41 ports brief-guard, agi writes no hook entry for it, so here that entry and its json-hook op and record are missing (and the shim when no other agi hook is installed); RIG-41 drops this note."
     decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"
   - path: brief-*-claude/0[12348]-*/stdout
-    reason: "At user scope apply, reapply, status, status --json and uninstall output list the hook shim's line or record in place of the brief-guard hook script. At project scope no shim line appears: the brief-guard hook script line or record is simply gone, and apply prints \"Applied 2 change(s)\" instead of 3. In status --json the hook record runs agi (project scope) or the shim (user scope) with args [\"hook\", \"brief-guard\"] instead of node on brief-guard.mjs."
+    reason: "At user scope apply, reapply, status, status --json and uninstall output list the hook shim's line or record in place of the brief-guard hook script. At project scope no shim line appears: the brief-guard hook script line or record is simply gone, and apply prints \"Applied 2 change(s)\" instead of 3. In status --json the hook record runs agi (project scope) or the shim (user scope) with args [\"hook\", \"brief-guard\"] instead of node on brief-guard.mjs. RIG-39 interim: until RIG-41 ports brief-guard, agi writes no hook entry for it, so here that entry and its json-hook op and record are missing (and the shim when no other agi hook is installed); RIG-41 drops this note."
     decision: "docs/windows.md hook entry form (RIG-37): hook entries run agi in exec form"

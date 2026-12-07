@@ -269,7 +269,7 @@ func Ops(ctx catalog.Context, entry config.Entry, runtime tiers.Runtime) []manif
 	}
 	text := catalog.Compose(ctx, content.Brief, entry.Project, runtime, Markdown(runtime, models, briefDirText(ctx, entry.Project)))
 	ops := actionOps(ctx, runtime, entry.Project, content.Brief, text, "brief")
-	if runtime == tiers.Claude {
+	if runtime == tiers.Claude && hookcmd.Implemented(GuardHook) {
 		scope, dir := hookcmd.ScopeUser, ctx.Paths.ClaudeDir()
 		if entry.Project != "" {
 			scope, dir = hookcmd.ScopeProject, filepath.Join(entry.Project, ".claude")

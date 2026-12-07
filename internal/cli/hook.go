@@ -1,9 +1,17 @@
 package cli
 
-import "github.com/spf13/cobra"
+import (
+	"os"
 
-// newHookCommand is the entry point the installed hooks run. No hook is ported yet, so every
-// name fails closed: Claude Code treats exit 2 from a PreToolUse hook as a block.
+	"github.com/elvisgastelum/agent-config/internal/hookrun"
+	"github.com/elvisgastelum/agent-config/internal/paths"
+	"github.com/spf13/cobra"
+)
+
+// newHookCommand is the entry point the installed hooks run: `agi hook <name>` reads the hook
+// JSON on stdin and writes the guard's decision, with no preflight (see NewRootCommand), so it
+// never prints notices, writes config or reaches the network. Names with no guard in this
+// build fail closed: Claude Code treats exit 2 from a PreToolUse hook as a block.
 func newHookCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "hook <name>",
@@ -13,8 +21,18 @@ func newHookCommand() *cobra.Command {
 			if len(args) == 0 {
 				return usageErrorf("agi hook needs a hook name, e.g. read-guard")
 			}
-			_, _ = cmd.ErrOrStderr().Write([]byte("error: agi hook " + args[0] + " is not available in this build yet\n"))
-			return exitPrinted(ExitUsage)
+			env := paths.FromOS()
+			code := hookrun.Run(args[0], hookrun.Request{
+				Stdin:  cmd.InOrStdin(),
+				Stdout: cmd.OutOrStdout(),
+				Stderr: cmd.ErrOrStderr(),
+				Env:    env.Var,
+				Getwd:  os.Getwd,
+			})
+			if code != ExitOK {
+				return exitPrinted(code)
+			}
+			return nil
 		},
 	}
 }

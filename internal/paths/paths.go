@@ -107,6 +107,10 @@ func (p Paths) Home() string {
 	return p.homeDir()
 }
 
+// Var returns the captured environment variable name, or "" when unset. Only `agi hook`
+// reads raw variables, for the guards' AGENT_CONFIG_* and pre-rename MODEL_LADDER_* settings.
+func (p Paths) Var(name string) string { return p.get(name) }
+
 // Setting returns AGENT_CONFIG_<name>, or "" when unset or empty. Deliberate divergence
 // from the TypeScript src/paths.ts setting(), it does NOT fall back to MODEL_LADDER_<name>.
 func (p Paths) Setting(name string) string { return p.get("AGENT_CONFIG_" + name) }

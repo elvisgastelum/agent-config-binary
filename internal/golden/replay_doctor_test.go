@@ -10,16 +10,28 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/elvisgastelum/agent-config/internal/hookcmd"
 )
 
 // projectHooksScenarios are the project-scope Claude scenarios that install exec-form
 // `agi hook` entries in PROJECT/.claude/settings.json. The replay sandbox has no agi on PATH,
-// so agi's doctor adds a `project hooks` warning (testdata/differences/doctor.yaml).
-var projectHooksScenarios = map[string]bool{
-	"brief-project-claude":    true,
-	"commit-project-claude":   true,
-	"planning-project-claude": true,
+// so agi's doctor adds a `project hooks` warning (testdata/differences/doctor.yaml). Each maps
+// to its guard: until the guard is ported, agi installs no entry for it, so no warning.
+var projectHooksScenarios = map[string]string{
+	"brief-project-claude":    "brief-guard",
+	"commit-project-claude":   "commit-guard",
+	"planning-project-claude": "planning-guard",
 }
+
+// wantsProjectHooks reports whether agi's doctor warns about project hooks in scenario.
+func wantsProjectHooks(scenario string) bool {
+	guard, ok := projectHooksScenarios[scenario]
+	return ok && guardImplemented(guard)
+}
+
+// guardImplemented is hookcmd.Implemented; TestCheckDoctorOutput replaces it.
+var guardImplemented = hookcmd.Implemented
 
 // projectHooksWarning is the start of hookcmd.ProjectHooksWarning's message for the replay project.
 const projectHooksWarning = "<PROJECT>/.claude/settings.json runs agi hooks but agi is not on PATH"
@@ -150,7 +162,7 @@ func checkDoctorText(scenario, key string, diff *Difference) string {
 		}
 		produced = append(produced, l)
 	}
-	if want := boolCount(projectHooksScenarios[scenario]); hooks != want {
+	if want := boolCount(wantsProjectHooks(scenario)); hooks != want {
 		return fmt.Sprintf("%s: %d project hooks line(s), want %d", key, hooks, want)
 	}
 	g, p := strings.Join(golden, ""), strings.Join(produced, "")
@@ -191,7 +203,7 @@ func checkDoctorJSON(scenario, key string, diff *Difference) string {
 		}
 		kept = append(kept, c)
 	}
-	if want := boolCount(projectHooksScenarios[scenario]); hooks != want {
+	if want := boolCount(wantsProjectHooks(scenario)); hooks != want {
 		return fmt.Sprintf("%s: %d project hooks check(s), want %d", key, hooks, want)
 	}
 	if !slices.Equal(golden, kept) {
@@ -218,6 +230,10 @@ func TestCheckDoctorOutput(t *testing.T) {
 	git := doctorCheck{Name: "git", OK: true, Detail: "found"}
 	hooks := doctorCheck{Name: "project hooks", OK: false, Detail: projectHooksWarning + ", so guarded tool calls are blocked."}
 	goldenJSON := jsonOf(node, git)
+	// Check the warning as it reads once brief-guard is ported, whatever this build implements.
+	saved := guardImplemented
+	guardImplemented = func(string) bool { return true }
+	t.Cleanup(func() { guardImplemented = saved })
 
 	for _, scenario := range []string{"plain", "brief-project-claude"} {
 		root := t.TempDir()

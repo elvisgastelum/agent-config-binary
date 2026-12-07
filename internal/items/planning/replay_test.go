@@ -25,6 +25,7 @@ import (
 
 // The item is not registered by its package: the catalog wiring does that, so the tests do.
 func TestMain(m *testing.M) {
+	hookcmd.AssumeImplemented()
 	catalog.Register(planning.Item())
 	os.Exit(m.Run())
 }

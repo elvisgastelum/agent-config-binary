@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"runtime"
 
+	"github.com/elvisgastelum/agent-config/internal/hookrun"
 	"github.com/elvisgastelum/agent-config/internal/manifest"
 	"github.com/elvisgastelum/agent-config/internal/paths"
 	"github.com/elvisgastelum/agent-config/internal/tiers"
@@ -57,6 +58,18 @@ func Command(p paths.Paths, s Scope) string {
 	}
 	return ShimPath(p)
 }
+
+// Implemented reports whether this build runs hook name. Until a guard is ported, install
+// writes no entry for it: the entry would fail closed (exit 2) on every matched tool call.
+func Implemented(name string) bool { return implemented(name) }
+
+// implemented backs Implemented; AssumeImplemented replaces it.
+var implemented = hookrun.Implemented
+
+// AssumeImplemented makes Implemented report true for every hook name, for the rest of the
+// process. Item tests that pin the entries each guard installs once it is ported call it from
+// TestMain; the real-agi golden replay does not, so it checks what this build installs.
+func AssumeImplemented() { implemented = func(string) bool { return true } }
 
 // Args is the hook entry's argument vector: ["hook", name].
 func Args(name string) []string { return []string{"hook", name} }

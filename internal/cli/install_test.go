@@ -399,13 +399,27 @@ func TestInstallReplacesExistingFileAndReports(t *testing.T) {
 }
 
 func TestHookFailsClosed(t *testing.T) {
-	for _, name := range []string{"read-guard", "brief-guard", "planning-guard", "commit-guard", "whatever"} {
-		_, errs := runWant(t, 2, "hook", name)
-		if errs != "error: agi hook "+name+" is not available in this build yet\n" {
+	home := sandbox(t)
+	for name, want := range map[string]string{
+		"brief-guard":    "error: agi hook brief-guard is not implemented in this build\n",
+		"planning-guard": "error: agi hook planning-guard is not implemented in this build\n",
+		"commit-guard":   "error: agi hook commit-guard is not implemented in this build\n",
+		"whatever":       "error: unknown hook \"whatever\" (known: brief-guard, commit-guard, planning-guard, read-guard)\n",
+	} {
+		withStdin(t, "{}")
+		if _, errs := runWant(t, 2, "hook", name); errs != want {
 			t.Errorf("%s: stderr = %q", name, errs)
 		}
 	}
 	runWant(t, 2, "hook")
+	// read-guard runs and fails open: no input, no decision, exit 0.
+	withStdin(t, "")
+	if out, errs := runWant(t, 0, "hook", "read-guard"); out != "" || errs != "" {
+		t.Errorf("read-guard on empty stdin: stdout %q stderr %q", out, errs)
+	}
+	if entries, _ := os.ReadDir(home); len(entries) != 0 {
+		t.Errorf("agi hook wrote under HOME: %v", entries)
+	}
 }
 
 func removeAll(path string) error { return os.RemoveAll(path) }
