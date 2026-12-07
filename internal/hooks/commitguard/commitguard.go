@@ -102,7 +102,7 @@ func countMessageFlags(command string) int {
 		end := -1
 		if j > i+1 && rs[j-1] == 'm' {
 			end = j
-		} else if j == i+1 && strings.HasPrefix(string(rs[i:]), "--message") {
+		} else if j == i+1 && i+len("--message") <= len(rs) && string(rs[i:i+len("--message")]) == "--message" {
 			end = i + len("--message")
 		}
 		if end < 0 || (end < len(rs) && !isJSSpace(rs[end]) && rs[end] != '=') {

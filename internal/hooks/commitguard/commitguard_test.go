@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/elvisgastelum/agent-config/internal/hookfixtures"
 )
@@ -121,6 +122,24 @@ func TestDecideEdges(t *testing.T) {
 		case want != "" && (!deny || !strings.Contains(reason, want)):
 			t.Errorf("%q: got %q (deny %v), want a deny containing %q", command, reason, deny, want)
 		}
+	}
+}
+
+// TestLongCommandIsLinear guards against a quadratic flag scan: a 200 KB command of lone
+// dashes must decide at once (JS takes milliseconds).
+func TestLongCommandIsLinear(t *testing.T) {
+	command := "git commit " + strings.Repeat("- ", 100000)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		if reason, deny := Decide(map[string]any{"tool_name": "Bash", "tool_input": map[string]any{"command": command}}); deny {
+			t.Errorf("got deny %q, want pass", reason)
+		}
+	}()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Decide took over 5s on a 200 KB command")
 	}
 }
 
