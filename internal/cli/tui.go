@@ -7,7 +7,9 @@ import (
 	"golang.org/x/term"
 
 	tuiapp "github.com/elvisgastelum/agent-config/internal/tui/app"
-	// The model ladder flow registers itself as tuiapp.LadderFlow.
+
+	// The flows the app opens register themselves in init.
+	_ "github.com/elvisgastelum/agent-config/internal/tui/catalog"
 	_ "github.com/elvisgastelum/agent-config/internal/tui/ladder"
 )
 

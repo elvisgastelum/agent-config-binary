@@ -2,8 +2,8 @@
 // 0.26: pick the agents, the parts, the models per rung, the review rungs and the read guard,
 // review the plan and apply it. It drives internal/app only.
 //
-// The catalog flow opens it for the model-ladder item through tuiapp.LadderFlow, which this
-// package sets when it is linked in.
+// The Catalog flow opens it for the model-ladder item through tuicatalog.LadderFlow, which
+// this package sets when it is linked in.
 package ladder
 
 import (
@@ -20,9 +20,10 @@ import (
 	"github.com/elvisgastelum/agent-config/internal/runtimes"
 	"github.com/elvisgastelum/agent-config/internal/tiers"
 	tuiapp "github.com/elvisgastelum/agent-config/internal/tui/app"
+	tuicatalog "github.com/elvisgastelum/agent-config/internal/tui/catalog"
 )
 
-func init() { tuiapp.LadderFlow = Open }
+func init() { tuicatalog.LadderFlow = Open }
 
 // ComponentLabels names each ladder part, COMPONENT_LABELS in TS src/ops.ts.
 var ComponentLabels = map[string]string{

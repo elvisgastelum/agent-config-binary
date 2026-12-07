@@ -18,17 +18,35 @@ import (
 	tuiapp "github.com/elvisgastelum/agent-config/internal/tui/app"
 	"github.com/elvisgastelum/agent-config/internal/tui/apptest"
 	"github.com/elvisgastelum/agent-config/internal/tui/ladder"
+
+	_ "github.com/elvisgastelum/agent-config/internal/items/all"
 )
 
 // clear empties a text question (ctrl+u); every other name is an apptest key or typed text.
 const clear = "<ctrl+u>"
 
-// entries is the 0.26 menu with the ladder flow behind the first entry, where the catalog flow
-// opens it for the model-ladder item.
-func entries() []tuiapp.Entry {
-	e := tuiapp.DefaultEntries()
-	e[0].Label, e[0].Open = "Model ladder", ladder.Open
-	return e
+// openLadder opens Catalog and picks the model ladder, as a user does; "Install or update"
+// comes first when the ladder is already saved.
+func openLadder(t testing.TB, h *apptest.Harness) {
+	t.Helper()
+	cfg, err := h.App.LoadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.Press("enter")
+	h.WaitFor("Which catalog item?")
+	h.Press("home")
+	for _, it := range catalog.Items() {
+		if it.ID == config.LadderItem {
+			break
+		}
+		h.Press("down")
+	}
+	h.Press("enter")
+	if slices.ContainsFunc(cfg.Catalog, func(e config.Entry) bool { return e.Item == config.LadderItem }) {
+		h.WaitFor("Install or update")
+		h.Press("enter")
+	}
 }
 
 func press(h *apptest.Harness, keys ...string) {
@@ -116,11 +134,11 @@ var ladderScenarios = []struct {
 func TestLadderScenarios(t *testing.T) {
 	for _, sc := range ladderScenarios {
 		t.Run(sc.name, func(t *testing.T) {
-			h := apptest.Start(t, apptest.Options{Entries: entries(), Setup: func(t testing.TB, a *app.App) {
+			h := apptest.Start(t, apptest.Options{Setup: func(t testing.TB, a *app.App) {
 				seed(sc.name)(t, a)
 				preset(t, a, sc.skip)
 			}})
-			press(h, "enter")
+			openLadder(t, h)
 			h.WaitFor("Configure which agents?")
 			if sc.skip.reviewRisk || sc.skip.minLines {
 				// The flow holds the preset now; the CLI golden ran in an empty home, so drop
@@ -148,8 +166,8 @@ func TestLadderScenarios(t *testing.T) {
 // TestLadderProjectScope covers model-ladder-project-claude: the CLI refuses --project and
 // writes nothing; the TUI never asks for a scope, and backing out writes nothing either.
 func TestLadderProjectScope(t *testing.T) {
-	h := apptest.Start(t, apptest.Options{Entries: entries()})
-	press(h, "enter")
+	h := apptest.Start(t, apptest.Options{})
+	openLadder(t, h)
 	h.WaitFor("Configure which agents?")
 	press(h, " ", "enter")
 	h.WaitFor("Install which parts?")
@@ -165,8 +183,8 @@ func TestLadderProjectScope(t *testing.T) {
 // TestLadderEscGoesBack checks that Esc undoes the last answer, keeps the earlier ones, and
 // leaves the flow from its first question without writing anything.
 func TestLadderEscGoesBack(t *testing.T) {
-	h := apptest.Start(t, apptest.Options{Entries: entries()})
-	press(h, "enter")
+	h := apptest.Start(t, apptest.Options{})
+	openLadder(t, h)
 	h.WaitFor("Configure which agents?")
 	press(h, " ", "enter", "down", "down", " ", "enter", "down", "down", "enter")
 	h.WaitFor("fast — fast (first try")
@@ -188,8 +206,8 @@ func TestLadderEscGoesBack(t *testing.T) {
 
 // TestLadderAccessible runs the flow in accessible mode: ASCII marks, one line per option.
 func TestLadderAccessible(t *testing.T) {
-	h := apptest.Start(t, apptest.Options{Entries: entries(), Accessible: true})
-	press(h, "enter")
+	h := apptest.Start(t, apptest.Options{Accessible: true})
+	openLadder(t, h)
 	h.WaitFor("> [ ] Claude Code (not found)", "  [ ] OpenCode")
 	press(h, " ")
 	h.WaitFor("> [x] Claude Code")
@@ -211,14 +229,14 @@ func TestLadderAccessible(t *testing.T) {
 // TestLadderAnswerOrder checks that answers keep clack's order: the saved runtimes as saved,
 // and a part checked again moves to the end, as TS saves the multiselect values unchanged.
 func TestLadderAnswerOrder(t *testing.T) {
-	h := apptest.Start(t, apptest.Options{Entries: entries(), Setup: func(t testing.TB, a *app.App) {
+	h := apptest.Start(t, apptest.Options{Setup: func(t testing.TB, a *app.App) {
 		cfg := config.Default()
 		cfg.Catalog = []config.Entry{{Item: config.LadderItem, Runtimes: []tiers.Runtime{tiers.Codex, tiers.Claude}}}
 		if err := a.SaveConfig(cfg); err != nil {
 			t.Fatal(err)
 		}
 	}})
-	press(h, "enter")
+	openLadder(t, h)
 	h.WaitFor("Configure which agents?")
 	// Keep codex, claude; uncheck and check agents again; keep models, reviews, min lines.
 	press(h, "enter", " ", " ", "enter", "enter", "enter", "enter", "enter")
@@ -239,12 +257,14 @@ func TestLadderAnswerOrder(t *testing.T) {
 
 // TestLadderUpToDate re-runs the flow over an applied ladder: nothing to change, no question.
 func TestLadderUpToDate(t *testing.T) {
-	h := apptest.Start(t, apptest.Options{Entries: entries()})
-	press(h, "enter")
+	h := apptest.Start(t, apptest.Options{})
+	openLadder(t, h)
 	h.WaitFor("Configure which agents?")
 	press(h, seq(pick(0), keep, keep, keep, keep, confirm)...)
 	h.WaitFor("Restart running agent sessions")
-	press(h, "esc", "enter")
+	press(h, "esc")
+	h.WaitFor("What do you want to do?")
+	openLadder(t, h)
 	h.WaitFor("◼ Claude Code")
 	press(h, "enter", "enter", "enter", "enter", "enter")
 	h.WaitFor(ladder.UpToDate)
@@ -258,8 +278,8 @@ func TestLadderUpToDate(t *testing.T) {
 // TestResetLadderChoices installs the custom ladder, then resets: the config is the default
 // ladder with the catalog kept, and the installed files are left as they are.
 func TestResetLadderChoices(t *testing.T) {
-	h := apptest.Start(t, apptest.Options{Entries: entries()})
-	press(h, "enter")
+	h := apptest.Start(t, apptest.Options{})
+	openLadder(t, h)
 	h.WaitFor("Configure which agents?")
 	press(h, seq(pick(0), keep, customModels, customReviews, minLines200, confirm)...)
 	h.WaitFor("Restart running agent sessions")

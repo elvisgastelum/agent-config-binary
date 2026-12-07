@@ -235,10 +235,10 @@ func (m *Model) menuKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if e.ID == "exit" {
 			return m.quit(ExitOK)
 		}
-		if e.Open == nil {
+		if open := opener(e); open == nil {
 			m.flow = NotAvailable(e.Label)
 		} else {
-			m.flow = e.Open(m.env)
+			m.flow = open(m.env)
 		}
 		if m.flow == nil {
 			m.refresh()

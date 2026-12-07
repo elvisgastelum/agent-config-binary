@@ -18,9 +18,8 @@ const Tagline = "Pick abilities from the catalog, such as the model ladder: rout
 // FixTitle is the fix entry's label, MACFIX_TITLE in TS src/macfix-skill.ts.
 const FixTitle = "Fix Claude Code Permissions (MacOS)"
 
-// DefaultEntries is the 0.26 main menu (TS src/tui.ts runTui), in order. Catalog, Re-apply,
-// Fix Claude Code, Uninstall and Update open "not available yet" until their tickets plug a
-// flow into Open.
+// DefaultEntries is the 0.26 main menu (TS src/tui.ts runTui), in order. An entry without
+// Open opens the flow registered for its ID (RegisterFlow), else "not available yet".
 func DefaultEntries() []Entry {
 	return []Entry{
 		{ID: "catalog", Label: "Catalog", Hint: func(*Env) string {
@@ -52,10 +51,6 @@ func hasSavedCatalog(env *Env) bool {
 	cfg, err := env.App.LoadConfig()
 	return err == nil && len(cfg.Catalog) > 0
 }
-
-// LadderFlow opens the model ladder flow (TS ladderFlow), for the catalog flow's model-ladder
-// item. internal/tui/ladder sets it when it is linked in; nil means it is not.
-var LadderFlow func(env *Env) Flow
 
 // TextFlow is a read-only view: a title and lines. Esc, Enter or q goes back to the menu.
 type TextFlow struct {
