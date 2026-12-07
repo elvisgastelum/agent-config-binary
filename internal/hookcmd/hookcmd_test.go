@@ -138,7 +138,7 @@ func TestAppliedShape(t *testing.T) {
 
 func TestOnlyPortedGuardsAreInstalled(t *testing.T) {
 	// RIG-39 interim: install writes no entry for a guard this build cannot run.
-	for name, want := range map[string]bool{"read-guard": true, "commit-guard": false, "brief-guard": false, "planning-guard": false} {
+	for name, want := range map[string]bool{"read-guard": true, "commit-guard": true, "brief-guard": false, "planning-guard": false} {
 		if got := Implemented(name); got != want {
 			t.Errorf("Implemented(%q) = %v, want %v", name, got, want)
 		}

@@ -403,7 +403,6 @@ func TestHookFailsClosed(t *testing.T) {
 	for name, want := range map[string]string{
 		"brief-guard":    "error: agi hook brief-guard is not implemented in this build\n",
 		"planning-guard": "error: agi hook planning-guard is not implemented in this build\n",
-		"commit-guard":   "error: agi hook commit-guard is not implemented in this build\n",
 		"whatever":       "error: unknown hook \"whatever\" (known: brief-guard, commit-guard, planning-guard, read-guard)\n",
 	} {
 		withStdin(t, "{}")
