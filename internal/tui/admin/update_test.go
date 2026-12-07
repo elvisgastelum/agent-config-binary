@@ -47,6 +47,7 @@ func TestUpdateInstalls(t *testing.T) {
 	inst, url := release(t, "0.31.0")
 	useOptions(t, inst.Options(url, "0.30.0"))
 	h := apptest.Start(t, apptest.Options{})
+	before := h.State()
 	openUpdate(h)
 	h.WaitFor("Installed: v0.30.0", "Newest:", "v0.31.0", "Update agent-config now?")
 	admin.Settle()
@@ -71,6 +72,7 @@ func TestUpdateInstalls(t *testing.T) {
 	if err := json.Unmarshal(raw, &rec); err != nil || rec.Version != "0.31.0" {
 		t.Errorf("receipt version %q, %v", rec.Version, err)
 	}
+	h.AssertUnchanged(before)
 }
 
 func TestUpdateReapplies(t *testing.T) {
@@ -84,6 +86,7 @@ func TestUpdateReapplies(t *testing.T) {
 		return exec.Command("true")
 	}
 	h := apptest.Start(t, apptest.Options{Setup: seedInstall})
+	before := h.State()
 	openUpdate(h)
 	h.WaitFor("Update agent-config now?")
 	admin.Settle()
@@ -98,6 +101,7 @@ func TestUpdateReapplies(t *testing.T) {
 	if !strings.Contains(out, "Start agent-config again") || strings.Contains(out, "Re-applying exited") {
 		t.Errorf("after quit:\n%s", out)
 	}
+	h.AssertUnchanged(before)
 }
 
 func TestUpdateReapplyFails(t *testing.T) {
@@ -107,6 +111,7 @@ func TestUpdateReapplyFails(t *testing.T) {
 	t.Cleanup(func() { admin.ReapplyCommand = old })
 	admin.ReapplyCommand = func(string) *exec.Cmd { return exec.Command("false") }
 	h := apptest.Start(t, apptest.Options{Setup: seedInstall})
+	before := h.State()
 	openUpdate(h)
 	h.WaitFor("Update agent-config now?")
 	admin.Settle()
@@ -118,6 +123,7 @@ func TestUpdateReapplyFails(t *testing.T) {
 	if !strings.Contains(out, "Re-applying exited with code 1; run `agent-config install` to retry.") {
 		t.Errorf("after quit:\n%s", out)
 	}
+	h.AssertUnchanged(before)
 }
 
 func TestUpdateDeclined(t *testing.T) {
@@ -126,6 +132,7 @@ func TestUpdateDeclined(t *testing.T) {
 			inst, url := release(t, "0.31.0")
 			useOptions(t, inst.Options(url, "0.30.0"))
 			h := apptest.Start(t, apptest.Options{})
+			state := h.State()
 			before := tree(t, inst.Dir)
 			openUpdate(h)
 			h.WaitFor("Update agent-config now?")
@@ -149,6 +156,7 @@ func TestUpdateDeclined(t *testing.T) {
 			if len(after) != len(before) {
 				t.Errorf("files changed: %d before, %d after", len(before), len(after))
 			}
+			h.AssertUnchanged(state)
 		})
 	}
 }
@@ -157,6 +165,7 @@ func TestUpdateUpToDate(t *testing.T) {
 	inst, url := release(t, "0.30.0")
 	useOptions(t, inst.Options(url, "0.30.0"))
 	h := apptest.Start(t, apptest.Options{})
+	before := h.State()
 	openUpdate(h)
 	h.WaitFor("up to date")
 	h.Press("esc")
@@ -164,6 +173,7 @@ func TestUpdateUpToDate(t *testing.T) {
 	if out := h.AfterQuit(); !strings.Contains(out, "up to date: v0.30.0") {
 		t.Errorf("after quit:\n%s", out)
 	}
+	h.AssertUnchanged(before)
 }
 
 func TestUpdateCannotUpdateItself(t *testing.T) {
@@ -175,6 +185,7 @@ func TestUpdateCannotUpdateItself(t *testing.T) {
 	_, url := release(t, "0.31.0")
 	useOptions(t, selfupdate.WithTestVerifier(selfupdate.Options{Executable: exe, Current: "0.30.0", BaseURL: url}))
 	h := apptest.Start(t, apptest.Options{})
+	before := h.State()
 	openUpdate(h)
 	h.WaitFor("This copy cannot update itself")
 	h.Press("enter")
@@ -182,12 +193,14 @@ func TestUpdateCannotUpdateItself(t *testing.T) {
 	if out := h.AfterQuit(); !strings.Contains(out, "cannot update:") {
 		t.Errorf("after quit:\n%s", out)
 	}
+	h.AssertUnchanged(before)
 }
 
 func TestUpdateCtrlC(t *testing.T) {
 	inst, url := release(t, "0.31.0")
 	useOptions(t, inst.Options(url, "0.30.0"))
 	h := apptest.Start(t, apptest.Options{})
+	before := h.State()
 	openUpdate(h)
 	h.WaitFor("Update agent-config now?")
 	admin.Settle()
@@ -199,6 +212,7 @@ func TestUpdateCtrlC(t *testing.T) {
 	if b, _ := os.ReadFile(inst.Exe); string(b) != selfupdatetest.OldBinary {
 		t.Errorf("executable changed: %q", b)
 	}
+	h.AssertUnchanged(before)
 }
 
 func TestUpdateCloseWaitsAndIsSafe(t *testing.T) {
@@ -233,6 +247,7 @@ func TestUpdateStaleCheckIgnored(t *testing.T) {
 		return inst.Options(url, "0.30.0")
 	}
 	h := apptest.Start(t, apptest.Options{})
+	before := h.State()
 	openUpdate(h)
 	h.WaitFor("Checking for a new version")
 	h.Press("esc")
@@ -248,4 +263,5 @@ func TestUpdateStaleCheckIgnored(t *testing.T) {
 	if strings.Contains(out, "up to date") {
 		t.Errorf("the stale check was acted on:\n%s", out)
 	}
+	h.AssertUnchanged(before)
 }

@@ -117,8 +117,17 @@ func TestExitCodes(t *testing.T) {
 			if got := h.Finish().ExitCode(); got != tt.code {
 				t.Errorf("exit code = %d, want %d", got, tt.code)
 			}
-			if got := h.AfterQuit(); got != tt.after {
-				t.Errorf("after quit = %q, want %q", got, tt.after)
+			after := tt.after
+			if tt.name == "ctrl+c in flow" {
+				// Doctor prints its full text after quit, before the closing line.
+				checks, err := h.App.Doctor()
+				if err != nil {
+					t.Fatal(err)
+				}
+				after = app.DoctorText(checks) + "\n" + after
+			}
+			if got := h.AfterQuit(); got != after {
+				t.Errorf("after quit = %q, want %q", got, after)
 			}
 		})
 	}

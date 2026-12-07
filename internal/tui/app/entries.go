@@ -50,7 +50,8 @@ func hasSavedCatalog(env *Env) bool {
 	return err == nil && len(cfg.Catalog) > 0
 }
 
-// TextFlow is a read-only view: a title and lines. Esc, Enter or q goes back to the menu.
+// TextFlow is a read-only view: a title and lines. Esc, Enter or q goes back to the menu. It is
+// a Pager: in full-screen mode the shell wraps and scrolls lines that do not fit.
 type TextFlow struct {
 	Title string
 	Lines []string
@@ -75,6 +76,17 @@ func (f TextFlow) View() string {
 	return f.Title + "\n\n" + strings.Join(f.Lines, "\n")
 }
 
+// Page implements Pager.
+func (f TextFlow) Page() (string, []string) { return f.Title, f.Lines }
+
+// reportedText is a TextFlow whose lines are also printed after quit (Env.Report), as the TS
+// clack note leaves the full text in the terminal's scrollback.
+func reportedText(env *Env, title, text string) Flow {
+	lines := strings.Split(text, "\n")
+	env.Report(lines...)
+	return TextFlow{Title: title, Lines: lines}
+}
+
 // NotAvailable is the view of a menu entry whose flow is not built yet.
 func NotAvailable(label string) Flow {
 	return TextFlow{Title: label, Lines: []string{
@@ -88,7 +100,7 @@ func errorFlow(title string, err error) Flow {
 }
 
 // StatusFlow lists what agent-config installed (statusFlow in TS src/tui.ts) with the same
-// text as `agi status` (app.StatusText).
+// text as `agi status` (app.StatusText), and prints that text again after quit.
 func StatusFlow(env *Env) Flow {
 	const title = "Installed by agent-config"
 	entries, err := env.App.Status()
@@ -96,19 +108,19 @@ func StatusFlow(env *Env) Flow {
 		return errorFlow(title, err)
 	}
 	if len(entries) == 0 {
-		return TextFlow{Title: "Status", Lines: []string{app.StatusText(nil, env.App.Tildify)}}
+		return reportedText(env, "Status", app.StatusText(nil, env.App.Tildify))
 	}
-	return TextFlow{Title: title, Lines: strings.Split(app.StatusText(entries, env.App.Tildify), "\n")}
+	return reportedText(env, title, app.StatusText(entries, env.App.Tildify))
 }
 
 // DoctorFlow lists the doctor checks (doctorFlow in TS src/tui.ts) with the same text as
-// `agi doctor` (app.DoctorText).
+// `agi doctor` (app.DoctorText), and prints that text again after quit.
 func DoctorFlow(env *Env) Flow {
 	checks, err := env.App.Doctor()
 	if err != nil {
 		return errorFlow("Doctor", err)
 	}
-	return TextFlow{Title: "Doctor", Lines: strings.Split(app.DoctorText(checks), "\n")}
+	return reportedText(env, "Doctor", app.DoctorText(checks))
 }
 
 // ResetMessage is what Reset ladder choices reports, from TS src/tui.ts.

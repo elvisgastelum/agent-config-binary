@@ -15,10 +15,16 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/exp/teatest"
 
+	"github.com/elvisgastelum/agent-config/internal/app"
+	"github.com/elvisgastelum/agent-config/internal/catalog"
+	"github.com/elvisgastelum/agent-config/internal/config"
 	"github.com/elvisgastelum/agent-config/internal/macfix"
+	"github.com/elvisgastelum/agent-config/internal/tiers"
 	tuiapp "github.com/elvisgastelum/agent-config/internal/tui/app"
 	"github.com/elvisgastelum/agent-config/internal/tui/apptest"
 	tuimacfix "github.com/elvisgastelum/agent-config/internal/tui/macfix"
+
+	_ "github.com/elvisgastelum/agent-config/internal/items/continue"
 )
 
 const (
@@ -28,6 +34,20 @@ const (
 )
 
 func bullets(n int) string { return strings.Repeat("•", n) }
+
+// seedSaved saves a config with one continue entry for codex and applies it.
+func seedSaved(t testing.TB, a *app.App) {
+	t.Helper()
+	cfg := config.Default()
+	cfg.Catalog = []config.Entry{{Item: "continue", Runtimes: []tiers.Runtime{tiers.Codex}}}
+	plan, err := a.BuildPlan(cfg, []string{catalog.EntryKey("continue", "")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Apply(cfg, plan); err != nil {
+		t.Fatal(err)
+	}
+}
 
 type call struct {
 	cmd   string
@@ -141,12 +161,13 @@ func (s *fakeSSH) snapshot() (probes, execs []call) {
 
 // rig is one standalone flow over the fakes, with every byte of screen output kept.
 type rig struct {
-	t     *testing.T
-	h     *apptest.Harness
-	mac   *fakeMac
-	ssh   *fakeSSH
-	files []string
-	raw   bytes.Buffer
+	t      *testing.T
+	h      *apptest.Harness
+	mac    *fakeMac
+	ssh    *fakeSSH
+	files  []string
+	raw    bytes.Buffer
+	before apptest.State
 }
 
 func start(t *testing.T, supported, accessible bool) *rig {
@@ -164,8 +185,10 @@ func start(t *testing.T, supported, accessible bool) *rig {
 	}
 	r.h = apptest.Start(t, apptest.Options{
 		Accessible: accessible,
+		Setup:      seedSaved,
 		Start:      func(env *tuiapp.Env) tuiapp.Flow { return tuimacfix.New(env, deps, true) },
 	})
+	r.before = r.h.State()
 	return r
 }
 
@@ -201,6 +224,7 @@ func (r *rig) wait(texts ...string) {
 func (r *rig) finish() (*tuiapp.Model, string) {
 	r.t.Helper()
 	m := r.h.Finish()
+	r.h.AssertUnchanged(r.before)
 	rest, _ := io.ReadAll(r.h.TM.Output())
 	r.raw.Write(rest)
 	return m, r.h.AfterQuit()
@@ -479,6 +503,7 @@ func TestUnsupportedSystemRefusesThisMac(t *testing.T) {
 
 func TestMenuEntryOpensAndEscReturns(t *testing.T) {
 	h := apptest.Start(t, apptest.Options{})
+	before := h.State()
 	var raw bytes.Buffer
 	wait := func(text string) {
 		t.Helper()
@@ -493,6 +518,7 @@ func TestMenuEntryOpensAndEscReturns(t *testing.T) {
 	wait("What do you want to do?")
 	h.Press("ctrl+c")
 	m := h.Finish()
+	h.AssertUnchanged(before)
 	if m.ExitCode() != 130 {
 		t.Errorf("exit = %d", m.ExitCode())
 	}

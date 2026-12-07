@@ -15,7 +15,9 @@
 //	h.Finish()                     // the final model: exit code and results
 //	h.DiffGolden("continue-user-codex", "01-apply")
 //
-// No TUI screen goldens exist: parity is checked by config and manifest only.
+// No TUI screen goldens exist: parity is checked by config and manifest, and a flow that shows
+// CLI text (Status, Doctor) by comparing that text, passed through Normalize, with the step's
+// stdout (GoldenText). State and AssertUnchanged check that a flow left both files alone.
 package apptest
 
 import (
@@ -121,9 +123,11 @@ func Start(t testing.TB, opts Options) *Harness {
 var keys = map[string]tea.KeyType{
 	"enter": tea.KeyEnter, "esc": tea.KeyEsc, "up": tea.KeyUp, "down": tea.KeyDown,
 	"ctrl+c": tea.KeyCtrlC, "home": tea.KeyHome, "end": tea.KeyEnd, "tab": tea.KeyTab,
+	"pgup": tea.KeyPgUp, "pgdown": tea.KeyPgDown,
 }
 
-// Press sends each key in order: a name from enter, esc, up, down, ctrl+c, home, end, tab, or
+// Press sends each key in order: a name from enter, esc, up, down, ctrl+c, home, end, tab,
+// pgup, pgdown, or
 // text typed as runes (such as "?" or "j").
 func (h *Harness) Press(names ...string) {
 	for _, n := range names {
@@ -210,24 +214,7 @@ func DiffIn(t testing.TB, env golden.Env, group, scenario, step string) []string
 	for name, p := range files {
 		produced[name] = readOptional(t, p)
 	}
-	norm := golden.NewNormalizer(env.Root, "", "", version.Version, "")
-	norm.LearnStamps(produced["config.json"], produced["manifest.json"])
-	// The manifest's sha fields are digests of installed files: learn every file first.
-	for _, dir := range []string{env.Home, env.Project} {
-		err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-			if err != nil || !d.Type().IsRegular() {
-				return err
-			}
-			raw, err := os.ReadFile(p)
-			if err == nil {
-				norm.Learn(raw)
-			}
-			return err
-		})
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
+	norm := normalizer(t, env, produced["config.json"], produced["manifest.json"])
 	var out []string
 	for _, name := range []string{"config.json", "manifest.json"} {
 		want := readOptional(t, filepath.Join(stepDir, name))
@@ -243,6 +230,75 @@ func DiffIn(t testing.TB, env golden.Env, group, scenario, step string) []string
 		out = append(out, key+" differs from the golden:\n"+golden.UnifiedDiff("golden/"+key, "go/"+key, want, got))
 	}
 	return out
+}
+
+// normalizer is the golden replay's normaliser for the sandbox env: stamps learned from texts,
+// then every file under Home and Project learned for the manifest's sha fields.
+func normalizer(t testing.TB, env golden.Env, texts ...string) *golden.Normalizer {
+	t.Helper()
+	norm := golden.NewNormalizer(env.Root, "", "", version.Version, "")
+	norm.LearnStamps(texts...)
+	for _, dir := range []string{env.Home, env.Project} {
+		err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+			if err != nil || !d.Type().IsRegular() {
+				return err
+			}
+			raw, err := os.ReadFile(p)
+			if err == nil {
+				norm.Learn(raw)
+			}
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	return norm
+}
+
+// Normalize is text, such as a flow's output, normalised like the golden replay normalises a
+// step's stdout in the sandbox env.
+func Normalize(t testing.TB, env golden.Env, text string) string {
+	t.Helper()
+	return normalizer(t, env, text).Text(text)
+}
+
+// GoldenText is testdata/golden/<group>/<scenario>/<step>/<file>, such as a step's stdout.
+func GoldenText(t testing.TB, group, scenario, step, file string) string {
+	t.Helper()
+	repo, err := golden.RepoRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(repo, "testdata", "golden", group, scenario, step, file))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// State is the raw config.json and manifest.json of a sandbox ("" when missing).
+type State struct{ Config, Manifest string }
+
+// State reads the sandbox's config.json and manifest.json.
+func (h *Harness) State() State {
+	h.T.Helper()
+	return State{
+		Config:   readOptional(h.T, filepath.Join(h.Env.Home, ".config", "agent-config", "config.json")),
+		Manifest: readOptional(h.T, filepath.Join(h.Env.Home, ".local", "state", "agent-config", "manifest.json")),
+	}
+}
+
+// AssertUnchanged fails the test when config.json or manifest.json differ from before.
+func (h *Harness) AssertUnchanged(before State) {
+	h.T.Helper()
+	after := h.State()
+	if after.Config != before.Config {
+		h.T.Error("config.json changed:\n" + golden.UnifiedDiff("before/config.json", "after/config.json", before.Config, after.Config))
+	}
+	if after.Manifest != before.Manifest {
+		h.T.Error("manifest.json changed:\n" + golden.UnifiedDiff("before/manifest.json", "after/manifest.json", before.Manifest, after.Manifest))
+	}
 }
 
 func match(entries []golden.Entry, key string) (golden.Entry, bool) {

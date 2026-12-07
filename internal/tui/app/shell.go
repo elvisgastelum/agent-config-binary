@@ -45,6 +45,15 @@ type InputCapturer interface {
 	CapturesInput() bool
 }
 
+// Pager is implemented by a read-only flow whose text can be longer or wider than the screen,
+// such as Status and Doctor. In full-screen mode the shell pins its title, wraps every line to
+// the width without dropping a character and scrolls the lines with ↑/↓ (k/j), PgUp/PgDn,
+// Home/End (g/G); every other key still reaches the flow. Accessible mode prints View whole.
+type Pager interface {
+	Flow
+	Page() (title string, lines []string)
+}
+
 // Closer is implemented by a flow that holds something to drop when the app quits under it,
 // such as a typed password on Ctrl+C.
 type Closer interface {
@@ -121,6 +130,8 @@ type Model struct {
 	height  int
 	code    int
 	done    bool
+	// offset is the first wrapped line a Pager flow shows.
+	offset int
 	// standalone is an app opened straight on one flow: closing the flow quits the app.
 	standalone bool
 }
@@ -186,7 +197,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.standalone {
 			return m.quit(ExitOK)
 		}
-		m.flow = nil
+		m.flow, m.offset = nil, 0
 		m.refresh()
 		return m, nil
 	case tea.KeyMsg:
@@ -223,6 +234,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.flow == nil {
 			return m.menuKey(msg)
 		}
+		if p, ok := m.flow.(Pager); ok && m.pageKey(p, msg) {
+			return m, nil
+		}
 	}
 	if m.flow != nil {
 		var cmd tea.Cmd
@@ -230,6 +244,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.standalone {
 				return m.quit(ExitOK)
 			}
+			m.offset = 0
 			m.refresh()
 		}
 		return m, cmd
@@ -273,6 +288,7 @@ func (m *Model) menuKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if e.ID == "exit" {
 			return m.quit(ExitOK)
 		}
+		m.offset = 0
 		if open := opener(e); open == nil {
 			m.flow = NotAvailable(e.Label)
 		} else {
@@ -303,6 +319,12 @@ func (m *Model) View() string {
 		body, keys = helpText(m.env.Accessible), "esc/?: close help"
 	case m.flow != nil:
 		body, keys = m.flow.View(), "esc: back · ?: help · ctrl+c: quit"
+		if p, ok := m.flow.(Pager); ok && m.paging() {
+			var scrolls bool
+			if body, scrolls = m.pageView(p); scrolls {
+				keys = "↑/↓ pgup/pgdn: scroll · esc: back · ?: help · ctrl+c: quit"
+			}
+		}
 	default:
 		body, keys = m.menuView(), "↑/↓: move · enter: select · ?: help · ctrl+c: quit"
 	}
@@ -331,6 +353,65 @@ func (m *Model) layout(header, body, keys string) string {
 		}
 	}
 	return strings.Join(all, "\n")
+}
+
+// paging reports a known full-screen size, where a Pager flow is wrapped and scrolled.
+func (m *Model) paging() bool { return !m.env.Accessible && m.width > 0 && m.height > 0 }
+
+// pageLines is a Pager's title and its lines hard-wrapped to the width, keeping every
+// character (spaces too), and how many wrapped lines fit under the title: all of them, or the
+// room left by the "lines a-b of n" position line.
+func (m *Model) pageLines(p Pager) (title string, lines []string, window int) {
+	title, raw := p.Page()
+	for _, l := range raw {
+		lines = append(lines, strings.Split(ansi.Hardwrap(l, m.width, true), "\n")...)
+	}
+	room := m.height - 4 - 2 // header, blanks and key line; title and blank
+	if len(lines) <= room {
+		return title, lines, len(lines)
+	}
+	return title, lines, max(room-1, 1)
+}
+
+// pageView is a Pager's visible page and whether it scrolls. It reads offset clamped to the
+// text (a resize can leave it past the end) and never writes the model.
+func (m *Model) pageView(p Pager) (string, bool) {
+	title, lines, window := m.pageLines(p)
+	off := min(max(m.offset, 0), len(lines)-window)
+	page := append([]string{title, ""}, lines[off:off+window]...)
+	scrolls := window < len(lines)
+	if scrolls {
+		page = append(page, m.style("2", fmt.Sprintf("lines %d-%d of %d", off+1, off+window, len(lines))))
+	}
+	return strings.Join(page, "\n"), scrolls
+}
+
+// pageKey scrolls a Pager flow and reports whether msg was a scroll key.
+func (m *Model) pageKey(p Pager, msg tea.KeyMsg) bool {
+	if !m.paging() {
+		return false
+	}
+	_, lines, window := m.pageLines(p)
+	last := len(lines) - window
+	m.offset = min(max(m.offset, 0), last)
+	switch msg.String() {
+	case "up", "k":
+		m.offset--
+	case "down", "j":
+		m.offset++
+	case "pgup":
+		m.offset -= window
+	case "pgdown":
+		m.offset += window
+	case "home", "g":
+		m.offset = 0
+	case "end", "G":
+		m.offset = last
+	default:
+		return false
+	}
+	m.offset = min(max(m.offset, 0), last)
+	return true
 }
 
 func (m *Model) menuView() string {
@@ -392,6 +473,7 @@ func helpText(accessible bool) string {
 		fmt.Sprintf("  %-10s move up", up),
 		fmt.Sprintf("  %-10s move down", down),
 		fmt.Sprintf("  %-10s open the selected entry", "enter"),
+		fmt.Sprintf("  %-10s scroll a long view by a page (g / G: top / bottom)", "pgup/pgdn"),
 		fmt.Sprintf("  %-10s go back one view (cancels at the main menu)", "esc"),
 		fmt.Sprintf("  %-10s show or hide this help", "?"),
 		fmt.Sprintf("  %-10s quit (exit code 130)", "ctrl+c"),
