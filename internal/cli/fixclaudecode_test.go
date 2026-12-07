@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/elvisgastelum/agent-config/internal/macfix"
+	"github.com/elvisgastelum/agent-config/internal/paths"
 	"github.com/elvisgastelum/agent-config/internal/version"
 )
 
@@ -114,6 +115,11 @@ type fixEnv struct {
 
 func newFixEnv(t *testing.T, supported bool) *fixEnv {
 	t.Helper()
+	// A fresh home, so the start-up check for a TypeScript install never reads the developer's.
+	sandbox(t)
+	for _, name := range paths.FromOS().LegacySettings() {
+		t.Setenv(name, "")
+	}
 	zero := 0
 	e := &fixEnv{mac: &cliFakeMac{}, ssh: &cliFakeSSH{version: "0.26.0\n", status: &zero}, reply: "hunter2"}
 	oldSys, oldSup, oldSSH, oldPrompt := fixSystem, fixSupported, fixSSH, fixPrompt
