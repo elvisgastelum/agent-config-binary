@@ -156,15 +156,13 @@ func TestHookBinaryReplaysReadGuard(t *testing.T) {
 	}
 }
 
-// TestHookBinaryFailsClosed checks the process exit code and message for names this build
-// does not run: unported guards and unknown names exit 2, which blocks a PreToolUse call.
+// TestHookBinaryFailsClosed checks the process exit code and message for a name this build
+// does not run: an unknown name exits 2, which blocks a PreToolUse call.
 func TestHookBinaryFailsClosed(t *testing.T) {
 	bin := builtAgi(t)
 	cwd := t.TempDir()
 	for name, want := range map[string]string{
-		"commit-guard": "error: agi hook commit-guard is not implemented in this build\n",
-		"brief-guard":  "error: agi hook brief-guard is not implemented in this build\n",
-		"whatever":     "error: unknown hook \"whatever\" (known: brief-guard, commit-guard, planning-guard, read-guard)\n",
+		"whatever": "error: unknown hook \"whatever\" (known: brief-guard, commit-guard, planning-guard, read-guard)\n",
 	} {
 		code, out, errs := runAgiHook(t, bin, name, "{}", cwd, []string{"HOME=" + cwd})
 		if code != 2 || out != "" || errs != want {

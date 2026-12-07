@@ -5,27 +5,24 @@
 # The `project hooks` line (RIG-84). In the project-scope Claude scenarios whose items install
 # hooks (brief, commit, planning), PROJECT/.claude/settings.json runs `agi hook ...` in exec form
 # (see hooks.yaml) and the replay sandbox has no agi on PATH, so agi's `project hooks` check
-# (docs/json/catalog-status-doctor-config.md) warns. TypeScript had no such check. Until each
-# guard is ported (RIG-40/41; planning-guard is, RIG-42), agi installs no entry for it (RIG-39
-# interim), so the warning is absent; projectHooksScenarios in replay_doctor_test.go follows
-# hookcmd.Implemented.
+# (docs/json/catalog-status-doctor-config.md) warns. TypeScript had no such check.
 #
 # These entries ignore whole doctor outputs. TestReplayRealAgi checks every doctor and
 # doctor --json output against its golden with only the lines named here removed
 # (checkDoctorOutput in internal/golden/replay_doctor_test.go), so nothing else can differ.
 differences:
   - path: "brief-project-claude/05-doctor/stdout"
-    reason: "Missing first line `ok   node  <NODE_VERSION>` (agi needs no Node runtime); every other line equals the golden. Until RIG-41 ports brief-guard, agi installs no brief-guard hook entry (RIG-39 interim), so there is no `project hooks` warning; RIG-41 brings back the extra last line `warn project hooks  <PROJECT>/.claude/settings.json runs agi hooks but agi is not on PATH, ...` (the sandbox has no agi on PATH) and its words here."
-    decision: "parity: RIG-36 open point on the TS node line; user decision 2026-12-07 (RIG-39): no hook entries for guards not ported yet"
+    reason: "Missing first line `ok   node  <NODE_VERSION>` (agi needs no Node runtime) and extra last line `warn project hooks  <PROJECT>/.claude/settings.json runs agi hooks but agi is not on PATH, ...` (agi's project hooks check; the sandbox has no agi on PATH); every other line equals the golden."
+    decision: "parity: RIG-36 open point on the TS node line; user decision 2026-12-04 (RIG-37): exec-form hook entries, checked by agi doctor"
   - path: "brief-project-claude/06-doctor-json/stdout"
-    reason: "Missing first check {name: node} (agi needs no Node runtime); every other check equals the golden. Until RIG-41 ports brief-guard, agi installs no brief-guard hook entry (RIG-39 interim), so there is no `project hooks` check; RIG-41 brings back the extra last check {name: project hooks, ok: false} (the sandbox has no agi on PATH) and its words here."
-    decision: "parity: RIG-36 open point on the TS node line; user decision 2026-12-07 (RIG-39): no hook entries for guards not ported yet"
+    reason: "Missing first check {name: node} (agi needs no Node runtime) and extra last check {name: project hooks, ok: false} (agi's project hooks check; the sandbox has no agi on PATH); every other check equals the golden."
+    decision: "parity: RIG-36 open point on the TS node line; user decision 2026-12-04 (RIG-37): exec-form hook entries, checked by agi doctor"
   - path: "commit-project-claude/05-doctor/stdout"
-    reason: "Missing first line `ok   node  <NODE_VERSION>` (agi needs no Node runtime); every other line equals the golden. Until RIG-40 ports commit-guard, agi installs no commit-guard hook entry (RIG-39 interim), so there is no `project hooks` warning; RIG-40 brings back the extra last line `warn project hooks  <PROJECT>/.claude/settings.json runs agi hooks but agi is not on PATH, ...` (the sandbox has no agi on PATH) and its words here."
-    decision: "parity: RIG-36 open point on the TS node line; user decision 2026-12-07 (RIG-39): no hook entries for guards not ported yet"
+    reason: "Missing first line `ok   node  <NODE_VERSION>` (agi needs no Node runtime) and extra last line `warn project hooks  <PROJECT>/.claude/settings.json runs agi hooks but agi is not on PATH, ...` (agi's project hooks check; the sandbox has no agi on PATH); every other line equals the golden."
+    decision: "parity: RIG-36 open point on the TS node line; user decision 2026-12-04 (RIG-37): exec-form hook entries, checked by agi doctor"
   - path: "commit-project-claude/06-doctor-json/stdout"
-    reason: "Missing first check {name: node} (agi needs no Node runtime); every other check equals the golden. Until RIG-40 ports commit-guard, agi installs no commit-guard hook entry (RIG-39 interim), so there is no `project hooks` check; RIG-40 brings back the extra last check {name: project hooks, ok: false} (the sandbox has no agi on PATH) and its words here."
-    decision: "parity: RIG-36 open point on the TS node line; user decision 2026-12-07 (RIG-39): no hook entries for guards not ported yet"
+    reason: "Missing first check {name: node} (agi needs no Node runtime) and extra last check {name: project hooks, ok: false} (agi's project hooks check; the sandbox has no agi on PATH); every other check equals the golden."
+    decision: "parity: RIG-36 open point on the TS node line; user decision 2026-12-04 (RIG-37): exec-form hook entries, checked by agi doctor"
   - path: "planning-project-claude/05-doctor/stdout"
     reason: "Missing first line `ok   node  <NODE_VERSION>` (agi needs no Node runtime) and extra last line `warn project hooks  <PROJECT>/.claude/settings.json runs agi hooks but agi is not on PATH, ...` (agi's project hooks check; the sandbox has no agi on PATH); every other line equals the golden."
     decision: "parity: RIG-36 open point on the TS node line; user decision 2026-12-04 (RIG-37): exec-form hook entries, checked by agi doctor"
