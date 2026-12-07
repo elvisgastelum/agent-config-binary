@@ -284,3 +284,20 @@ func TestMessageEnvOnly(t *testing.T) {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}
 }
+
+func TestIsWrapper(t *testing.T) {
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, "agent-config"), wrapperText("/h", dir), 0o755)
+	write(t, filepath.Join(dir, "other"), "#!/bin/sh\necho hi\n", 0o755)
+	if err := os.Symlink("agent-config", filepath.Join(dir, "agi")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("other", filepath.Join(dir, "link")); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]bool{"agent-config": true, "agi": true, "other": false, "link": false, "missing": false} {
+		if got := IsWrapper(filepath.Join(dir, name)); got != want {
+			t.Errorf("IsWrapper(%s) = %v, want %v", name, got, want)
+		}
+	}
+}
