@@ -192,4 +192,4 @@ No output means the recording is stable.
 
 ## Freeze rule
 
-The TS CLI is frozen at 0.26.x. Each 0.26.x fix release pushes its `v0.26.x` tag to elvisgastelum/agent-config, adds its golden case, and moves `tools/golden/TS_REF` to that tag in the same PR (then re-record). The scheduled CI job `.github/workflows/golden-pin.yml` fails when agent-config has a newer `v0.26.x` tag than TS_REF, or when the `package.json` version on agent-config main has no matching tag.
+The TS CLI is frozen at 0.26.x. Each 0.26.x fix release pushes its `v0.26.x` tag to elvisgastelum/agent-config, adds its golden case, and moves `tools/golden/TS_REF` to that tag in the same PR (then re-record). The pin check (run locally, no CI workflow while the CI minutes quota is spent: `tools/golden/pincheck.go`) fails when agent-config has a newer `v0.26.x` tag than TS_REF, or when the `package.json` version on agent-config main has no matching tag.
