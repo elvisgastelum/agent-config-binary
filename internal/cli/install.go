@@ -38,6 +38,8 @@ var (
 	delegateOnlyFlags = []string{"tier", "cwd", "no-climb", "timeout", "max-time", "verify"}
 	fixOnlyFlags      = []string{"binary", "password-stdin", "password-file"}
 	ladderOnlyFlags   = app.LadderFlags
+	// updateOnlyFlags are Go-only: TS 0.26 answered them with "Unknown option".
+	updateOnlyFlags = []string{"pre", "stable"}
 )
 
 // useGlobalFlags registers the global flags on a command, hidden where they do not belong, so

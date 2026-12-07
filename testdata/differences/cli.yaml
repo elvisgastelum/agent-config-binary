@@ -7,8 +7,14 @@
 #   answered `unknown command "hook"`). They parse their own arguments: the global flag table,
 #   the --version answer and the misplaced-flag refusals do not apply to them.
 # - `delegate` checks its arguments like 0.26 (nested delegation exit 4, role, tier, --verify)
-#   and then fails with "not implemented yet" (exit 1) where 0.26 ran the agent; `self-update`
-#   refuses misplaced flags and then fails the same way. Their ports land in later tickets.
+#   and then fails with "not implemented yet" (exit 1) where 0.26 ran the agent. Its port lands
+#   in a later ticket.
+# - `self-update` (RIG-51) replaces a verified release binary instead of pulling a git checkout:
+#   the summary lines, --dry-run, --yes, the no-TTY refusal (exit 2) and --json's check/updated
+#   keys follow 0.26, but the check fields differ (no commits). A Homebrew, AUR, Scoop or go
+#   install prints its upgrade command and exits 0. --pre and --stable are Go-only flags;
+#   every other command refuses them ("--pre only applies to self-update") where 0.26 said
+#   "Unknown option".
 # - `fix-claude-code` diagnose, fix and remote <host> run like 0.26 (RIG-50, docs/fix-claude-code.md)
 #   with three decided differences: on a system other than macOS diagnose and fix print one
 #   FAIL line and exit 2 before running anything (0.26 ran codesign and refused the binary);

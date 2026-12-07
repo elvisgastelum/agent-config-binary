@@ -46,6 +46,8 @@ func buildGlobalOptions() []globalOption {
 		globalOption{name: "binary", str: true},
 		globalOption{name: "password-stdin"},
 		globalOption{name: "password-file", str: true},
+		globalOption{name: "pre"},
+		globalOption{name: "stable"},
 		globalOption{name: "yes", short: "y"},
 		globalOption{name: "dry-run"},
 		globalOption{name: "force"},
@@ -69,7 +71,7 @@ func registerGlobalFlags(cmd *cobra.Command) {
 			strictBool(fs, o.name, o.short)
 		}
 		if slices.Contains(delegateOnlyFlags, o.name) || slices.Contains(fixOnlyFlags, o.name) ||
-			o.name == "version" || o.name == "help" {
+			slices.Contains(updateOnlyFlags, o.name) || o.name == "version" || o.name == "help" {
 			_ = fs.MarkHidden(o.name)
 		}
 	}

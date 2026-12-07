@@ -109,8 +109,8 @@ func (p Paths) Home() string {
 
 // Var returns the captured environment variable name, or "" when unset. Only `agi hook`
 // reads raw variables, for the guards' AGENT_CONFIG_* and pre-rename MODEL_LADDER_* settings;
-// the TUI, for its display mode (ACCESSIBLE, TERM, NO_COLOR); and the start-up detection of a
-// TypeScript install, for PATH.
+// the TUI, for its display mode (ACCESSIBLE, TERM, NO_COLOR); the start-up detection of a
+// TypeScript install, for PATH; and self-update, for AGI_RELEASE_BASE_URL, GOBIN and GOPATH.
 func (p Paths) Var(name string) string { return p.get(name) }
 
 // Environ returns the captured environment as sorted KEY=value pairs, for a child process

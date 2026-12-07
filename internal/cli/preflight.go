@@ -16,6 +16,7 @@ func notForDelegateFlags() []string {
 	out := slices.Clone(app.CatalogOnlyFlags())
 	out = append(out, fixOnlyFlags...)
 	out = append(out, ladderOnlyFlags...)
+	out = append(out, updateOnlyFlags...)
 	return append(out, "yes", "dry-run", "force")
 }
 
@@ -32,8 +33,16 @@ func refuseMisplaced(v flagValues, command string) error {
 			if slices.Contains(delegateOnlyFlags, g) && g != "timeout" {
 				return usageErrorf("--%s only applies to delegate", g)
 			}
+			if slices.Contains(updateOnlyFlags, g) {
+				return usageErrorf("--%s only applies to self-update", g)
+			}
 		}
 	default:
+		if command != "self-update" {
+			if g, ok := v.firstGiven(updateOnlyFlags...); ok {
+				return usageErrorf("--%s only applies to self-update", g)
+			}
+		}
 		if g, ok := v.firstGiven(append(slices.Clone(delegateOnlyFlags), fixOnlyFlags...)...); ok {
 			if slices.Contains(fixOnlyFlags, g) {
 				return usageErrorf("--%s only applies to fix-claude-code", g)

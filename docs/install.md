@@ -137,13 +137,13 @@ the aliases. The file looks like this:
 | Field | Meaning |
 | --- | --- |
 | `schema` | Receipt format version. Always `1`. |
-| `method` | Always `install.sh`. `--uninstall` only removes a receipt that says this. |
-| `channel` | `stable` or `pre`. |
+| `method` | Always `install.sh`. `--uninstall` only removes a receipt that says this. `agi self-update` replaces only binaries whose receipt says `install.sh` or `install.ps1`. |
+| `channel` | `stable` or `pre`. `agi self-update --pre` or `--stable` switches it. |
 | `version` | The installed version, without a leading `v`. |
 | `repo` | The release repository the archive came from. |
 | `asset` | The archive name. |
 | `sha256` | The SHA-256 of the downloaded archive. |
-| `signature` | `cosign`, `gh` or `none`, for the check that ran. |
+| `signature` | `cosign`, `gh` or `none`, for the check that ran; `sigstore` after `agi self-update`, which verifies the bundle natively (internal/verify). |
 | `installed_at` | The install time in UTC, as `YYYY-MM-DDTHH:MM:SSZ`. |
 
 ## JSON output

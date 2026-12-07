@@ -68,15 +68,6 @@ func TestVersionFlags(t *testing.T) {
 }
 
 func TestStubsNotImplemented(t *testing.T) {
-	for _, name := range []string{"self-update", "u", "update"} {
-		t.Run(name, func(t *testing.T) {
-			contentEnv(t)
-			code, _, errs := run(name)
-			if code != ExitFailure || !strings.Contains(errs, "not implemented") {
-				t.Errorf("code=%d stderr=%q", code, errs)
-			}
-		})
-	}
 	for _, args := range [][]string{
 		{"delegate", "read", "task"},
 	} {
