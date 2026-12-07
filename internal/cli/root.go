@@ -25,7 +25,10 @@ func NewRootCommand() *cobra.Command {
 			if len(args) > 0 {
 				return usageErrorf("unknown command %q", args[0])
 			}
-			// Without a TTY the TS CLI prints help to stderr and exits 2; the TUI comes later.
+			if stdioIsTerminal() {
+				return runTUI(cmd)
+			}
+			// Without a TTY the TS CLI prints help to stderr and exits 2.
 			// The TS CLI prints this after the help, without the "Run agent-config --help" line.
 			_, _ = fmt.Fprint(cmd.ErrOrStderr(), helpText()+"\n\nerror: no terminal for the TUI; pass a command.\n")
 			return exitPrinted(ExitUsage)
