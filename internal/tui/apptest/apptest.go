@@ -48,6 +48,8 @@ type Options struct {
 	Setup func(t testing.TB, a *app.App)
 	// Entries overrides the default menu.
 	Entries []tuiapp.Entry
+	// Start opens the shell straight on this flow, without the main menu.
+	Start func(env *tuiapp.Env) tuiapp.Flow
 	// Accessible starts the shell in accessible mode; Color turns on ANSI styling.
 	Accessible bool
 	Color      bool
@@ -106,7 +108,11 @@ func Start(t testing.TB, opts Options) *Harness {
 	if w == 0 && h == 0 {
 		w, h = tuiapp.MinWidth, tuiapp.MinHeight
 	}
-	m := tuiapp.New(&tuiapp.Env{App: a, Accessible: opts.Accessible, Color: opts.Color}, opts.Entries)
+	env2 := &tuiapp.Env{App: a, Accessible: opts.Accessible, Color: opts.Color}
+	m := tuiapp.New(env2, opts.Entries)
+	if opts.Start != nil {
+		m = tuiapp.NewStandalone(env2, opts.Start)
+	}
 	tm := teatest.NewTestModel(t, m, teatest.WithInitialTermSize(w, h))
 	return &Harness{T: t, Env: env, App: a, TM: tm, Model: m}
 }

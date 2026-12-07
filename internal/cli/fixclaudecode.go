@@ -11,8 +11,11 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/elvisgastelum/agent-config/internal/app"
 	"github.com/elvisgastelum/agent-config/internal/macfix"
 	"github.com/elvisgastelum/agent-config/internal/paths"
+	tuiapp "github.com/elvisgastelum/agent-config/internal/tui/app"
+	tuimacfix "github.com/elvisgastelum/agent-config/internal/tui/macfix"
 )
 
 // The fixer's side effects, replaced by tests: no test runs codesign, sudo or ssh for real.
@@ -21,7 +24,43 @@ var (
 	fixSupported = macfix.Supported
 	fixSSH       = func(stdout, stderr io.Writer) macfix.SSH { return macfix.RealSSH{Stdout: stdout, Stderr: stderr} }
 	fixPrompt    = macfix.PromptHidden
+	// fixTerminal reports whether stdin and stdout are a terminal, for the picker.
+	fixTerminal = func(cmd *cobra.Command) bool {
+		return isTerminal(cmd.InOrStdin()) && isTerminal(cmd.OutOrStdout())
+	}
 )
+
+// fixDeps is the TUI fix flow over the same side effects as the subcommands.
+func fixDeps(a *app.App) tuimacfix.Deps {
+	home := a.Paths().Home()
+	return tuimacfix.Deps{
+		System:       fixSystem,
+		Supported:    fixSupported,
+		SSH:          fixSSH,
+		Hosts:        func() []string { return macfix.SSHHosts(home) },
+		PasswordFile: macfix.PasswordFromFile,
+	}
+}
+
+// runFixTUI opens the full-screen app straight on the fix flow, without the main menu, like
+// runFixTui in TS src/tui.ts: which Mac, diagnose or fix, and the password in a masked reader.
+var runFixTUI = func(cmd *cobra.Command) error {
+	a := newApp(cmd)
+	code, err := tuiapp.Run(tuiapp.Options{
+		App:    a,
+		Getenv: a.Paths().Var,
+		In:     cmd.InOrStdin(),
+		Out:    cmd.OutOrStdout(),
+		Stdout: cmd.OutOrStdout(),
+		Start: func(env *tuiapp.Env) tuiapp.Flow {
+			return tuimacfix.New(env, fixDeps(a), true)
+		},
+	})
+	if err != nil {
+		return err
+	}
+	return exitWith(code)
+}
 
 // plainReporter prints the fixer's progress like plainReporter in cli.ts.
 type plainReporter struct{ w io.Writer }
@@ -146,9 +185,8 @@ func newFixClaudeCodeCommand() *cobra.Command {
 				return exitWith(code)
 			}
 			if len(args) == 0 && len(v.given) == 0 {
-				if isTerminal(cmd.InOrStdin()) && isTerminal(cmd.OutOrStdout()) {
-					// The picker (which Mac, diagnose or fix, and the password) is RIG-48.
-					return notImplemented("fix-claude-code")
+				if fixTerminal(cmd) {
+					return runFixTUI(cmd)
 				}
 				return usageErrorf("no terminal for the picker; pass diagnose, fix or remote <host> to fix-claude-code")
 			}

@@ -37,6 +37,8 @@ type Options struct {
 	Stdout io.Writer
 	// Entries overrides DefaultEntries.
 	Entries []Entry
+	// Start opens the app straight on this flow, without the main menu (NewStandalone).
+	Start func(env *Env) Flow
 	// ProgramOptions are added after the shell's own, for tests.
 	ProgramOptions []tea.ProgramOption
 }
@@ -45,7 +47,11 @@ type Options struct {
 // Stdout, and returns the exit code: 0, or 130 on Ctrl+C.
 func Run(opts Options) (int, error) {
 	accessible, color := Mode(opts.Getenv)
-	m := New(&Env{App: opts.App, Accessible: accessible, Color: color}, opts.Entries)
+	env := &Env{App: opts.App, Accessible: accessible, Color: color}
+	m := New(env, opts.Entries)
+	if opts.Start != nil {
+		m = NewStandalone(env, opts.Start)
+	}
 	popts := []tea.ProgramOption{tea.WithInput(opts.In), tea.WithOutput(opts.Out)}
 	if !accessible {
 		popts = append(popts, tea.WithAltScreen())

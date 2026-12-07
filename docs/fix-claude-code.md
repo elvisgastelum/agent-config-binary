@@ -25,7 +25,32 @@ It only ever travels through stdin:
 - for `remote <host> fix` without either flag it is typed at a hidden prompt (the terminal is
   in raw mode, nothing is echoed, Ctrl-C exits 130) and is written to ssh's stdin, where the
   remote CLI reads it with `--password-stdin`;
+- in the full-screen fix flow it is typed into a dedicated masked reader (see below);
 - it is never an argument, an environment variable, a log or error line, a file or the config.
+
+## The fix flow in the full-screen app
+
+`agi fix-claude-code` with no target, in a terminal, opens the full-screen app straight on the
+fix flow without the main menu (TS `runFixTui`); the main menu entry "Fix Claude Code
+Permissions (MacOS)" opens the same flow (`internal/tui/macfix`). Without a terminal it exits
+with the 0.26 usage error `no terminal for the picker; pass diagnose, fix or remote <host> to
+fix-claude-code`.
+
+The questions follow TS `fixFlow`: which Mac (This Mac, the hosts of `~/.ssh/config`, or another
+one typed by hand and checked with `IsSafeHost`), Diagnose or Fix, and for Fix where the admin
+password comes from: typed now, the first line of a file, or none for passwordless sudo. Esc
+goes back one question; at the first one it returns to the menu, or cancels with 130 when the
+flow was opened by `fix-claude-code`. On "This Mac" off macOS the flow refuses like the CLI
+(`FAIL fix-claude-code repairs macOS only...`, exit 2) instead of running anything.
+
+The typed password lives in a byte buffer (`secret`) that is never a string field of the model:
+the view shows one mask symbol per character (`•`, or `*` in accessible mode), every fmt verb
+prints `[redacted]`, and the bytes sit behind a second pointer so a dump of the model, or a
+panic value, prints an address only. Backspace, growth, Esc, Ctrl+C and the hand-off to the fixer wipe
+the bytes; the fixer takes the password once, off the bubbletea goroutine, and sends it on stdin
+as above. The fixer's lines, and for a remote Mac the ssh output (escape sequences and carriage
+returns stripped, ssh in `BatchMode`), go to a log in the result view instead of the screen, and
+are printed again after the app quits.
 
 ## Fixing each other
 

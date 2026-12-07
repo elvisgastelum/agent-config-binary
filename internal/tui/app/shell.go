@@ -45,6 +45,12 @@ type InputCapturer interface {
 	CapturesInput() bool
 }
 
+// Closer is implemented by a flow that holds something to drop when the app quits under it,
+// such as a typed password on Ctrl+C.
+type Closer interface {
+	Close()
+}
+
 // Env is what flows share: the app, the display mode and the after-quit results.
 type Env struct {
 	// App is the only way flows change or read state.
@@ -115,6 +121,8 @@ type Model struct {
 	height  int
 	code    int
 	done    bool
+	// standalone is an app opened straight on one flow: closing the flow quits the app.
+	standalone bool
 }
 
 // New builds the shell over env with entries (DefaultEntries when nil).
@@ -124,6 +132,15 @@ func New(env *Env, entries []Entry) *Model {
 	}
 	m := &Model{env: env, entries: entries}
 	m.refresh()
+	return m
+}
+
+// NewStandalone builds the shell opened straight on the flow open returns, without the main
+// menu, like TS runFixTui: when the flow closes (Back or a nil Flow) the app quits with ExitOK,
+// and a flow that cancels returns Quit(ExitCancelled) itself.
+func NewStandalone(env *Env, open func(env *Env) Flow) *Model {
+	m := New(env, nil)
+	m.flow, m.standalone = open(env), true
 	return m
 }
 
@@ -144,7 +161,12 @@ func (m *Model) refresh() {
 }
 
 // Init implements tea.Model.
-func (m *Model) Init() tea.Cmd { return nil }
+func (m *Model) Init() tea.Cmd {
+	if m.flow != nil {
+		return m.flow.Init()
+	}
+	return nil
+}
 
 // Update implements tea.Model.
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -154,6 +176,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case quitMsg:
 		return m.quit(msg.code)
 	case backMsg:
+		if m.standalone {
+			return m.quit(ExitOK)
+		}
 		m.flow = nil
 		m.refresh()
 		return m, nil
@@ -195,6 +220,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if m.flow != nil {
 		var cmd tea.Cmd
 		if m.flow, cmd = m.flow.Update(msg); m.flow == nil {
+			if m.standalone {
+				return m.quit(ExitOK)
+			}
 			m.refresh()
 		}
 		return m, cmd
@@ -213,6 +241,9 @@ func (m *Model) capturing() bool {
 }
 
 func (m *Model) quit(code int) (tea.Model, tea.Cmd) {
+	if c, ok := m.flow.(Closer); ok {
+		c.Close()
+	}
 	m.code, m.done = code, true
 	return m, tea.Quit
 }
