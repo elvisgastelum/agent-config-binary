@@ -78,7 +78,7 @@ func TestStubsNotImplemented(t *testing.T) {
 		})
 	}
 	for _, args := range [][]string{
-		{"delegate", "read", "task"}, {"fix-claude-code", "diagnose"}, {"fix-claude-code", "remote", "h", "fix"},
+		{"delegate", "read", "task"},
 	} {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			contentEnv(t)

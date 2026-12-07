@@ -6,11 +6,16 @@
 # - `agi hook <name>` and `agi statusline` are Go-only commands (TS 0.26 shipped .mjs scripts and
 #   answered `unknown command "hook"`). They parse their own arguments: the global flag table,
 #   the --version answer and the misplaced-flag refusals do not apply to them.
-# - `delegate` and `fix-claude-code` check their arguments like 0.26 (nested delegation exit 4,
-#   role, tier, --verify; --json, --yes/--dry-run/--force/--runtime, password flags, --timeout,
-#   targets) and then fail with "not implemented yet" (exit 1) where 0.26 ran the agent or the
-#   fix; `self-update` refuses misplaced flags and then fails the same way. Their ports land
-#   in later tickets.
+# - `delegate` checks its arguments like 0.26 (nested delegation exit 4, role, tier, --verify)
+#   and then fails with "not implemented yet" (exit 1) where 0.26 ran the agent; `self-update`
+#   refuses misplaced flags and then fails the same way. Their ports land in later tickets.
+# - `fix-claude-code` diagnose, fix and remote <host> run like 0.26 (RIG-50, docs/fix-claude-code.md)
+#   with three decided differences: on a system other than macOS diagnose and fix print one
+#   FAIL line and exit 2 before running anything (0.26 ran codesign and refused the binary);
+#   the remote launcher falls back to agent-config or agi on PATH plus /opt/homebrew/bin and
+#   /usr/local/bin when ~/.local/bin/agent-config is missing; the remote version probe accepts
+#   a semver pre-release such as 0.30.0-dev and orders it before its release. With no
+#   arguments in a terminal it still fails with "not implemented yet": the picker is RIG-48.
 # - Node parseArgs messages are reproduced as Node 24 words them; a different Node version
 #   could word them differently in TS.
 # Root output that carries the binary's version (RIG-35). The goldens recorded the TS package

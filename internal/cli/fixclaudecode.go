@@ -1,12 +1,43 @@
 package cli
 
 import (
+	"errors"
+	"fmt"
+	"io"
 	"math"
+	"math/big"
 	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
+
+	"github.com/elvisgastelum/agent-config/internal/macfix"
+	"github.com/elvisgastelum/agent-config/internal/paths"
 )
+
+// The fixer's side effects, replaced by tests: no test runs codesign, sudo or ssh for real.
+var (
+	fixSystem    = func() macfix.System { return macfix.RealSystem{Paths: paths.FromOS()} }
+	fixSupported = macfix.Supported
+	fixSSH       = func(stdout, stderr io.Writer) macfix.SSH { return macfix.RealSSH{Stdout: stdout, Stderr: stderr} }
+	fixPrompt    = macfix.PromptHidden
+)
+
+// plainReporter prints the fixer's progress like plainReporter in cli.ts.
+type plainReporter struct{ w io.Writer }
+
+func (r plainReporter) Section(t string) { _, _ = fmt.Fprintln(r.w, t) }
+func (r plainReporter) OK(t string)      { _, _ = fmt.Fprintf(r.w, "  ok   %s\n", t) }
+func (r plainReporter) Fail(t string)    { _, _ = fmt.Fprintf(r.w, "  FAIL %s\n", t) }
+func (r plainReporter) Info(t string)    { _, _ = fmt.Fprintf(r.w, "  ..   %s\n", t) }
+
+// exitWith ends the command with code and nothing more printed.
+func exitWith(code int) error {
+	if code == ExitOK {
+		return nil
+	}
+	return exitPrinted(code)
+}
 
 func newFixClaudeCodeCommand() *cobra.Command {
 	cmd := &cobra.Command{
@@ -24,8 +55,38 @@ func newFixClaudeCodeCommand() *cobra.Command {
 			if v.flag("password-stdin") && v.str("password-file") != "" {
 				return usageErrorf("use either --password-stdin or --password-file, not both")
 			}
-			if v.has("timeout") && !positiveNumber(v.str("timeout")) {
-				return usageErrorf("--timeout expects a positive number of seconds")
+			var timeoutSec *float64
+			if v.has("timeout") {
+				n := jsNumber(v.str("timeout"))
+				if !(n > 0) {
+					return usageErrorf("--timeout expects a positive number of seconds")
+				}
+				timeoutSec = &n
+			}
+			// resolvePassword reads the admin password for fix only, never for diagnose.
+			resolvePassword := func(mode macfix.Mode, canPrompt bool) (*string, error) {
+				if mode != macfix.ModeFix {
+					return nil, nil
+				}
+				var pw string
+				var err error
+				switch {
+				case v.str("password-file") != "":
+					pw, err = macfix.PasswordFromFile(v.str("password-file"))
+				case v.flag("password-stdin"):
+					pw, err = macfix.PasswordFromStdin(cmd.InOrStdin())
+				case canPrompt:
+					pw, err = fixPrompt("Admin password: ", cmd.InOrStdin(), cmd.ErrOrStderr())
+				default:
+					return nil, nil
+				}
+				if errors.Is(err, macfix.ErrCancelled) {
+					return nil, exitPrinted(ExitCancelled)
+				}
+				if err != nil {
+					return nil, err
+				}
+				return &pw, nil
 			}
 			var target string
 			if len(args) > 0 {
@@ -36,7 +97,26 @@ func newFixClaudeCodeCommand() *cobra.Command {
 				if len(args) > 1 {
 					return usageErrorf("unexpected argument %q", args[1])
 				}
-				return notImplemented("fix-claude-code")
+				say := plainReporter{cmd.OutOrStdout()}
+				if !fixSupported {
+					say.Fail(macfix.UnsupportedMessage)
+					return exitWith(macfix.ExitRefused)
+				}
+				mode := macfix.Mode(target)
+				// Locally the terminal belongs to sudo's own checks, so it never prompts here.
+				password, err := resolvePassword(mode, false)
+				if err != nil {
+					return err
+				}
+				opts := macfix.Options{Mode: mode, Binary: v.str("binary"), Password: password}
+				if timeoutSec != nil {
+					opts.LaunchTimeoutMs = *timeoutSec * 1000
+				}
+				code, err := macfix.RunFix(fixSystem(), opts, say)
+				if err != nil {
+					return err
+				}
+				return exitWith(code)
 			case "remote":
 				rest := args[1:]
 				if len(rest) == 0 {
@@ -46,13 +126,28 @@ func newFixClaudeCodeCommand() *cobra.Command {
 				if len(rest) > 1 {
 					mode = rest[1]
 				}
-				if (mode != "diagnose" && mode != "fix") || len(rest) > 2 {
+				if !macfix.IsMode(mode) || len(rest) > 2 {
 					return usageErrorf("remote <host> takes diagnose or fix")
 				}
-				return notImplemented("fix-claude-code")
+				password, err := resolvePassword(macfix.Mode(mode), true)
+				if err != nil {
+					return err
+				}
+				code, err := macfix.RunRemote(fixSSH(cmd.OutOrStdout(), cmd.ErrOrStderr()), macfix.RemoteOptions{
+					Host:             rest[0],
+					Mode:             macfix.Mode(mode),
+					Binary:           v.str("binary"),
+					LaunchTimeoutSec: timeoutSec,
+					Password:         password,
+				})
+				if err != nil {
+					return err
+				}
+				return exitWith(code)
 			}
 			if len(args) == 0 && len(v.given) == 0 {
 				if isTerminal(cmd.InOrStdin()) && isTerminal(cmd.OutOrStdout()) {
+					// The picker (which Mac, diagnose or fix, and the password) is RIG-48.
 					return notImplemented("fix-claude-code")
 				}
 				return usageErrorf("no terminal for the picker; pass diagnose, fix or remote <host> to fix-claude-code")
@@ -64,21 +159,30 @@ func newFixClaudeCodeCommand() *cobra.Command {
 	return cmd
 }
 
-// positiveNumber reports whether JavaScript's Number(raw) is greater than zero.
-func positiveNumber(raw string) bool {
+// jsNumber is JavaScript's Number(raw) for a string: NaN when it is not a number.
+func jsNumber(raw string) float64 {
 	s := strings.Trim(raw, jsSpace)
 	switch {
 	case s == "":
-		return false
+		return 0
 	case s == "Infinity" || s == "+Infinity":
-		return true
+		return math.Inf(1)
+	case s == "-Infinity":
+		return math.Inf(-1)
 	case radixRe.MatchString(s):
 		base := map[byte]int{'x': 16, 'o': 8, 'b': 2}[s[1]|0x20]
-		u, err := strconv.ParseUint(s[2:], base, 64)
-		return err != nil || u > 0
+		n, ok := new(big.Int).SetString(s[2:], base)
+		if !ok {
+			return math.NaN()
+		}
+		f, _ := new(big.Float).SetInt(n).Float64()
+		return f
 	case !numberRe.MatchString(s):
-		return false
+		return math.NaN()
 	}
-	f, _ := strconv.ParseFloat(s, 64)
-	return f > 0 && !math.IsNaN(f)
+	f, err := strconv.ParseFloat(s, 64)
+	if err != nil && !errors.Is(err, strconv.ErrRange) {
+		return math.NaN()
+	}
+	return f
 }
