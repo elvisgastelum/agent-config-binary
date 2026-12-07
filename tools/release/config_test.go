@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -215,5 +216,111 @@ func TestOnlyReleaseWorkflow(t *testing.T) {
 	}
 	if !reflect.DeepEqual(names, []string{"release.yml"}) {
 		t.Errorf("workflows dir must hold only release.yml (Actions minutes are exhausted, no other workflows), got %v", names)
+	}
+}
+
+func TestGoreleaserSigning(t *testing.T) {
+	doc := loadYAML(t, repoPath(".goreleaser.yaml"))
+
+	sign := onlyEntry(t, doc, "signs")
+	if sign["cmd"] != "cosign" {
+		t.Errorf("signs cmd must be cosign, got %v", sign["cmd"])
+	}
+	if sign["artifacts"] != "checksum" {
+		t.Errorf("signs artifacts must be checksum, got %v", sign["artifacts"])
+	}
+	if sign["signature"] != "${artifact}.sigstore.json" {
+		t.Errorf("signs signature must be ${artifact}.sigstore.json (checksums.txt.sigstore.json), got %v", sign["signature"])
+	}
+	args := strList(t, sign["args"], "signs args")
+	if !slices.Contains(args, "sign-blob") {
+		t.Errorf("signs args must contain sign-blob, got %v", args)
+	}
+	if !slices.Contains(args, "--bundle=${signature}") {
+		t.Errorf("signs args must contain --bundle=${signature}, got %v", args)
+	}
+	for _, a := range args {
+		if strings.HasPrefix(a, "--key") {
+			t.Errorf("signing must be keyless, but args has %q", a)
+		}
+	}
+	for _, key := range []string{"binary_signs", "docker_signs"} {
+		if _, ok := doc[key]; ok {
+			t.Errorf("%s is not used and must be absent", key)
+		}
+	}
+}
+
+func TestReleaseWorkflowSigning(t *testing.T) {
+	doc := loadYAML(t, repoPath(".github", "workflows", "release.yml"))
+
+	perms := asMap(t, doc["permissions"], "permissions")
+	for _, p := range []string{"contents", "id-token", "attestations"} {
+		if perms[p] != "write" {
+			t.Errorf("permissions.%s must be write, got %v", p, perms[p])
+		}
+	}
+
+	jobs := asMap(t, doc["jobs"], "jobs")
+	job := asMap(t, jobs["goreleaser"], "jobs.goreleaser")
+	steps, ok := job["steps"].([]any)
+	if !ok {
+		t.Fatalf("jobs.goreleaser.steps must be a list, got %T", job["steps"])
+	}
+
+	pinned := regexp.MustCompile(`@[0-9a-f]{40}$`)
+	var cosign, attest, requireMain bool
+	for i, s := range steps {
+		step := asMap(t, s, "step")
+		if uses, ok := step["uses"].(string); ok {
+			if !pinned.MatchString(uses) {
+				t.Errorf("steps[%d] uses %q must be pinned to a 40-hex commit SHA", i, uses)
+			}
+			if strings.HasPrefix(uses, "sigstore/cosign-installer@") {
+				cosign = true
+			}
+			if strings.HasPrefix(uses, "actions/attest@") {
+				attest = true
+				with := asMap(t, step["with"], "attest with")
+				if with["subject-checksums"] != "dist/checksums.txt" {
+					t.Errorf("attest subject-checksums must be dist/checksums.txt, got %v", with["subject-checksums"])
+				}
+			}
+		}
+		if run, ok := step["run"].(string); ok && strings.Contains(run, "refs/heads/main") {
+			requireMain = true
+		}
+	}
+	if !cosign {
+		t.Errorf("release.yml must install cosign with sigstore/cosign-installer")
+	}
+	if !attest {
+		t.Errorf("release.yml must attest with actions/attest")
+	}
+	if !requireMain {
+		t.Errorf("release.yml must have a step that refuses to run from any ref but refs/heads/main")
+	}
+}
+
+func TestVerifyDocConstants(t *testing.T) {
+	// RIG-52 (internal/verify) and RIG-56 (install.sh) rely on these names and
+	// identities; changing any of them is a breaking change.
+	const (
+		checksumsBundle = "checksums.txt.sigstore.json"
+		attestBundle    = "attestation.sigstore.json"
+		oidcIssuer      = "https://token.actions.githubusercontent.com"
+		identityBinary  = "https://github.com/elvisgastelum/agent-config-binary/.github/workflows/release.yml@refs/heads/main"
+		identityStable  = "https://github.com/elvisgastelum/agent-config/.github/workflows/release.yml@refs/heads/main"
+	)
+
+	data, err := os.ReadFile(repoPath("docs", "verify.md"))
+	if err != nil {
+		t.Fatalf("read docs/verify.md: %v", err)
+	}
+	doc := string(data)
+	for _, want := range []string{checksumsBundle, attestBundle, oidcIssuer, identityBinary, identityStable} {
+		if !strings.Contains(doc, want) {
+			t.Errorf("docs/verify.md must contain %q", want)
+		}
 	}
 }

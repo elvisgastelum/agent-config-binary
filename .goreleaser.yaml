@@ -55,6 +55,23 @@ checksum:
   name_template: checksums.txt
   algorithm: sha256
 
+# Keyless cosign (Sigstore) signature of checksums.txt, written as the bundle
+# checksums.txt.sigstore.json and uploaded with the release. No key or secret:
+# cosign takes the workflow's GitHub OIDC token (id-token: write), so this
+# only signs inside release.yml. docs/verify.md gives the verify commands and
+# the accepted certificate identities; tools/release/config_test.go pins the
+# bundle name and the absence of a key.
+signs:
+  - id: checksums
+    cmd: cosign
+    artifacts: checksum
+    signature: "${artifact}.sigstore.json"
+    args:
+      - sign-blob
+      - "--bundle=${signature}"
+      - "${artifact}"
+      - "--yes"
+
 snapshot:
   # A fixed Go-era floor: above 0.30.0-0 (so records a snapshot writes never
   # look TypeScript-era) and below every real release (so self-update always

@@ -4,8 +4,8 @@ GoReleaser builds every release from [`.goreleaser.yaml`](../.goreleaser.yaml),
 started by [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 [`tools/release/config_test.go`](../tools/release/config_test.go) checks the
 parts of this contract that other tooling relies on (targets, version ldflag,
-archive and checksum names, `prerelease: auto`, `skip_upload: auto`, and the
-manual-only workflow), so `go test ./...` fails if they drift.
+archive and checksum names, `prerelease: auto`, `skip_upload: auto`, the
+cosign signing and attestation setup, and the manual-only workflow), so `go test ./...` fails if they drift.
 
 ## The workflow is manual-only
 
@@ -22,8 +22,17 @@ git tag v0.30.0-alpha.1 && git push origin v0.30.0-alpha.1
 gh workflow run release.yml -f tag=v0.30.0-alpha.1
 ```
 
-The workflow checks that the input is `v<semver>`, checks out that tag, runs
-`go vet ./...` and `go test ./...`, then `goreleaser release --clean`.
+The workflow must be run from `main` (it fails from any other ref), and the
+repository must be public: GitHub stores artifact attestations only for public
+repositories (or private ones on GitHub Enterprise Cloud), so the workflow
+refuses to start on a private repository rather than publish a release it
+cannot attest. Make agent-config-binary public before the first signed
+pre-release. Only tags whose `.goreleaser.yaml` has the `signs:` block (tags
+cut after RIG-55 merged) are releasable; the workflow refuses older ones. It
+checks that the input is `v<semver>`, checks out that tag, runs `go vet ./...` and
+`go test ./...`, then `goreleaser release --clean`, which signs `checksums.txt`
+with cosign. It then attests the archives and uploads the attestation bundle.
+See [verify.md](verify.md).
 
 To turn automatic releases back on, swap the `on:` block for a tag push
 trigger (the steps are described in the comment at the top of the file):
@@ -43,7 +52,7 @@ files:
 
 ```sh
 goreleaser check
-goreleaser release --snapshot --clean   # writes ./dist (git-ignored)
+goreleaser release --snapshot --clean --skip=sign   # writes ./dist (git-ignored)
 ```
 
 Without GoReleaser installed, `go run github.com/goreleaser/goreleaser/v2@latest`
@@ -80,6 +89,8 @@ Every release (pre-release or stable) carries exactly these assets, where
 | `agent-config_<version>_windows_amd64.zip` | `agi.exe`, `LICENSE`, `README.md` |
 | `agent-config_<version>_windows_arm64.zip` | `agi.exe`, `LICENSE`, `README.md` |
 | `checksums.txt` | SHA-256 of each archive above |
+| `checksums.txt.sigstore.json` | Sigstore bundle: keyless cosign signature of `checksums.txt` |
+| `attestation.sigstore.json` | Sigstore bundle: build provenance attestation for every archive |
 
 - OS names are Go's `GOOS` (`linux`, `darwin`, `windows`) and arch names are
   Go's `GOARCH` (`amd64`, `arm64`), unmapped.
@@ -90,9 +101,9 @@ Every release (pre-release or stable) carries exactly these assets, where
 - Download URLs follow the GitHub pattern
   `https://github.com/<owner>/<repo>/releases/download/v<version>/<asset>`.
 
-Signing and attestations (RIG-55), the local release server (RIG-59),
-install.sh (RIG-56) and release verification (RIG-52) build on these names; a
-change here is a breaking change for them.
+Signing and attestations are described in [verify.md](verify.md). The local
+release server (RIG-59), install.sh (RIG-56) and release verification
+(RIG-52) build on these names; a change here is a breaking change for them.
 
 ## Where releases and tags land
 
@@ -135,7 +146,8 @@ No token or key is stored in the repository.
 
 | Secret | Set by | Used for |
 | --- | --- | --- |
-| `GITHUB_TOKEN` | GitHub, automatically per run | Creating the release and uploading assets on the workflow's own repository (the workflow grants `contents: write`). |
+| `GITHUB_TOKEN` | GitHub, automatically per run | Creating the release and uploading assets on the workflow's own repository (the workflow grants `contents: write`), and `gh release upload` of the attestation bundle. |
+| `GitHub OIDC token` | GitHub, per run (`id-token: write`) | Keyless cosign signing and the attestation; nothing stored. |
 | Homebrew tap token | User, as a repository secret, when the cask is added | Pushing the cask to `elvisgastelum/homebrew-tap` (stable releases only). |
 | AUR SSH private key | User, as a repository secret, when the AUR package is added | Pushing `agent-config-bin` to the AUR (stable releases only). |
 | Scoop bucket token | User, as a repository secret, when the bucket is added | Pushing the manifest to `elvisgastelum/scoop-bucket` (stable releases only). |

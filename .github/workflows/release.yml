@@ -11,8 +11,12 @@
 #       tags:
 #         - "v*"
 #
-# and drop the `inputs.tag` references (the pushed tag is then the checked-out
-# ref). docs/release.md describes the whole release flow.
+# and drop the `inputs.tag` references and the "Require main" step (the
+# pushed tag is then the checked-out ref). That also changes the signing
+# identity from ...release.yml@refs/heads/main to ...release.yml@refs/tags/v*;
+# update docs/verify.md and every verifier (internal/verify, install.sh) in
+# the same change. docs/release.md describes the release flow and
+# docs/verify.md how users verify it.
 name: release
 
 on:
@@ -23,13 +27,43 @@ on:
         required: true
         type: string
 
+# contents: write creates the release and uploads assets; id-token: write
+# lets cosign and actions/attest get a GitHub OIDC token for keyless Sigstore
+# signing; attestations: write stores the build provenance attestation.
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   goreleaser:
     runs-on: ubuntu-latest
     steps:
+      # The Sigstore certificate identity is this workflow file at the ref it
+      # ran from, so releases only run from main: every signature then
+      # carries the one identity docs/verify.md documents.
+      - name: Require main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "run this workflow from main (Use workflow from: main), got: $REF" >&2
+            exit 1
+          fi
+
+      # GitHub stores artifact attestations only for public repositories (or
+      # private ones on Enterprise Cloud). Fail here, before GoReleaser
+      # publishes anything, rather than at actions/attest after the release
+      # is already out without its attestation.
+      - name: Require a public repository
+        env:
+          VISIBILITY: ${{ github.event.repository.visibility }}
+        run: |
+          if [ "$VISIBILITY" != "public" ]; then
+            echo "artifact attestations need a public repository, got: $VISIBILITY" >&2
+            exit 1
+          fi
+
       - name: Check the tag
         env:
           TAG: ${{ inputs.tag }}
@@ -39,12 +73,21 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
 
-      - uses: actions/setup-go@v6
+      # .goreleaser.yaml comes from the tag, so a tag cut before signing was
+      # added would publish an unsigned release. Refuse it.
+      - name: Require signing in the tagged config
+        run: |
+          if ! grep -q '^signs:' .goreleaser.yaml; then
+            echo "the tagged .goreleaser.yaml has no signs: block; tag a newer commit" >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
 
@@ -53,11 +96,33 @@ jobs:
           go vet ./...
           go test ./...
 
-      - uses: goreleaser/goreleaser-action@v6
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.5
+
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
-          version: "~> v2"
+          version: v2.20.5
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: ${{ inputs.tag }}
+
+      # One SLSA build provenance attestation whose subjects are every archive
+      # listed in checksums.txt, stored in GitHub's attestation store.
+      - id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: dist/checksums.txt
+
+      # The same attestation bundle as a release asset, so it can be verified
+      # without the attestation API (gh attestation verify --bundle attestation.sigstore.json).
+      - name: Upload the attestation bundle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" dist/attestation.sigstore.json
+          gh release upload "$TAG" dist/attestation.sigstore.json --clobber
