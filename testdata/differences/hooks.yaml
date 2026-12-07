@@ -643,3 +643,8 @@ differences:
   - path: "statusline-user-claude/07-catalog-json/stdout"
     reason: "\"files\" counts one file less: Go writes no <name>-guard hook script (or statusline.sh) for this entry; the hook shim record belongs to no catalog entry."
     decision: "user decision 2026-12-04 (RIG-37): follow docs/windows.md, exec-form hook entries"
+# Installed-hooks replay (RIG-87, internal/golden/replay_hooks_test.go): keys
+# hooks-e2e/<suite>/<case>/<user|project>/<stdout|stderr|exit_code>. Every recorded hook run of
+# read-guard, commit-guard, brief-guard and planning-guard through the installed exec-form entries
+# (user scope: the fixed shim; project scope: agi on PATH), and every status line run through the
+# installed statusLine command under sh -c, matches the TypeScript recording: no hooks-e2e entries.

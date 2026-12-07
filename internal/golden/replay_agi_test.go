@@ -40,6 +40,29 @@ func agiRunner(bin string) RunFunc {
 	}
 }
 
+// buildReplayAgi builds cmd/agi stamped with replayVersion into a test temp dir and returns
+// the repository root and the binary path.
+func buildReplayAgi(t *testing.T) (repo, bin string) {
+	t.Helper()
+	repo, err := RepoRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := "agi"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	bin = filepath.Join(t.TempDir(), name)
+	build := exec.Command("go", "build",
+		"-ldflags", "-X github.com/elvisgastelum/agent-config/internal/version.Version="+replayVersion,
+		"-o", bin, "./cmd/agi")
+	build.Dir = repo
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build agi: %v\n%s", err, out)
+	}
+	return repo, bin
+}
+
 // skipVerdict is the outcome judgeReplay assigns to one replayed scenario.
 type skipVerdict int
 
@@ -129,22 +152,7 @@ func TestJudgeReplay(t *testing.T) {
 // enforced both ways: a listed scenario that passes fails as a stale skip, and an unlisted
 // scenario that fails is a failure.
 func TestReplayRealAgi(t *testing.T) {
-	repo, err := RepoRoot()
-	if err != nil {
-		t.Fatal(err)
-	}
-	name := "agi"
-	if runtime.GOOS == "windows" {
-		name += ".exe"
-	}
-	bin := filepath.Join(t.TempDir(), name)
-	build := exec.Command("go", "build",
-		"-ldflags", "-X github.com/elvisgastelum/agent-config/internal/version.Version="+replayVersion,
-		"-o", bin, "./cmd/agi")
-	build.Dir = repo
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build agi: %v\n%s", err, out)
-	}
+	repo, bin := buildReplayAgi(t)
 
 	seen := map[string]bool{}
 	for _, group := range []string{"base", "seeded", "cli", "handoff"} {
