@@ -18,9 +18,8 @@ const Tagline = "Pick abilities from the catalog, such as the model ladder: rout
 // FixTitle is the fix entry's label, MACFIX_TITLE in TS src/macfix-skill.ts.
 const FixTitle = "Fix Claude Code Permissions (MacOS)"
 
-// DefaultEntries is the 0.26 main menu (TS src/tui.ts runTui), in order. Catalog, Re-apply,
-// Fix Claude Code, Uninstall and Update open "not available yet" until their tickets plug a
-// flow into Open.
+// DefaultEntries is the 0.26 main menu (TS src/tui.ts runTui), in order. An entry without
+// Open opens the flow registered for its ID (RegisterFlow), else "not available yet".
 func DefaultEntries() []Entry {
 	return []Entry{
 		{ID: "catalog", Label: "Catalog", Hint: func(*Env) string {

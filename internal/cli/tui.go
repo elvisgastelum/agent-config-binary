@@ -7,6 +7,9 @@ import (
 	"golang.org/x/term"
 
 	tuiapp "github.com/elvisgastelum/agent-config/internal/tui/app"
+
+	// The flows the app opens register themselves in init.
+	_ "github.com/elvisgastelum/agent-config/internal/tui/catalog"
 )
 
 // stdioIsTerminal reports whether stdin and stdout are both a terminal, as TS checks
