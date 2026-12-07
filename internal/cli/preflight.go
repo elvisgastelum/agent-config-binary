@@ -58,7 +58,12 @@ func preflight(cmd *cobra.Command, args []string) error {
 	if cmd.HasParent() {
 		command = cmd.Name()
 	}
-	if err := startup.Check(paths.FromOS(), cmd.ErrOrStderr()); err != nil {
+	// finish-upgrade is what the notice asks for, so it does not repeat it.
+	notice := cmd.ErrOrStderr()
+	if command == finishUpgradeCommand {
+		notice = io.Discard
+	}
+	if err := startup.Check(paths.FromOS(), notice); err != nil {
 		var refused *startup.RefusedError
 		if errors.As(err, &refused) {
 			_, _ = io.WriteString(cmd.ErrOrStderr(), refused.Message)
