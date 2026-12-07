@@ -233,7 +233,12 @@ func NewPlan(p paths.Paths, t detect.TSInstall) (*Plan, error) {
 			if err != nil {
 				return nil, &RefusedError{Path: c, Reason: "cannot place " + k + " in it"}
 			}
-			inside = append(inside, filepath.Join(c, rel))
+			inside = appendUnique(inside, filepath.Join(c, rel))
+		}
+		// A kept path spelled under c may cross a symlink inside the checkout (bin -> lib):
+		// keep that spelling as written too, so the link is never planned for removal.
+		if ck := filepath.Clean(k); within(ck, c) {
+			inside = appendUnique(inside, ck)
 		}
 	}
 	if len(inside) == 0 {
@@ -247,6 +252,11 @@ func NewPlan(p paths.Paths, t detect.TSInstall) (*Plan, error) {
 		if it.Kind == Wrapper {
 			continue
 		}
+		for _, k := range append(append([]string{}, keeps...), inside...) {
+			if holdsPath(it.Path, k) {
+				return nil, &RefusedError{Path: c, Reason: it.Path + " holds agi's own " + k}
+			}
+		}
 		info, err := os.Lstat(it.Path)
 		if err != nil {
 			continue
@@ -259,6 +269,20 @@ func NewPlan(p paths.Paths, t detect.TSInstall) (*Plan, error) {
 	}
 	sort.Strings(pl.Kept)
 	return pl, nil
+}
+
+// holdsPath reports whether path is k or holds it, comparing the raw and the cleaned spellings.
+func holdsPath(path, k string) bool {
+	return within(k, path) || within(filepath.Clean(k), filepath.Clean(path))
+}
+
+func appendUnique(list []string, s string) []string {
+	for _, v := range list {
+		if v == s {
+			return list
+		}
+	}
+	return append(list, s)
 }
 
 // descend lists dir, keeping Go-owned paths and removing every other entry.

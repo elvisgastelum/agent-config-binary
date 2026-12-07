@@ -514,6 +514,45 @@ func TestShimKeptThroughSymlinkedParent(t *testing.T) {
 	}
 }
 
+// The checkout is agi's data dir and bin is a symlink to lib inside it: the bin link, lib and
+// the shim behind them stay, and every other TypeScript file goes.
+func TestKeepsSymlinkedHookFolder(t *testing.T) {
+	home := t.TempDir()
+	co := filepath.Join(home, ".local", "share", "agent-config")
+	makeCheckout(t, co)
+	write(t, filepath.Join(co, "lib", "agi"), "#!/bin/sh\n", 0o755)
+	write(t, filepath.Join(co, "src", "index.ts"), "x", 0o644)
+	if err := os.Symlink("lib", filepath.Join(co, "bin")); err != nil {
+		t.Fatal(err)
+	}
+	p := newPaths(home, map[string]string{"XDG_DATA_HOME": filepath.Join(home, ".local", "share")})
+	pl, err := NewPlan(p, detect.TSInstall{Checkout: co})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range pl.Items {
+		if it.Path == filepath.Join(co, "bin") || it.Path == filepath.Join(co, "lib") || it.Path == co {
+			t.Errorf("plan removes %s", it.Path)
+		}
+	}
+	if res := pl.Execute(); !res.OK() {
+		t.Fatalf("result = %+v", res)
+	}
+	for _, keep := range []string{filepath.Join(co, "bin"), filepath.Join(co, "lib"), filepath.Join(co, "lib", "agi")} {
+		if !exists(keep) {
+			t.Errorf("%s removed", keep)
+		}
+	}
+	if fi, err := os.Lstat(filepath.Join(co, "bin")); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+		t.Error("bin is no longer a symlink")
+	}
+	for _, gone := range []string{"dist", "src", ".git", "package.json"} {
+		if exists(filepath.Join(co, gone)) {
+			t.Errorf("%s left", gone)
+		}
+	}
+}
+
 func TestStateConfigAndShimGuards(t *testing.T) {
 	t.Run("state and config", func(t *testing.T) {
 		for _, v := range []string{"XDG_STATE_HOME", "XDG_CONFIG_HOME"} {
