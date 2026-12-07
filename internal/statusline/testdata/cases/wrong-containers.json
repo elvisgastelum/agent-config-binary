@@ -1,0 +1,1 @@
+{"cwd":"@PLAIN@","model":"Opus","context_window":[1,2],"rate_limits":{"five_hour":true,"seven_day":7}}

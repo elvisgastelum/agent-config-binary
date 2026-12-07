@@ -68,7 +68,7 @@ func TestVersionFlags(t *testing.T) {
 }
 
 func TestStubsNotImplemented(t *testing.T) {
-	for _, name := range []string{"self-update", "u", "update", "statusline"} {
+	for _, name := range []string{"self-update", "u", "update"} {
 		t.Run(name, func(t *testing.T) {
 			contentEnv(t)
 			code, _, errs := run(name)
