@@ -20,7 +20,9 @@ type value struct {
 
 // parseStream decodes the whitespace-separated JSON values in data, stopping at the first
 // value that does not parse, as jq does: the values before a parse error still count.
+// jq skips a UTF-8 byte order mark at the start of its input.
 func parseStream(data []byte) []*value {
+	data = bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.UseNumber()
 	var vals []*value

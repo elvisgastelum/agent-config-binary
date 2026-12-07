@@ -79,7 +79,8 @@ func formatRound(arg string, ld longDouble) string {
 		f = parseDecimal(s, ld.prec)
 	}
 	if f == nil {
-		f = new(big.Float)
+		// No number: strtold converts nothing, sign included.
+		return "0"
 	}
 	if f.IsInf() || (f.Sign() != 0 && f.MantExp(nil) > ld.maxExp) {
 		return sign + "inf"

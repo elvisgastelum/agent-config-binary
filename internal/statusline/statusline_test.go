@@ -95,7 +95,14 @@ func TestRecordedStatusLines(t *testing.T) {
 	for k, v := range gitEnv {
 		t.Setenv(k, v)
 	}
+	// An inherited repository (tests run from a git hook) must not leak in.
+	for _, k := range []string{"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"} {
+		t.Setenv(k, "")
+		_ = os.Unsetenv(k)
+	}
 	root := t.TempDir()
+	// A temp dir inside a work tree must not make the non-repository cases repositories.
+	t.Setenv("GIT_CEILING_DIRECTORIES", filepath.Dir(root))
 	repl := fixtureDirs(t, root)
 	pwd := filepath.Join(root, "pwd-dir")
 	if err := os.MkdirAll(pwd, 0o755); err != nil {
@@ -176,6 +183,7 @@ func TestFormatRound(t *testing.T) {
 		"0x1A": "26", "inf": "inf", "-nan": "-nan", "'A": "65", "'é": "233", "1e5000": "inf",
 		"1e-5000": "0", "+4.5": "4", ".5": "0", "5.": "5", "": "0", "'": "0",
 		"infinity": "inf", "1e": "1", "0x": "0", "0x1p": "1", "1E+2": "100", "0x1.8p3": "12",
+		"-": "0", "-x": "0", "--1": "0", "-in": "0", "-0x": "-0",
 	} {
 		for _, ld := range all {
 			if got := formatRound(in, ld); got != want {
