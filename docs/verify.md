@@ -79,6 +79,62 @@ Order matters: verify the signature on `checksums.txt` first, then check the
 archive's hash against it. On macOS, use `shasum -a 256 -c --ignore-missing
 checksums.txt` in place of `sha256sum`.
 
+## In Go: internal/verify
+
+`agi self-update` verifies a download natively with
+[sigstore-go](https://github.com/sigstore/sigstore-go) (pinned in `go.mod`),
+with no `cosign` or `gh` binary. The constants in the table above are Go
+constants in `internal/verify/verify.go` (`BundleAsset`, `Issuer`,
+`IdentityBinary`, `IdentityStable`), and `internal/verify/docs_test.go` fails
+if this table and the code disagree.
+
+```go
+tr, err := verify.PublicGoodTrustedRoot("")         // TUF-updated Sigstore public-good root
+sums, err := verify.VerifyChecksums(checksumsTxt, bundleJSON, verify.Options{TrustedMaterial: tr})
+err = sums.VerifyFile("agent-config_0.30.0_linux_amd64.tar.gz", downloadedPath)
+// or both steps at once: verify.VerifyRelease(path, assetName, checksumsTxt, bundleJSON, opts)
+```
+
+The policy, all of it required:
+
+- The bundle holds a message signature over the exact `checksums.txt` bytes
+  (what `cosign sign-blob` writes); DSSE envelopes and key-signed bundles are
+  refused.
+- The certificate chains to a Fulcio CA in the trusted root, carries a signed
+  certificate timestamp from a trusted CT log, and its issuer and identity
+  match `Issuer` and one of the two identities exactly.
+  `Options.Identities` can narrow the two to one, never widen them.
+- The signature is in a trusted transparency log, and a log or timestamp
+  authority time falls inside the certificate's validity.
+- `checksums.txt` is strict sha256sum output: lowercase hex, two spaces (or
+  ` *`), one entry per name, no blank lines; any deviation fails.
+- The archive is hashed with streaming SHA-256 and checked against the entry
+  for its exact asset name.
+
+`VerifiedChecksums` can only come from `VerifyChecksums`, so an archive is
+never checked against an unsigned list. Every error matches one `verify.Err*`
+sentinel with `errors.Is`, and any error means unverified: do not run or
+install the archive.
+
+cosign v3 compatibility: cosign v3 `sign-blob` writes a
+`application/vnd.dev.sigstore.bundle.v0.3+json` bundle with a message
+signature, a `hashedrekord` 0.0.1 log entry with an inclusion proof, and an
+RFC 3161 timestamp. sigstore-go v1.4.1 verifies that format. It was checked
+offline against GoReleaser v2.20.5's published `checksums.txt.sigstore.json`,
+with SCTs required, and the check fails once `checksums.txt` is tampered.
+
+### Tests
+
+The tests never touch the network and hold no keys. `internal/verify` builds
+signed fixtures in memory with sigstore-go's virtual Sigstore
+(`pkg/testing/ca`: a throwaway Fulcio CA, Rekor log, CT log and timestamp
+authority) and serves them through the local release server
+(`tools/releaseserver`). The virtual CA issues certificates without SCTs, so
+only the tests drop that requirement, through an unexported option.
+`TestPublishedRelease` checks a real published release against the real
+trusted root once its files are in `testdata/verify/published` (see the README
+there for how to fetch them).
+
 ## Signing runs only in the workflow
 
 Signing needs the GitHub OIDC token, so `goreleaser release --snapshot` and
