@@ -74,7 +74,7 @@ Hook entries use exec form at both scopes on all OSes, never shell form. No entr
   - A missing `agi` fails to start. With `onFailure: "block"` that blocks like exit 2. This is fail closed in every shell, Git Bash or not.
   - Limit against decision project-hooks: the blocking text is Claude Code's start-failure text, not our install link. The install link lives in `agi doctor` and the README. RIG-37 records the exact text Claude shows.
 - `onFailure: "block"` goes on guard events (PreToolUse, PermissionRequest) at both scopes. Other events leave it unset.
-- Minimum Claude Code version for this contract: 2.1.295 (`onFailure`). `agi doctor` warns below it. If `args` turns out to be newer, raise the minimum.
+- Minimum Claude Code version for this contract: 2.1.295 (`onFailure`). `agi doctor` does not check the Claude Code version yet, so it gives no warning below it. If `args` turns out to be newer, raise the minimum.
 
 **Windows test (RIG-37 contract, RIG-62 on windows-latest)**
 
