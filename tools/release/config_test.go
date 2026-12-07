@@ -1,0 +1,219 @@
+package release_test
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+
+	"go.yaml.in/yaml/v3"
+)
+
+func repoPath(parts ...string) string {
+	return filepath.Join(append([]string{"..", ".."}, parts...)...)
+}
+
+func loadYAML(t *testing.T, path string) map[string]any {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read %s: %v", path, err)
+	}
+	var doc map[string]any
+	if err := yaml.Unmarshal(data, &doc); err != nil {
+		t.Fatalf("parse %s: %v", path, err)
+	}
+	return doc
+}
+
+func modulePath(t *testing.T) string {
+	t.Helper()
+	data, err := os.ReadFile(repoPath("go.mod"))
+	if err != nil {
+		t.Fatalf("read go.mod: %v", err)
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if rest, ok := strings.CutPrefix(strings.TrimSpace(line), "module "); ok {
+			return strings.TrimSpace(rest)
+		}
+	}
+	t.Fatalf("go.mod has no module line")
+	return ""
+}
+
+func asMap(t *testing.T, v any, what string) map[string]any {
+	t.Helper()
+	m, ok := v.(map[string]any)
+	if !ok {
+		t.Fatalf("%s must be a mapping, got %T", what, v)
+	}
+	return m
+}
+
+// onlyEntry returns the list under key, requiring exactly one mapping entry.
+func onlyEntry(t *testing.T, doc map[string]any, key string) map[string]any {
+	t.Helper()
+	list, ok := doc[key].([]any)
+	if !ok || len(list) != 1 {
+		t.Fatalf("%s must be a list with exactly one entry, got %v", key, doc[key])
+	}
+	return asMap(t, list[0], key+"[0]")
+}
+
+func strList(t *testing.T, v any, what string) []string {
+	t.Helper()
+	list, ok := v.([]any)
+	if !ok {
+		t.Fatalf("%s must be a list, got %T", what, v)
+	}
+	out := make([]string, 0, len(list))
+	for _, item := range list {
+		s, ok := item.(string)
+		if !ok {
+			t.Fatalf("%s must hold strings, got %T", what, item)
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
+func sameSet(t *testing.T, v any, what string, want ...string) {
+	t.Helper()
+	got := strList(t, v, what)
+	slices.Sort(got)
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("%s must be exactly %v, got %v", what, want, got)
+	}
+}
+
+func TestGoreleaserContract(t *testing.T) {
+	doc := loadYAML(t, repoPath(".goreleaser.yaml"))
+
+	if doc["version"] != 2 {
+		t.Errorf("version must be 2, got %v", doc["version"])
+	}
+	if doc["project_name"] != "agent-config" {
+		t.Errorf("project_name must be agent-config (archive names depend on it), got %v", doc["project_name"])
+	}
+
+	build := onlyEntry(t, doc, "builds")
+	if build["main"] != "./cmd/agi" {
+		t.Errorf("build main must be ./cmd/agi, got %v", build["main"])
+	}
+	if build["binary"] != "agi" {
+		t.Errorf("build binary must be agi, got %v", build["binary"])
+	}
+	sameSet(t, build["goos"], "build goos", "linux", "darwin", "windows")
+	sameSet(t, build["goarch"], "build goarch", "amd64", "arm64")
+	if !slices.Contains(strList(t, build["env"], "build env"), "CGO_ENABLED=0") {
+		t.Errorf("build env must contain CGO_ENABLED=0 for static binaries, got %v", build["env"])
+	}
+	wantFlag := "-X " + modulePath(t) + "/internal/version.Version={{ .Version }}"
+	hasFlag := false
+	for _, f := range strList(t, build["ldflags"], "build ldflags") {
+		hasFlag = hasFlag || strings.Contains(f, wantFlag)
+	}
+	if !hasFlag {
+		t.Errorf("build ldflags must stamp the version with %q, got %v", wantFlag, build["ldflags"])
+	}
+
+	archive := onlyEntry(t, doc, "archives")
+	if archive["name_template"] != "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}" {
+		t.Errorf("archive name_template breaks the documented archive names, got %v", archive["name_template"])
+	}
+	if !reflect.DeepEqual(strList(t, archive["formats"], "archive formats"), []string{"tar.gz"}) {
+		t.Errorf("archive formats must be [tar.gz], got %v", archive["formats"])
+	}
+	zipForWindows := false
+	overrides, _ := archive["format_overrides"].([]any)
+	for _, o := range overrides {
+		m := asMap(t, o, "format_overrides entry")
+		if m["goos"] == "windows" && reflect.DeepEqual(strList(t, m["formats"], "format_overrides formats"), []string{"zip"}) {
+			zipForWindows = true
+		}
+	}
+	if !zipForWindows {
+		t.Errorf("archives must use zip for windows via format_overrides, got %v", archive["format_overrides"])
+	}
+	if wrap, ok := archive["wrap_in_directory"]; ok && wrap != false {
+		t.Errorf("wrap_in_directory must be absent or false, got %v", wrap)
+	}
+
+	checksum := asMap(t, doc["checksum"], "checksum")
+	if checksum["name_template"] != "checksums.txt" {
+		t.Errorf("checksum name_template must be checksums.txt, got %v", checksum["name_template"])
+	}
+
+	release := asMap(t, doc["release"], "release")
+	if release["prerelease"] != "auto" {
+		t.Errorf(`release.prerelease must be "auto" so semver pre-release tags publish pre-releases, got %v`, release["prerelease"])
+	}
+	if _, ok := release["github"]; ok {
+		t.Errorf("release must not set github: the release repo is the workflow repo, read from the git remote")
+	}
+
+	for _, key := range []string{"homebrew_casks", "brews", "aurs", "aur_sources", "scoops", "nix", "winget", "krews", "chocolateys", "snapcrafts"} {
+		v, ok := doc[key]
+		if !ok {
+			continue
+		}
+		list, ok := v.([]any)
+		if !ok {
+			t.Errorf("%s must be a list, got %T", key, v)
+			continue
+		}
+		for i, e := range list {
+			if m, ok := e.(map[string]any); !ok || m["skip_upload"] != "auto" {
+				t.Errorf(`%s[%d] must set skip_upload: auto so pre-releases never reach package managers, got %v`, key, i, e)
+			}
+		}
+	}
+}
+
+func TestReleaseWorkflowIsManualOnly(t *testing.T) {
+	doc := loadYAML(t, repoPath(".github", "workflows", "release.yml"))
+
+	var on any
+	found := false
+	for _, k := range []any{"on", true} {
+		if v, ok := doc[toKey(k)]; ok {
+			on, found = v, true
+		}
+	}
+	if !found {
+		t.Fatalf("release.yml has no top-level on mapping")
+	}
+	triggers := asMap(t, on, "on")
+	if len(triggers) != 1 {
+		t.Errorf("release.yml must be manual only (workflow_dispatch), got triggers %v", triggers)
+	}
+	if _, ok := triggers["workflow_dispatch"]; !ok {
+		t.Errorf("release.yml must be triggered by workflow_dispatch, got triggers %v", triggers)
+	}
+}
+
+// toKey maps the defensive bool key (YAML 1.1 reads a bare "on" as true) to
+// the string form decoded into map[string]any.
+func toKey(k any) string {
+	if b, ok := k.(bool); ok && b {
+		return "true"
+	}
+	return k.(string)
+}
+
+func TestOnlyReleaseWorkflow(t *testing.T) {
+	entries, err := os.ReadDir(repoPath(".github", "workflows"))
+	if err != nil {
+		t.Fatalf("read workflows dir: %v", err)
+	}
+	var names []string
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	if !reflect.DeepEqual(names, []string{"release.yml"}) {
+		t.Errorf("workflows dir must hold only release.yml (Actions minutes are exhausted, no other workflows), got %v", names)
+	}
+}

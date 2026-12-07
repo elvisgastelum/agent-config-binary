@@ -1,0 +1,78 @@
+# GoReleaser configuration for agi. docs/release.md documents the release
+# contract (archive names, checksums file, where tags land, secrets); keep the
+# two in sync, and tools/release/config_test.go checks the parts others rely on.
+#
+# The release repository is the repository the workflow runs in (GoReleaser
+# reads it from the git remote), so the same file publishes pre-releases on
+# elvisgastelum/agent-config-binary and, after the cutover merge, stable
+# releases on elvisgastelum/agent-config.
+version: 2
+
+project_name: agent-config
+
+before:
+  hooks:
+    - go mod download
+
+builds:
+  - id: agi
+    main: ./cmd/agi
+    binary: agi
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      # .Version is the tag without its leading "v" (bare semver), which is
+      # what internal/version expects.
+      - -s -w -X github.com/elvisgastelum/agent-config/internal/version.Version={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: agi
+    ids:
+      - agi
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    wrap_in_directory: false
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  # A fixed Go-era floor: above 0.30.0-0 (so records a snapshot writes never
+  # look TypeScript-era) and below every real release (so self-update always
+  # offers a release over a snapshot). The commit goes in build metadata
+  # (after "+"), which stays valid semver even when it is all digits.
+  version_template: "0.30.0-0.snapshot+{{ .ShortCommit }}"
+
+changelog:
+  sort: asc
+  use: git
+
+release:
+  # A tag with a semver pre-release part (v0.30.0-alpha.1) publishes a GitHub
+  # pre-release; a plain tag (v0.30.0) publishes a stable release.
+  prerelease: auto
+  draft: false
+  mode: replace
+
+# Package publishers (homebrew_casks, aurs, scoops) are added by later
+# tickets. Every one of them must set `skip_upload: auto` so pre-releases never
+# reach Homebrew, AUR or Scoop; tools/release/config_test.go enforces it.
