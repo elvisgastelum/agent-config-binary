@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+
+	"github.com/elvisgastelum/agent-config/internal/app"
 )
 
 // Exit codes mirror the TypeScript CLI.
@@ -63,6 +65,10 @@ func ExitCode(err error) int {
 	var ee *ExitError
 	if errors.As(err, &ee) {
 		return ee.Code
+	}
+	var ue *app.UsageError
+	if errors.As(err, &ue) {
+		return ExitUsage
 	}
 	return ExitFailure
 }

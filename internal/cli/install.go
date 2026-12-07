@@ -5,12 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math"
 	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -20,7 +17,6 @@ import (
 	"github.com/elvisgastelum/agent-config/internal/catalog"
 	"github.com/elvisgastelum/agent-config/internal/config"
 	"github.com/elvisgastelum/agent-config/internal/hookcmd"
-	"github.com/elvisgastelum/agent-config/internal/items/figma"
 	"github.com/elvisgastelum/agent-config/internal/jsonc"
 	"github.com/elvisgastelum/agent-config/internal/manifest"
 	"github.com/elvisgastelum/agent-config/internal/ops"
@@ -41,14 +37,8 @@ const parseArgsHint = `A task that starts with - goes after --, e.g. agent-confi
 var (
 	delegateOnlyFlags = []string{"tier", "cwd", "no-climb", "timeout", "max-time", "verify"}
 	fixOnlyFlags      = []string{"binary", "password-stdin", "password-file"}
-	ladderOnlyFlags   = []string{"component", "model", "effort", "review", "min-lines"}
+	ladderOnlyFlags   = app.LadderFlags
 )
-
-// settingFlags set an item's settings, so they only apply to install.
-func settingFlags() []string { return append([]string{"url"}, figma.Flags()...) }
-
-// catalogOnlyFlags are the flags that need an item.
-func catalogOnlyFlags() []string { return append([]string{"project"}, settingFlags()...) }
 
 // useGlobalFlags registers the global flags on a command, hidden where they do not belong, so
 // that they are refused with the TS text instead of "unknown flag".
@@ -254,92 +244,7 @@ func (r *runner) text(s catalog.Setting) (string, error) {
 // refuseCatalogFlags refuses the item flags without an item, the setting flags on uninstall
 // and the ladder flags on any other item.
 func refuseCatalogFlags(v flagValues, itemID string, uninstall bool) error {
-	if g, ok := v.firstGiven(catalogOnlyFlags()...); ok {
-		setting := slices.Contains(settingFlags(), g)
-		if itemID == "" || (setting && uninstall) {
-			where := "install or uninstall"
-			if setting {
-				where = "install (or apply)"
-			}
-			return usageErrorf("--%s only applies to %s <item>", g, where)
-		}
-	}
-	if g, ok := v.firstGiven(ladderOnlyFlags...); ok && itemID != "" && (itemID != config.LadderItem || uninstall) {
-		return usageErrorf("--%s configures the model ladder; run `agent-config install %s`", g, config.LadderItem)
-	}
-	return nil
-}
-
-// loadConfig loads the saved configuration.
-func (r *runner) loadConfig() (config.Config, error) { return r.app.LoadConfig() }
-
-// catalogTarget is the item and scope a command names. Uninstall also accepts a project
-// directory that is gone, when agent-config still knows an entry or installed files for it.
-func (r *runner) catalogTarget(id string, v flagValues, forUninstall bool) (catalog.Item, string, error) {
-	item, ok := catalog.Lookup(id)
-	if !ok {
-		var ids []string
-		for _, i := range catalog.Items() {
-			ids = append(ids, i.ID)
-		}
-		return item, "", usageErrorf("unknown catalog item %q; available: %s", id, strings.Join(ids, ", "))
-	}
-	if !v.has("project") {
-		return item, "", nil
-	}
-	if item.UserOnly {
-		return item, "", usageErrorf("%s installs at user scope only; drop --project", item.ID)
-	}
-	project, err := filepath.Abs(v.str("project"))
-	if err != nil {
-		return item, "", err
-	}
-	if st, err := os.Stat(project); err == nil && st.IsDir() {
-		return item, project, nil
-	}
-	key := catalog.EntryKey(item.ID, project)
-	known, err := r.knowsEntry(key)
-	if err != nil {
-		return item, "", err
-	}
-	if forUninstall && known {
-		return item, project, nil
-	}
-	return item, "", usageErrorf("--project %s is not a directory", project)
-}
-
-// knowsEntry reports whether the saved configuration or the manifest has the entry.
-func (r *runner) knowsEntry(key string) (bool, error) {
-	cfg, err := r.loadConfig()
-	if err != nil {
-		return false, err
-	}
-	for _, e := range cfg.Catalog {
-		if catalog.EntryKey(e.Item, e.Project) == key {
-			return true, nil
-		}
-	}
-	m, err := manifest.Load(r.app.Paths().StatePaths().Manifest)
-	if err != nil {
-		return false, err
-	}
-	for _, rec := range m.Records {
-		if rec.Item != nil && *rec.Item == key {
-			return true, nil
-		}
-	}
-	return false, nil
-}
-
-var assignRe = regexp.MustCompile(`^([a-z-]+)(?::([a-z]+))?=(.*)$`)
-
-// parseAssign splits <name>[:<tier>]=<value>.
-func parseAssign(raw, flag string) (left, tier, value string, err error) {
-	m := assignRe.FindStringSubmatch(raw)
-	if m == nil {
-		return "", "", "", usageErrorf("%s expects <name>[:<tier>]=<value>, got %q", flag, raw)
-	}
-	return m[1], m[2], m[3], nil
+	return app.CheckCatalogFlags(v.given, itemID, uninstall)
 }
 
 var numberRe = regexp.MustCompile(`^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$`)
@@ -350,190 +255,59 @@ var radixRe = regexp.MustCompile(`^0([xX][0-9a-fA-F]+|[oO][0-7]+|[bB][01]+)$`)
 // jsSpace is what JavaScript's String.prototype.trim strips.
 const jsSpace = " \t\n\v\f\r\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
 
-// positiveInt reads a positive whole number like JavaScript's Number() and Number.isInteger.
-func positiveInt(raw string) (int, bool) {
-	s := strings.Trim(raw, jsSpace)
-	var f float64
-	if radixRe.MatchString(s) {
-		base := map[byte]int{'x': 16, 'o': 8, 'b': 2}[s[1]|0x20]
-		u, err := strconv.ParseUint(s[2:], base, 64)
-		if err != nil {
-			return 0, false
-		}
-		f = float64(u)
-	} else {
-		if !numberRe.MatchString(s) {
-			return 0, false
-		}
-		var err error
-		f, err = strconv.ParseFloat(s, 64)
-		if err != nil {
-			return 0, false
-		}
+// loadConfig loads the saved configuration.
+func (r *runner) loadConfig() (config.Config, error) { return r.app.LoadConfig() }
+
+// projectFlag is the --project value, nil when it was not passed.
+func projectFlag(v flagValues) *string {
+	if !v.has("project") {
+		return nil
 	}
-	if f != math.Trunc(f) || f <= 0 || f > 1<<53 {
-		return 0, false
-	}
-	return int(f), true
+	p := v.str("project")
+	return &p
 }
 
-// applyLadderFlags applies the ladder flags (parts, models, review rungs, read guard) to cfg.
-func applyLadderFlags(cfg *config.Config, v flagValues) error {
-	if comps := v.list("component"); len(comps) > 0 {
-		for _, c := range comps {
-			if !slices.Contains(config.Components, c) {
-				return usageErrorf("unknown component %q", c)
-			}
-		}
-		cfg.Components = slices.Clone(comps)
-	}
-	for _, raw := range v.list("model") {
-		left, tier, value, err := parseAssign(raw, "--model")
-		if err != nil {
-			return err
-		}
-		if !tiers.IsRuntime(left) || !tiers.IsTier(tier) {
-			return usageErrorf("--model expects <runtime>:<tier>=<id>, got %q", raw)
-		}
-		setTier(cfg, tiers.Runtime(left), tiers.Tier(tier), func(m *tiers.TierModel) { m.Model = strings.TrimSpace(value) })
-	}
-	for _, raw := range v.list("effort") {
-		left, tier, value, err := parseAssign(raw, "--effort")
-		if err != nil {
-			return err
-		}
-		if !tiers.IsRuntime(left) || !tiers.IsTier(tier) || !slices.Contains(tiers.Efforts, tiers.Effort(value)) {
-			return usageErrorf("--effort expects <runtime>:<tier>=low|medium|high, got %q", raw)
-		}
-		setTier(cfg, tiers.Runtime(left), tiers.Tier(tier), func(m *tiers.TierModel) { m.Effort = tiers.Effort(value) })
-	}
-	for _, raw := range v.list("review") {
-		left, _, value, err := parseAssign(raw, "--review")
-		if err != nil {
-			return err
-		}
-		if !tiers.IsReviewLens(left) || !tiers.IsTier(value) {
-			return usageErrorf("--review expects <review-lens>=<tier>, got %q", raw)
-		}
-		if cfg.ReviewTiers == nil {
-			cfg.ReviewTiers = map[tiers.ReviewLens]tiers.Tier{}
-		}
-		cfg.ReviewTiers[tiers.ReviewLens(left)] = tiers.Tier(value)
+// catalogTarget is the item and scope a command names.
+func (r *runner) catalogTarget(id string, v flagValues, forUninstall bool) (catalog.Item, string, error) {
+	return r.app.CatalogTarget(id, projectFlag(v), forUninstall)
+}
+
+// ladderOptions is the ladder flags as app options.
+func ladderOptions(v flagValues) app.LadderOptions {
+	o := app.LadderOptions{
+		Components: v.list("component"),
+		Models:     v.list("model"),
+		Efforts:    v.list("effort"),
+		Reviews:    v.list("review"),
 	}
 	if v.has("min-lines") {
-		n, ok := positiveInt(v.str("min-lines"))
-		if !ok {
-			return usageErrorf("--min-lines expects a positive whole number")
-		}
-		cfg.MinLines = n
+		n := v.str("min-lines")
+		o.MinLines = &n
 	}
-	return nil
+	return o
 }
 
-func setTier(cfg *config.Config, rt tiers.Runtime, tier tiers.Tier, set func(*tiers.TierModel)) {
-	if cfg.Tiers == nil {
-		cfg.Tiers = map[tiers.Runtime]tiers.TierMap{}
+// installOptions is the install flags as app options, prompting on stdout only in a terminal
+// and warning on stderr.
+func (r *runner) installOptions(v flagValues) app.InstallOptions {
+	o := app.InstallOptions{
+		Project:  projectFlag(v),
+		Runtimes: v.list("runtime"),
+		Ladder:   ladderOptions(v),
+		Warn:     func(s string) { r.errorf("%s", s) },
 	}
-	if cfg.Tiers[rt] == nil {
-		cfg.Tiers[rt] = tiers.TierMap{}
-	}
-	m := cfg.Tiers[rt][tier]
-	set(&m)
-	cfg.Tiers[rt][tier] = m
-}
-
-// saveEntryFor resolves the entry `install <id>` names, applies the ladder flags to it and saves
-// it in cfg.
-func (r *runner) saveEntryFor(id string, cfg *config.Config, v flagValues) (config.Entry, error) {
-	item, project, err := r.catalogTarget(id, v, false)
-	if err != nil {
-		return config.Entry{}, err
-	}
-	for _, f := range settingFlags() {
-		if !v.has(f) {
-			continue
-		}
-		if !slices.ContainsFunc(item.Settings, func(s catalog.Setting) bool { return s.Flag == f }) {
-			return config.Entry{}, usageErrorf("--%s does not apply to %s", f, item.ID)
-		}
-	}
-	entry, err := r.entryFor(item, project, *cfg, v)
-	if err != nil {
-		return config.Entry{}, err
-	}
-	if item.ID == config.LadderItem {
-		if err := applyLadderFlags(cfg, v); err != nil {
-			return config.Entry{}, err
-		}
-	}
-	catalog.UpsertEntry(cfg, entry)
-	return entry, nil
-}
-
-// entryFor is the catalog entry to install: flags first, then what was saved, detected, or asked.
-func (r *runner) entryFor(item catalog.Item, project string, cfg config.Config, v flagValues) (config.Entry, error) {
-	defaults := catalog.DefaultsFor(item, project, r.app.Context(cfg), r.app.DetectedRuntimes)
-	flagged := v.list("runtime")
-	for _, rt := range flagged {
-		if !tiers.IsRuntime(rt) {
-			return config.Entry{}, usageErrorf("unknown runtime %q", rt)
-		}
-		if item.Runtimes != nil && !item.Supports(tiers.Runtime(rt)) {
-			names := make([]string, len(item.Runtimes))
-			for i, x := range item.Runtimes {
-				names[i] = string(x)
+	for _, f := range app.SettingFlags() {
+		if v.has(f) {
+			if o.Settings == nil {
+				o.Settings = map[string]string{}
 			}
-			return config.Entry{}, usageErrorf("%s supports only %s", item.ID, strings.Join(names, ", "))
+			o.Settings[f] = v.str(f)
 		}
 	}
-	runtimes := defaults.Runtimes
-	if len(flagged) > 0 {
-		runtimes = make([]tiers.Runtime, len(flagged))
-		for i, x := range flagged {
-			runtimes[i] = tiers.Runtime(x)
-		}
+	if r.stdinTTY && r.stdoutTTY {
+		o.Prompt = r.text
 	}
-	if len(runtimes) == 0 {
-		return config.Entry{}, usageErrorf("no runtime detected; pass --runtime")
-	}
-	var settings config.Settings
-	for _, s := range item.Settings {
-		known, haveKnown := defaults.Settings[s.Key]
-		var value string
-		switch {
-		case v.has(s.Flag):
-			normalized, ok := s.Normalize(v.str(s.Flag))
-			if !ok || normalized == "" {
-				return config.Entry{}, usageErrorf("--%s expects %s", s.Flag, catalog.SettingExample(s))
-			}
-			value = normalized
-		case haveKnown && known.Value != "":
-			value = known.Value
-			// A value found in the user's own config is about to be written into the repository.
-			if known.Source == "discovered" && project != "" {
-				r.errorf("agent-config: using %s %s from your user config; it is written into %s. Pass --%s to choose another.\n",
-					strings.ToLower(s.Message), value, project, s.Flag)
-			}
-		case s.Default != "":
-			value = s.Default
-		default:
-			if !r.stdinTTY || !r.stdoutTTY {
-				return config.Entry{}, usageErrorf("%s needs --%s <%s>", item.ID, s.Flag, s.Placeholder)
-			}
-			answer, err := r.text(s)
-			if err != nil {
-				return config.Entry{}, err
-			}
-			value = answer
-		}
-		if s.Warning != nil {
-			if w := s.Warning(value); w != "" {
-				r.errorf("agent-config: warning: %s\n", w)
-			}
-		}
-		settings.Set(s.Key, value)
-	}
-	return config.Entry{Item: item.ID, Project: project, Runtimes: runtimes, Settings: settings}, nil
+	return o
 }
 
 // formatPlan is the plan as text: a bold heading per runtime, then one line per op.
@@ -712,35 +486,15 @@ func (r *runner) install(itemID string, v flagValues) error {
 	if err != nil {
 		return err
 	}
-	// `install <item>` plans only that item.
-	if itemID != "" {
-		entry, err := r.saveEntryFor(itemID, &cfg, v)
-		if err != nil {
-			return err
-		}
-		plan, err := r.app.BuildPlan(cfg, []string{catalog.EntryKey(entry.Item, entry.Project)})
-		if err != nil {
-			return err
-		}
-		return r.applyAndReport(plan, cfg, v, asJSON)
-	}
-	// A bare install with ladder flags still configures the ladder, and then re-applies
-	// everything saved, like any bare install.
-	_, ladderFlag := v.firstGiven(ladderOnlyFlags...)
-	if ladderFlag || v.has("runtime") {
-		if _, err := r.saveEntryFor(config.LadderItem, &cfg, v); err != nil {
-			return err
-		}
-	}
-	if len(cfg.Catalog) == 0 {
-		return usageErrorf("nothing to install yet; add a catalog item, e.g. `agent-config install %s` (see `agent-config catalog`)", config.LadderItem)
-	}
-	plan, err := r.app.BuildPlan(cfg, nil)
+	plan, err := r.app.PlanInstall(&cfg, itemID, r.installOptions(v))
 	if err != nil {
 		return err
 	}
-	for _, w := range plan.Warnings {
-		r.errorf("agent-config: warning: %s\n", w)
+	// Only a bare install shows the skipped project entries.
+	if itemID == "" {
+		for _, w := range plan.Warnings {
+			r.errorf("agent-config: warning: %s\n", w)
+		}
 	}
 	return r.applyAndReport(plan, cfg, v, asJSON)
 }

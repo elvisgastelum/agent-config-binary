@@ -3,12 +3,13 @@ package cli
 import (
 	"slices"
 
+	"github.com/elvisgastelum/agent-config/internal/app"
 	"github.com/spf13/cobra"
 )
 
 // notForDelegateFlags are the flags delegate refuses (NOT_FOR_DELEGATE of cli.ts).
 func notForDelegateFlags() []string {
-	out := slices.Clone(catalogOnlyFlags())
+	out := slices.Clone(app.CatalogOnlyFlags())
 	out = append(out, fixOnlyFlags...)
 	out = append(out, ladderOnlyFlags...)
 	return append(out, "yes", "dry-run", "force")

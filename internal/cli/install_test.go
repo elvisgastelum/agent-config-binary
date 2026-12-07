@@ -455,19 +455,6 @@ func TestVersionFlagAfterCommand(t *testing.T) {
 	}
 }
 
-func TestMinLinesAcceptsJavaScriptNumbers(t *testing.T) {
-	for raw, want := range map[string]int{"0x10": 16, "0b11": 3, "0o7": 7, " 42\n": 42, "1e3": 1000, "5.0": 5} {
-		if got, ok := positiveInt(raw); !ok || got != want {
-			t.Errorf("positiveInt(%q) = %d, %v; want %d", raw, got, ok, want)
-		}
-	}
-	for _, raw := range []string{"", "0", "-3", "1.5", "0x", "0xg", "abc", "-0x10", "Infinity"} {
-		if got, ok := positiveInt(raw); ok {
-			t.Errorf("positiveInt(%q) = %d, want rejection", raw, got)
-		}
-	}
-}
-
 func TestBooleanFlagRefusesValue(t *testing.T) {
 	sandbox(t)
 	for args, want := range map[string]string{
