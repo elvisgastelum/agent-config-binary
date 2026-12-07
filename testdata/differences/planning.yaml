@@ -5,8 +5,8 @@
 # "PreToolUse hook (<PLANNING_GUARD_MATCHER>) planning guard".
 differences:
   - path: "planning-*-claude/0[1-4]-*/stdout"
-    reason: "No \"planning-guard hook script\" line, op or record for planning-guard.mjs in apply, reapply, status and status --json (Go writes no hook script), so project-scope apply prints \"Applied 6 change(s)\" instead of 7; at user scope the fixed hook shim's line or record appears instead. In status --json the hook record runs agi (project scope) or the shim (user scope) with args [\"hook\", \"planning-guard\"] instead of node on planning-guard.mjs. RIG-39 interim: until RIG-42 ports planning-guard, agi writes no hook entry for it, so here that entry and its json-hook op and record are missing (and the shim when no other agi hook is installed); RIG-42 drops this note."
+    reason: "No \"planning-guard hook script\" line, op or record for planning-guard.mjs in apply, reapply, status and status --json (Go writes no hook script), so project-scope apply prints \"Applied 6 change(s)\" instead of 7; at user scope the fixed hook shim's line or record appears instead. In status --json the hook record runs agi (project scope) or the shim (user scope) with args [\"hook\", \"planning-guard\"] instead of node on planning-guard.mjs."
     decision: "user decision 2026-12-04 (RIG-37): follow docs/windows.md, exec-form hook entries"
   - path: "planning-*-claude/08-uninstall/stdout"
-    reason: "No \"removed planning-guard hook script\" line for planning-guard.mjs (Go writes no hook script); at user scope the removed hook shim is reported instead. RIG-39 interim: until RIG-42 ports planning-guard, agi writes no hook entry for it, so here that entry and its json-hook op and record are missing (and the shim when no other agi hook is installed); RIG-42 drops this note."
+    reason: "No \"removed planning-guard hook script\" line for planning-guard.mjs (Go writes no hook script); at user scope the removed hook shim is reported instead."
     decision: "user decision 2026-12-04 (RIG-37): follow docs/windows.md, exec-form hook entries"

@@ -111,6 +111,17 @@ func (p Paths) Home() string {
 // reads raw variables, for the guards' AGENT_CONFIG_* and pre-rename MODEL_LADDER_* settings.
 func (p Paths) Var(name string) string { return p.get(name) }
 
+// Environ returns the captured environment as sorted KEY=value pairs, for a child process
+// that must run with it: the planning guard's `git rev-parse`, which drops GIT_* first.
+func (p Paths) Environ() []string {
+	env := make([]string, 0, len(p.env))
+	for k, v := range p.env {
+		env = append(env, k+"="+v)
+	}
+	sort.Strings(env)
+	return env
+}
+
 // Setting returns AGENT_CONFIG_<name>, or "" when unset or empty. Deliberate divergence
 // from the TypeScript src/paths.ts setting(), it does NOT fall back to MODEL_LADDER_<name>.
 func (p Paths) Setting(name string) string { return p.get("AGENT_CONFIG_" + name) }

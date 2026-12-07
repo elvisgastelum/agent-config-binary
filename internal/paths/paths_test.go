@@ -147,6 +147,13 @@ func TestNewCopiesEnv(t *testing.T) {
 	}
 }
 
+func TestEnviron(t *testing.T) {
+	p := New(map[string]string{"PATH": "/bin", "GIT_DIR": "/g", "EMPTY": ""}, Posix(), nil)
+	if got, want := p.Environ(), []string{"EMPTY=", "GIT_DIR=/g", "PATH=/bin"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("Environ = %q, want %q", got, want)
+	}
+}
+
 func TestDataDir(t *testing.T) {
 	p := New(map[string]string{"HOME": "/h"}, Posix(), nil)
 	if got := p.DataDir(); got != "/h/.local/share/agent-config" {

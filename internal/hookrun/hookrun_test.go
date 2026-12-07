@@ -19,7 +19,7 @@ func request(stdin string) (Request, *bytes.Buffer, *bytes.Buffer) {
 
 func TestImplemented(t *testing.T) {
 	// Each guard's ticket flips its own name by adding internal/hookrun/<guard>.go.
-	want := map[string]bool{"read-guard": true, "commit-guard": false, "brief-guard": false, "planning-guard": false, "nope": false}
+	want := map[string]bool{"read-guard": true, "commit-guard": false, "brief-guard": false, "planning-guard": true, "nope": false}
 	for name, ok := range want {
 		if Implemented(name) != ok {
 			t.Errorf("Implemented(%q) = %v, want %v", name, !ok, ok)
