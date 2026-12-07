@@ -23,11 +23,11 @@
 # JSON "version" fields and "at <version>" text.
 differences:
   - path: "help/0[1-46-9]-*/stdout"
-    reason: "Go prints its own build version (internal/version.Version, 0.0.0-replay in the replay) in the help banner and in --version, where TS printed 0.26.0."
+    reason: "Go prints its own build version (internal/version.Version, 0.30.0-replay in the replay) in the help banner and in --version, where TS printed 0.26.0."
     decision: parity
   - path: "help/1[0-8]-*/stdout"
-    reason: "Go prints its own build version (internal/version.Version, 0.0.0-replay in the replay) in the help banner, where TS printed 0.26.0."
+    reason: "Go prints its own build version (internal/version.Version, 0.30.0-replay in the replay) in the help banner, where TS printed 0.26.0."
     decision: parity
   - path: "bad-flags/06-no-args-no-tty/stderr"
-    reason: "The help banner printed before the no-TTY error carries Go's build version (0.0.0-replay in the replay) where TS printed 0.26.0."
+    reason: "The help banner printed before the no-TTY error carries Go's build version (0.30.0-replay in the replay) where TS printed 0.26.0."
     decision: parity

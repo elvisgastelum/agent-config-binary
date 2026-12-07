@@ -1,9 +1,13 @@
 package cli
 
 import (
+	"errors"
+	"io"
 	"slices"
 
 	"github.com/elvisgastelum/agent-config/internal/app"
+	"github.com/elvisgastelum/agent-config/internal/paths"
+	"github.com/elvisgastelum/agent-config/internal/startup"
 	"github.com/spf13/cobra"
 )
 
@@ -41,7 +45,9 @@ func refuseMisplaced(v flagValues, command string) error {
 }
 
 // preflight runs before every command that uses the global flags: the version answer, the
-// legacy layout migration and the flag refusals, in the order of main() in cli.ts.
+// start-up check (refuse a layout older than 0.26, notice a TypeScript install not taken over),
+// the legacy layout migration and the flag refusals, in the order of main() in cli.ts. The
+// start-up check runs before newApp so a refused layout is left untouched.
 func preflight(cmd *cobra.Command, args []string) error {
 	v := newFlagValues(cmd)
 	if v.flag("version") {
@@ -51,6 +57,14 @@ func preflight(cmd *cobra.Command, args []string) error {
 	command := ""
 	if cmd.HasParent() {
 		command = cmd.Name()
+	}
+	if err := startup.Check(paths.FromOS(), cmd.ErrOrStderr()); err != nil {
+		var refused *startup.RefusedError
+		if errors.As(err, &refused) {
+			_, _ = io.WriteString(cmd.ErrOrStderr(), refused.Message)
+			return exitPrinted(ExitFailure)
+		}
+		return err
 	}
 	withApp(cmd, newApp(cmd))
 	if err := refuseMisplaced(v, command); err != nil {
