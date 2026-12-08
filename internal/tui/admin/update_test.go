@@ -183,7 +183,7 @@ func TestUpdateCannotUpdateItself(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, url := release(t, "0.31.0")
-	useOptions(t, selfupdate.WithTestVerifier(selfupdate.Options{Executable: exe, Current: "0.30.0", BaseURL: url}))
+	useOptions(t, selfupdatetest.WithTestVerifier(selfupdate.Options{Executable: exe, Current: "0.30.0", BaseURL: url}))
 	h := apptest.Start(t, apptest.Options{})
 	before := h.State()
 	openUpdate(h)

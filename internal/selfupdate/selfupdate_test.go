@@ -257,7 +257,7 @@ func TestRealVerifierFailsClosed(t *testing.T) {
 	in := newInstall(t, "0.30.0", ChannelStable)
 	before := snapshot(t, in.dir)
 	o := in.options(url)
-	o.verifyChecksums = nil
+	o.VerifyChecksums = nil
 	o.TrustedMaterial = vs
 	c := CheckForUpdate(context.Background(), o)
 	res := Run(context.Background(), c, o)

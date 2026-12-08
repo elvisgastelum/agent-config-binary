@@ -6,6 +6,7 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -58,7 +59,45 @@ func sha256Hex(b []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func fakeBundle(identity string, checksums []byte) []byte { return FakeBundle(identity, checksums) }
+// fakeBundle is the stand-in Sigstore bundle fakeVerify accepts for identity
+// and checksums.
+func fakeBundle(identity string, checksums []byte) []byte {
+	sum := sha256.Sum256(checksums)
+	return []byte("fake-bundle " + identity + " " + hex.EncodeToString(sum[:]))
+}
+
+// fakeVerify stands in for Sigstore: it accepts only the fake bundle made for
+// this identity and these checksums.
+func fakeVerify(checksums, bundle []byte, identity string) (FileVerifier, error) {
+	if !bytes.Equal(bundle, fakeBundle(identity, checksums)) {
+		return nil, fmt.Errorf("fake bundle does not match checksums for %s", identity)
+	}
+	sums := map[string]string{}
+	for _, line := range strings.Split(string(checksums), "\n") {
+		if sum, name, ok := strings.Cut(line, "  "); ok {
+			sums[name] = sum
+		}
+	}
+	return fakeFiles(sums), nil
+}
+
+type fakeFiles map[string]string
+
+func (f fakeFiles) VerifyFile(asset, path string) error {
+	want, ok := f[asset]
+	if !ok {
+		return fmt.Errorf("no checksum for %s", asset)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != want {
+		return fmt.Errorf("checksum mismatch for %s", asset)
+	}
+	return nil
+}
 
 // release is a written dist dir.
 type release struct {
@@ -193,7 +232,7 @@ func newInstall(t *testing.T, ver, channel string) installed {
 
 func (i installed) options(url string) Options {
 	env := paths.New(map[string]string{"HOME": filepath.Join(i.dir, "home")}, paths.Posix(), nil)
-	return Options{Executable: i.exe, Current: i.rec.Version, BaseURL: url, Env: &env, verifyChecksums: fakeVerify}
+	return Options{Executable: i.exe, Current: i.rec.Version, BaseURL: url, Env: &env, VerifyChecksums: fakeVerify}
 }
 
 func readFile(t *testing.T, path string) string {

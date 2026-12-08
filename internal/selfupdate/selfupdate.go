@@ -65,9 +65,11 @@ type Options struct {
 	// Env is the environment (EnvBaseURL, GOBIN, GOPATH, HOME); nil means
 	// paths.FromOS().
 	Env *paths.Paths
+	// VerifyChecksums replaces the Sigstore check of the checksums file; nil
+	// (always, in agi) means Sigstore against TrustedMaterial. Tests set it to
+	// a fake verifier from selfupdatetest.
+	VerifyChecksums ChecksumVerifier
 
-	// verifyChecksums replaces the Sigstore check in tests only.
-	verifyChecksums checksumVerifier
 	// now replaces time.Now in tests.
 	now func() time.Time
 }
@@ -365,7 +367,7 @@ func install(ctx context.Context, c Check, o Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	verifier := o.verifyChecksums
+	verifier := o.VerifyChecksums
 	if verifier == nil {
 		verifier = o.sigstoreVerifier
 	}
@@ -467,18 +469,18 @@ func identityFor(repo string) (string, error) {
 	return "", fmt.Errorf("unknown release repository %s", repo)
 }
 
-// fileVerifier checks an archive against verified checksums.
-type fileVerifier interface {
+// FileVerifier checks an archive against verified checksums.
+type FileVerifier interface {
 	VerifyFile(assetName, path string) error
 }
 
-// checksumVerifier verifies the checksums file against its bundle for one
+// ChecksumVerifier verifies the checksums file against its bundle for one
 // identity; only the result may check archives.
-type checksumVerifier func(checksums, bundle []byte, identity string) (fileVerifier, error)
+type ChecksumVerifier func(checksums, bundle []byte, identity string) (FileVerifier, error)
 
 // sigstoreVerifier is the production verifier: internal/verify against the
 // configured or public-good trust root, narrowed to one identity.
-func (o Options) sigstoreVerifier(checksums, bundle []byte, identity string) (fileVerifier, error) {
+func (o Options) sigstoreVerifier(checksums, bundle []byte, identity string) (FileVerifier, error) {
 	tm := o.TrustedMaterial
 	if tm == nil {
 		tr, err := verify.PublicGoodTrustedRoot("")
