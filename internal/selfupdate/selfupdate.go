@@ -28,6 +28,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"testing"
 	"time"
 
 	"github.com/sigstore/sigstore-go/pkg/root"
@@ -65,10 +66,10 @@ type Options struct {
 	// Env is the environment (EnvBaseURL, GOBIN, GOPATH, HOME); nil means
 	// paths.FromOS().
 	Env *paths.Paths
-	// VerifyChecksums replaces the Sigstore check of the checksums file; nil
-	// (always, in agi) means Sigstore against TrustedMaterial. Tests set it to
-	// a fake verifier from selfupdatetest.
-	VerifyChecksums ChecksumVerifier
+	// verifyChecksums replaces the Sigstore check of the checksums file; nil
+	// (always, in agi) means Sigstore against TrustedMaterial. Only
+	// WithChecksumVerifier sets it, and only under go test.
+	verifyChecksums ChecksumVerifier
 
 	// now replaces time.Now in tests.
 	now func() time.Time
@@ -367,7 +368,7 @@ func install(ctx context.Context, c Check, o Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	verifier := o.VerifyChecksums
+	verifier := o.verifyChecksums
 	if verifier == nil {
 		verifier = o.sigstoreVerifier
 	}
@@ -477,6 +478,23 @@ type FileVerifier interface {
 // ChecksumVerifier verifies the checksums file against its bundle for one
 // identity; only the result may check archives.
 type ChecksumVerifier func(checksums, bundle []byte, identity string) (FileVerifier, error)
+
+// WithChecksumVerifier returns o with v replacing the Sigstore check of the
+// checksums file, for tests (see selfupdatetest.WithTestVerifier). Outside a
+// go test binary (testing.Testing() is false) it returns o unchanged, so agi
+// itself can never skip the signature check.
+func WithChecksumVerifier(o Options, v ChecksumVerifier) Options {
+	return withChecksumVerifier(o, v, testing.Testing())
+}
+
+// withChecksumVerifier sets v on o only when underTest is true.
+func withChecksumVerifier(o Options, v ChecksumVerifier, underTest bool) Options {
+	if !underTest {
+		return o
+	}
+	o.verifyChecksums = v
+	return o
+}
 
 // sigstoreVerifier is the production verifier: internal/verify against the
 // configured or public-good trust root, narrowed to one identity.

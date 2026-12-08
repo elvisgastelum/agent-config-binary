@@ -157,8 +157,7 @@ func FakeBundle(identity string, checksums []byte) []byte {
 // WithTestVerifier returns o with Sigstore replaced by a check of FakeBundle.
 // agi itself never uses it.
 func WithTestVerifier(o selfupdate.Options) selfupdate.Options {
-	o.VerifyChecksums = fakeVerify
-	return o
+	return selfupdate.WithChecksumVerifier(o, fakeVerify)
 }
 
 // fakeVerify stands in for Sigstore: it accepts only the fake bundle made for

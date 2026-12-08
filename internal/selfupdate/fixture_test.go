@@ -232,7 +232,7 @@ func newInstall(t *testing.T, ver, channel string) installed {
 
 func (i installed) options(url string) Options {
 	env := paths.New(map[string]string{"HOME": filepath.Join(i.dir, "home")}, paths.Posix(), nil)
-	return Options{Executable: i.exe, Current: i.rec.Version, BaseURL: url, Env: &env, VerifyChecksums: fakeVerify}
+	return WithChecksumVerifier(Options{Executable: i.exe, Current: i.rec.Version, BaseURL: url, Env: &env}, fakeVerify)
 }
 
 func readFile(t *testing.T, path string) string {
