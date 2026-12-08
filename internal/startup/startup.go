@@ -1,5 +1,6 @@
 // Package startup runs the checks that come before every command: it refuses a layout older
-// than 0.26 and tells about a TypeScript install agi has not taken over.
+// than 0.26, tells about a TypeScript install agi has not taken over, and re-applies the saved
+// configuration once after a package-manager upgrade (Reapply).
 package startup
 
 import (

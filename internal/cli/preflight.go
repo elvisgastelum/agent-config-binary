@@ -2,6 +2,7 @@ package cli
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"slices"
 
@@ -56,7 +57,10 @@ func refuseMisplaced(v flagValues, command string) error {
 // preflight runs before every command that uses the global flags: the version answer, the
 // start-up check (refuse a layout older than 0.26, notice a TypeScript install not taken over),
 // the legacy layout migration and the flag refusals, in the order of main() in cli.ts. The
-// start-up check runs before newApp so a refused layout is left untouched.
+// start-up check runs before newApp so a refused layout is left untouched. Last, after the
+// flag refusals, it re-applies the saved configuration once after a package-manager upgrade
+// (startup.Reapply) unless the command is delegate, the help stand-in or finish-upgrade, or
+// --dry-run is given. A failed re-apply only warns on stderr; the command still runs.
 func preflight(cmd *cobra.Command, args []string) error {
 	v := newFlagValues(cmd)
 	if v.flag("version") {
@@ -88,7 +92,36 @@ func preflight(cmd *cobra.Command, args []string) error {
 	if (command == "install" || command == "uninstall") && len(args) > 0 {
 		itemID = args[0]
 	}
-	return refuseCatalogFlags(v, itemID, command == "uninstall")
+	if err := refuseCatalogFlags(v, itemID, command == "uninstall"); err != nil {
+		return err
+	}
+	if skipsReapply(v, command, args) {
+		return nil
+	}
+	if err := startup.Reapply(newApp(cmd), cmd.ErrOrStderr()); err != nil {
+		_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "agent-config: warning: start-up re-apply failed: %v; it runs again on the next start\n", err)
+	}
+	return nil
+}
+
+// helpStandIn is the name of the hidden command that stands in for cobra's help command.
+const helpStandIn = "no-help"
+
+// skipsReapply reports whether the command runs without the start-up re-apply: delegate,
+// finish-upgrade (it does the take-over itself), a dry run (which promises no writes) and an
+// unknown command. `agi help` reaches the preflight as the root command (cmd.Name() "agi",
+// command "") with args ["help"], and the root answers any argument as an unknown command,
+// so a root with arguments is skipped; the help stand-in is skipped too.
+func skipsReapply(v flagValues, command string, args []string) bool {
+	switch command {
+	case "delegate", helpStandIn, finishUpgradeCommand:
+		return true
+	case "":
+		if len(args) > 0 {
+			return true
+		}
+	}
+	return v.flag("dry-run")
 }
 
 // noPreflight keeps the preflight off the commands that parse their own arguments.
