@@ -67,22 +67,6 @@ func TestVersionFlags(t *testing.T) {
 	}
 }
 
-func TestStubsNotImplemented(t *testing.T) {
-	for _, args := range [][]string{
-		{"delegate", "read", "task"},
-	} {
-		t.Run(strings.Join(args, " "), func(t *testing.T) {
-			contentEnv(t)
-			t.Setenv("AGENT_CONFIG_DELEGATED", "")
-			t.Setenv("MODEL_LADDER_DELEGATED", "")
-			code, _, errs := run(args...)
-			if code != ExitFailure || !strings.Contains(errs, "not implemented") {
-				t.Errorf("code=%d stderr=%q", code, errs)
-			}
-		})
-	}
-}
-
 func TestUsageErrors(t *testing.T) {
 	tests := [][]string{
 		{"bogus"},

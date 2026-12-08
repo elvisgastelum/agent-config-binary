@@ -6,9 +6,9 @@
 # - `agi hook <name>` and `agi statusline` are Go-only commands (TS 0.26 shipped .mjs scripts and
 #   answered `unknown command "hook"`). They parse their own arguments: the global flag table,
 #   the --version answer and the misplaced-flag refusals do not apply to them.
-# - `delegate` checks its arguments like 0.26 (nested delegation exit 4, role, tier, --verify)
-#   and then fails with "not implemented yet" (exit 1) where 0.26 ran the agent. Its port lands
-#   in a later ticket.
+# - delegate runs its agents like 0.26 (RIG-49); the pre-rename MODEL_LADDER_RUNTIME is not a
+#   fallback for AGENT_CONFIG_RUNTIME, because any MODEL_LADDER_* variable makes the preflight
+#   refuse an older layout.
 # - `self-update` (RIG-51) replaces a verified release binary instead of pulling a git checkout:
 #   the summary lines, --dry-run, --yes, the no-TTY refusal (exit 2) and --json's check/updated
 #   keys follow 0.26, but the check fields differ (no commits). A Homebrew, AUR, Scoop or go
