@@ -234,11 +234,11 @@ func TestWorkflowsAllowed(t *testing.T) {
 		switch name := e.Name(); name {
 		case "release.yml":
 			hasRelease = true
-		case "snapshot.yml", "install.yml":
+		case "snapshot.yml", "install.yml", "packages.yml":
 		case "ci.yml", "golden-pin.yml":
 			t.Errorf("%s was removed by user decision (Actions minutes are exhausted) and must stay removed", name)
 		default:
-			t.Errorf("workflows dir may hold only release.yml, snapshot.yml and install.yml, found %s", name)
+			t.Errorf("workflows dir may hold only release.yml, snapshot.yml, install.yml and packages.yml, found %s", name)
 		}
 	}
 	if !hasRelease {
@@ -275,6 +275,45 @@ func TestGoreleaserSigning(t *testing.T) {
 		if _, ok := doc[key]; ok {
 			t.Errorf("%s is not used and must be absent", key)
 		}
+	}
+}
+
+func TestGoreleaserHomebrewCask(t *testing.T) {
+	doc := loadYAML(t, repoPath(".goreleaser.yaml"))
+
+	cask := onlyEntry(t, doc, "homebrew_casks")
+	if cask["name"] != "agent-config" {
+		t.Errorf("homebrew_casks name must be agent-config, got %v", cask["name"])
+	}
+	if cask["skip_upload"] != "auto" {
+		t.Errorf("homebrew_casks skip_upload must be auto so pre-releases never reach the tap, got %v", cask["skip_upload"])
+	}
+
+	// The cask must package the archive the archives entry produces.
+	archive := onlyEntry(t, doc, "archives")
+	archiveID, _ := archive["id"].(string)
+	sameSet(t, cask["ids"], "homebrew_casks ids", archiveID)
+	sameSet(t, cask["binaries"], "homebrew_casks binaries", "agi")
+
+	repo := asMap(t, cask["repository"], "homebrew_casks repository")
+	if repo["owner"] != "elvisgastelum" || repo["name"] != "homebrew-tap" {
+		t.Errorf("homebrew_casks repository must be elvisgastelum/homebrew-tap, got %v/%v", repo["owner"], repo["name"])
+	}
+	// The token is read from the environment at release time, never written into the file.
+	// GoReleaser only accepts a bare {{ .Env.NAME }} for a token (ApplySingleEnvOnly).
+	token, _ := repo["token"].(string)
+	if token != "{{ .Env.HOMEBREW_TAP_TOKEN }}" {
+		t.Errorf("homebrew_casks repository token must be exactly {{ .Env.HOMEBREW_TAP_TOKEN }}, got %v", repo["token"])
+	}
+	if strings.Contains(token, "ghp_") || strings.Contains(token, "github_pat_") {
+		t.Errorf("homebrew_casks repository token must not hold a literal secret")
+	}
+
+	hooks := asMap(t, cask["hooks"], "homebrew_casks hooks")
+	post := asMap(t, hooks["post"], "homebrew_casks hooks.post")
+	steps, _ := post["install_steps"].(string)
+	if !strings.Contains(steps, "com.apple.quarantine") || !strings.Contains(steps, "xattr") {
+		t.Errorf("homebrew_casks hooks.post.install_steps must clear the quarantine attribute with xattr, got %q", steps)
 	}
 }
 

@@ -1,0 +1,44 @@
+# DISABLED ON PURPOSE: GitHub Actions minutes are exhausted, so by user
+# decision this workflow only runs when started by hand (Actions tab, "Run
+# workflow", or `gh workflow run packages.yml`). It has no push, pull_request,
+# schedule or tag triggers and spends no minutes on its own.
+#
+# This is the macOS cask install test for RIG-57: it builds an unsigned
+# snapshot, serves it from the local release server, points the rendered
+# Homebrew cask at that server and runs `brew install --cask` from a throwaway
+# tap (tests/packages/homebrew).
+name: packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  homebrew:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # Unsigned snapshot build: no tag, no publishing, no cosign.
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign
+
+      # The test starts the release server itself (tools/releaseserver) on
+      # dist/, so no server step is needed here.
+      - name: Test Homebrew cask
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_ANALYTICS: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: go test ./tests/packages/homebrew/ -v -count=1

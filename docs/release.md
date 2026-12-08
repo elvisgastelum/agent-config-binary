@@ -9,10 +9,15 @@ cosign signing and attestation setup, and the manual-only workflows), so `go tes
 
 ## The workflow is manual-only
 
-There are two workflows, `release.yml` and `snapshot.yml`, and both are
-manual-only: GitHub Actions minutes are exhausted, so by user decision each has
-a single trigger, `workflow_dispatch`, with no push, pull request, schedule, tag
-or release triggers. Neither runs on its own. They are the only workflows in the
+There are four workflows: `release.yml`, `snapshot.yml`, `install.yml` and
+`packages.yml` (RIG-57). All are manual-only: GitHub Actions minutes are
+exhausted, so by user decision each has a single trigger, `workflow_dispatch`,
+with no push, pull request, schedule, tag or release triggers. None runs on its
+own; each is dispatched by hand. `packages.yml` is the macOS job that renders the
+Homebrew cask with a GoReleaser snapshot, serves it from
+[`tools/releaseserver`](../tools/releaseserver), installs it with Homebrew from a
+throwaway local tap, then checks that `agi --version` works and that no
+`com.apple.quarantine` attribute is left. They are the only workflows in the
 repository: there is no CI workflow (`ci.yml` and `golden-pin.yml` stay removed),
 and the merge gate is local (`go vet ./...`, `go test ./...`, and the snapshot
 below). [`tools/release/config_test.go`](../tools/release/config_test.go) fails
@@ -123,8 +128,9 @@ done
 echo "AGI_RELEASE_BASE_URL=$(cat "$RUNNER_TEMP/release-url")"
 ```
 
-Install, package and hand-off jobs (RIG-56, RIG-57, the hand-off tests) start
-the server with this same step; any such workflow stays manual-only too.
+Install, package and hand-off jobs (RIG-56, the `packages.yml` job for RIG-57,
+the hand-off tests) start the server with this same step; any such workflow
+stays manual-only too.
 
 ### Go API
 
@@ -223,12 +229,32 @@ never changes.
 
 ## Package managers
 
-Pre-releases go to GitHub Releases on agent-config-binary only. The Homebrew
-cask (`elvisgastelum/homebrew-tap`), AUR package (`agent-config-bin`) and Scoop
-bucket (`elvisgastelum/scoop-bucket`) are added by later tickets, and every
-publisher must set `skip_upload: auto`, so GoReleaser skips them for
-pre-releases and only stable releases reach them. The config test fails on any
-publisher without it.
+Pre-releases go to GitHub Releases on agent-config-binary only.
+
+### Homebrew
+
+The Homebrew cask is `agent-config` in `elvisgastelum/homebrew-tap`, configured
+under `homebrew_casks:` in [`.goreleaser.yaml`](../.goreleaser.yaml) with
+`skip_upload: auto`. Only stable tags (`v0.30.0`) publish it; pre-releases
+(`v0.30.0-alpha.N`) never touch the tap. The cask installs `agi`, and a
+post-install hook removes the quarantine attribute, since Homebrew no longer has
+`--no-quarantine`. Users run:
+
+```sh
+brew install --cask elvisgastelum/tap/agent-config
+```
+
+This matches `internal/selfupdate/channel.go`.
+
+What is tested where: the snapshot cask is checked by `packages.yml`, which is
+dispatched by hand (`gh workflow run packages.yml`). The offline Go checks run
+with `go test ./tests/packages/... ./tools/release/...`. The published cask is
+install-tested on 0.30.0 at the retire gate (RIG-76).
+
+AUR (`agent-config-bin`) and Scoop (`elvisgastelum/scoop-bucket`) are added by
+later tickets. Every publisher must set `skip_upload: auto`, so GoReleaser skips
+them for pre-releases and only stable releases reach them. The config test fails
+on any publisher without it.
 
 ## Tokens and secrets
 
@@ -238,7 +264,7 @@ No token or key is stored in the repository.
 | --- | --- | --- |
 | `GITHUB_TOKEN` | GitHub, automatically per run | Creating the release and uploading assets on the workflow's own repository (the workflow grants `contents: write`), and `gh release upload` of the attestation bundle. |
 | `GitHub OIDC token` | GitHub, per run (`id-token: write`) | Keyless cosign signing and the attestation; nothing stored. |
-| Homebrew tap token | User, as a repository secret, when the cask is added | Pushing the cask to `elvisgastelum/homebrew-tap` (stable releases only). |
+| `HOMEBREW_TAP_TOKEN` | Owner, as a repository secret; empty is fine until the first stable release | Goreleaser step in `release.yml` pushing the cask to `elvisgastelum/homebrew-tap`. A fine-grained token with Contents read/write on `elvisgastelum/homebrew-tap` only; used only by stable releases. |
 | AUR SSH private key | User, as a repository secret, when the AUR package is added | Pushing `agent-config-bin` to the AUR (stable releases only). |
 | Scoop bucket token | User, as a repository secret, when the bucket is added | Pushing the manifest to `elvisgastelum/scoop-bucket` (stable releases only). |
 

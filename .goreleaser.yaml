@@ -90,6 +90,25 @@ release:
   draft: false
   mode: replace
 
-# Package publishers (homebrew_casks, aurs, scoops) are added by later
-# tickets. Every one of them must set `skip_upload: auto` so pre-releases never
-# reach Homebrew, AUR or Scoop; tools/release/config_test.go enforces it.
+# Package publishers: the Homebrew cask is here; aurs and scoops are added by
+# later tickets. Every publisher must set `skip_upload: auto` so pre-releases
+# never reach Homebrew, AUR or Scoop; tools/release/config_test.go enforces it.
+homebrew_casks:
+  - name: agent-config
+    ids: [agi]
+    binaries: [agi]
+    homepage: https://github.com/elvisgastelum/agent-config
+    description: Install and manage agent configuration for Claude Code, Codex and other runtimes
+    repository:
+      owner: elvisgastelum
+      name: homebrew-tap
+      # GoReleaser accepts only a bare {{ .Env.NAME }} here, and reads it only
+      # when it publishes a stable release (snapshots and pre-releases never do).
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    skip_upload: auto
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/agi"]
+          end
