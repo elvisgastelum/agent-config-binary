@@ -24,8 +24,8 @@ import (
 //
 // The marker says "the start-up re-apply is done for version X". It is a JSON object followed
 // by a newline, for example {"format":1,"version":"0.31.0"}, where version is the agi version
-// whose start-up re-apply finished. Reapply writes it after every re-apply; any other writer (such as
-// self-update) uses WriteMarker.
+// whose start-up re-apply finished. Reapply writes it after every re-apply; self-update writes it
+// through RequestReapply; any other writer uses WriteMarker.
 //
 // The reader (Reapply) re-applies the saved configuration when the running binary is newer
 // than the marker's version. So:
@@ -243,4 +243,62 @@ func keepBaseline(p paths.Paths, baseline string, err error) error {
 		return errors.Join(err, werr)
 	}
 	return err
+}
+
+// RequestReapply makes the next start of version to re-apply the saved configuration once.
+// Self-update calls it after replacing the binary at version from with version to: the old
+// binary cannot re-apply the new binary's content itself, so it leaves a marker that is older
+// than to (writing to would suppress the re-apply).
+//
+// Every skip returns (false, nil) before touching the disk: a version that does not parse or a
+// to that is not newer than from (a same-version reinstall or a downgrade), a manifest that is
+// missing, unreadable or not entirely from the Go era, a TypeScript install not yet taken
+// over, a marker from a newer format (left alone), and a baseline (the marker's version, else
+// the highest manifest record version) that to does not pass: another agi copy at to or later
+// already applied, and re-applying with to would roll its content back. The marker gets from,
+// or the baseline when that is lower (for example one a failed re-apply pinned).
+func RequestReapply(p paths.Paths, from, to string) (wrote bool, err error) {
+	if _, err := version.Parse(from); err != nil {
+		return false, nil
+	}
+	if _, err := version.Parse(to); err != nil {
+		return false, nil
+	}
+	if !version.IsNewer(to, from) {
+		return false, nil
+	}
+	m, err := manifest.Load(p.StatePaths().Manifest)
+	if err != nil {
+		return false, nil
+	}
+	baseline, ok := goEra(m)
+	if !ok {
+		return false, nil
+	}
+	if detect.FindTSInstall(p).Found() {
+		return false, nil
+	}
+	marker, found, err := ReadMarker(p)
+	if err != nil {
+		return false, err
+	}
+	if found {
+		if marker.Format > MarkerFormat {
+			return false, nil
+		}
+		if _, err := version.Parse(marker.Version); err == nil {
+			baseline = marker.Version
+		}
+	}
+	if !version.IsNewer(to, baseline) {
+		return false, nil
+	}
+	target := from
+	if version.IsNewer(from, baseline) {
+		target = baseline
+	}
+	if err := WriteMarker(p, target); err != nil {
+		return false, err
+	}
+	return true, nil
 }

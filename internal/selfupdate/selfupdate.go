@@ -33,6 +33,7 @@ import (
 	"github.com/sigstore/sigstore-go/pkg/root"
 
 	"github.com/elvisgastelum/agent-config/internal/paths"
+	"github.com/elvisgastelum/agent-config/internal/startup"
 	"github.com/elvisgastelum/agent-config/internal/verify"
 	"github.com/elvisgastelum/agent-config/internal/version"
 )
@@ -257,6 +258,9 @@ type Result struct {
 	Err error
 	// Inconsistent is set when a rollback itself failed.
 	Inconsistent bool
+	// Warning is a problem after a successful update that the user should know about; empty
+	// when none.
+	Warning string
 }
 
 // Run carries out c, the result of CheckForUpdate with the same Options:
@@ -440,10 +444,16 @@ func install(ctx context.Context, c Check, o Options) (Result, error) {
 	if err := os.Rename(staged, in.ReceiptPath); err != nil {
 		return rollback(fmt.Errorf("could not write the install receipt %s: %w", in.ReceiptPath, err))
 	}
-	return Result{
+	res := Result{
 		Updated: true, Version: c.Latest, Channel: c.Channel, Backup: backup,
 		Message: fmt.Sprintf("Updated to v%s (%s)", c.Latest, c.Channel),
-	}, nil
+	}
+	// The new binary's content cannot be applied by this one: leave a marker so its first
+	// start re-applies the configuration. A failure here never undoes the update.
+	if _, err := startup.RequestReapply(o.env(), c.Current, c.Latest); err != nil {
+		res.Warning = fmt.Sprintf("could not record the start-up re-apply: %v; run `agent-config install` to re-apply your configuration", err)
+	}
+	return res, nil
 }
 
 // identityFor is the only certificate identity accepted for repo's releases.

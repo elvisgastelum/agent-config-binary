@@ -15,6 +15,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/elvisgastelum/agent-config/internal/paths"
 	"github.com/elvisgastelum/agent-config/internal/verify"
 	"github.com/elvisgastelum/agent-config/tools/releaseserver"
 )
@@ -191,7 +192,8 @@ func newInstall(t *testing.T, ver, channel string) installed {
 }
 
 func (i installed) options(url string) Options {
-	return Options{Executable: i.exe, Current: i.rec.Version, BaseURL: url, verifyChecksums: fakeVerify}
+	env := paths.New(map[string]string{"HOME": filepath.Join(i.dir, "home")}, paths.Posix(), nil)
+	return Options{Executable: i.exe, Current: i.rec.Version, BaseURL: url, Env: &env, verifyChecksums: fakeVerify}
 }
 
 func readFile(t *testing.T, path string) string {

@@ -17,6 +17,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/elvisgastelum/agent-config/internal/paths"
 	"github.com/elvisgastelum/agent-config/internal/selfupdate"
 	"github.com/elvisgastelum/agent-config/internal/verify"
 	"github.com/elvisgastelum/agent-config/tools/releaseserver"
@@ -141,5 +142,6 @@ func NewInstall(t testing.TB, version, channel string) Install {
 // Options are selfupdate options for this install against baseURL, with the
 // test verifier.
 func (i Install) Options(baseURL, current string) selfupdate.Options {
-	return selfupdate.WithTestVerifier(selfupdate.Options{Executable: i.Exe, Current: current, BaseURL: baseURL})
+	env := paths.New(map[string]string{"HOME": filepath.Join(i.Dir, "home")}, paths.Posix(), nil)
+	return selfupdate.WithTestVerifier(selfupdate.Options{Executable: i.Exe, Current: current, BaseURL: baseURL, Env: &env})
 }

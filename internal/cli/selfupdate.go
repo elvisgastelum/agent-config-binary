@@ -75,6 +75,9 @@ func (r *runner) selfUpdate(ctx context.Context, v flagValues, o selfupdate.Opti
 		o.Progress = func(p selfupdate.Progress) { r.errorf("%s\n", p.Detail) }
 	}
 	res := selfupdate.Run(ctx, check, o)
+	if res.Warning != "" {
+		r.errorf("warning: %s\n", res.Warning)
+	}
 	text := res.Message
 	if res.Updated {
 		text += ". Run `agent-config install` to re-apply your configuration with it."

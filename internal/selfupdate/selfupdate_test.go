@@ -14,7 +14,9 @@ import (
 
 	"github.com/sigstore/sigstore-go/pkg/testing/ca"
 
+	"github.com/elvisgastelum/agent-config/internal/manifest"
 	"github.com/elvisgastelum/agent-config/internal/paths"
+	"github.com/elvisgastelum/agent-config/internal/startup"
 	"github.com/elvisgastelum/agent-config/internal/verify"
 )
 
@@ -39,7 +41,7 @@ func TestStableHappyPath(t *testing.T) {
 		t.Fatalf("summary = %q", c.Summary())
 	}
 	res := Run(context.Background(), c, o)
-	if res.Err != nil || !res.Updated {
+	if res.Err != nil || !res.Updated || res.Warning != "" {
 		t.Fatalf("run = %+v", res)
 	}
 	out, err := exec.Command(in.exe, "--version").Output()
@@ -531,4 +533,89 @@ type failTransport struct{}
 
 func (failTransport) RoundTrip(*http.Request) (*http.Response, error) {
 	return nil, errors.New("offline")
+}
+
+// seedManifest saves a Go-era manifest (one record stamped ver) in the fake state folder.
+func seedManifest(t *testing.T, env paths.Paths, ver string) {
+	t.Helper()
+	m := &manifest.Manifest{Records: []*manifest.Record{
+		{Kind: manifest.KindFile, Runtime: "claude", Component: "c", Path: "/p", Label: "l", Version: &ver},
+	}}
+	if err := manifest.Save(env.StatePaths().Manifest, m); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestUpdateRequestsStartupReapply(t *testing.T) {
+	skipWindows(t)
+	url := newWorld(t, spec("0.31.0"), nil)
+	in := newInstall(t, "0.30.0", ChannelStable)
+	o := in.options(url)
+	seedManifest(t, *o.Env, "0.30.0")
+	res := Run(context.Background(), CheckForUpdate(context.Background(), o), o)
+	if res.Err != nil || !res.Updated || res.Warning != "" {
+		t.Fatalf("run = %+v", res)
+	}
+	if got := readFile(t, startup.MarkerPath(*o.Env)); got != `{"format":1,"version":"0.30.0"}`+"\n" {
+		t.Fatalf("marker = %q", got)
+	}
+}
+
+func TestUpdateWarnsWhenMarkerCannotBeWritten(t *testing.T) {
+	skipWindows(t)
+	url := newWorld(t, spec("0.31.0"), nil)
+	in := newInstall(t, "0.30.0", ChannelStable)
+	o := in.options(url)
+	seedManifest(t, *o.Env, "0.30.0")
+	if err := os.Mkdir(startup.MarkerPath(*o.Env), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	res := Run(context.Background(), CheckForUpdate(context.Background(), o), o)
+	if res.Err != nil || !res.Updated {
+		t.Fatalf("run = %+v", res)
+	}
+	if !strings.Contains(res.Warning, "could not record the start-up re-apply") {
+		t.Fatalf("warning = %q", res.Warning)
+	}
+	out, err := exec.Command(in.exe, "--version").Output()
+	if err != nil || strings.TrimSpace(string(out)) != "0.31.0" {
+		t.Fatalf("new agi prints %q, %v", out, err)
+	}
+	r, err := ReadReceipt(in.receipt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Version != "0.31.0" {
+		t.Fatalf("receipt = %+v", r)
+	}
+}
+
+func TestForcedSameVersionWritesNoMarker(t *testing.T) {
+	skipWindows(t)
+	url := newWorld(t, spec("0.30.0"), nil)
+	in := newInstall(t, "0.30.0", ChannelStable)
+	o := in.options(url)
+	o.Force = true
+	seedManifest(t, *o.Env, "0.30.0")
+	res := Run(context.Background(), CheckForUpdate(context.Background(), o), o)
+	if res.Err != nil || !res.Updated {
+		t.Fatalf("run = %+v", res)
+	}
+	if _, err := os.Stat(startup.MarkerPath(*o.Env)); !os.IsNotExist(err) {
+		t.Fatalf("marker written: %v", err)
+	}
+}
+
+func TestUpdateWithoutManifestWritesNoMarker(t *testing.T) {
+	skipWindows(t)
+	url := newWorld(t, spec("0.31.0"), nil)
+	in := newInstall(t, "0.30.0", ChannelStable)
+	o := in.options(url)
+	res := Run(context.Background(), CheckForUpdate(context.Background(), o), o)
+	if res.Err != nil || !res.Updated || res.Warning != "" {
+		t.Fatalf("run = %+v", res)
+	}
+	if _, err := os.Stat(startup.MarkerPath(*o.Env)); !os.IsNotExist(err) {
+		t.Fatalf("marker written: %v", err)
+	}
 }
