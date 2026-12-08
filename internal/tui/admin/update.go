@@ -240,6 +240,9 @@ func (f *update) next() tea.Cmd {
 // ran handles the result of the update.
 func (f *update) ran(res selfupdate.Result) tea.Cmd {
 	f.say(res.Message)
+	if res.Warning != "" {
+		f.say("warning: " + res.Warning)
+	}
 	if res.Err != nil || !res.Updated {
 		f.stage = updDone
 		return nil
