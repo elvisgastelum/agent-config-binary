@@ -68,7 +68,7 @@ Hook entries use exec form at both scopes on all OSes, never shell form. No entr
   - The shim is a real `.exe` launcher shipped in the release zip. It is not a copy of `agi.exe` and not a `.cmd`, `.bat` or `.ps1`.
   - It runs the `agi.exe` recorded in a target file beside it. It passes stdin, stdout, stderr and the exit code through.
   - When the target is missing it prints an install line to stderr and exits 2.
-  - Install channels (`install.ps1`, Scoop) update the target file, never the shim path. A locked running `agi.exe` (finding 15) therefore never blocks the shim.
+  - A Windows install channel updates the target file, never the shim path; `make install` does not install the shim. A locked running `agi.exe` (finding 15) therefore never blocks the shim.
   - On Linux and macOS the shim is `$XDG_DATA_HOME/agent-config/bin/agi` (default `~/.local/share/agent-config/bin/agi`), a POSIX sh script written by agi through a file Op. It runs the first `agi` found on PATH, then in the install.sh, Homebrew and AUR bin dirs, and exits 2 with an install line when none is found, so switching channels needs no re-apply.
 - Project scope (committed, used by any teammate), guard events: `{"type":"command","command":"agi","args":["hook","<name>"],"onFailure":"block"}`. Other events omit `onFailure`.
   - A missing `agi` fails to start. With `onFailure: "block"` that blocks like exit 2. This is fail closed in every shell, Git Bash or not.
@@ -88,16 +88,15 @@ Hook entries use exec form at both scopes on all OSes, never shell form. No entr
 **Facts**
 
 - "On Windows, exec form requires command to resolve to a real executable such as a .exe. The .cmd and .bat shims that npm, npx, eslint, and other tools install in node_modules/.bin are not executables and can't be spawned without a shell." https://code.claude.com/docs/en/hooks
-- Plan decision windows-install: `install.ps1` puts `agi` on PATH, plus a Scoop bucket.
-- Scoop shims are `.exe`: unverified.
+- Plan decision windows-install: the Windows install path is `git clone` + `make install` from Git Bash. That it yields `agi.exe` on PATH is unverified: the Makefile installs `$(BINDIR)/agi` with no `.exe` and symlinks its aliases.
 
 **Decision**
 
-Every hook `command` on Windows resolves to a `.exe`. The user shim is `agi.exe`. At project scope, `agi` must resolve to `agi.exe` on PATH. `install.ps1` puts the directory holding `agi.exe` on PATH, with no `.cmd` or `.ps1` wrapper. The Scoop manifest must expose `agi` through Scoop's `.exe` shim. That Scoop shims are `.exe` is unverified, so it is tested.
+Every hook `command` on Windows resolves to a `.exe`. The user shim is `agi.exe`. At project scope, `agi` must resolve to `agi.exe` on PATH. The Windows install path is `git clone` + `make install`, which must put `agi.exe` on PATH with no `.cmd` or `.ps1` wrapper. That is unverified, so it is tested.
 
 **Windows test (RIG-62)**
 
-From a Claude hook, exec form resolves `agi` after `install.ps1` and after a Scoop install.
+From a Claude hook, exec form resolves `agi` after `make install`.
 
 ## Quoting and backslashes
 
@@ -263,7 +262,7 @@ planning-guard on Windows accepts `sqlite3` and `sqlite3.exe`, `python`, `python
 | Splitter fixtures (backtick, `$env:X`, leading `&`, `^`, `%VAR%`) | RIG-62 | Fixture per syntax in the Windows test |
 | `ops.go` rollback on junctions and directory links | RIG-61 | Run the rollback on both |
 | Claude's text when a hook fails to start | RIG-37 | Record the message in the matrix run |
-| Scoop shims are `.exe` | RIG-62 | Hook resolves `agi` after a Scoop install |
+| `make install` puts `agi.exe` on PATH | RIG-62 | Hook resolves `agi` after `make install` |
 | Symlink error without privilege is 1314 | RIG-61 | Assert the error code on a non-admin runner without Developer Mode |
 | Junction needs no symlink privilege | RIG-61 | Restore a dir link on that runner |
 | Quoting or forward slashes fix issue 21878 | RIG-62 | Not needed by exec form; run the path-with-space test |

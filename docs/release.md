@@ -10,9 +10,10 @@ self-hosted CI, snapshot and install workflows), so `go test ./...` fails if the
 
 ## Releases while Actions minutes are spent
 
-GitHub Actions minutes are spent, so for now nothing is published. There are no
-GitHub releases or pre-releases, and no Homebrew cask, AUR package or Scoop
-manifest. A release is a clone of the tag, built and installed with `make`:
+CI runs on the self-hosted homelab runner and spends no Actions minutes. Only the
+GitHub-hosted release workflows are parked, so for now nothing is published. There
+are no GitHub releases or pre-releases, and no Homebrew cask or AUR package. A
+release is a clone of the tag, built and installed with `make`:
 
 ```sh
 git clone https://github.com/elvisgastelum/agent-config-binary
@@ -27,9 +28,9 @@ after the tag build as `0.30.0-alpha.1+3.gabc1234`. A clone with no tags builds 
 `0.30.0-dev`, so run `git fetch --tags` first. The targets and variables are in
 [build.md](build.md#make), and the install is in [install.md](install.md).
 
-GitHub release publishing stays parked. The `release.yml` dispatch, pre-releases,
-Homebrew, AUR and Scoop are not run until the user says Actions minutes are back.
-Changes to release files are still gated locally, by
+The GitHub-hosted release workflows stay parked. The `release.yml` dispatch,
+pre-releases, Homebrew and AUR are not run until the user says Actions minutes
+are back. Changes to release files are still gated locally, by
 [`tools/release/config_test.go`](../tools/release/config_test.go) and the snapshot
 check below.
 
@@ -303,10 +304,9 @@ dispatched by hand (`gh workflow run packages.yml`). The offline Go checks run
 with `go test ./tests/packages/... ./tools/release/...`. The published cask is
 install-tested on 0.30.0 at the retire gate (RIG-76).
 
-AUR (`agent-config-bin`) and Scoop (`elvisgastelum/scoop-bucket`) are added by
-later tickets. Every publisher must set `skip_upload: auto`, so GoReleaser skips
-them for pre-releases and only stable releases reach them. The config test fails
-on any publisher without it.
+AUR (`agent-config-bin`) is added by a later ticket. Every publisher must set
+`skip_upload: auto`, so GoReleaser skips them for pre-releases and only stable
+releases reach them. The config test fails on any publisher without it.
 
 ## Tokens and secrets
 
@@ -318,7 +318,6 @@ No token or key is stored in the repository.
 | `GitHub OIDC token` | GitHub, per run (`id-token: write`) | Keyless cosign signing and the attestation; nothing stored. |
 | `HOMEBREW_TAP_TOKEN` | Owner, as a repository secret; empty is fine until the first stable release | Goreleaser step in `release.yml` pushing the cask to `elvisgastelum/homebrew-tap`. A fine-grained token with Contents read/write on `elvisgastelum/homebrew-tap` only; used only by stable releases. |
 | AUR SSH private key | User, as a repository secret, when the AUR package is added | Pushing `agent-config-bin` to the AUR (stable releases only). |
-| Scoop bucket token | User, as a repository secret, when the bucket is added | Pushing the manifest to `elvisgastelum/scoop-bucket` (stable releases only). |
 
 After the cutover the same secrets must be set on elvisgastelum/agent-config,
 since stable releases run there.

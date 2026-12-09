@@ -25,7 +25,7 @@ Until the cutover (RIG-76) that line installs the TypeScript CLI, which needs No
 ### From a git clone
 
 The Go `agi` is built and installed from a clone with `make install`. It needs Go (the
-version in `go.mod`) and `make`:
+version in `go.mod`), `git` and `make`:
 
 ```sh
 git clone https://github.com/elvisgastelum/agent-config-binary
@@ -36,7 +36,17 @@ make install
 
 The version comes from the git tag, so a clone needs its tags (`git fetch --tags`). See
 [Build](docs/build.md) for the details and [Release](docs/release.md) for the release flow.
-GitHub release publishing is parked until GitHub Actions minutes return.
+CI runs on a self-hosted Linux runner and spends no Actions minutes. Only the
+GitHub-hosted release workflows are parked (manual-only), so for now install with
+`git clone` + `make install`.
+
+| Platform | `git clone` + `make install` | Homebrew cask | `install.sh` |
+| --- | --- | --- | --- |
+| Linux | yes | no | yes, once releases are published |
+| macOS | yes | yes, once a stable release is published | yes, once releases are published |
+| Windows | yes, from Git Bash; `.exe` naming and PATH unverified (RIG-62) | no | no |
+
+Building from source needs Go (1.27+, from `go.mod`), `git` and `make`.
 
 ## Docs
 

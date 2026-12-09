@@ -1,8 +1,17 @@
 # Installing agi
 
 `install.sh` installs `agi` from GitHub releases on Linux and macOS. The same
-script is the path `agi` uses to self-update (RIG-51). Windows is not
-supported here; see [windows.md](windows.md).
+script is the path `agi` uses to self-update (RIG-51). `install.sh` does not
+support Windows; Windows builds from a clone (see the matrix and
+[windows.md](windows.md)).
+
+| Platform | `git clone` + `make install` | Homebrew cask | `install.sh` |
+| --- | --- | --- | --- |
+| Linux | yes | no | yes, once releases are published |
+| macOS | yes | yes, once a stable release is published | yes, once releases are published |
+| Windows | yes, from Git Bash; `.exe` naming and PATH unverified (RIG-62) | no | no |
+
+Building from source needs Go (1.27+, from `go.mod`), `git` and `make`.
 
 The script needs `sh`, `curl` or `wget`, `tar`, `awk`, `mktemp` and `sha256sum`
 or `shasum`. It never uses `sudo`.
@@ -26,8 +35,10 @@ changing anything, add `--dry-run`.
 
 ## From a git clone
 
-GitHub release publishing is parked while GitHub Actions minutes are spent. Build
-and install from a clone instead. It needs Go (the version in `go.mod`) and `make`:
+CI runs on a self-hosted Linux runner and spends no Actions minutes. Only the
+GitHub-hosted release workflows are parked (manual-only), so for now install with
+`git clone` + `make install`. It needs Go (the version in `go.mod`), `git` and
+`make`:
 
 ```sh
 git clone https://github.com/elvisgastelum/agent-config-binary
