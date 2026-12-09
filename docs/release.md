@@ -12,10 +12,11 @@ self-hosted CI, snapshot and install workflows), so `go test ./...` fails if the
 
 CI runs on the self-hosted homelab runner and spends no Actions minutes, and so
 does `release.yml` (RIG-99), on its own dedicated release runner (RIG-100). Only the GitHub-hosted workflows (`packages.yml` and
-the GitHub-hosted `install.yml` jobs) are parked. Until `release.yml` is first
-dispatched nothing is published: there are no GitHub releases or pre-releases,
-and no Homebrew cask or AUR package. Until then a release is a clone of the tag,
-built and installed with `make`:
+the GitHub-hosted `install.yml` jobs) are parked. Pre-releases are published on
+agent-config-binary (the first, `v0.30.0-alpha.1`, is under
+[Release runs](#release-runs)); there is no stable release yet, so no Homebrew
+cask or AUR package. Without a release, install a clone of a tag, built and
+installed with `make`:
 
 ```sh
 git clone https://github.com/elvisgastelum/agent-config-binary
@@ -89,9 +90,9 @@ gh workflow run release.yml -f tag=v0.30.0-alpha.1
 ```
 
 The workflow must be run from `main` (it fails from any other ref), and the
-repository must be public. By user decision (RIG-99) agent-config-binary is
-made public before the first dispatch, after the fork pull request approval
-setting in [CI](ci.md#public-repository-risk) is on: GitHub stores artifact attestations only for public repositories (or
+repository must be public. By user decision (RIG-99) agent-config-binary was
+made public before the first dispatch ([Release runs](#release-runs)), with the
+fork pull request approval setting in [CI](ci.md#public-repository-risk) on: GitHub stores artifact attestations only for public repositories (or
 private ones on GitHub Enterprise Cloud), so the "Require a public repository"
 gate stays and the workflow refuses to start on a private repository rather
 than publish a release it cannot attest. Only tags whose `.goreleaser.yaml` has the `signs:` block (tags
@@ -291,6 +292,34 @@ Because alpha and beta tags stay on agent-config-binary, no Go tag ever points
 at a TypeScript commit, and the merge brings no tag collisions. Stable
 releases always live on agent-config, so the stable download and update URL
 never changes.
+
+## Release runs
+
+| Tag | Date | Commit | Run | Result |
+| --- | --- | --- | --- | --- |
+| `v0.30.0-alpha.1` | 2026-12-09 | `b032a32` (main after RIG-100) | [48390276328](https://github.com/elvisgastelum/agent-config-binary/actions/runs/48390276328) | [Pre-release](https://github.com/elvisgastelum/agent-config-binary/releases/tag/v0.30.0-alpha.1) |
+
+`v0.30.0-alpha.1` was first tagged on `021d633`, never released from there, and
+moved to `b032a32` before the first dispatch (RIG-95). The run took 9 minutes on
+the release runner (`homelab-release`) and published the six archives
+(linux, darwin and windows on amd64 and arm64), `checksums.txt`,
+`checksums.txt.sigstore.json` and `attestation.sigstore.json` as a GitHub
+pre-release. GoReleaser skipped the Homebrew cask (`prerelease detected with
+'auto' upload`); AUR and Scoop have no publisher, and agent-config got no tag or
+release. It was verified with:
+
+```sh
+sha256sum --check --strict checksums.txt          # all six archives OK
+cosign verify-blob --bundle checksums.txt.sigstore.json \
+  --certificate-identity https://github.com/elvisgastelum/agent-config-binary/.github/workflows/release.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  checksums.txt                                   # Verified OK
+gh attestation verify <archive> -R elvisgastelum/agent-config-binary \
+  --signer-workflow elvisgastelum/agent-config-binary/.github/workflows/release.yml
+                                                  # all six, SLSA provenance v1
+sh install.sh --pre --require-signature --bin-dir <dir>
+<dir>/agi --version                               # 0.30.0-alpha.1
+```
 
 ## Package managers
 
