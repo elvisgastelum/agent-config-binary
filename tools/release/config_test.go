@@ -240,6 +240,11 @@ func TestWorkflowsAreManualOnly(t *testing.T) {
 // (docs/ci.md). Jobs with automatic triggers run only there.
 var homelabLabels = []string{"self-hosted", "Linux", "X64", "homelab-lxc"}
 
+// releaseLabel is the only label of the dedicated release runner (docs/ci.md).
+// It is registered with --no-default-labels, so release.yml jobs must use
+// exactly this one label, and no other workflow may name it.
+const releaseLabel = "homelab-release"
+
 // dispatchOnly is the condition a job's if must start with to run only when
 // started by hand, never on an automatic trigger.
 const dispatchOnly = "github.event_name == 'workflow_dispatch' &&"
@@ -272,17 +277,34 @@ func workflowJobs(t *testing.T, file string) map[string]any {
 	return jobs
 }
 
+// runsOnLabels returns a job's runs-on labels: a string is one label, a
+// sequence its items, and a mapping (runs-on group/labels) its labels.
+func runsOnLabels(job map[string]any) []string {
+	var labels []string
+	var add func(v any)
+	add = func(v any) {
+		switch x := v.(type) {
+		case nil:
+		case []any:
+			for _, l := range x {
+				add(l)
+			}
+		case map[string]any:
+			add(x["labels"])
+		default:
+			labels = append(labels, fmt.Sprint(x))
+		}
+	}
+	add(job["runs-on"])
+	return labels
+}
+
 // onHomelab reports whether a job runs on exactly the homelab runner labels.
 func onHomelab(job map[string]any) bool {
-	labels, ok := job["runs-on"].([]any)
-	if !ok {
+	if _, ok := job["runs-on"].([]any); !ok {
 		return false
 	}
-	got := make([]string, 0, len(labels))
-	for _, l := range labels {
-		got = append(got, fmt.Sprint(l))
-	}
-	return slices.Equal(got, homelabLabels)
+	return slices.Equal(runsOnLabels(job), homelabLabels)
 }
 
 // assertHomelab fails unless the job runs on exactly the homelab runner labels.
@@ -384,20 +406,49 @@ func TestPRWorkflowsSelfHosted(t *testing.T) {
 	}
 }
 
-// TestReleaseWorkflowSelfHosted pins release.yml to the homelab runner, so
-// cutting a release spends no Actions minutes, and keeps it manual only.
+// TestReleaseWorkflowSelfHosted pins release.yml to the dedicated release
+// runner, so cutting a release spends no Actions minutes and shares no state
+// with pull request jobs, and keeps it manual only.
 func TestReleaseWorkflowSelfHosted(t *testing.T) {
 	triggers := workflowTriggers(t, "release.yml")
 	if _, ok := triggers["workflow_dispatch"]; len(triggers) != 1 || !ok {
 		t.Errorf("release.yml must be manual only (exactly workflow_dispatch), got triggers %v", triggers)
 	}
-	jobs := workflowJobs(t, "release.yml")
-	if len(jobs) == 0 {
-		t.Fatalf("release.yml must have jobs")
-	}
-	for name, j := range jobs {
+	for name, j := range workflowJobs(t, "release.yml") {
 		job, _ := j.(map[string]any)
-		assertHomelab(t, "release.yml", name, job)
+		labels, isList := job["runs-on"].([]any)
+		if !isList || len(labels) != 1 || fmt.Sprint(labels[0]) != releaseLabel {
+			t.Errorf("release.yml job %s runs-on must be exactly [%s], got %v", name, releaseLabel, job["runs-on"])
+		}
+	}
+}
+
+// TestReleaseRunnerReserved fails when any workflow but release.yml names the
+// release runner label in a job's runs-on, so no pull request job can run on
+// the runner that holds the release signing identity.
+func TestReleaseRunnerReserved(t *testing.T) {
+	entries, err := os.ReadDir(repoPath(".github", "workflows"))
+	if err != nil {
+		t.Fatalf("read workflows dir: %v", err)
+	}
+	for _, e := range entries {
+		file := e.Name()
+		if file == "release.yml" || e.IsDir() {
+			continue
+		}
+		raw, err := os.ReadFile(repoPath(".github", "workflows", file))
+		if err != nil {
+			t.Fatalf("read %s: %v", file, err)
+		}
+		if strings.Contains(string(raw), releaseLabel) {
+			t.Errorf("%s must not mention the release runner label %s; only release.yml runs there", file, releaseLabel)
+		}
+		for name, j := range workflowJobs(t, file) {
+			job, _ := j.(map[string]any)
+			if slices.Contains(runsOnLabels(job), releaseLabel) {
+				t.Errorf("%s job %s must not run on the release runner (%s), got runs-on %v", file, name, releaseLabel, job["runs-on"])
+			}
+		}
 	}
 }
 

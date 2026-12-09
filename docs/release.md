@@ -11,7 +11,7 @@ self-hosted CI, snapshot and install workflows), so `go test ./...` fails if the
 ## Releases while Actions minutes are spent
 
 CI runs on the self-hosted homelab runner and spends no Actions minutes, and so
-does `release.yml` (RIG-99). Only the GitHub-hosted workflows (`packages.yml` and
+does `release.yml` (RIG-99), on its own dedicated release runner (RIG-100). Only the GitHub-hosted workflows (`packages.yml` and
 the GitHub-hosted `install.yml` jobs) are parked. Until `release.yml` is first
 dispatched nothing is published: there are no GitHub releases or pre-releases,
 and no Homebrew cask or AUR package. Until then a release is a clone of the tag,
@@ -42,7 +42,7 @@ check below.
 There are four release workflows: `release.yml`, `snapshot.yml`, `install.yml`
 and `packages.yml` (RIG-57). GitHub Actions minutes are exhausted, so no
 GitHub-hosted job runs on its own; automatic runs use only the self-hosted
-homelab runner ([CI](ci.md)).
+homelab PR runner ([CI](ci.md)).
 
 | Workflow | Runs on pull requests | Runner |
 |---|---|---|
@@ -50,7 +50,7 @@ homelab runner ([CI](ci.md)).
 | `snapshot.yml` | yes | homelab |
 | `install.yml`, job `snapshot-linux` | yes | homelab |
 | `install.yml`, jobs `snapshot-macos` and `published-pre` | no, by hand only | GitHub-hosted |
-| `release.yml` | no, by hand only | homelab |
+| `release.yml` | no, by hand only | homelab release runner (`homelab-release`) |
 | `packages.yml` | no, by hand only | GitHub-hosted |
 
 `release.yml` and `packages.yml` are manual-only: each has a single trigger,
@@ -74,9 +74,10 @@ on the self-hosted homelab runner, which spends no Actions minutes. It runs
 [`tools/release/config_test.go`](../tools/release/config_test.go) fails on any
 other workflow, on any trigger but `workflow_dispatch` in `release.yml` and
 `packages.yml`, on any trigger but `pull_request` and `workflow_dispatch` in
-`snapshot.yml` and `install.yml`, on a `ci.yml`, `snapshot.yml` or `release.yml`
-job or the `install.yml` `snapshot-linux` job that does not run on the homelab
-runner, and
+`snapshot.yml` and `install.yml`, on a `ci.yml` or `snapshot.yml` job or the
+`install.yml` `snapshot-linux` job that does not run on the homelab runner, on a
+`release.yml` job that does not run on exactly `[homelab-release]`, on any other
+workflow that names `homelab-release`, and
 on any other `install.yml` job whose `if` does not require a `workflow_dispatch`
 event.
 
@@ -90,7 +91,7 @@ gh workflow run release.yml -f tag=v0.30.0-alpha.1
 The workflow must be run from `main` (it fails from any other ref), and the
 repository must be public. By user decision (RIG-99) agent-config-binary is
 made public before the first dispatch, after the fork pull request approval
-setting in [CI](ci.md#operating-it) is on: GitHub stores artifact attestations only for public repositories (or
+setting in [CI](ci.md#public-repository-risk) is on: GitHub stores artifact attestations only for public repositories (or
 private ones on GitHub Enterprise Cloud), so the "Require a public repository"
 gate stays and the workflow refuses to start on a private repository rather
 than publish a release it cannot attest. Only tags whose `.goreleaser.yaml` has the `signs:` block (tags
@@ -99,12 +100,13 @@ checks that the input is `v<semver>`, checks out that tag, runs `go vet ./...` a
 `go test ./...` (the hook timing test on its own, as `ci.yml` does), then
 `goreleaser release --clean`, which signs `checksums.txt` with cosign. It then
 attests the archives and uploads the attestation bundle with `gh`. It runs on
-the self-hosted homelab runner ([CI](ci.md#the-runner)); cosign and the
-attestation sign with the job's GitHub OIDC token, which self-hosted runners
-get too, so the signing identity (`release.yml@refs/heads/main`) is the same
-as on a GitHub-hosted runner. That runner also runs pull request jobs, so
-approve a fork's pull request run only after reading it
-([CI](ci.md#operating-it)). See [verify.md](verify.md).
+the dedicated self-hosted release runner (label `homelab-release`,
+[CI](ci.md#the-runners)); cosign and the attestation sign with the job's GitHub
+OIDC token, which self-hosted runners get too, so the signing identity
+(`release.yml@refs/heads/main`) is the same as on a GitHub-hosted runner. No
+pull request workflow targets that runner, but a fork's pull request could
+edit `runs-on` to reach it, so never approve a fork run whose diff touches
+`.github/workflows` ([CI](ci.md#public-repository-risk)). See [verify.md](verify.md).
 
 To turn automatic releases back on, swap the `on:` block for a tag push
 trigger (the steps are described in the comment at the top of the file):

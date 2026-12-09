@@ -1,8 +1,9 @@
 # DISABLED ON PURPOSE: by user decision this workflow only runs when started
 # by hand (Actions tab, "Run workflow", or `gh workflow run release.yml -f
 # tag=v0.30.0-alpha.1`). It has no push, pull_request, schedule, tag or
-# release triggers. It runs on the self-hosted homelab runner (docs/ci.md), so
-# it spends no GitHub Actions minutes.
+# release triggers. It runs only on the dedicated self-hosted release runner
+# (label homelab-release, docs/ci.md), which no pull request workflow targets,
+# so it spends no GitHub Actions minutes and shares no state with PR jobs.
 #
 # To re-enable automatic releases, replace the `on:` block below with:
 #
@@ -37,10 +38,12 @@ permissions:
 
 jobs:
   goreleaser:
-    # The self-hosted homelab LXC runner (docs/ci.md). Keyless cosign and
-    # actions/attest use this job's GitHub OIDC token (id-token: write), which
-    # self-hosted runners get too, so the signing identity is unchanged.
-    runs-on: [self-hosted, Linux, X64, homelab-lxc]
+    # The dedicated release runner (docs/ci.md): registered with only the
+    # homelab-release label (--no-default-labels), so this must be exactly
+    # that one label. Keyless cosign and actions/attest use this job's GitHub
+    # OIDC token (id-token: write), which self-hosted runners get too, so the
+    # signing identity is unchanged.
+    runs-on: [homelab-release]
     timeout-minutes: 60
     steps:
       # The Sigstore certificate identity is this workflow file at the ref it
@@ -121,7 +124,7 @@ jobs:
         with:
           cosign-release: v3.1.5
           # A fresh, verified cosign every run, not one left in $HOME on the
-          # persistent self-hosted runner.
+          # persistent self-hosted release runner.
           install-dir: ${{ runner.temp }}/cosign
 
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0

@@ -1,6 +1,8 @@
 # CI
 
 CI runs only on Linux, on a self-hosted GitHub Actions runner in the homelab.
+Releases run on a second, dedicated self-hosted runner that no pull request
+workflow targets ([The runners](#the-runners)).
 Self-hosted jobs spend no GitHub Actions minutes, which are exhausted on this
 account. GitHub-hosted runners (`ubuntu-latest`, `macos-latest`) still spend
 minutes, so no workflow job that runs on its own may use them.
@@ -23,8 +25,9 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
 test (`install.yml`, job `snapshot-linux`) on the same runner. `release.yml` runs
-on the same runner too, but only when dispatched by hand
-(`TestReleaseWorkflowSelfHosted`). `packages.yml` and the GitHub-hosted
+only when dispatched by hand, and only on the dedicated release runner,
+`runs-on: [homelab-release]` (`TestReleaseWorkflowSelfHosted`); no job in any
+other workflow may name that label (`TestReleaseRunnerReserved`). `packages.yml` and the GitHub-hosted
 `install.yml` jobs stay manual-only
 ([Release](release.md#the-workflow-is-manual-only)).
 
@@ -33,23 +36,24 @@ Homebrew cask, whose install test (`packages.yml`) is dispatched by hand, and
 every OS can install from a git clone with `make install`, which needs Go and
 git ([Build](build.md#make)).
 
-## The runner
+## The runners
 
-| | |
-| --- | --- |
-| Runner name | `gh-runner-agent-config` |
-| Labels | `self-hosted`, `Linux`, `X64`, `homelab-lxc` |
-| Host | Unprivileged LXC container `101` (`gh-runner-agent-config`) on the Proxmox node `pve-3` |
-| OS | Debian 13 (`debian-13-standard_13.6-1_amd64`) |
-| Resources | 4 cores, 8 GiB RAM, 2 GiB swap, 40 GiB rootfs on `local-lvm`; `nesting=1,keyctl=1`; starts at boot |
-| Network | `192.168.1.101/24` on `vmbr0`, gateway and DNS `192.168.1.254` |
-| Runner | actions/runner 2.338.2 (linux-x64) in `/home/runner/actions-runner`, user `runner` |
-| Service | `actions.runner.elvisgastelum-agent-config-binary.gh-runner-agent-config.service` |
+| | PR runner | Release runner |
+| --- | --- | --- |
+| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` | `release.yml` only |
+| Runner name | `gh-runner-agent-config` | `gh-runner-agent-config-release` |
+| Labels | `self-hosted`, `Linux`, `X64`, `homelab-lxc` | `homelab-release` only (registered with `--no-default-labels`) |
+| Host | Unprivileged LXC container `101` on the Proxmox node `pve-3` | Unprivileged LXC container `116` on the Proxmox node `pve-3` (`192.168.1.53`) |
+| OS | Debian 13 (`debian-13-standard_13.6-1_amd64`) | Debian 13 (`debian-13-standard_13.6-1_amd64`) |
+| Resources | 4 cores, 8 GiB RAM, 2 GiB swap, 40 GiB rootfs on `local-lvm`; `nesting=1,keyctl=1`; starts at boot | 4 cores (`cpuunits 50`), 4 GiB RAM, 1 GiB swap, 20 GiB rootfs on `local-lvm`; `nesting=1`; starts at boot |
+| Network | `192.168.1.101/24` on `vmbr0`, gateway and DNS `192.168.1.254` | `192.168.1.116/24`, gateway and DNS `192.168.1.254`; Proxmox firewall on (`firewall=1`) |
+| Runner | actions/runner 2.338.2 (linux-x64) in `/home/runner/actions-runner`, user `runner` | actions/runner 2.338.2 (linux-x64) in `/home/runner/actions-runner`, user `runner` |
+| Packages | `git`, `make`, `build-essential`, `curl`, `jq`, `gettext-base` and the runner's own dependencies | `git`, `curl`, `tar`, `jq`, `make`, `gettext-base`, `ca-certificates` and the runner's own dependencies |
+| sudo | `runner` has passwordless sudo | none: `sudo` is not installed |
+| Service | `actions.runner.elvisgastelum-agent-config-binary.gh-runner-agent-config.service` | `actions.runner.elvisgastelum-agent-config-binary.gh-runner-agent-config-release.service` |
 
-The container has `git`, `make`, `build-essential`, `curl`, `jq` and the
-runner's own dependencies. Go is not installed system-wide: jobs install the
-version in `go.mod` with `actions/setup-go`, and its tool cache persists between
-runs. The `runner` user has passwordless sudo.
+Go is not installed system-wide on either runner: jobs install the version in
+`go.mod` with `actions/setup-go`, and its tool cache persists between runs.
 
 Every other tool a job needs is installed by the workflow, pinned, never from
 the container. `release.yml` installs Go (`actions/setup-go`), cosign
@@ -60,20 +64,23 @@ into `$RUNNER_TEMP`); it uses only `git`, `curl`, `tar`, `sha256sum` and
 the container. `snapshot.yml` and `install.yml` install Go and GoReleaser the same
 way.
 
-## Operating it
+## Operating them
 
-Run these from the Proxmox node (`pct enter 101` opens a shell in the container):
+Run these from the Proxmox node `pve-3` (`pct enter 101` or `pct enter 116`
+opens a shell in the container):
 
 ```sh
-pct exec 101 -- systemctl status 'actions.runner.*'
+pct exec 101 -- systemctl status 'actions.runner.*'   # PR runner
+pct exec 116 -- systemctl status 'actions.runner.*'   # release runner
 pct exec 101 -- systemctl restart 'actions.runner.*'
+pct exec 116 -- systemctl restart 'actions.runner.*'
 ```
 
 `gh api repos/elvisgastelum/agent-config-binary/actions/runners` shows whether
-the runner is `online`.
+each runner is `online` and its labels.
 
-To rebuild it, create a Debian LXC with the resources above, install the
-packages, then install the latest
+To rebuild the PR runner, create a Debian LXC with the resources above, install
+the packages, then install the latest
 [actions/runner](https://github.com/actions/runner/releases) release as the
 `runner` user, register it with a short-lived token, and install the service:
 
@@ -84,13 +91,46 @@ token=$(gh api -X POST repos/elvisgastelum/agent-config-binary/actions/runners/r
 sudo ./svc.sh install runner && sudo ./svc.sh start
 ```
 
-While the repository is private, only its collaborators' pull requests reach
-the runner. Once it is public, a fork's pull request runs `ci.yml`,
-`snapshot.yml` and `install.yml` on this runner, which also runs `release.yml`
-with the release secrets and the signing identity. Before making the repository
-public, set Settings > Actions > General > "Approval for running fork pull
-request workflows from contributors" to "Require approval for all external
-contributors", and approve a fork's run only after reading its changes: a job
-can leave state on this runner (its tool cache persists and `runner` has
-passwordless sudo) that a later release run would pick up. A release runner
-that no pull request workflow targets would remove that risk.
+To rebuild the release runner, create a Debian LXC with the resources above and
+install the packages, but not `sudo`. As root (from `pve-3`), unpack the latest
+actions/runner release into `/home/runner/actions-runner`, owned by `runner`,
+and install its dependencies:
+
+```sh
+pct exec 116 -- bash -c 'cd /home/runner/actions-runner && ./bin/installdependencies.sh'
+```
+
+Get a short-lived registration token on an admin machine with `gh`, then
+register the runner as `runner` with only the release label:
+
+```sh
+token=$(gh api -X POST repos/elvisgastelum/agent-config-binary/actions/runners/registration-token -q .token)
+# on pve-3, with the token pasted in:
+pct exec 116 -- su - runner -c "cd ~/actions-runner && ./config.sh --unattended \
+  --url https://github.com/elvisgastelum/agent-config-binary --token $token \
+  --name gh-runner-agent-config-release \
+  --labels homelab-release --no-default-labels --work _work --replace"
+```
+
+`runner` has no sudo, so install and start the service as root:
+
+```sh
+pct exec 116 -- bash -c 'cd /home/runner/actions-runner && ./svc.sh install runner && ./svc.sh start'
+```
+
+## Public repository risk
+
+The repository is public, so a fork's pull request runs `ci.yml`,
+`snapshot.yml` and `install.yml` on the PR runner, whose tool cache persists
+and whose `runner` user has passwordless sudo. Releases no longer share that
+runner: `release.yml` runs only on the release runner, which no pull request
+workflow targets, so state a pull request job leaves behind cannot reach a
+release run.
+
+A fork's pull request can still edit a workflow's `runs-on` to target
+`homelab-release`, and `TestReleaseRunnerReserved` only fails after the job
+has run. The remaining control is Settings > Actions > General > "Approval for
+running fork pull request workflows from contributors" set to "Require approval
+for all external contributors" (already set): read a fork's changes before
+approving its run, and never approve a fork run whose diff touches
+`.github/workflows`.
