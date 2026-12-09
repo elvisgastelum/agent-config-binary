@@ -5,7 +5,8 @@ started by [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 [`tools/release/config_test.go`](../tools/release/config_test.go) checks the
 parts of this contract that other tooling relies on (targets, version ldflag,
 archive and checksum names, `prerelease: auto`, `skip_upload: auto`, the
-cosign signing and attestation setup, the manual-only release workflows and the self-hosted CI workflow), so `go test ./...` fails if they drift.
+cosign signing and attestation setup, the manual-only release workflows, and the
+self-hosted CI, snapshot and install workflows), so `go test ./...` fails if they drift.
 
 ## Releases while Actions minutes are spent
 
@@ -35,23 +36,44 @@ check below.
 ## The workflow is manual-only
 
 There are four release workflows: `release.yml`, `snapshot.yml`, `install.yml`
-and `packages.yml` (RIG-57). All are manual-only: GitHub Actions minutes are
-exhausted, so by user decision each has a single trigger, `workflow_dispatch`,
-with no push, pull request, schedule, tag or release triggers. None runs on its
-own; each is dispatched by hand. `packages.yml` is the macOS job that renders the
+and `packages.yml` (RIG-57). GitHub Actions minutes are exhausted, so no
+GitHub-hosted job runs on its own; automatic runs use only the self-hosted
+homelab runner ([CI](ci.md)).
+
+| Workflow | Runs on pull requests | Runner |
+|---|---|---|
+| `ci.yml` | yes, and on every push to `main` | homelab |
+| `snapshot.yml` | yes | homelab |
+| `install.yml`, job `snapshot-linux` | yes | homelab |
+| `install.yml`, jobs `snapshot-macos` and `published-pre` | no, by hand only | GitHub-hosted |
+| `release.yml` | no, by hand only | GitHub-hosted |
+| `packages.yml` | no, by hand only | GitHub-hosted |
+
+`release.yml` and `packages.yml` are manual-only: each has a single trigger,
+`workflow_dispatch`, with no push, pull request, schedule, tag or release
+triggers. `snapshot.yml` and `install.yml` trigger on `pull_request` and
+`workflow_dispatch`, with a 30-minute job timeout, and a new push to a pull
+request cancels the run still in progress. On a pull request, `install.yml` runs
+only `snapshot-linux`; its GitHub-hosted jobs run only when it is started by
+hand (`gh workflow run install.yml -f source=snapshot` or
+`-f source=published-pre`). `packages.yml` is the macOS job that renders the
 Homebrew cask with a GoReleaser snapshot, serves it from
 [`tools/releaseserver`](../tools/releaseserver), installs it with Homebrew from a
 throwaway local tap, then checks that `agi --version` works and that no
 `com.apple.quarantine` attribute is left.
 
-The one automatic workflow is [`ci.yml`](../.github/workflows/ci.yml): Linux CI
+[`ci.yml`](../.github/workflows/ci.yml) is Linux CI
 on the self-hosted homelab runner, which spends no Actions minutes. It runs
 `go vet ./...` and `go test ./...` (the hook timing test in a step of its own) and a `make install` /
 `make uninstall` round trip on every pull request and every push to `main`.
 [CI](ci.md) describes the runner. `golden-pin.yml` stays removed, and
 [`tools/release/config_test.go`](../tools/release/config_test.go) fails on any
-other workflow, on any trigger but `workflow_dispatch` in the release workflows,
-and on a `ci.yml` job that does not run on the homelab runner.
+other workflow, on any trigger but `workflow_dispatch` in `release.yml` and
+`packages.yml`, on any trigger but `pull_request` and `workflow_dispatch` in
+`snapshot.yml` and `install.yml`, on a `ci.yml` or `snapshot.yml` job or the
+`install.yml` `snapshot-linux` job that does not run on the homelab runner, and
+on any other `install.yml` job whose `if` does not require a `workflow_dispatch`
+event.
 
 Run a release once the tag exists on the remote:
 
@@ -100,10 +122,9 @@ above `0.30.0-0`, so its records never count as TypeScript-era, and below
 every real release, so self-update always offers a release over it.
 
 [`.github/workflows/snapshot.yml`](../.github/workflows/snapshot.yml) builds the
-same snapshot and smoke-tests it through the local release server. It is
-manual-only and runs by hand with `gh workflow run snapshot.yml`; it would run on
-every PR once its trigger is switched to `pull_request` (see the comment at the
-top of the file).
+same snapshot and smoke-tests it through the local release server. It runs on
+every pull request on the self-hosted homelab runner, and by hand with
+`gh workflow run snapshot.yml`.
 
 ## Local release server
 
@@ -159,8 +180,9 @@ echo "AGI_RELEASE_BASE_URL=$(cat "$RUNNER_TEMP/release-url")"
 ```
 
 Install, package and hand-off jobs (RIG-56, the `packages.yml` job for RIG-57,
-the hand-off tests) start the server with this same step; any such workflow
-stays manual-only too.
+the hand-off tests) start the server with this same step. A job that starts it
+on a pull request runs on the self-hosted homelab runner; a GitHub-hosted one
+stays manual-only.
 
 ### Go API
 

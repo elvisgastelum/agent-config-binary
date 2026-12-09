@@ -1,23 +1,20 @@
-# DISABLED ON PURPOSE: GitHub Actions minutes are exhausted, so by user
-# decision this workflow only runs when started by hand (Actions tab, "Run
-# workflow", or `gh workflow run install.yml -f source=snapshot`). It has no
-# push, pull_request, schedule or tag triggers and spends no minutes on its own.
+# Runs on every pull request on the self-hosted homelab runner (the
+# unprivileged LXC container described in docs/ci.md): the snapshot-linux job
+# builds a local snapshot release and tests install.sh against it, spending no
+# GitHub Actions minutes.
 #
-# To re-enable automatic runs, replace the `on:` block below with:
+# Started by hand (Actions tab, "Run workflow", or `gh workflow run install.yml
+# -f source=snapshot`), it also runs snapshot-macos on a GitHub-hosted macOS
+# runner, or with -f source=published-pre installs the newest published
+# pre-release on GitHub-hosted Linux and macOS runners. GitHub-hosted jobs run
+# only on workflow_dispatch, never on a pull request.
 #
-#   on:
-#     pull_request:
-#     schedule:
-#       - cron: "0 6 * * *"
-#     workflow_dispatch:
-#       ...
-#
-# and update tools/release/config_test.go (TestWorkflowsAreManualOnly and
-# TestWorkflowsAllowed) to match. docs/install.md, "Tests", describes what
-# this workflow checks.
+# tools/release/config_test.go (TestPRWorkflowsSelfHosted) pins these triggers
+# and runners. docs/install.md, "Tests", describes what this workflow checks.
 name: install
 
 on:
+  pull_request:
   workflow_dispatch:
     inputs:
       source:
@@ -31,13 +28,61 @@ on:
 permissions:
   contents: read
 
+# One run per ref; a new push to a pull request cancels its running install
+# tests, while manual runs always finish.
+concurrency:
+  group: install-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  snapshot:
-    if: inputs.source == 'snapshot'
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+  snapshot-linux:
+    if: github.event_name == 'pull_request' || inputs.source == 'snapshot'
+    runs-on: [self-hosted, Linux, X64, homelab-lxc]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # Unsigned snapshot build: no tag, no publishing, no cosign.
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign
+
+      # The one documented way a job starts the local release server: it serves
+      # dist/ as a GitHub release and exports its base URL to later steps.
+      - name: Start release server
+        run: |
+          go run ./tools/releaseserver/cmd/releaseserver -dir dist -url-file "$RUNNER_TEMP/url" > "$RUNNER_TEMP/releaseserver.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            [ -s "$RUNNER_TEMP/url" ] && break
+            sleep 1
+          done
+          if [ ! -s "$RUNNER_TEMP/url" ]; then
+            echo "release server did not write its URL within 60s" >&2
+            cat "$RUNNER_TEMP/releaseserver.log" >&2
+            exit 1
+          fi
+          echo "AGI_RELEASE_BASE_URL=$(cat "$RUNNER_TEMP/url")" >> "$GITHUB_ENV"
+
+      - name: Test install.sh
+        run: go test ./tests/install/
+
+      - name: Install from snapshot
+        run: |
+          AGI_RELEASE_BASE_URL="$(cat "$RUNNER_TEMP/url")" AGENT_CONFIG_BIN_DIR="$RUNNER_TEMP/bin" sh install.sh --pre
+          "$RUNNER_TEMP/bin/agi" --version
+
+  snapshot-macos:
+    if: github.event_name == 'workflow_dispatch' && inputs.source == 'snapshot'
+    runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,8 +124,9 @@ jobs:
           "$RUNNER_TEMP/bin/agi" --version
 
   published-pre:
-    if: inputs.source == 'published-pre'
+    if: github.event_name == 'workflow_dispatch' && inputs.source == 'published-pre'
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]

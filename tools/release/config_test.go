@@ -183,8 +183,11 @@ func TestWorkflowsAreManualOnly(t *testing.T) {
 	}
 	for _, e := range entries {
 		name := e.Name()
-		if name == "ci.yml" {
+		switch name {
+		case "ci.yml":
 			continue // Linux CI on the self-hosted runner; see TestCIWorkflowSelfHosted.
+		case "snapshot.yml", "install.yml":
+			continue // Run on pull requests on the self-hosted runner; see TestPRWorkflowsSelfHosted.
 		}
 		path := filepath.Join(dir, name)
 		doc := loadYAML(t, path)
@@ -217,6 +220,85 @@ func TestWorkflowsAreManualOnly(t *testing.T) {
 			t.Errorf("%s must start with a # DISABLED ON PURPOSE comment", name)
 		}
 	}
+
+	// install.yml runs on pull requests, but its GitHub-hosted jobs stay
+	// manual: each must be gated on a workflow_dispatch event.
+	jobs := workflowJobs(t, "install.yml")
+	for _, name := range []string{"snapshot-macos", "published-pre"} {
+		job, ok := jobs[name].(map[string]any)
+		if !ok {
+			t.Errorf("install.yml must have a %s job", name)
+			continue
+		}
+		if !manualOnlyJob(job) {
+			t.Errorf("install.yml job %s must stay manual: its if must require %s, got %v", name, dispatchOnly, job["if"])
+		}
+	}
+}
+
+// homelabLabels are the runner labels of the self-hosted homelab LXC runner
+// (docs/ci.md). Jobs with automatic triggers run only there.
+var homelabLabels = []string{"self-hosted", "Linux", "X64", "homelab-lxc"}
+
+// dispatchOnly is the condition a job's if must start with to run only when
+// started by hand, never on an automatic trigger.
+const dispatchOnly = "github.event_name == 'workflow_dispatch' &&"
+
+// workflowTriggers returns the top-level on mapping of a workflow.
+func workflowTriggers(t *testing.T, file string) map[string]any {
+	t.Helper()
+	doc := loadYAML(t, repoPath(".github", "workflows", file))
+	var on any
+	for _, k := range []any{"on", true} {
+		if v, ok := doc[toKey(k)]; ok {
+			on = v
+		}
+	}
+	triggers, ok := on.(map[string]any)
+	if !ok {
+		t.Fatalf("%s on must be a mapping, got %T (%v)", file, on, on)
+	}
+	return triggers
+}
+
+// workflowJobs returns the jobs mapping of a workflow, failing when it is empty.
+func workflowJobs(t *testing.T, file string) map[string]any {
+	t.Helper()
+	doc := loadYAML(t, repoPath(".github", "workflows", file))
+	jobs, ok := doc["jobs"].(map[string]any)
+	if !ok || len(jobs) == 0 {
+		t.Fatalf("%s has no jobs", file)
+	}
+	return jobs
+}
+
+// onHomelab reports whether a job runs on exactly the homelab runner labels.
+func onHomelab(job map[string]any) bool {
+	labels, ok := job["runs-on"].([]any)
+	if !ok {
+		return false
+	}
+	got := make([]string, 0, len(labels))
+	for _, l := range labels {
+		got = append(got, fmt.Sprint(l))
+	}
+	return slices.Equal(got, homelabLabels)
+}
+
+// assertHomelab fails unless the job runs on exactly the homelab runner labels.
+func assertHomelab(t *testing.T, file, name string, job map[string]any) {
+	t.Helper()
+	if !onHomelab(job) {
+		t.Errorf("%s job %s runs-on must be exactly %v, got %v", file, name, homelabLabels, job["runs-on"])
+	}
+}
+
+// manualOnlyJob reports whether a job's if requires a workflow_dispatch event:
+// it must start with dispatchOnly and hold no ||, which binds looser than &&
+// and could let another event through.
+func manualOnlyJob(job map[string]any) bool {
+	cond, ok := job["if"].(string)
+	return ok && strings.HasPrefix(strings.TrimSpace(cond), dispatchOnly) && !strings.Contains(cond, "||")
 }
 
 // toKey maps the defensive bool key (YAML 1.1 reads a bare "on" as true) to
@@ -250,46 +332,54 @@ func TestWorkflowsAllowed(t *testing.T) {
 	}
 }
 
-// TestCIWorkflowSelfHosted pins ci.yml to the homelab runner: it is the only
-// workflow with automatic triggers, so every job must run on the self-hosted
-// Linux runner and never on a GitHub-hosted one that spends Actions minutes.
+// TestCIWorkflowSelfHosted pins ci.yml to the homelab runner: it runs on
+// every pull request and push to main, so every job must run on the
+// self-hosted Linux runner and never on a GitHub-hosted one that spends
+// Actions minutes.
 func TestCIWorkflowSelfHosted(t *testing.T) {
-	doc := loadYAML(t, repoPath(".github", "workflows", "ci.yml"))
-
-	var on any
-	for _, k := range []any{"on", true} {
-		if v, ok := doc[toKey(k)]; ok {
-			on = v
-		}
-	}
-	triggers, ok := on.(map[string]any)
-	if !ok {
-		t.Fatalf("ci.yml on must be a mapping, got %T (%v)", on, on)
-	}
+	triggers := workflowTriggers(t, "ci.yml")
 	for _, want := range []string{"pull_request", "push", "workflow_dispatch"} {
 		if _, ok := triggers[want]; !ok {
 			t.Errorf("ci.yml must trigger on %s, got %v", want, triggers)
 		}
 	}
-
-	jobs, ok := doc["jobs"].(map[string]any)
-	if !ok || len(jobs) == 0 {
-		t.Fatalf("ci.yml has no jobs")
+	for name, j := range workflowJobs(t, "ci.yml") {
+		job, _ := j.(map[string]any)
+		assertHomelab(t, "ci.yml", name, job)
 	}
-	want := []string{"self-hosted", "Linux", "X64", "homelab-lxc"}
+}
+
+// TestPRWorkflowsSelfHosted pins snapshot.yml and install.yml: both run on
+// pull requests and by hand, their pull request jobs run on the homelab
+// runner, and any GitHub-hosted job runs only when started by hand.
+func TestPRWorkflowsSelfHosted(t *testing.T) {
+	for _, file := range []string{"snapshot.yml", "install.yml"} {
+		triggers := workflowTriggers(t, file)
+		got := make([]string, 0, len(triggers))
+		for k := range triggers {
+			got = append(got, k)
+		}
+		slices.Sort(got)
+		if want := []string{"pull_request", "workflow_dispatch"}; !slices.Equal(got, want) {
+			t.Errorf("%s triggers must be exactly %v, got %v", file, want, got)
+		}
+	}
+
+	for name, j := range workflowJobs(t, "snapshot.yml") {
+		job, _ := j.(map[string]any)
+		assertHomelab(t, "snapshot.yml", name, job)
+	}
+
+	jobs := workflowJobs(t, "install.yml")
+	linux, ok := jobs["snapshot-linux"].(map[string]any)
+	if !ok {
+		t.Fatalf("install.yml must have a snapshot-linux job")
+	}
+	assertHomelab(t, "install.yml", "snapshot-linux", linux)
 	for name, j := range jobs {
 		job, _ := j.(map[string]any)
-		labels, ok := job["runs-on"].([]any)
-		if !ok {
-			t.Errorf("ci.yml job %s runs-on must be the label list %v, got %v", name, want, job["runs-on"])
-			continue
-		}
-		got := make([]string, 0, len(labels))
-		for _, l := range labels {
-			got = append(got, fmt.Sprint(l))
-		}
-		if strings.Join(got, ",") != strings.Join(want, ",") {
-			t.Errorf("ci.yml job %s runs-on = %v, want %v", name, got, want)
+		if !onHomelab(job) && !manualOnlyJob(job) {
+			t.Errorf("install.yml job %s must run on %v or have an if starting with %s, got runs-on %v, if %v", name, homelabLabels, dispatchOnly, job["runs-on"], job["if"])
 		}
 	}
 }

@@ -258,9 +258,10 @@ against `tools/releaseserver`, a loopback release server that serves a local
 GoReleaser `dist/` directory. The harness sets `AGI_RELEASE_BASE_URL` to that
 server.
 
-`.github/workflows/install.yml` runs the same checks by hand. It is
-manual-only by user decision, because GitHub Actions minutes are exhausted.
-Start it from the Actions tab, or with
+`.github/workflows/install.yml` runs the same checks on every pull request, in
+its `snapshot-linux` job on the self-hosted homelab runner. Its macOS snapshot
+job and the `published-pre` source run only by hand, because GitHub Actions
+minutes are exhausted: start it from the Actions tab, or with
 `gh workflow run install.yml -f source=snapshot`. The `published-pre` source
 installs the newest published pre-release and checks the signature with
 `--require-signature`.

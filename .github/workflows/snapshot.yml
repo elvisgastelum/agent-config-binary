@@ -1,26 +1,29 @@
-# DISABLED ON PURPOSE: GitHub Actions minutes are exhausted, so by user
-# decision this workflow only runs when started by hand (Actions tab, "Run
-# workflow", or `gh workflow run snapshot.yml`). It has no push, pull_request,
-# schedule or tag triggers and spends no minutes on its own.
-#
-# To re-enable per-PR runs, replace the `on:` block below with:
-#
-#   on:
-#     pull_request:
+# Runs on every pull request (and by hand: Actions tab, "Run workflow", or
+# `gh workflow run snapshot.yml`) on the self-hosted homelab runner, the
+# unprivileged LXC container described in docs/ci.md. It spends no GitHub
+# Actions minutes. It never runs on a GitHub-hosted runner.
 #
 # docs/release.md, "Local release server", describes the release server this
 # workflow starts and how later install, package and hand-off jobs reuse it.
 name: snapshot
 
 on:
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# One run per ref; a new push to a pull request cancels its running snapshot,
+# while manual runs always finish.
+concurrency:
+  group: snapshot-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   snapshot:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, homelab-lxc]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
