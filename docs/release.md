@@ -10,10 +10,12 @@ self-hosted CI, snapshot and install workflows), so `go test ./...` fails if the
 
 ## Releases while Actions minutes are spent
 
-CI runs on the self-hosted homelab runner and spends no Actions minutes. Only the
-GitHub-hosted release workflows are parked, so for now nothing is published. There
-are no GitHub releases or pre-releases, and no Homebrew cask or AUR package. A
-release is a clone of the tag, built and installed with `make`:
+CI runs on the self-hosted homelab runner and spends no Actions minutes, and so
+does `release.yml` (RIG-99). Only the GitHub-hosted workflows (`packages.yml` and
+the GitHub-hosted `install.yml` jobs) are parked. Until `release.yml` is first
+dispatched nothing is published: there are no GitHub releases or pre-releases,
+and no Homebrew cask or AUR package. Until then a release is a clone of the tag,
+built and installed with `make`:
 
 ```sh
 git clone https://github.com/elvisgastelum/agent-config-binary
@@ -28,9 +30,10 @@ after the tag build as `0.30.0-alpha.1+3.gabc1234`. A clone with no tags builds 
 `0.30.0-dev`, so run `git fetch --tags` first. The targets and variables are in
 [build.md](build.md#make), and the install is in [install.md](install.md).
 
-The GitHub-hosted release workflows stay parked. The `release.yml` dispatch,
-pre-releases, Homebrew and AUR are not run until the user says Actions minutes
-are back. Changes to release files are still gated locally, by
+The GitHub-hosted workflows stay parked: `packages.yml`, the GitHub-hosted
+`install.yml` jobs and AUR are not run until the user says Actions minutes are
+back. `release.yml` spends no minutes; it runs only when dispatched by hand
+([below](#the-workflow-is-manual-only)). Changes to release files are still gated locally, by
 [`tools/release/config_test.go`](../tools/release/config_test.go) and the snapshot
 check below.
 
@@ -47,7 +50,7 @@ homelab runner ([CI](ci.md)).
 | `snapshot.yml` | yes | homelab |
 | `install.yml`, job `snapshot-linux` | yes | homelab |
 | `install.yml`, jobs `snapshot-macos` and `published-pre` | no, by hand only | GitHub-hosted |
-| `release.yml` | no, by hand only | GitHub-hosted |
+| `release.yml` | no, by hand only | homelab |
 | `packages.yml` | no, by hand only | GitHub-hosted |
 
 `release.yml` and `packages.yml` are manual-only: each has a single trigger,
@@ -71,8 +74,9 @@ on the self-hosted homelab runner, which spends no Actions minutes. It runs
 [`tools/release/config_test.go`](../tools/release/config_test.go) fails on any
 other workflow, on any trigger but `workflow_dispatch` in `release.yml` and
 `packages.yml`, on any trigger but `pull_request` and `workflow_dispatch` in
-`snapshot.yml` and `install.yml`, on a `ci.yml` or `snapshot.yml` job or the
-`install.yml` `snapshot-linux` job that does not run on the homelab runner, and
+`snapshot.yml` and `install.yml`, on a `ci.yml`, `snapshot.yml` or `release.yml`
+job or the `install.yml` `snapshot-linux` job that does not run on the homelab
+runner, and
 on any other `install.yml` job whose `if` does not require a `workflow_dispatch`
 event.
 
@@ -84,16 +88,23 @@ gh workflow run release.yml -f tag=v0.30.0-alpha.1
 ```
 
 The workflow must be run from `main` (it fails from any other ref), and the
-repository must be public: GitHub stores artifact attestations only for public
-repositories (or private ones on GitHub Enterprise Cloud), so the workflow
-refuses to start on a private repository rather than publish a release it
-cannot attest. Make agent-config-binary public before the first signed
-pre-release. Only tags whose `.goreleaser.yaml` has the `signs:` block (tags
+repository must be public. By user decision (RIG-99) agent-config-binary is
+made public before the first dispatch, after the fork pull request approval
+setting in [CI](ci.md#operating-it) is on: GitHub stores artifact attestations only for public repositories (or
+private ones on GitHub Enterprise Cloud), so the "Require a public repository"
+gate stays and the workflow refuses to start on a private repository rather
+than publish a release it cannot attest. Only tags whose `.goreleaser.yaml` has the `signs:` block (tags
 cut after RIG-55 merged) are releasable; the workflow refuses older ones. It
 checks that the input is `v<semver>`, checks out that tag, runs `go vet ./...` and
-`go test ./...`, then `goreleaser release --clean`, which signs `checksums.txt`
-with cosign. It then attests the archives and uploads the attestation bundle.
-See [verify.md](verify.md).
+`go test ./...` (the hook timing test on its own, as `ci.yml` does), then
+`goreleaser release --clean`, which signs `checksums.txt` with cosign. It then
+attests the archives and uploads the attestation bundle with `gh`. It runs on
+the self-hosted homelab runner ([CI](ci.md#the-runner)); cosign and the
+attestation sign with the job's GitHub OIDC token, which self-hosted runners
+get too, so the signing identity (`release.yml@refs/heads/main`) is the same
+as on a GitHub-hosted runner. That runner also runs pull request jobs, so
+approve a fork's pull request run only after reading it
+([CI](ci.md#operating-it)). See [verify.md](verify.md).
 
 To turn automatic releases back on, swap the `on:` block for a tag push
 trigger (the steps are described in the comment at the top of the file):

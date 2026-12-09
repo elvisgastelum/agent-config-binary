@@ -384,6 +384,23 @@ func TestPRWorkflowsSelfHosted(t *testing.T) {
 	}
 }
 
+// TestReleaseWorkflowSelfHosted pins release.yml to the homelab runner, so
+// cutting a release spends no Actions minutes, and keeps it manual only.
+func TestReleaseWorkflowSelfHosted(t *testing.T) {
+	triggers := workflowTriggers(t, "release.yml")
+	if _, ok := triggers["workflow_dispatch"]; len(triggers) != 1 || !ok {
+		t.Errorf("release.yml must be manual only (exactly workflow_dispatch), got triggers %v", triggers)
+	}
+	jobs := workflowJobs(t, "release.yml")
+	if len(jobs) == 0 {
+		t.Fatalf("release.yml must have jobs")
+	}
+	for name, j := range jobs {
+		job, _ := j.(map[string]any)
+		assertHomelab(t, "release.yml", name, job)
+	}
+}
+
 func TestGoreleaserSigning(t *testing.T) {
 	doc := loadYAML(t, repoPath(".goreleaser.yaml"))
 

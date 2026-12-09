@@ -4,3 +4,4 @@
 /agi.exe
 *.test
 .DS_Store
+.mcp.json

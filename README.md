@@ -8,7 +8,8 @@ This repository is temporary: once the TypeScript repository is deprecated, the
 `github.com/elvisgastelum/agent-config`, so that rename needs no import rewrite.
 
 Work is tracked in the Kaneo project RIG. Plan knowledge lives as text under `.plans`;
-SQLite files are never committed.
+SQLite files are never committed. To reach Kaneo from an agent in a clone, run
+`cp .mcp.json.example .mcp.json` (`.mcp.json` is ignored by git).
 
 ## Install
 

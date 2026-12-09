@@ -1,8 +1,8 @@
-# DISABLED ON PURPOSE: GitHub Actions minutes are exhausted, so by user
-# decision this workflow only runs when started by hand (Actions tab, "Run
-# workflow", or `gh workflow run release.yml -f tag=v0.30.0-alpha.1`). It has
-# no push, pull_request, schedule, tag or release triggers and spends no
-# minutes on its own.
+# DISABLED ON PURPOSE: by user decision this workflow only runs when started
+# by hand (Actions tab, "Run workflow", or `gh workflow run release.yml -f
+# tag=v0.30.0-alpha.1`). It has no push, pull_request, schedule, tag or
+# release triggers. It runs on the self-hosted homelab runner (docs/ci.md), so
+# it spends no GitHub Actions minutes.
 #
 # To re-enable automatic releases, replace the `on:` block below with:
 #
@@ -37,7 +37,11 @@ permissions:
 
 jobs:
   goreleaser:
-    runs-on: ubuntu-latest
+    # The self-hosted homelab LXC runner (docs/ci.md). Keyless cosign and
+    # actions/attest use this job's GitHub OIDC token (id-token: write), which
+    # self-hosted runners get too, so the signing identity is unchanged.
+    runs-on: [self-hosted, Linux, X64, homelab-lxc]
+    timeout-minutes: 60
     steps:
       # The Sigstore certificate identity is this workflow file at the ref it
       # ran from, so releases only run from main: every signature then
@@ -91,14 +95,34 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # As ci.yml runs it: the hook timing test runs alone, because beside
+      # the other test packages the runner's cores are contended.
       - name: Test
         run: |
           go vet ./...
-          go test ./...
+          go test -skip '^TestHookMedianRunTime$' ./...
+          go test -count=1 -run '^TestHookMedianRunTime$' ./internal/cli
+
+      # The runner has no gh (used below to upload the attestation bundle);
+      # install a pinned release, checked against its published SHA-256, into
+      # this job's temporary directory before anything is published.
+      - name: Install gh
+        env:
+          GH_VERSION: 2.106.0
+          GH_SHA256: a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033
+        run: |
+          archive="gh_${GH_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/cli/cli/releases/download/v${GH_VERSION}/$archive"
+          echo "$GH_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gh_${GH_VERSION}_linux_amd64/bin" >> "$GITHUB_PATH"
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: v3.1.5
+          # A fresh, verified cosign every run, not one left in $HOME on the
+          # persistent self-hosted runner.
+          install-dir: ${{ runner.temp }}/cosign
 
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:

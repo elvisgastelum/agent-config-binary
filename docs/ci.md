@@ -22,8 +22,10 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 (`TestCIWorkflowSelfHosted`) fails when a `ci.yml` job runs anywhere else.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
-test (`install.yml`, job `snapshot-linux`) on the same runner. `release.yml`,
-`packages.yml` and the GitHub-hosted `install.yml` jobs stay manual-only
+test (`install.yml`, job `snapshot-linux`) on the same runner. `release.yml` runs
+on the same runner too, but only when dispatched by hand
+(`TestReleaseWorkflowSelfHosted`). `packages.yml` and the GitHub-hosted
+`install.yml` jobs stay manual-only
 ([Release](release.md#the-workflow-is-manual-only)).
 
 macOS and Windows have no CI runner. For now, macOS installs through the
@@ -49,6 +51,15 @@ runner's own dependencies. Go is not installed system-wide: jobs install the
 version in `go.mod` with `actions/setup-go`, and its tool cache persists between
 runs. The `runner` user has passwordless sudo.
 
+Every other tool a job needs is installed by the workflow, pinned, never from
+the container. `release.yml` installs Go (`actions/setup-go`), cosign
+(`sigstore/cosign-installer`), GoReleaser (`goreleaser/goreleaser-action`) and
+`gh` (a pinned `cli/cli` release archive checked against its SHA-256, unpacked
+into `$RUNNER_TEMP`); it uses only `git`, `curl`, `tar`, `sha256sum` and
+`envsubst` (Debian's `gettext-base`, which `sigstore/cosign-installer` runs) from
+the container. `snapshot.yml` and `install.yml` install Go and GoReleaser the same
+way.
+
 ## Operating it
 
 Run these from the Proxmox node (`pct enter 101` opens a shell in the container):
@@ -73,5 +84,13 @@ token=$(gh api -X POST repos/elvisgastelum/agent-config-binary/actions/runners/r
 sudo ./svc.sh install runner && sudo ./svc.sh start
 ```
 
-The repository is private, so only its collaborators' pull requests reach the
-runner.
+While the repository is private, only its collaborators' pull requests reach
+the runner. Once it is public, a fork's pull request runs `ci.yml`,
+`snapshot.yml` and `install.yml` on this runner, which also runs `release.yml`
+with the release secrets and the signing identity. Before making the repository
+public, set Settings > Actions > General > "Approval for running fork pull
+request workflows from contributors" to "Require approval for all external
+contributors", and approve a fork's run only after reading its changes: a job
+can leave state on this runner (its tool cache persists and `runner` has
+passwordless sudo) that a later release run would pick up. A release runner
+that no pull request workflow targets would remove that risk.
