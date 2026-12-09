@@ -46,7 +46,7 @@ throwaway local tap, then checks that `agi --version` works and that no
 
 The one automatic workflow is [`ci.yml`](../.github/workflows/ci.yml): Linux CI
 on the self-hosted homelab runner, which spends no Actions minutes. It runs
-`make test` (`go vet ./...`, `go test ./...`) and a `make install` /
+`go vet ./...` and `go test ./...` (the hook timing test in a step of its own) and a `make install` /
 `make uninstall` round trip on every pull request and every push to `main`.
 [CI](ci.md) describes the runner. `golden-pin.yml` stays removed, and
 [`tools/release/config_test.go`](../tools/release/config_test.go) fails on any

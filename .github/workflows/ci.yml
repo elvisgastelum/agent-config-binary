@@ -36,9 +36,19 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # make test runs go vet ./... and go test ./..., the merge gate.
+      # The merge gate, as make test runs it (go vet ./..., go test ./...),
+      # except the hook timing test, which runs alone below.
       - name: Vet and test
-        run: make test
+        run: |
+          go vet ./...
+          go test -skip '^TestHookMedianRunTime$' ./...
+
+      # TestHookMedianRunTime bounds the median `agi hook read-guard` run at
+      # 30ms (RIG-39). Run beside every other test package, the runner's 4
+      # cores are contended and the median drifts past the bound, so it is
+      # measured on its own.
+      - name: Hook timing
+        run: go test -count=1 -run '^TestHookMedianRunTime$' ./internal/cli
 
       # The git-clone install path, the one install every OS supports.
       - name: make install and uninstall

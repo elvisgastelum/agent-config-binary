@@ -10,7 +10,10 @@ minutes, so no workflow job that runs on its own may use them.
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull
 request, every push to `main`, and by hand (`gh workflow run ci.yml`):
 
-- `make test`: `go vet ./...` and `go test ./...`, the merge gate.
+- `go vet ./...` and `go test ./...`, the merge gate (what `make test` runs).
+  The hook timing test (`TestHookMedianRunTime`, a 30ms median bound) runs in
+  a step of its own: beside the other test packages the runner's cores are
+  contended and its median drifts past the bound.
 - A `make install` / `make uninstall` round trip into a temporary `PREFIX`,
   which also runs `agi --version` and `agent-config --version`.
 
