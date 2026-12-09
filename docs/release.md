@@ -7,6 +7,31 @@ parts of this contract that other tooling relies on (targets, version ldflag,
 archive and checksum names, `prerelease: auto`, `skip_upload: auto`, the
 cosign signing and attestation setup, and the manual-only workflows), so `go test ./...` fails if they drift.
 
+## Releases while Actions minutes are spent
+
+GitHub Actions minutes are spent, so for now nothing is published. There are no
+GitHub releases or pre-releases, and no Homebrew cask, AUR package or Scoop
+manifest. A release is a clone of the tag, built and installed with `make`:
+
+```sh
+git clone https://github.com/elvisgastelum/agent-config-binary
+cd agent-config-binary
+git checkout <tag or main>
+make install
+```
+
+The version comes from the git tag, as GoReleaser's `{{ .Version }}` would give
+it: a clean tag such as `v0.30.0-alpha.1` builds as `0.30.0-alpha.1`, and commits
+after the tag build as `0.30.0-alpha.1+3.gabc1234`. A clone with no tags builds as
+`0.30.0-dev`, so run `git fetch --tags` first. The targets and variables are in
+[build.md](build.md#make), and the install is in [install.md](install.md).
+
+GitHub release publishing stays parked. The `release.yml` dispatch, pre-releases,
+Homebrew, AUR and Scoop are not run until the user says Actions minutes are back.
+Changes to release files are still gated locally, by
+[`tools/release/config_test.go`](../tools/release/config_test.go) and the snapshot
+check below.
+
 ## The workflow is manual-only
 
 There are four workflows: `release.yml`, `snapshot.yml`, `install.yml` and

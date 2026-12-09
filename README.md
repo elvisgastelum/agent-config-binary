@@ -20,10 +20,27 @@ curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/ins
 
 https://github.com/elvisgastelum/agent-config#install
 
-Until the cutover (RIG-76) that line installs the TypeScript CLI, which needs Node. The Go
-`agi` is built from source for now: see [Build](docs/build.md).
+Until the cutover (RIG-76) that line installs the TypeScript CLI, which needs Node.
+
+### From a git clone
+
+The Go `agi` is built and installed from a clone with `make install`. It needs Go (the
+version in `go.mod`) and `make`:
+
+```sh
+git clone https://github.com/elvisgastelum/agent-config-binary
+cd agent-config-binary
+git checkout <tag or main>
+make install
+```
+
+The version comes from the git tag, so a clone needs its tags (`git fetch --tags`). See
+[Build](docs/build.md) for the details and [Release](docs/release.md) for the release flow.
+GitHub release publishing is parked until GitHub Actions minutes return.
 
 ## Docs
 
 - [Build](docs/build.md)
 - [Golden recorder](docs/golden.md)
+- [Install](docs/install.md)
+- [Release](docs/release.md)

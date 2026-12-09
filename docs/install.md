@@ -24,6 +24,27 @@ curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/m
 Run `install.sh --help` for the options. To see what would happen without
 changing anything, add `--dry-run`.
 
+## From a git clone
+
+GitHub release publishing is parked while GitHub Actions minutes are spent. Build
+and install from a clone instead. It needs Go (the version in `go.mod`) and `make`:
+
+```sh
+git clone https://github.com/elvisgastelum/agent-config-binary
+cd agent-config-binary
+git checkout <tag or main>
+make install
+```
+
+This puts `agi` in `~/.local/bin` and links `agent-config` and `model-ladder` to
+it. The details, including the other `make` targets, the variables and how the
+version is derived, are in [build.md](build.md#make).
+
+`make install` writes no receipt, so `agi` treats the binary as an unknown-channel
+install for self-update, unless an earlier `install.sh` install left a receipt in the
+same directory: `make install` and `make uninstall` leave that receipt as it is. To update, run `git pull && make install`. Once releases
+publish again, `install.sh` stays the path for installing from releases.
+
 ## Options
 
 | Option | Meaning |
