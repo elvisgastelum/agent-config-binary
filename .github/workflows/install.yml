@@ -1,14 +1,14 @@
-# Runs on every pull request on the self-hosted homelab runner (the
-# unprivileged LXC container described in docs/ci.md): the snapshot-linux job
-# builds a local snapshot release, tests install.sh against it, and installs the
-# real snapshot through both channels (--pre, and stable from a stable-versioned
-# rebuild of the same commit).
+# On every pull request, and when started by hand (Actions tab, "Run workflow",
+# or `gh workflow run install.yml -f source=snapshot`), two jobs build a local
+# snapshot release and test install.sh against it. snapshot-linux runs on the
+# self-hosted homelab runner (the unprivileged LXC container described in
+# docs/ci.md) and installs the real snapshot through both channels (--pre, and
+# stable from a stable-versioned rebuild of the same commit). snapshot-macos
+# runs on a GitHub-hosted macOS runner.
 #
-# Started by hand (Actions tab, "Run workflow", or `gh workflow run install.yml
-# -f source=snapshot`), it also runs snapshot-macos on a GitHub-hosted macOS
-# runner, or with -f source=published-pre installs the newest published
-# pre-release on GitHub-hosted Linux and macOS runners. GitHub-hosted jobs run
-# only on workflow_dispatch, never on a pull request.
+# Started by hand with -f source=published-pre, the workflow instead installs
+# the newest published pre-release on GitHub-hosted Linux and macOS runners.
+# That path runs only on workflow_dispatch, never on a pull request.
 #
 # tools/release/config_test.go (TestPRWorkflowRunners) pins these triggers and
 # runners. docs/install.md, "Tests", describes what this workflow checks.
@@ -129,7 +129,7 @@ jobs:
           [ "$got" = "$want" ] || { echo "want $want" >&2; exit 1; }
 
   snapshot-macos:
-    if: github.event_name == 'workflow_dispatch' && inputs.source == 'snapshot'
+    if: github.event_name == 'pull_request' || inputs.source == 'snapshot'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:

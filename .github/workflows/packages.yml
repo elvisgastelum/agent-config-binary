@@ -1,7 +1,7 @@
 # This workflow runs the Homebrew cask install test on a GitHub-hosted macOS
-# runner. It is started by hand (workflow_dispatch: Actions tab, "Run
-# workflow", or `gh workflow run packages.yml`) and has no push, pull_request,
-# schedule or tag triggers.
+# runner on every pull request, and when started by hand (workflow_dispatch:
+# Actions tab, "Run workflow", or `gh workflow run packages.yml`). It has no
+# push, schedule or tag triggers.
 #
 # The test builds an unsigned snapshot, serves it from the local release
 # server, points the rendered Homebrew cask at that server and runs `brew
@@ -9,14 +9,22 @@
 name: packages
 
 on:
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# One run per ref; a new push to a pull request cancels its running cask test,
+# while manual runs always finish.
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   homebrew:
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -23,28 +23,41 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 (`TestCIWorkflowSelfHosted`) fails when a `ci.yml` job runs anywhere else.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
-test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml` and
-`install.yml` trigger only on `pull_request` and `workflow_dispatch`, and
-`packages.yml` keeps `workflow_dispatch` and may also trigger on pull requests.
-Jobs in those three workflows may run on the GitHub-hosted labels
-`ubuntu-latest` or `macos-latest`. `release.yml` runs only when dispatched by
+test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml`,
+`install.yml` and `packages.yml` trigger on `pull_request` and
+`workflow_dispatch`, and nothing else. Jobs in those three workflows run on the
+homelab runner or on the GitHub-hosted labels `ubuntu-latest` or `macos-latest`.
+`release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
 (`TestReleaseWorkflowSelfHosted`); no job in any other workflow may name that
 label (`TestReleaseRunnerReserved`), so no pull request job can run on the
 runner that holds the release signing identity
 ([Release](release.md#the-release-workflows)).
 
-Nothing runs on macOS or Windows in pull requests yet. The macOS jobs, the
-Homebrew cask install test (`packages.yml`) and the `snapshot-macos` job of
-`install.yml`, currently run by hand. For now, macOS installs through the
-Homebrew cask, and every OS can install from a git clone with `make install`,
-which needs Go and git ([Build](build.md#make)).
+Two GitHub-hosted jobs run on `macos-latest` in every pull request, in addition
+to the homelab jobs above:
+
+- `install.yml`, job `snapshot-macos`, installs the pull request snapshot served
+  by the local release server through `install.sh --pre` and the stable channel,
+  the same checks `snapshot-linux` runs on Linux.
+- `packages.yml`, job `homebrew`, the Homebrew cask install test. It builds an
+  unsigned snapshot, serves it from the local release server, points the rendered
+  cask at it, runs `brew install --cask` from a throwaway tap, then checks that
+  `agi --version` works and that no `com.apple.quarantine` attribute is left. A
+  new push to a pull request cancels the superseded run.
+
+The `published-pre` job of `install.yml` (the newest published pre-release, on
+`ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
+`gh workflow run install.yml -f source=published-pre`. Nothing runs on Windows in
+CI; Windows builds from a clone ([windows.md](windows.md)), and every OS can
+install from a git clone with `make install`, which needs Go and git
+([Build](build.md#make)).
 
 ## The runners
 
 | | PR runner | Release runner |
 | --- | --- | --- |
-| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` | `release.yml` only |
+| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` (the macOS jobs run on GitHub-hosted `macos-latest`, not here) | `release.yml` only |
 | Runner name | `gh-runner-agent-config` | `gh-runner-agent-config-release` |
 | Labels | `self-hosted`, `Linux`, `X64`, `homelab-lxc` | `homelab-release` only (registered with `--no-default-labels`) |
 | Host | Unprivileged LXC container `101` on the Proxmox node `pve-3` | Unprivileged LXC container `116` on the Proxmox node `pve-3` (`192.168.1.53`) |

@@ -294,6 +294,20 @@ func onHosted(job map[string]any) bool {
 	return true
 }
 
+// onLabel reports whether a job runs on exactly one literal runner label: a
+// string or a one-item list equal to label. A matrix expression is false.
+func onLabel(job map[string]any, label string) bool {
+	runsOn := job["runs-on"]
+	if list, ok := runsOn.([]any); ok {
+		if len(list) != 1 {
+			return false
+		}
+		runsOn = list[0]
+	}
+	got, ok := runsOn.(string)
+	return ok && got == label
+}
+
 // onAllowedRunner reports whether a job runs on the homelab runner or a
 // GitHub-hosted one.
 func onAllowedRunner(job map[string]any) bool {
@@ -349,11 +363,14 @@ func TestCIWorkflowSelfHosted(t *testing.T) {
 }
 
 // TestPRWorkflowRunners pins the runners of snapshot.yml, install.yml and
-// packages.yml: snapshot.yml and install.yml run on pull requests and by hand,
-// snapshot.yml and the Linux snapshot run on the homelab runner, and every job
-// of the three runs on the homelab runner or a GitHub-hosted one.
+// packages.yml: all three run on pull requests and by hand, snapshot.yml and
+// the Linux snapshot run on the homelab runner, the macOS snapshot and the
+// Homebrew job run on macos-latest (the snapshot on pull requests too), the
+// published pre-release check stays dispatch-only over ubuntu-latest and
+// macos-latest, and every job of the three runs on the homelab runner or a
+// GitHub-hosted one.
 func TestPRWorkflowRunners(t *testing.T) {
-	for _, file := range []string{"snapshot.yml", "install.yml"} {
+	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml"} {
 		triggers := workflowTriggers(t, file)
 		got := make([]string, 0, len(triggers))
 		for k := range triggers {
@@ -362,17 +379,6 @@ func TestPRWorkflowRunners(t *testing.T) {
 		slices.Sort(got)
 		if want := []string{"pull_request", "workflow_dispatch"}; !slices.Equal(got, want) {
 			t.Errorf("%s triggers must be exactly %v, got %v", file, want, got)
-		}
-	}
-
-	packages := workflowTriggers(t, "packages.yml")
-	if _, ok := packages["workflow_dispatch"]; !ok {
-		t.Errorf("packages.yml must trigger on workflow_dispatch, got %v", packages)
-	}
-	for k := range packages {
-		if k != "pull_request" && k != "workflow_dispatch" {
-			t.Errorf("packages.yml may trigger only on pull_request and workflow_dispatch, got %v", packages)
-			break
 		}
 	}
 
@@ -390,12 +396,52 @@ func TestPRWorkflowRunners(t *testing.T) {
 
 	// The macOS coverage must not be deleted silently.
 	packagesJobs := workflowJobs(t, "packages.yml")
-	if _, ok := packagesJobs["homebrew"].(map[string]any); !ok {
+	homebrew, ok := packagesJobs["homebrew"].(map[string]any)
+	if !ok {
 		t.Errorf("packages.yml must have a homebrew job")
+	} else if !onLabel(homebrew, "macos-latest") {
+		t.Errorf("packages.yml job homebrew runs-on must be exactly macos-latest, got %v", homebrew["runs-on"])
 	}
-	for _, name := range []string{"snapshot-macos", "published-pre"} {
-		if _, ok := install[name].(map[string]any); !ok {
-			t.Errorf("install.yml must have a %s job", name)
+
+	macos, ok := install["snapshot-macos"].(map[string]any)
+	if !ok {
+		t.Errorf("install.yml must have a snapshot-macos job")
+	} else {
+		if !onLabel(macos, "macos-latest") {
+			t.Errorf("install.yml job snapshot-macos runs-on must be exactly macos-latest, got %v", macos["runs-on"])
+		}
+		// Both snapshot jobs share one condition, which runs them on pull
+		// requests and on a dispatch with source=snapshot.
+		const snapshotIf = "github.event_name == 'pull_request' || inputs.source == 'snapshot'"
+		for name, job := range map[string]map[string]any{"snapshot-linux": linux, "snapshot-macos": macos} {
+			if cond, _ := job["if"].(string); strings.TrimSpace(cond) != snapshotIf {
+				t.Errorf("install.yml job %s if must be %q so it runs on pull requests, got %q", name, snapshotIf, cond)
+			}
+		}
+	}
+
+	pre, ok := install["published-pre"].(map[string]any)
+	if !ok {
+		t.Errorf("install.yml must have a published-pre job")
+	} else {
+		cond, _ := pre["if"].(string)
+		if !strings.Contains(cond, "workflow_dispatch") || strings.Contains(cond, "pull_request") {
+			t.Errorf("install.yml job published-pre if must contain workflow_dispatch and not pull_request, got %q", cond)
+		}
+		if pre["runs-on"] != matrixOS {
+			t.Errorf("install.yml job published-pre runs-on must be %s, got %v", matrixOS, pre["runs-on"])
+		}
+		strategy, _ := pre["strategy"].(map[string]any)
+		matrix, _ := strategy["matrix"].(map[string]any)
+		var gotOS []string
+		values, _ := matrix["os"].([]any)
+		for _, v := range values {
+			s, _ := v.(string)
+			gotOS = append(gotOS, s)
+		}
+		slices.Sort(gotOS)
+		if want := []string{"macos-latest", "ubuntu-latest"}; !slices.Equal(gotOS, want) {
+			t.Errorf("install.yml job published-pre strategy.matrix.os must be exactly %v, got %v", want, gotOS)
 		}
 	}
 
@@ -410,6 +456,29 @@ func TestPRWorkflowRunners(t *testing.T) {
 				t.Errorf("%s job %s runs-on must be the homelab labels %v or one of the hosted labels %v, got %v", file, name, homelabLabels, hostedLabels, job["runs-on"])
 			}
 		}
+	}
+}
+
+// TestOnLabel checks onLabel on hand-built jobs.
+func TestOnLabel(t *testing.T) {
+	tests := []struct {
+		name string
+		job  map[string]any
+		want bool
+	}{
+		{"string", map[string]any{"runs-on": "macos-latest"}, true},
+		{"one-item list", map[string]any{"runs-on": []any{"macos-latest"}}, true},
+		{"other label", map[string]any{"runs-on": "ubuntu-latest"}, false},
+		{"two-item list", map[string]any{"runs-on": []any{"macos-latest", "ubuntu-latest"}}, false},
+		{"matrix expression", map[string]any{"runs-on": matrixOS}, false},
+		{"missing runs-on", map[string]any{}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := onLabel(tt.job, "macos-latest"); got != tt.want {
+				t.Errorf("onLabel(%v, macos-latest) = %v, want %v", tt.job, got, tt.want)
+			}
+		})
 	}
 }
 

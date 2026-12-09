@@ -272,12 +272,14 @@ GoReleaser-shaped dists whose `agi` is a small shell script. The harness sets
 `snapshot-linux` job on the self-hosted homelab runner, and also installs the
 real snapshot of the pull request through both channels, each into its own bin
 directory and `HOME`, checking that `agi --version` prints the snapshot
-version. `install.sh --pre` installs the GoReleaser snapshot
+version. The `snapshot-macos` job does the same install on GitHub-hosted
+`macos-latest`, also on every pull request. `install.sh --pre` installs the GoReleaser snapshot
 (`0.30.0-0.snapshot+<commit>`) from the release server. Because the stable
 channel skips pre-release versions, plain `install.sh` installs a rebuild of the
 same commit versioned `0.30.0+snapshot.<commit>`, served by a second release
-server started with `-stable`. Its macOS snapshot
-job and the `published-pre` source currently run only by hand: start it from the Actions tab, or with
-`gh workflow run install.yml -f source=snapshot`. The `published-pre` source
-installs the newest published pre-release and checks the signature with
-`--require-signature`.
+server started with `-stable`. Started by hand
+(`gh workflow run install.yml -f source=snapshot`), it runs both snapshot jobs.
+The `published-pre` source runs only by hand
+(`gh workflow run install.yml -f source=published-pre`): it installs the newest
+published pre-release on `ubuntu-latest` and `macos-latest` and checks the
+signature with `--require-signature`. No CI job runs on Windows.
