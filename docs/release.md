@@ -5,7 +5,7 @@ started by [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 [`tools/release/config_test.go`](../tools/release/config_test.go) checks the
 parts of this contract that other tooling relies on (targets, version ldflag,
 archive and checksum names, `prerelease: auto`, `skip_upload: auto`, the
-cosign signing and attestation setup, and the manual-only workflows), so `go test ./...` fails if they drift.
+cosign signing and attestation setup, the manual-only release workflows and the self-hosted CI workflow), so `go test ./...` fails if they drift.
 
 ## Releases while Actions minutes are spent
 
@@ -34,19 +34,24 @@ check below.
 
 ## The workflow is manual-only
 
-There are four workflows: `release.yml`, `snapshot.yml`, `install.yml` and
-`packages.yml` (RIG-57). All are manual-only: GitHub Actions minutes are
+There are four release workflows: `release.yml`, `snapshot.yml`, `install.yml`
+and `packages.yml` (RIG-57). All are manual-only: GitHub Actions minutes are
 exhausted, so by user decision each has a single trigger, `workflow_dispatch`,
 with no push, pull request, schedule, tag or release triggers. None runs on its
 own; each is dispatched by hand. `packages.yml` is the macOS job that renders the
 Homebrew cask with a GoReleaser snapshot, serves it from
 [`tools/releaseserver`](../tools/releaseserver), installs it with Homebrew from a
 throwaway local tap, then checks that `agi --version` works and that no
-`com.apple.quarantine` attribute is left. They are the only workflows in the
-repository: there is no CI workflow (`ci.yml` and `golden-pin.yml` stay removed),
-and the merge gate is local (`go vet ./...`, `go test ./...`, and the snapshot
-below). [`tools/release/config_test.go`](../tools/release/config_test.go) fails
-on any other workflow or any other trigger.
+`com.apple.quarantine` attribute is left.
+
+The one automatic workflow is [`ci.yml`](../.github/workflows/ci.yml): Linux CI
+on the self-hosted homelab runner, which spends no Actions minutes. It runs
+`make test` (`go vet ./...`, `go test ./...`) and a `make install` /
+`make uninstall` round trip on every pull request and every push to `main`.
+[CI](ci.md) describes the runner. `golden-pin.yml` stays removed, and
+[`tools/release/config_test.go`](../tools/release/config_test.go) fails on any
+other workflow, on any trigger but `workflow_dispatch` in the release workflows,
+and on a `ci.yml` job that does not run on the homelab runner.
 
 Run a release once the tag exists on the remote:
 

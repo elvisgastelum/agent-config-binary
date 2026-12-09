@@ -1,6 +1,7 @@
 package release_test
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -182,6 +183,9 @@ func TestWorkflowsAreManualOnly(t *testing.T) {
 	}
 	for _, e := range entries {
 		name := e.Name()
+		if name == "ci.yml" {
+			continue // Linux CI on the self-hosted runner; see TestCIWorkflowSelfHosted.
+		}
 		path := filepath.Join(dir, name)
 		doc := loadYAML(t, path)
 
@@ -234,15 +238,59 @@ func TestWorkflowsAllowed(t *testing.T) {
 		switch name := e.Name(); name {
 		case "release.yml":
 			hasRelease = true
-		case "snapshot.yml", "install.yml", "packages.yml":
-		case "ci.yml", "golden-pin.yml":
+		case "snapshot.yml", "install.yml", "packages.yml", "ci.yml":
+		case "golden-pin.yml":
 			t.Errorf("%s was removed by user decision (Actions minutes are exhausted) and must stay removed", name)
 		default:
-			t.Errorf("workflows dir may hold only release.yml, snapshot.yml, install.yml and packages.yml, found %s", name)
+			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml and packages.yml, found %s", name)
 		}
 	}
 	if !hasRelease {
 		t.Errorf("workflows dir must contain release.yml")
+	}
+}
+
+// TestCIWorkflowSelfHosted pins ci.yml to the homelab runner: it is the only
+// workflow with automatic triggers, so every job must run on the self-hosted
+// Linux runner and never on a GitHub-hosted one that spends Actions minutes.
+func TestCIWorkflowSelfHosted(t *testing.T) {
+	doc := loadYAML(t, repoPath(".github", "workflows", "ci.yml"))
+
+	var on any
+	for _, k := range []any{"on", true} {
+		if v, ok := doc[toKey(k)]; ok {
+			on = v
+		}
+	}
+	triggers, ok := on.(map[string]any)
+	if !ok {
+		t.Fatalf("ci.yml on must be a mapping, got %T (%v)", on, on)
+	}
+	for _, want := range []string{"pull_request", "push", "workflow_dispatch"} {
+		if _, ok := triggers[want]; !ok {
+			t.Errorf("ci.yml must trigger on %s, got %v", want, triggers)
+		}
+	}
+
+	jobs, ok := doc["jobs"].(map[string]any)
+	if !ok || len(jobs) == 0 {
+		t.Fatalf("ci.yml has no jobs")
+	}
+	want := []string{"self-hosted", "Linux", "X64", "homelab-lxc"}
+	for name, j := range jobs {
+		job, _ := j.(map[string]any)
+		labels, ok := job["runs-on"].([]any)
+		if !ok {
+			t.Errorf("ci.yml job %s runs-on must be the label list %v, got %v", name, want, job["runs-on"])
+			continue
+		}
+		got := make([]string, 0, len(labels))
+		for _, l := range labels {
+			got = append(got, fmt.Sprint(l))
+		}
+		if strings.Join(got, ",") != strings.Join(want, ",") {
+			t.Errorf("ci.yml job %s runs-on = %v, want %v", name, got, want)
+		}
 	}
 }
 

@@ -41,6 +41,7 @@ GitHub release publishing is parked until GitHub Actions minutes return.
 ## Docs
 
 - [Build](docs/build.md)
+- [CI](docs/ci.md)
 - [Golden recorder](docs/golden.md)
 - [Install](docs/install.md)
 - [Release](docs/release.md)

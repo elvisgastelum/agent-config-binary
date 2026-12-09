@@ -1,0 +1,52 @@
+# Linux CI on the self-hosted homelab runner: an unprivileged LXC container on
+# the Proxmox node pve-3 (runner gh-runner-agent-config, labels self-hosted,
+# Linux, X64, homelab-lxc). It spends no GitHub Actions minutes, so it runs on
+# every pull request and every push to main.
+#
+# Linux is the only CI platform. macOS and Windows have no CI runner: macOS
+# installs through the Homebrew cask (packages.yml, manual-only) and every OS
+# can build from a git clone with `make install`, which needs Go and git.
+# docs/ci.md describes the runner and how to rebuild it.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: [self-hosted, Linux, X64, homelab-lxc]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # make test runs go vet ./... and go test ./..., the merge gate.
+      - name: Vet and test
+        run: make test
+
+      # The git-clone install path, the one install every OS supports.
+      - name: make install and uninstall
+        run: |
+          prefix="$(mktemp -d)"
+          make install PREFIX="$prefix"
+          "$prefix/bin/agi" --version
+          "$prefix/bin/agent-config" --version
+          make uninstall PREFIX="$prefix"
+          test ! -e "$prefix/bin/agi"
+          rm -rf "$prefix"
