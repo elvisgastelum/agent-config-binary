@@ -216,15 +216,21 @@ func TestBrewInstallsSnapshotCask(t *testing.T) {
 		t.Errorf("agi --version = %q, want it to contain %q", strings.TrimSpace(string(out)), version)
 	}
 
-	// Homebrew quarantines cask downloads and the post-install hook removes the
-	// attribute. This cannot prove Homebrew set it first on a localhost download,
-	// only that none is left; the published cask gets the real check at RIG-76.
-	caskroom := filepath.Join(brew(t, "--caskroom"), "agent-config")
-	xattrOut, err := exec.Command("xattr", "-lr", caskroom).CombinedOutput()
+	// Homebrew quarantines cask downloads and the cask's post-install hook
+	// removes the attribute from the agi binary only (the rest of the staged
+	// files, LICENSE and README.md, keep it, which does not affect running agi).
+	// This cannot prove Homebrew set it first on a localhost download, only that
+	// none is left on the binary Gatekeeper would check; the published cask gets
+	// the real check at RIG-76.
+	binary, err := filepath.EvalSymlinks(agi)
 	if err != nil {
-		t.Fatalf("xattr -lr %s: %v\n%s", caskroom, err, xattrOut)
+		t.Fatalf("resolve %s: %v", agi, err)
+	}
+	xattrOut, err := exec.Command("xattr", "-l", binary).CombinedOutput()
+	if err != nil {
+		t.Fatalf("xattr -l %s: %v\n%s", binary, err, xattrOut)
 	}
 	if strings.Contains(string(xattrOut), "com.apple.quarantine") {
-		t.Errorf("quarantine attribute left on installed files:\n%s", xattrOut)
+		t.Errorf("quarantine attribute left on the installed binary %s:\n%s", binary, xattrOut)
 	}
 }

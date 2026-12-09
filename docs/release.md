@@ -73,7 +73,8 @@ the same way. `published-pre`, which installs the newest published pre-release o
 serves it from [`tools/releaseserver`](../tools/releaseserver), points the
 rendered Homebrew cask at it, installs it with `brew install --cask` from a
 throwaway local tap, then checks that `agi --version` works and that no
-`com.apple.quarantine` attribute is left. Nothing runs on Windows in CI.
+`com.apple.quarantine` attribute is left on the installed `agi` binary. Nothing
+runs on Windows in CI.
 
 [`ci.yml`](../.github/workflows/ci.yml) is Linux CI
 on the self-hosted homelab runner. It runs

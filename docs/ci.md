@@ -43,7 +43,8 @@ to the homelab jobs above:
 - `packages.yml`, job `homebrew`, the Homebrew cask install test. It builds an
   unsigned snapshot, serves it from the local release server, points the rendered
   cask at it, runs `brew install --cask` from a throwaway tap, then checks that
-  `agi --version` works and that no `com.apple.quarantine` attribute is left. A
+  `agi --version` works and that no `com.apple.quarantine` attribute is left on
+  the installed `agi` binary. A
   new push to a pull request cancels the superseded run.
 
 The `published-pre` job of `install.yml` (the newest published pre-release, on
