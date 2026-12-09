@@ -19,8 +19,12 @@ request, every push to `main`, and by hand (`gh workflow run ci.yml`):
 
 Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 [`tools/release/config_test.go`](../tools/release/config_test.go)
-(`TestCIWorkflowSelfHosted`) fails when a `ci.yml` job runs anywhere else. The
-release workflows stay manual-only ([Release](release.md#the-workflow-is-manual-only)).
+(`TestCIWorkflowSelfHosted`) fails when a `ci.yml` job runs anywhere else.
+
+Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
+test (`install.yml`, job `snapshot-linux`) on the same runner. `release.yml`,
+`packages.yml` and the GitHub-hosted `install.yml` jobs stay manual-only
+([Release](release.md#the-workflow-is-manual-only)).
 
 macOS and Windows have no CI runner. For now, macOS installs through the
 Homebrew cask, whose install test (`packages.yml`) is dispatched by hand, and

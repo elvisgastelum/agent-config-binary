@@ -107,9 +107,8 @@ on:
 
 ## Snapshot check before merging
 
-The ticket asked for a snapshot build in CI on every PR; with no CI, run it
-locally instead before merging a change that touches the build or release
-files:
+`snapshot.yml` builds a snapshot on every PR (see below). To check a change to
+the build or release files before pushing it, run the same build locally:
 
 ```sh
 goreleaser check
