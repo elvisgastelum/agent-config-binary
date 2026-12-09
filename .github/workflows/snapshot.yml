@@ -1,7 +1,7 @@
 # Runs on every pull request (and by hand: Actions tab, "Run workflow", or
 # `gh workflow run snapshot.yml`) on the self-hosted homelab runner, the
-# unprivileged LXC container described in docs/ci.md. It spends no GitHub
-# Actions minutes. It never runs on a GitHub-hosted runner.
+# unprivileged LXC container described in docs/ci.md. It never runs on a
+# GitHub-hosted runner.
 #
 # docs/release.md, "Local release server", describes the release server this
 # workflow starts and how later install, package and hand-off jobs reuse it.

@@ -25,9 +25,8 @@ issuer.
 
 ## Why the identity ends in @refs/heads/main
 
-The workflow is manual-only (`workflow_dispatch`; Actions minutes are
-exhausted, so this is a user decision). The certificate identity is the
-workflow file at the ref the workflow ran from ("Use workflow from", or
+The workflow is manual-only (`workflow_dispatch`, a deliberate choice). The
+certificate identity is the workflow file at the ref the workflow ran from ("Use workflow from", or
 `gh workflow run --ref`). It is not the tag the workflow checks out and
 releases. `release.yml` refuses to run from any ref but `main`, so every
 signature carries the `@refs/heads/main` identity.

@@ -90,9 +90,10 @@ release:
   draft: false
   mode: replace
 
-# Package publishers: the Homebrew cask is here; aurs and scoops are added by
-# later tickets. Every publisher must set `skip_upload: auto` so pre-releases
-# never reach Homebrew, AUR or Scoop; tools/release/config_test.go enforces it.
+# Package publishers: the Homebrew cask is the only publisher here; an AUR
+# publisher is added by a later ticket. Every publisher must set
+# `skip_upload: auto` so pre-releases never reach Homebrew or AUR;
+# tools/release/config_test.go enforces it.
 homebrew_casks:
   - name: agent-config
     ids: [agi]

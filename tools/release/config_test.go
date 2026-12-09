@@ -175,79 +175,21 @@ func TestGoreleaserContract(t *testing.T) {
 	}
 }
 
-func TestWorkflowsAreManualOnly(t *testing.T) {
-	dir := repoPath(".github", "workflows")
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		t.Fatalf("read workflows dir: %v", err)
-	}
-	for _, e := range entries {
-		name := e.Name()
-		switch name {
-		case "ci.yml":
-			continue // Linux CI on the self-hosted runner; see TestCIWorkflowSelfHosted.
-		case "snapshot.yml", "install.yml":
-			continue // Run on pull requests on the self-hosted runner; see TestPRWorkflowsSelfHosted.
-		}
-		path := filepath.Join(dir, name)
-		doc := loadYAML(t, path)
-
-		var on any
-		found := false
-		for _, k := range []any{"on", true} {
-			if v, ok := doc[toKey(k)]; ok {
-				on, found = v, true
-			}
-		}
-		if !found {
-			t.Errorf("%s has no top-level on mapping", name)
-			continue
-		}
-		triggers, ok := on.(map[string]any)
-		if !ok {
-			t.Errorf("%s on must be a mapping with only workflow_dispatch, got %T (%v)", name, on, on)
-			continue
-		}
-		if _, ok := triggers["workflow_dispatch"]; len(triggers) != 1 || !ok {
-			t.Errorf("%s must be manual only (exactly workflow_dispatch), got triggers %v", name, triggers)
-		}
-
-		data, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatalf("read %s: %v", path, err)
-		}
-		if !strings.HasPrefix(string(data), "# DISABLED ON PURPOSE") {
-			t.Errorf("%s must start with a # DISABLED ON PURPOSE comment", name)
-		}
-	}
-
-	// install.yml runs on pull requests, but its GitHub-hosted jobs stay
-	// manual: each must be gated on a workflow_dispatch event.
-	jobs := workflowJobs(t, "install.yml")
-	for _, name := range []string{"snapshot-macos", "published-pre"} {
-		job, ok := jobs[name].(map[string]any)
-		if !ok {
-			t.Errorf("install.yml must have a %s job", name)
-			continue
-		}
-		if !manualOnlyJob(job) {
-			t.Errorf("install.yml job %s must stay manual: its if must require %s, got %v", name, dispatchOnly, job["if"])
-		}
-	}
-}
-
 // homelabLabels are the runner labels of the self-hosted homelab LXC runner
-// (docs/ci.md). Jobs with automatic triggers run only there.
+// (docs/ci.md). Jobs with automatic triggers run there or on a hosted runner.
 var homelabLabels = []string{"self-hosted", "Linux", "X64", "homelab-lxc"}
+
+// hostedLabels are the GitHub-hosted runner labels, free now that the repo is
+// public. Jobs with automatic triggers may run on them or on homelabLabels.
+var hostedLabels = []string{"ubuntu-latest", "macos-latest"}
+
+// matrixOS is the runs-on expression that takes its label from strategy.matrix.os.
+const matrixOS = "${{ matrix.os }}"
 
 // releaseLabel is the only label of the dedicated release runner (docs/ci.md).
 // It is registered with --no-default-labels, so release.yml jobs must use
 // exactly this one label, and no other workflow may name it.
 const releaseLabel = "homelab-release"
-
-// dispatchOnly is the condition a job's if must start with to run only when
-// started by hand, never on an automatic trigger.
-const dispatchOnly = "github.event_name == 'workflow_dispatch' &&"
 
 // workflowTriggers returns the top-level on mapping of a workflow.
 func workflowTriggers(t *testing.T, file string) map[string]any {
@@ -315,12 +257,47 @@ func assertHomelab(t *testing.T, file, name string, job map[string]any) {
 	}
 }
 
-// manualOnlyJob reports whether a job's if requires a workflow_dispatch event:
-// it must start with dispatchOnly and hold no ||, which binds looser than &&
-// and could let another event through.
-func manualOnlyJob(job map[string]any) bool {
-	cond, ok := job["if"].(string)
-	return ok && strings.HasPrefix(strings.TrimSpace(cond), dispatchOnly) && !strings.Contains(cond, "||")
+// onHosted reports whether a job runs on exactly one GitHub-hosted label:
+// the literal label (a string or a one-item list), or runs-on set to
+// ${{ matrix.os }} with every value of a non-empty strategy.matrix.os list in
+// hostedLabels. Any other form is false.
+func onHosted(job map[string]any) bool {
+	runsOn := job["runs-on"]
+	if list, ok := runsOn.([]any); ok {
+		if len(list) != 1 {
+			return false
+		}
+		runsOn = list[0]
+	}
+	label, ok := runsOn.(string)
+	if !ok {
+		return false
+	}
+	if label != matrixOS {
+		return slices.Contains(hostedLabels, label)
+	}
+	strategy, _ := job["strategy"].(map[string]any)
+	matrix, _ := strategy["matrix"].(map[string]any)
+	values, _ := matrix["os"].([]any)
+	if len(values) == 0 {
+		return false
+	}
+	if _, ok := matrix["include"]; ok {
+		// include can add an os value outside the vetted list.
+		return false
+	}
+	for _, v := range values {
+		if s, ok := v.(string); !ok || !slices.Contains(hostedLabels, s) {
+			return false
+		}
+	}
+	return true
+}
+
+// onAllowedRunner reports whether a job runs on the homelab runner or a
+// GitHub-hosted one.
+func onAllowedRunner(job map[string]any) bool {
+	return onHomelab(job) || onHosted(job)
 }
 
 // toKey maps the defensive bool key (YAML 1.1 reads a bare "on" as true) to
@@ -344,7 +321,7 @@ func TestWorkflowsAllowed(t *testing.T) {
 			hasRelease = true
 		case "snapshot.yml", "install.yml", "packages.yml", "ci.yml":
 		case "golden-pin.yml":
-			t.Errorf("%s was removed by user decision (Actions minutes are exhausted) and must stay removed", name)
+			t.Errorf("%s was removed and must stay removed", name)
 		default:
 			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml and packages.yml, found %s", name)
 		}
@@ -356,8 +333,8 @@ func TestWorkflowsAllowed(t *testing.T) {
 
 // TestCIWorkflowSelfHosted pins ci.yml to the homelab runner: it runs on
 // every pull request and push to main, so every job must run on the
-// self-hosted Linux runner and never on a GitHub-hosted one that spends
-// Actions minutes.
+// self-hosted Linux runner and the main test run does not depend on hosted
+// capacity.
 func TestCIWorkflowSelfHosted(t *testing.T) {
 	triggers := workflowTriggers(t, "ci.yml")
 	for _, want := range []string{"pull_request", "push", "workflow_dispatch"} {
@@ -371,10 +348,11 @@ func TestCIWorkflowSelfHosted(t *testing.T) {
 	}
 }
 
-// TestPRWorkflowsSelfHosted pins snapshot.yml and install.yml: both run on
-// pull requests and by hand, their pull request jobs run on the homelab
-// runner, and any GitHub-hosted job runs only when started by hand.
-func TestPRWorkflowsSelfHosted(t *testing.T) {
+// TestPRWorkflowRunners pins the runners of snapshot.yml, install.yml and
+// packages.yml: snapshot.yml and install.yml run on pull requests and by hand,
+// snapshot.yml and the Linux snapshot run on the homelab runner, and every job
+// of the three runs on the homelab runner or a GitHub-hosted one.
+func TestPRWorkflowRunners(t *testing.T) {
 	for _, file := range []string{"snapshot.yml", "install.yml"} {
 		triggers := workflowTriggers(t, file)
 		got := make([]string, 0, len(triggers))
@@ -387,22 +365,98 @@ func TestPRWorkflowsSelfHosted(t *testing.T) {
 		}
 	}
 
+	packages := workflowTriggers(t, "packages.yml")
+	if _, ok := packages["workflow_dispatch"]; !ok {
+		t.Errorf("packages.yml must trigger on workflow_dispatch, got %v", packages)
+	}
+	for k := range packages {
+		if k != "pull_request" && k != "workflow_dispatch" {
+			t.Errorf("packages.yml may trigger only on pull_request and workflow_dispatch, got %v", packages)
+			break
+		}
+	}
+
 	for name, j := range workflowJobs(t, "snapshot.yml") {
 		job, _ := j.(map[string]any)
 		assertHomelab(t, "snapshot.yml", name, job)
 	}
 
-	jobs := workflowJobs(t, "install.yml")
-	linux, ok := jobs["snapshot-linux"].(map[string]any)
+	install := workflowJobs(t, "install.yml")
+	linux, ok := install["snapshot-linux"].(map[string]any)
 	if !ok {
 		t.Fatalf("install.yml must have a snapshot-linux job")
 	}
 	assertHomelab(t, "install.yml", "snapshot-linux", linux)
-	for name, j := range jobs {
-		job, _ := j.(map[string]any)
-		if !onHomelab(job) && !manualOnlyJob(job) {
-			t.Errorf("install.yml job %s must run on %v or have an if starting with %s, got runs-on %v, if %v", name, homelabLabels, dispatchOnly, job["runs-on"], job["if"])
+
+	// The macOS coverage must not be deleted silently.
+	packagesJobs := workflowJobs(t, "packages.yml")
+	if _, ok := packagesJobs["homebrew"].(map[string]any); !ok {
+		t.Errorf("packages.yml must have a homebrew job")
+	}
+	for _, name := range []string{"snapshot-macos", "published-pre"} {
+		if _, ok := install[name].(map[string]any); !ok {
+			t.Errorf("install.yml must have a %s job", name)
 		}
+	}
+
+	for file, jobs := range map[string]map[string]any{
+		"snapshot.yml": workflowJobs(t, "snapshot.yml"),
+		"install.yml":  install,
+		"packages.yml": packagesJobs,
+	} {
+		for name, j := range jobs {
+			job, _ := j.(map[string]any)
+			if !onAllowedRunner(job) {
+				t.Errorf("%s job %s runs-on must be the homelab labels %v or one of the hosted labels %v, got %v", file, name, homelabLabels, hostedLabels, job["runs-on"])
+			}
+		}
+	}
+}
+
+// TestOnHosted checks onHosted and onAllowedRunner on hand-built jobs.
+func TestOnHosted(t *testing.T) {
+	matrix := func(values ...any) map[string]any {
+		return map[string]any{
+			"runs-on":  matrixOS,
+			"strategy": map[string]any{"matrix": map[string]any{"os": values}},
+		}
+	}
+	tests := []struct {
+		name        string
+		job         map[string]any
+		wantHosted  bool
+		wantAllowed bool
+	}{
+		{"ubuntu-latest", map[string]any{"runs-on": "ubuntu-latest"}, true, true},
+		{"macos-latest", map[string]any{"runs-on": "macos-latest"}, true, true},
+		{"one-item list", map[string]any{"runs-on": []any{"macos-latest"}}, true, true},
+		{"matrix of hosted labels", matrix("ubuntu-latest", "macos-latest"), true, true},
+		{"matrix with windows", matrix("ubuntu-latest", "windows-latest"), false, false},
+		{"matrix without values", matrix(), false, false},
+		{"matrix with include", map[string]any{
+			"runs-on": matrixOS,
+			"strategy": map[string]any{"matrix": map[string]any{
+				"os":      []any{"ubuntu-latest"},
+				"include": []any{map[string]any{"os": "self-hosted-x"}},
+			}},
+		}, false, false},
+		{"matrix expression without strategy", map[string]any{"runs-on": matrixOS}, false, false},
+		{"other expression", map[string]any{"runs-on": "${{ inputs.runner }}"}, false, false},
+		{"homelab labels", map[string]any{"runs-on": []any{"self-hosted", "Linux", "X64", "homelab-lxc"}}, false, true},
+		{"release runner", map[string]any{"runs-on": []any{"homelab-release"}}, false, false},
+		{"hosted mixed with release runner", map[string]any{"runs-on": []any{"ubuntu-latest", "homelab-release"}}, false, false},
+		{"unknown label", map[string]any{"runs-on": "ubuntu-22.04"}, false, false},
+		{"missing runs-on", map[string]any{}, false, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := onHosted(tt.job); got != tt.wantHosted {
+				t.Errorf("onHosted(%v) = %v, want %v", tt.job, got, tt.wantHosted)
+			}
+			if got := onAllowedRunner(tt.job); got != tt.wantAllowed {
+				t.Errorf("onAllowedRunner(%v) = %v, want %v", tt.job, got, tt.wantAllowed)
+			}
+		})
 	}
 }
 
@@ -465,8 +519,8 @@ func TestInstallWorkflowBothChannels(t *testing.T) {
 }
 
 // TestReleaseWorkflowSelfHosted pins release.yml to the dedicated release
-// runner, so cutting a release spends no Actions minutes and shares no state
-// with pull request jobs, and keeps it manual only.
+// runner, which holds nothing shared with pull request jobs, and keeps it
+// manual only.
 func TestReleaseWorkflowSelfHosted(t *testing.T) {
 	triggers := workflowTriggers(t, "release.yml")
 	if _, ok := triggers["workflow_dispatch"]; len(triggers) != 1 || !ok {
@@ -483,7 +537,8 @@ func TestReleaseWorkflowSelfHosted(t *testing.T) {
 
 // TestReleaseRunnerReserved fails when any workflow but release.yml names the
 // release runner label in a job's runs-on, so no pull request job can run on
-// the runner that holds the release signing identity.
+// the runner that holds the release signing identity. Hosted pull request jobs
+// and every other workflow are covered too.
 func TestReleaseRunnerReserved(t *testing.T) {
 	entries, err := os.ReadDir(repoPath(".github", "workflows"))
 	if err != nil {

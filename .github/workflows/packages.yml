@@ -1,12 +1,11 @@
-# DISABLED ON PURPOSE: GitHub Actions minutes are exhausted, so by user
-# decision this workflow only runs when started by hand (Actions tab, "Run
-# workflow", or `gh workflow run packages.yml`). It has no push, pull_request,
-# schedule or tag triggers and spends no minutes on its own.
+# This workflow runs the Homebrew cask install test on a GitHub-hosted macOS
+# runner. It is started by hand (workflow_dispatch: Actions tab, "Run
+# workflow", or `gh workflow run packages.yml`) and has no push, pull_request,
+# schedule or tag triggers.
 #
-# This is the macOS cask install test for RIG-57: it builds an unsigned
-# snapshot, serves it from the local release server, points the rendered
-# Homebrew cask at that server and runs `brew install --cask` from a throwaway
-# tap (tests/packages/homebrew).
+# The test builds an unsigned snapshot, serves it from the local release
+# server, points the rendered Homebrew cask at that server and runs `brew
+# install --cask` from a throwaway tap (tests/packages/homebrew).
 name: packages
 
 on:

@@ -1,11 +1,11 @@
 # Linux CI on the self-hosted homelab runner: an unprivileged LXC container on
 # the Proxmox node pve-3 (runner gh-runner-agent-config, labels self-hosted,
-# Linux, X64, homelab-lxc). It spends no GitHub Actions minutes, so it runs on
-# every pull request and every push to main.
+# Linux, X64, homelab-lxc). It runs on every pull request and every push to
+# main.
 #
-# Linux is the only CI platform. macOS and Windows have no CI runner: macOS
-# installs through the Homebrew cask (packages.yml, manual-only) and every OS
-# can build from a git clone with `make install`, which needs Go and git.
+# This workflow tests Linux only. macOS is covered by GitHub-hosted jobs in
+# install.yml and packages.yml (the Homebrew cask), and every OS can build from
+# a git clone with `make install`, which needs Go and git.
 # docs/ci.md describes the runner and how to rebuild it.
 name: ci
 

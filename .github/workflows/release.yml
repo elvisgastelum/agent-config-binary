@@ -1,11 +1,10 @@
-# DISABLED ON PURPOSE: by user decision this workflow only runs when started
-# by hand (Actions tab, "Run workflow", or `gh workflow run release.yml -f
-# tag=v0.30.0-alpha.1`). It has no push, pull_request, schedule, tag or
-# release triggers. It runs only on the dedicated self-hosted release runner
-# (label homelab-release, docs/ci.md), which no pull request workflow targets,
-# so it spends no GitHub Actions minutes and shares no state with PR jobs.
+# This workflow only runs when started by hand (Actions tab, "Run workflow", or
+# `gh workflow run release.yml -f tag=v0.30.0-alpha.1`). It has no push,
+# pull_request, schedule, tag or release triggers. It runs only on the
+# dedicated self-hosted release runner (label homelab-release, docs/ci.md),
+# which no pull request workflow targets, and shares no state with PR jobs.
 #
-# To re-enable automatic releases, replace the `on:` block below with:
+# To switch to tag-triggered releases, replace the `on:` block below with:
 #
 #   on:
 #     push:

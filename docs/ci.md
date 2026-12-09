@@ -1,11 +1,10 @@
 # CI
 
-CI runs only on Linux, on a self-hosted GitHub Actions runner in the homelab.
-Releases run on a second, dedicated self-hosted runner that no pull request
-workflow targets ([The runners](#the-runners)).
-Self-hosted jobs spend no GitHub Actions minutes, which are exhausted on this
-account. GitHub-hosted runners (`ubuntu-latest`, `macos-latest`) still spend
-minutes, so no workflow job that runs on its own may use them.
+CI runs on a self-hosted GitHub Actions runner in the homelab. Releases run on
+a second, dedicated self-hosted runner that no other workflow may use
+([The runners](#the-runners)). The repository is public, so GitHub-hosted
+runners (`ubuntu-latest`, `macos-latest`) are free and the install, snapshot
+and package workflows may use them.
 
 ## What runs
 
@@ -24,17 +23,22 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 (`TestCIWorkflowSelfHosted`) fails when a `ci.yml` job runs anywhere else.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
-test (`install.yml`, job `snapshot-linux`) on the same runner. `release.yml` runs
-only when dispatched by hand, and only on the dedicated release runner,
-`runs-on: [homelab-release]` (`TestReleaseWorkflowSelfHosted`); no job in any
-other workflow may name that label (`TestReleaseRunnerReserved`). `packages.yml` and the GitHub-hosted
-`install.yml` jobs stay manual-only
-([Release](release.md#the-workflow-is-manual-only)).
+test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml` and
+`install.yml` trigger only on `pull_request` and `workflow_dispatch`, and
+`packages.yml` keeps `workflow_dispatch` and may also trigger on pull requests.
+Jobs in those three workflows may run on the GitHub-hosted labels
+`ubuntu-latest` or `macos-latest`. `release.yml` runs only when dispatched by
+hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
+(`TestReleaseWorkflowSelfHosted`); no job in any other workflow may name that
+label (`TestReleaseRunnerReserved`), so no pull request job can run on the
+runner that holds the release signing identity
+([Release](release.md#the-release-workflows)).
 
-macOS and Windows have no CI runner. For now, macOS installs through the
-Homebrew cask, whose install test (`packages.yml`) is dispatched by hand, and
-every OS can install from a git clone with `make install`, which needs Go and
-git ([Build](build.md#make)).
+Nothing runs on macOS or Windows in pull requests yet. The macOS jobs, the
+Homebrew cask install test (`packages.yml`) and the `snapshot-macos` job of
+`install.yml`, currently run by hand. For now, macOS installs through the
+Homebrew cask, and every OS can install from a git clone with `make install`,
+which needs Go and git ([Build](build.md#make)).
 
 ## The runners
 
@@ -121,11 +125,12 @@ pct exec 116 -- bash -c 'cd /home/runner/actions-runner && ./svc.sh install runn
 ## Public repository risk
 
 The repository is public, so a fork's pull request runs `ci.yml`,
-`snapshot.yml` and `install.yml` on the PR runner, whose tool cache persists
+`snapshot.yml` and `install.yml` (job `snapshot-linux`) on the PR runner, whose tool cache persists
 and whose `runner` user has passwordless sudo. Releases no longer share that
 runner: `release.yml` runs only on the release runner, which no pull request
 workflow targets, so state a pull request job leaves behind cannot reach a
-release run.
+release run. The release signing identity depends on the workflow file and the
+ref it runs from, not on the runner ([Verify](verify.md)).
 
 A fork's pull request can still edit a workflow's `runs-on` to target
 `homelab-release`, and `TestReleaseRunnerReserved` only fails after the job

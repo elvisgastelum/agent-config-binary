@@ -2,7 +2,7 @@
 # unprivileged LXC container described in docs/ci.md): the snapshot-linux job
 # builds a local snapshot release, tests install.sh against it, and installs the
 # real snapshot through both channels (--pre, and stable from a stable-versioned
-# rebuild of the same commit), spending no GitHub Actions minutes.
+# rebuild of the same commit).
 #
 # Started by hand (Actions tab, "Run workflow", or `gh workflow run install.yml
 # -f source=snapshot`), it also runs snapshot-macos on a GitHub-hosted macOS
@@ -10,8 +10,8 @@
 # pre-release on GitHub-hosted Linux and macOS runners. GitHub-hosted jobs run
 # only on workflow_dispatch, never on a pull request.
 #
-# tools/release/config_test.go (TestPRWorkflowsSelfHosted) pins these triggers
-# and runners. docs/install.md, "Tests", describes what this workflow checks.
+# tools/release/config_test.go (TestPRWorkflowRunners) pins these triggers and
+# runners. docs/install.md, "Tests", describes what this workflow checks.
 name: install
 
 on:

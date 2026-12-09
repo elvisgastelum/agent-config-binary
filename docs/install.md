@@ -35,10 +35,9 @@ changing anything, add `--dry-run`.
 
 ## From a git clone
 
-CI runs on a self-hosted Linux runner and spends no Actions minutes. Only the
-GitHub-hosted release workflows are parked (manual-only), so for now install with
-`git clone` + `make install`. It needs Go (the version in `go.mod`), `git` and
-`make`:
+There is no stable release yet, so for now the stable channel has nothing to
+install: use `--pre` above, or install with `git clone` + `make install`. The
+clone needs Go (the version in `go.mod`), `git` and `make`:
 
 ```sh
 git clone https://github.com/elvisgastelum/agent-config-binary
@@ -278,8 +277,7 @@ version. `install.sh --pre` installs the GoReleaser snapshot
 channel skips pre-release versions, plain `install.sh` installs a rebuild of the
 same commit versioned `0.30.0+snapshot.<commit>`, served by a second release
 server started with `-stable`. Its macOS snapshot
-job and the `published-pre` source run only by hand, because GitHub Actions
-minutes are exhausted: start it from the Actions tab, or with
+job and the `published-pre` source currently run only by hand: start it from the Actions tab, or with
 `gh workflow run install.yml -f source=snapshot`. The `published-pre` source
 installs the newest published pre-release and checks the signature with
 `--require-signature`.

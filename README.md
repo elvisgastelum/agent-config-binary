@@ -37,9 +37,8 @@ make install
 
 The version comes from the git tag, so a clone needs its tags (`git fetch --tags`). See
 [Build](docs/build.md) for the details and [Release](docs/release.md) for the release flow.
-CI runs on a self-hosted Linux runner and spends no Actions minutes. Only the
-GitHub-hosted release workflows are parked (manual-only), so for now install with
-`git clone` + `make install`.
+There is no stable release yet, so for now install a pre-release with
+`install.sh --pre`, or with `git clone` + `make install`.
 
 | Platform | `git clone` + `make install` | Homebrew cask | `install.sh` |
 | --- | --- | --- | --- |

@@ -141,7 +141,7 @@ Full TS 0.26 installs with no uninstall, so the whole installed tree is recorded
 
 `TestReplayRealAgi` (`internal/golden/replay_agi_test.go`) builds `./cmd/agi` once with `go build`, stamping the version as `0.30.0-replay`, which the `<VERSION>` rule normalises. It then replays every scenario of the base, seeded, cli and handoff groups against that binary. Each replay runs in a temp sandbox: a temp HOME and project, a PATH limited to the sandbox bin directory, and no network. The real per-item difference files, every `testdata/differences/*.yaml`, apply to the comparison.
 
-The test runs in `go test ./...` and as its own CI step on the Linux-only self-hosted homelab runner (`runs-on: [self-hosted, Linux, X64, homelab-lxc]`, see [ci.md](ci.md)). It takes about a second.
+The test runs in `go test ./...` and as its own CI step on the self-hosted homelab runner (`runs-on: [self-hosted, Linux, X64, homelab-lxc]`, see [ci.md](ci.md)). It takes about a second.
 
 Scenarios that cannot replay yet are listed in `replaySkips` in `internal/golden/replay_skips_test.go`, the one place for that list. Each entry has the form `"<group>/<scenario>": "<reason>"`, for example `CLI command not ported: install`. Skipped scenarios still replay, and they are reported with `t.Skip` and their reason. The list is enforced in both directions:
 
@@ -192,4 +192,4 @@ No output means the recording is stable.
 
 ## Freeze rule
 
-The TS CLI is frozen at 0.26.x. Each 0.26.x fix release pushes its `v0.26.x` tag to elvisgastelum/agent-config, adds its golden case, and moves `tools/golden/TS_REF` to that tag in the same PR (then re-record). The pin check (run locally, no CI workflow while the CI minutes quota is spent: `tools/golden/pincheck.go`) fails when agent-config has a newer `v0.26.x` tag than TS_REF, or when the `package.json` version on agent-config main has no matching tag.
+The TS CLI is frozen at 0.26.x. Each 0.26.x fix release pushes its `v0.26.x` tag to elvisgastelum/agent-config, adds its golden case, and moves `tools/golden/TS_REF` to that tag in the same PR (then re-record). The pin check (run locally, no CI workflow runs it: `tools/golden/pincheck.go`) fails when agent-config has a newer `v0.26.x` tag than TS_REF, or when the `package.json` version on agent-config main has no matching tag.
