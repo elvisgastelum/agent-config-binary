@@ -406,6 +406,64 @@ func TestPRWorkflowsSelfHosted(t *testing.T) {
 	}
 }
 
+// TestInstallWorkflowBothChannels keeps install.yml exercising both the
+// pre-release and the stable channel on Linux and macOS, with the stable
+// release rebuilt from its own goreleaser config, and keeps the two snapshot
+// jobs in step with each other.
+func TestInstallWorkflowBothChannels(t *testing.T) {
+	jobs := workflowJobs(t, "install.yml")
+	var shapes [][]string
+	for _, name := range []string{"snapshot-linux", "snapshot-macos"} {
+		job, ok := jobs[name].(map[string]any)
+		if !ok {
+			t.Errorf("install.yml must have a %s job", name)
+			continue
+		}
+		steps, _ := job["steps"].([]any)
+		var pre, stable, server, rebuild bool
+		var shape []string
+		for _, s := range steps {
+			step, _ := s.(map[string]any)
+			run, _ := step["run"].(string)
+			uses, _ := step["uses"].(string)
+			shape = append(shape, fmt.Sprint(step["name"], step["uses"]))
+			if strings.Contains(run, "sh install.sh --pre") {
+				pre = true
+			}
+			for _, line := range strings.Split(run, "\n") {
+				if _, rest, found := strings.Cut(line, "sh install.sh"); found && !strings.HasPrefix(rest, " --pre") {
+					stable = true
+				}
+			}
+			if strings.Contains(run, "releaseserver") && strings.Contains(run, " -stable") {
+				server = true
+			}
+			if strings.HasPrefix(uses, "goreleaser/goreleaser-action@") {
+				with, _ := step["with"].(map[string]any)
+				if args, _ := with["args"].(string); strings.Contains(args, "--config") {
+					rebuild = true
+				}
+			}
+		}
+		if !pre {
+			t.Errorf("install.yml %s must run a step with `sh install.sh --pre`", name)
+		}
+		if !stable {
+			t.Errorf("install.yml %s must run a stable `sh install.sh` step without --pre", name)
+		}
+		if !server {
+			t.Errorf("install.yml %s must run releaseserver with -stable", name)
+		}
+		if !rebuild {
+			t.Errorf("install.yml %s must have a goreleaser step with --config for the stable rebuild", name)
+		}
+		shapes = append(shapes, shape)
+	}
+	if len(shapes) == 2 && !slices.Equal(shapes[0], shapes[1]) {
+		t.Errorf("install.yml snapshot-linux and snapshot-macos must have the same steps, got %v and %v", shapes[0], shapes[1])
+	}
+}
+
 // TestReleaseWorkflowSelfHosted pins release.yml to the dedicated release
 // runner, so cutting a release spends no Actions minutes and shares no state
 // with pull request jobs, and keeps it manual only.

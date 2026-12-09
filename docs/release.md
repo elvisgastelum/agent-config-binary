@@ -59,7 +59,10 @@ homelab PR runner ([CI](ci.md)).
 triggers. `snapshot.yml` and `install.yml` trigger on `pull_request` and
 `workflow_dispatch`, with a 30-minute job timeout, and a new push to a pull
 request cancels the run still in progress. On a pull request, `install.yml` runs
-only `snapshot-linux`; its GitHub-hosted jobs run only when it is started by
+only `snapshot-linux`, which runs the `tests/install` harness and installs the
+real snapshot with `install.sh --pre` and, from a stable-versioned rebuild,
+with plain `install.sh` ([docs/install.md, "Tests"](install.md#tests)); its
+GitHub-hosted jobs run only when it is started by
 hand (`gh workflow run install.yml -f source=snapshot` or
 `-f source=published-pre`). `packages.yml` is the macOS job that renders the
 Homebrew cask with a GoReleaser snapshot, serves it from

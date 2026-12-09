@@ -1,7 +1,8 @@
 # Runs on every pull request on the self-hosted homelab runner (the
 # unprivileged LXC container described in docs/ci.md): the snapshot-linux job
-# builds a local snapshot release and tests install.sh against it, spending no
-# GitHub Actions minutes.
+# builds a local snapshot release, tests install.sh against it, and installs the
+# real snapshot through both channels (--pre, and stable from a stable-versioned
+# rebuild of the same commit), spending no GitHub Actions minutes.
 #
 # Started by hand (Actions tab, "Run workflow", or `gh workflow run install.yml
 # -f source=snapshot`), it also runs snapshot-macos on a GitHub-hosted macOS
@@ -74,10 +75,58 @@ jobs:
       - name: Test install.sh
         run: go test ./tests/install/
 
-      - name: Install from snapshot
+      - name: Install from snapshot (--pre)
         run: |
-          AGI_RELEASE_BASE_URL="$(cat "$RUNNER_TEMP/url")" AGENT_CONFIG_BIN_DIR="$RUNNER_TEMP/bin" sh install.sh --pre
-          "$RUNNER_TEMP/bin/agi" --version
+          want="0.30.0-0.snapshot+$(git rev-parse --short HEAD)"
+          mkdir -p "$RUNNER_TEMP/home-pre"
+          HOME="$RUNNER_TEMP/home-pre" AGI_RELEASE_BASE_URL="$(cat "$RUNNER_TEMP/url")" AGENT_CONFIG_BIN_DIR="$RUNNER_TEMP/bin" sh install.sh --pre
+          got="$("$RUNNER_TEMP/bin/agi" --version)"
+          echo "pre channel: agi --version: $got"
+          [ "$got" = "$want" ] || { echo "want $want" >&2; exit 1; }
+
+      # The stable channel skips pre-release versions, and the snapshot version
+      # (0.30.0-0.snapshot+<commit>) is one, so serving dist/ with -stable alone
+      # would find nothing to install. Rebuild the same commit with the stable
+      # version 0.30.0+snapshot.<commit> into $RUNNER_TEMP/dist-stable.
+      - name: Write stable snapshot config
+        run: |
+          sed 's|^  version_template: "0\.30\.0-0\.snapshot+{{ \.ShortCommit }}"$|  version_template: "0.30.0+snapshot.{{ .ShortCommit }}"|' .goreleaser.yaml > "$RUNNER_TEMP/goreleaser-stable.yaml"
+          printf '\ndist: %s\n' "$RUNNER_TEMP/dist-stable" >> "$RUNNER_TEMP/goreleaser-stable.yaml"
+          grep -q '^  version_template: "0.30.0+snapshot.{{ .ShortCommit }}"$' "$RUNNER_TEMP/goreleaser-stable.yaml" || {
+            echo "snapshot.version_template in .goreleaser.yaml changed; update this step" >&2
+            exit 1
+          }
+
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign --config ${{ runner.temp }}/goreleaser-stable.yaml
+
+      # A second release server serves the stable build as a stable release
+      # (-stable) under both repositories; install.sh without --pre resolves it
+      # through the stable repository's release listing.
+      - name: Start stable release server
+        run: |
+          go run ./tools/releaseserver/cmd/releaseserver -dir "$RUNNER_TEMP/dist-stable" -stable -url-file "$RUNNER_TEMP/url-stable" > "$RUNNER_TEMP/releaseserver-stable.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            [ -s "$RUNNER_TEMP/url-stable" ] && break
+            sleep 1
+          done
+          if [ ! -s "$RUNNER_TEMP/url-stable" ]; then
+            echo "stable release server did not write its URL within 60s" >&2
+            cat "$RUNNER_TEMP/releaseserver-stable.log" >&2
+            exit 1
+          fi
+
+      - name: Install from snapshot (stable)
+        run: |
+          want="0.30.0+snapshot.$(git rev-parse --short HEAD)"
+          mkdir -p "$RUNNER_TEMP/home-stable"
+          HOME="$RUNNER_TEMP/home-stable" AGI_RELEASE_BASE_URL="$(cat "$RUNNER_TEMP/url-stable")" AGENT_CONFIG_BIN_DIR="$RUNNER_TEMP/bin-stable" sh install.sh
+          got="$("$RUNNER_TEMP/bin-stable/agi" --version)"
+          echo "stable channel: agi --version: $got"
+          [ "$got" = "$want" ] || { echo "want $want" >&2; exit 1; }
 
   snapshot-macos:
     if: github.event_name == 'workflow_dispatch' && inputs.source == 'snapshot'
@@ -118,10 +167,58 @@ jobs:
       - name: Test install.sh
         run: go test ./tests/install/
 
-      - name: Install from snapshot
+      - name: Install from snapshot (--pre)
         run: |
-          AGI_RELEASE_BASE_URL="$(cat "$RUNNER_TEMP/url")" AGENT_CONFIG_BIN_DIR="$RUNNER_TEMP/bin" sh install.sh --pre
-          "$RUNNER_TEMP/bin/agi" --version
+          want="0.30.0-0.snapshot+$(git rev-parse --short HEAD)"
+          mkdir -p "$RUNNER_TEMP/home-pre"
+          HOME="$RUNNER_TEMP/home-pre" AGI_RELEASE_BASE_URL="$(cat "$RUNNER_TEMP/url")" AGENT_CONFIG_BIN_DIR="$RUNNER_TEMP/bin" sh install.sh --pre
+          got="$("$RUNNER_TEMP/bin/agi" --version)"
+          echo "pre channel: agi --version: $got"
+          [ "$got" = "$want" ] || { echo "want $want" >&2; exit 1; }
+
+      # The stable channel skips pre-release versions, and the snapshot version
+      # (0.30.0-0.snapshot+<commit>) is one, so serving dist/ with -stable alone
+      # would find nothing to install. Rebuild the same commit with the stable
+      # version 0.30.0+snapshot.<commit> into $RUNNER_TEMP/dist-stable.
+      - name: Write stable snapshot config
+        run: |
+          sed 's|^  version_template: "0\.30\.0-0\.snapshot+{{ \.ShortCommit }}"$|  version_template: "0.30.0+snapshot.{{ .ShortCommit }}"|' .goreleaser.yaml > "$RUNNER_TEMP/goreleaser-stable.yaml"
+          printf '\ndist: %s\n' "$RUNNER_TEMP/dist-stable" >> "$RUNNER_TEMP/goreleaser-stable.yaml"
+          grep -q '^  version_template: "0.30.0+snapshot.{{ .ShortCommit }}"$' "$RUNNER_TEMP/goreleaser-stable.yaml" || {
+            echo "snapshot.version_template in .goreleaser.yaml changed; update this step" >&2
+            exit 1
+          }
+
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign --config ${{ runner.temp }}/goreleaser-stable.yaml
+
+      # A second release server serves the stable build as a stable release
+      # (-stable) under both repositories; install.sh without --pre resolves it
+      # through the stable repository's release listing.
+      - name: Start stable release server
+        run: |
+          go run ./tools/releaseserver/cmd/releaseserver -dir "$RUNNER_TEMP/dist-stable" -stable -url-file "$RUNNER_TEMP/url-stable" > "$RUNNER_TEMP/releaseserver-stable.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            [ -s "$RUNNER_TEMP/url-stable" ] && break
+            sleep 1
+          done
+          if [ ! -s "$RUNNER_TEMP/url-stable" ]; then
+            echo "stable release server did not write its URL within 60s" >&2
+            cat "$RUNNER_TEMP/releaseserver-stable.log" >&2
+            exit 1
+          fi
+
+      - name: Install from snapshot (stable)
+        run: |
+          want="0.30.0+snapshot.$(git rev-parse --short HEAD)"
+          mkdir -p "$RUNNER_TEMP/home-stable"
+          HOME="$RUNNER_TEMP/home-stable" AGI_RELEASE_BASE_URL="$(cat "$RUNNER_TEMP/url-stable")" AGENT_CONFIG_BIN_DIR="$RUNNER_TEMP/bin-stable" sh install.sh
+          got="$("$RUNNER_TEMP/bin-stable/agi" --version)"
+          echo "stable channel: agi --version: $got"
+          [ "$got" = "$want" ] || { echo "want $want" >&2; exit 1; }
 
   published-pre:
     if: github.event_name == 'workflow_dispatch' && inputs.source == 'published-pre'

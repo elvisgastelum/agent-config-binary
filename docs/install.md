@@ -265,12 +265,19 @@ the install used. Add `--dry-run` to see the list first.
 ## Tests
 
 The install tests are a Go harness in `tests/install/`. It runs `install.sh`
-against `tools/releaseserver`, a loopback release server that serves a local
-GoReleaser `dist/` directory. The harness sets `AGI_RELEASE_BASE_URL` to that
-server.
+against `tools/releaseserver`, a loopback release server, serving synthetic
+GoReleaser-shaped dists whose `agi` is a small shell script. The harness sets
+`AGI_RELEASE_BASE_URL` to that server.
 
-`.github/workflows/install.yml` runs the same checks on every pull request, in
-its `snapshot-linux` job on the self-hosted homelab runner. Its macOS snapshot
+`.github/workflows/install.yml` runs the harness on every pull request, in its
+`snapshot-linux` job on the self-hosted homelab runner, and also installs the
+real snapshot of the pull request through both channels, each into its own bin
+directory and `HOME`, checking that `agi --version` prints the snapshot
+version. `install.sh --pre` installs the GoReleaser snapshot
+(`0.30.0-0.snapshot+<commit>`) from the release server. Because the stable
+channel skips pre-release versions, plain `install.sh` installs a rebuild of the
+same commit versioned `0.30.0+snapshot.<commit>`, served by a second release
+server started with `-stable`. Its macOS snapshot
 job and the `published-pre` source run only by hand, because GitHub Actions
 minutes are exhausted: start it from the Actions tab, or with
 `gh workflow run install.yml -f source=snapshot`. The `published-pre` source
