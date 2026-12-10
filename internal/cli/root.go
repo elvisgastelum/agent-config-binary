@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	tuiapp "github.com/elvisgastelum/agent-config/internal/tui/app"
 	"github.com/elvisgastelum/agent-config/internal/version"
 )
 
@@ -27,6 +28,11 @@ func NewRootCommand() *cobra.Command {
 			}
 			if stdioIsTerminal() {
 				return runTUI(cmd)
+			}
+			// Mintty has no Windows console, so say what to run instead of printing help.
+			if stdioIsMintty() {
+				_, _ = fmt.Fprint(cmd.ErrOrStderr(), tuiapp.MinttyMessage)
+				return exitPrinted(ExitUsage)
 			}
 			// Without a TTY the TS CLI prints help to stderr and exits 2.
 			// The TS CLI prints this after the help, without the "Run agent-config --help" line.

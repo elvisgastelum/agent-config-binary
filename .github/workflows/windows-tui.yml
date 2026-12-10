@@ -1,0 +1,49 @@
+# This workflow proves the TUI app (RIG-66) builds and its flows pass on native
+# Windows. It runs on every pull request, and when started by hand
+# (workflow_dispatch: Actions tab, "Run workflow", or `gh workflow run
+# windows-tui.yml`). It has no push, schedule or tag triggers.
+#
+# tui: runs go vet and go test on internal/tui/app on a GitHub-hosted Windows
+# runner. It is a PR-only job; the full Windows runner and goldens are RIG-64.
+# Its first step turns off core.autocrlf, which Windows runners default to true,
+# so testdata goldens stay LF.
+#
+# tools/release/config_test.go (TestPRWorkflowRunners) pins these triggers and
+# runners.
+name: windows-tui
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per ref; a new push to a pull request cancels its running tests,
+# while manual runs always finish.
+concurrency:
+  group: windows-tui-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tui:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Keep LF line endings
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Vet and test internal/tui/app
+        shell: bash
+        run: |
+          go vet ./internal/tui/app/
+          go test -count=1 ./internal/tui/app/

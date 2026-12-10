@@ -24,9 +24,9 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
 test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml`,
-`install.yml`, `packages.yml` and `parity.yml` trigger on `pull_request` and
+`install.yml`, `packages.yml`, `parity.yml` and `windows-tui.yml` trigger on `pull_request` and
 `workflow_dispatch`, and nothing else. Jobs in those workflows run on the
-homelab runner or on the GitHub-hosted labels `ubuntu-latest` or `macos-latest`.
+homelab runner or on the GitHub-hosted labels `ubuntu-latest`, `macos-latest` or `windows-latest`.
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
 (`TestReleaseWorkflowSelfHosted`); no job in any other workflow may name that
@@ -44,6 +44,8 @@ jobs above:
   which `ci.yml` measures on the homelab runner.
 - `cutover.yml`, job `rehearsal`, the cutover merge rehearsal, on `ubuntu-latest`
   and `macos-latest`.
+- `windows-tui.yml`, job `tui`, on `windows-latest`, `go vet` and `go test` on
+  `internal/tui/app` (the TUI app, RIG-66).
 - `install.yml`, job `snapshot-macos`, installs the pull request snapshot served
   by the local release server through `install.sh --pre` and the stable channel,
   the same checks `snapshot-linux` runs on Linux.
@@ -66,8 +68,9 @@ pull request cancels the superseded run.
 
 The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
-`gh workflow run install.yml -f source=published-pre`. Nothing runs on Windows in
-CI; Windows builds from a clone ([windows.md](windows.md)), and every OS can
+`gh workflow run install.yml -f source=published-pre`. Only `windows-tui.yml` runs on
+Windows in CI, PR-only, on `internal/tui/app`; the full Windows runner is RIG-64.
+Windows otherwise builds from a clone ([windows.md](windows.md)), and every OS can
 install from a git clone with `make install`, which needs Go and git
 ([Build](build.md#make)).
 

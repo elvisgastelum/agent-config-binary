@@ -333,11 +333,11 @@ func TestWorkflowsAllowed(t *testing.T) {
 		switch name := e.Name(); name {
 		case "release.yml":
 			hasRelease = true
-		case "snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml", "ci.yml":
+		case "snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml", "windows-tui.yml", "ci.yml":
 		case "golden-pin.yml":
 			t.Errorf("%s was removed and must stay removed", name)
 		default:
-			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml, packages.yml, handoff.yml, cutover.yml and parity.yml, found %s", name)
+			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml, packages.yml, handoff.yml, cutover.yml, parity.yml and windows-tui.yml, found %s", name)
 		}
 	}
 	if !hasRelease {
@@ -384,8 +384,8 @@ func assertMatrixBothOS(t *testing.T, file, name string, job map[string]any) {
 }
 
 // TestPRWorkflowRunners pins the runners of snapshot.yml, install.yml,
-// packages.yml, handoff.yml, cutover.yml and parity.yml: all six run on pull
-// requests and by hand, snapshot.yml and
+// packages.yml, handoff.yml, cutover.yml, parity.yml and windows-tui.yml: all
+// seven run on pull requests and by hand, snapshot.yml and
 // the Linux snapshot run on the homelab runner, the macOS snapshot and the
 // Homebrew job run on macos-latest (the snapshot on pull requests too), the
 // AUR job runs the container test on ubuntu-latest over a snapshot build, the
@@ -393,10 +393,12 @@ func assertMatrixBothOS(t *testing.T, file, name string, job map[string]any) {
 // macos-latest, the hand-off takeover job runs the ./tests/install/handoff/
 // test with -handoff on both hosted labels, the cutover rehearsal job runs
 // scripts/cutover/merge-rehearsal.sh on both hosted labels, the parity go-test
-// job runs go test ./... on both hosted labels, and every job of the
-// six runs on the homelab runner or a GitHub-hosted one.
+// job runs go test ./... on both hosted labels, and every job of the six
+// others runs on the homelab runner or a GitHub-hosted one. windows-tui.yml
+// is checked apart: its one job, tui, runs on exactly windows-latest, which
+// the hosted labels do not include.
 func TestPRWorkflowRunners(t *testing.T) {
-	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml"} {
+	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml", "windows-tui.yml"} {
 		triggers := workflowTriggers(t, file)
 		got := make([]string, 0, len(triggers))
 		for k := range triggers {
@@ -590,6 +592,16 @@ func TestPRWorkflowRunners(t *testing.T) {
 				t.Errorf("%s job %s runs-on must be the homelab labels %v or one of the hosted labels %v, got %v", file, name, homelabLabels, hostedLabels, job["runs-on"])
 			}
 		}
+	}
+
+	windowsJobs := workflowJobs(t, "windows-tui.yml")
+	if len(windowsJobs) != 1 {
+		t.Errorf("windows-tui.yml must have exactly one job, got %d", len(windowsJobs))
+	}
+	if tui, ok := windowsJobs["tui"].(map[string]any); !ok {
+		t.Errorf("windows-tui.yml must have a job named tui")
+	} else if !onLabel(tui, "windows-latest") {
+		t.Errorf("windows-tui.yml job tui runs-on must be exactly windows-latest, got %v", tui["runs-on"])
 	}
 }
 

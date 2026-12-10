@@ -21,6 +21,12 @@ var stdioIsTerminal = func() bool {
 	return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stdout.Fd()))
 }
 
+// stdioIsMintty reports whether agi runs in mintty (Git Bash's own window), where the TUI
+// cannot open; a seam for tests, like stdioIsTerminal.
+var stdioIsMintty = func() bool {
+	return tuiapp.NewTerminal().Mintty()
+}
+
 // runTUI opens the full-screen app on the terminal; results go to stdout after it quits.
 var runTUI = func(cmd *cobra.Command) error {
 	a := newApp(cmd)

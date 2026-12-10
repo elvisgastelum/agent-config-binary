@@ -222,6 +222,27 @@ planning-guard on Windows accepts `sqlite3` and `sqlite3.exe`, `python`, `python
 - Doctor output with none installed.
 - Check whether Git for Windows ships `sqlite3`.
 
+## TUI terminals
+
+**Facts**
+
+- Bubble Tea (v1.3) opens the TUI only when stdin and stdout are both consoles. On Windows it sets them to raw mode and turns on virtual terminal input and processing with GetConsoleMode and SetConsoleMode. Windows Terminal and conhost (PowerShell, Command Prompt) both work.
+- Git Bash's default window is mintty, a pty over pipes, not a console. `x/term.IsTerminal` is false there.
+- Mintty's stdin and stdout are named pipes named like `\\.\pipe\msys-…-pty0-from-master` (`cygwin-…` under Cygwin). go-isatty's `IsCygwinTerminal` recognizes them.
+- A plain pipe or redirect (`agi | cat`) is neither a console nor one of those pty pipes.
+- Git for Windows ships winpty, which gives a console program a hidden console under mintty.
+
+**Decision**
+
+Bare `agi` on Windows whose stdin and stdout are both mintty pty pipes (not a console) prints a message naming what to run instead: Windows Terminal (whose Git Bash profile works), PowerShell or Command Prompt, or `winpty agi`. It exits 2 without the help text. A plain pipe or redirect keeps the help path, as do Linux and macOS: help, then "no terminal for the TUI", exit 2. Git Bash inside Windows Terminal has a console and opens the TUI. Accessible mode (`ACCESSIBLE`, `TERM=dumb`) and `NO_COLOR` read the same variables as on Unix.
+
+Detection is `tuiapp.Terminal.Mintty` in `internal/tui/app/terminal.go`. The console and pty checks sit behind the `Console` interface, so tests use fakes.
+
+**Windows test (RIG-66)**
+
+- `.github/workflows/windows-tui.yml` runs `go vet` and `go test` on `internal/tui/app` on `windows-latest` on every pull request.
+- A real console session in Windows Terminal or conhost is a manual check.
+
 ## Sources
 
 - https://code.claude.com/docs/en/settings
@@ -268,3 +289,4 @@ planning-guard on Windows accepts `sqlite3` and `sqlite3.exe`, `python`, `python
 | Quoting or forward slashes fix issue 21878 | RIG-62 | Not needed by exec form; run the path-with-space test |
 | Git for Windows ships `sqlite3` | RIG-63 | List the tools on a `windows-latest` runner |
 | Store commands as Bash tool input are allowed under `.plans\`; PowerShell tool input with no Git Bash is denied with the Git for Windows message | RIG-63 | Send the three store commands both ways in the Windows test |
+| TUI renders and navigates in Windows Terminal and conhost; mintty prints what to run instead (unverified until the first windows-tui.yml run passes) | RIG-66 | windows-tui.yml on windows-latest; manual console run |
