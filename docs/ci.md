@@ -34,8 +34,8 @@ label (`TestReleaseRunnerReserved`), so no pull request job can run on the
 runner that holds the release signing identity
 ([Release](release.md#the-release-workflows)).
 
-Two GitHub-hosted jobs run on `macos-latest` in every pull request, in addition
-to the homelab jobs above:
+Three GitHub-hosted jobs run in every pull request, in addition to the homelab
+jobs above, two on `macos-latest` and one on `ubuntu-latest`:
 
 - `install.yml`, job `snapshot-macos`, installs the pull request snapshot served
   by the local release server through `install.sh --pre` and the stable channel,
@@ -44,8 +44,18 @@ to the homelab jobs above:
   unsigned snapshot, serves it from the local release server, points the rendered
   cask at it, runs `brew install --cask` from a throwaway tap, then checks that
   `agi --version` works and that no `com.apple.quarantine` attribute is left on
-  the installed `agi` binary. A
-  new push to a pull request cancels the superseded run.
+  the installed `agi` binary.
+- `packages.yml`, job `aur`, on `ubuntu-latest` (x86_64, Docker preinstalled), the
+  AUR install test. It builds an unsigned snapshot, then runs
+  `go test ./tests/packages/aur/ -v -count=1 -aur-container`, which serves the
+  snapshot from the local release server, builds the rendered PKGBUILD with
+  `makepkg` as a non-root user in an `archlinux:base-devel` container, installs it
+  with `pacman -U`, and checks that `agi --version` prints the snapshot version
+  and that `agent-config --version`, `model-ladder --version` and
+  `pacman -Qi agent-config-bin` work. A plain `go test ./...` skips this test.
+
+Neither `packages.yml` job needs the homelab runner or a secret. A new push to a
+pull request cancels the superseded run.
 
 The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
@@ -58,7 +68,7 @@ install from a git clone with `make install`, which needs Go and git
 
 | | PR runner | Release runner |
 | --- | --- | --- |
-| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` (the macOS jobs run on GitHub-hosted `macos-latest`, not here) | `release.yml` only |
+| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` (the macOS jobs run on GitHub-hosted `macos-latest` and the `packages.yml` `aur` job on `ubuntu-latest`, not here) | `release.yml` only |
 | Runner name | `gh-runner-agent-config` | `gh-runner-agent-config-release` |
 | Labels | `self-hosted`, `Linux`, `X64`, `homelab-lxc` | `homelab-release` only (registered with `--no-default-labels`) |
 | Host | Unprivileged LXC container `101` on the Proxmox node `pve-3` | Unprivileged LXC container `116` on the Proxmox node `pve-3` (`192.168.1.53`) |

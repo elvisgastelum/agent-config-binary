@@ -1,11 +1,15 @@
-# This workflow runs the Homebrew cask install test on a GitHub-hosted macOS
-# runner on every pull request, and when started by hand (workflow_dispatch:
-# Actions tab, "Run workflow", or `gh workflow run packages.yml`). It has no
-# push, schedule or tag triggers.
+# This workflow runs two package install tests on every pull request, and when
+# started by hand (workflow_dispatch: Actions tab, "Run workflow", or `gh
+# workflow run packages.yml`). It has no push, schedule or tag triggers.
 #
-# The test builds an unsigned snapshot, serves it from the local release
-# server, points the rendered Homebrew cask at that server and runs `brew
-# install --cask` from a throwaway tap (tests/packages/homebrew).
+# homebrew: on a GitHub-hosted macOS runner, builds an unsigned snapshot,
+# serves it from the local release server, points the rendered Homebrew cask at
+# that server and runs `brew install --cask` from a throwaway tap
+# (tests/packages/homebrew).
+#
+# aur: on a GitHub-hosted Linux runner, builds the same snapshot and builds and
+# installs the rendered AUR package inside an archlinux container
+# (tests/packages/aur).
 name: packages
 
 on:
@@ -15,8 +19,8 @@ on:
 permissions:
   contents: read
 
-# One run per ref; a new push to a pull request cancels its running cask test,
-# while manual runs always finish.
+# One run per ref; a new push to a pull request cancels its running package
+# tests, while manual runs always finish.
 concurrency:
   group: packages-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -49,3 +53,30 @@ jobs:
           HOMEBREW_NO_ANALYTICS: "1"
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: go test ./tests/packages/homebrew/ -v -count=1
+
+  aur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # Unsigned snapshot build: no tag, no publishing, no cosign.
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign
+
+      # The test starts the release server itself (tools/releaseserver) on
+      # dist/, points the rendered dist/aur PKGBUILD at it, and builds and
+      # installs it with makepkg and pacman in an archlinux:base-devel container
+      # (docker, --network host), then runs agi --version. The -aur-container
+      # flag opts in to the container run.
+      - name: Test AUR package
+        run: go test ./tests/packages/aur/ -v -count=1 -aur-container

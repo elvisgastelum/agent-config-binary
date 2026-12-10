@@ -366,6 +366,7 @@ func TestCIWorkflowSelfHosted(t *testing.T) {
 // packages.yml: all three run on pull requests and by hand, snapshot.yml and
 // the Linux snapshot run on the homelab runner, the macOS snapshot and the
 // Homebrew job run on macos-latest (the snapshot on pull requests too), the
+// AUR job runs the container test on ubuntu-latest over a snapshot build, the
 // published pre-release check stays dispatch-only over ubuntu-latest and
 // macos-latest, and every job of the three runs on the homelab runner or a
 // GitHub-hosted one.
@@ -401,6 +402,37 @@ func TestPRWorkflowRunners(t *testing.T) {
 		t.Errorf("packages.yml must have a homebrew job")
 	} else if !onLabel(homebrew, "macos-latest") {
 		t.Errorf("packages.yml job homebrew runs-on must be exactly macos-latest, got %v", homebrew["runs-on"])
+	}
+
+	aur, ok := packagesJobs["aur"].(map[string]any)
+	if !ok {
+		t.Errorf("packages.yml must have an aur job")
+	} else {
+		if !onLabel(aur, "ubuntu-latest") {
+			t.Errorf("packages.yml job aur runs-on must be exactly ubuntu-latest, got %v", aur["runs-on"])
+		}
+		var test, snapshot bool
+		steps, _ := aur["steps"].([]any)
+		for _, s := range steps {
+			step, _ := s.(map[string]any)
+			run, _ := step["run"].(string)
+			uses, _ := step["uses"].(string)
+			if strings.Contains(run, "./tests/packages/aur/") && strings.Contains(run, "-aur-container") {
+				test = true
+			}
+			if strings.HasPrefix(uses, "goreleaser/goreleaser-action@") {
+				with, _ := step["with"].(map[string]any)
+				if args, _ := with["args"].(string); strings.Contains(args, "--snapshot") {
+					snapshot = true
+				}
+			}
+		}
+		if !test {
+			t.Errorf("packages.yml job aur must run ./tests/packages/aur/ with -aur-container")
+		}
+		if !snapshot {
+			t.Errorf("packages.yml job aur must build with a goreleaser-action step whose args contain --snapshot")
+		}
 	}
 
 	macos, ok := install["snapshot-macos"].(map[string]any)

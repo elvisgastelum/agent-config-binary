@@ -53,7 +53,8 @@ release is always a deliberate dispatch.
 | `install.yml`, job `snapshot-macos` | yes | GitHub-hosted (`macos-latest`) |
 | `install.yml`, job `published-pre` | no, by hand only | GitHub-hosted |
 | `release.yml` | no, by hand only | homelab release runner (`homelab-release`) |
-| `packages.yml` | yes | GitHub-hosted (`macos-latest`) |
+| `packages.yml`, job `homebrew` | yes | GitHub-hosted (`macos-latest`) |
+| `packages.yml`, job `aur` | yes | GitHub-hosted (`ubuntu-latest`) |
 
 `release.yml` is manual-only: it has a single trigger, `workflow_dispatch`, with
 no push, pull request, schedule, tag or release triggers. `snapshot.yml`,
@@ -68,13 +69,17 @@ GitHub-hosted `macos-latest`, which installs the snapshot through both channels
 the same way. `published-pre`, which installs the newest published pre-release on
 `ubuntu-latest` and `macos-latest` with `--require-signature`, stays
 `workflow_dispatch` only (`gh workflow run install.yml -f source=published-pre`);
-`-f source=snapshot` by hand still runs both snapshot jobs. `packages.yml` is the
-`homebrew` job on GitHub-hosted `macos-latest`: it builds an unsigned snapshot,
-serves it from [`tools/releaseserver`](../tools/releaseserver), points the
-rendered Homebrew cask at it, installs it with `brew install --cask` from a
+`-f source=snapshot` by hand still runs both snapshot jobs. `packages.yml` has
+two jobs. `homebrew` runs on GitHub-hosted `macos-latest`: it builds an unsigned
+snapshot, serves it from [`tools/releaseserver`](../tools/releaseserver), points
+the rendered Homebrew cask at it, installs it with `brew install --cask` from a
 throwaway local tap, then checks that `agi --version` works and that no
-`com.apple.quarantine` attribute is left on the installed `agi` binary. Nothing
-runs on Windows in CI.
+`com.apple.quarantine` attribute is left on the installed `agi` binary. `aur`
+runs on GitHub-hosted `ubuntu-latest` (x86_64, with Docker preinstalled): it
+builds an unsigned snapshot, then runs the opt-in Arch container install test
+([AUR](#aur)), which builds and installs the rendered package in an
+`archlinux:base-devel` container. Neither job needs the homelab runner or a
+secret. Nothing runs on Windows in CI.
 
 [`ci.yml`](../.github/workflows/ci.yml) is Linux CI
 on the self-hosted homelab runner. It runs
@@ -85,8 +90,9 @@ on the self-hosted homelab runner. It runs
 other workflow, on any trigger but `workflow_dispatch` in `release.yml`, on any
 trigger but `pull_request` and `workflow_dispatch` in `snapshot.yml`,
 `install.yml` and `packages.yml`, on a `packages.yml` `homebrew` job that does
-not run on `macos-latest`, on an `install.yml` `snapshot-macos` job that does not
-run on `macos-latest` or whose `if` does not allow `pull_request`, on a
+not run on `macos-latest`, on a `packages.yml` `aur` job that does not run on
+`ubuntu-latest` or does not run the AUR test with `-aur-container`, on an
+`install.yml` `snapshot-macos` job that does not run on `macos-latest` or whose `if` does not allow `pull_request`, on a
 `published-pre` job that runs on pull requests, on a `ci.yml` or `snapshot.yml`
 job or the `install.yml` `snapshot-linux` job that does not run on the homelab
 runner, on a job of `install.yml`, `snapshot.yml` or `packages.yml` that runs on
@@ -210,8 +216,10 @@ echo "AGI_RELEASE_BASE_URL=$(cat "$RUNNER_TEMP/release-url")"
 Install, package and hand-off jobs (RIG-56, the `packages.yml` job for RIG-57,
 the hand-off tests) start the server with this same step. A job that starts it
 on a pull request runs on the self-hosted homelab runner (`snapshot.yml`, the
-`install.yml` `snapshot-linux` job) or on GitHub-hosted `macos-latest` (the
-`install.yml` `snapshot-macos` job and the `packages.yml` `homebrew` job).
+`install.yml` `snapshot-linux` job), on GitHub-hosted `macos-latest` (the
+`install.yml` `snapshot-macos` job and the `packages.yml` `homebrew` job) or on
+GitHub-hosted `ubuntu-latest` (the `packages.yml` `aur` job, whose test starts
+the server itself).
 
 ### Go API
 
@@ -355,7 +363,7 @@ brew install --cask elvisgastelum/tap/agent-config
 
 This matches `internal/selfupdate/channel.go`.
 
-What is tested where: the snapshot cask is checked by `packages.yml`, which runs
+What is tested where: the snapshot cask is checked by the `homebrew` job of `packages.yml`, which runs
 on every pull request and can be dispatched by hand
 (`gh workflow run packages.yml`). The offline Go checks run
 with `go test ./tests/packages/... ./tools/release/...`. The published cask is
@@ -398,11 +406,15 @@ locally with:
 
 ```sh
 goreleaser release --snapshot --clean --skip=sign
-go test ./tests/packages/aur/ -v -aur-container
+go test ./tests/packages/aur/ -v -count=1 -aur-container
 ```
 
-It does not run in CI yet; a plain `go test ./...` skips it. An install test of
-the published package from the stable channel waits for the retire gate.
+The `aur` job of `packages.yml` runs exactly these two commands on every pull
+request, and by hand (`gh workflow run packages.yml`), on GitHub-hosted
+`ubuntu-latest`, which is x86_64 with Docker preinstalled. A plain
+`go test ./...` skips the container test, because it needs `-aur-container`. An
+install test of the published package from the stable channel waits for the
+retire gate.
 
 ### Publishers
 
