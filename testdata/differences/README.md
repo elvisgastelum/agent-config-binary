@@ -48,3 +48,19 @@ An entry is in scope for a replay when its first segment matches the scenario
 name (`path.Match`, or `**`). An in-scope entry that matched no difference of
 that replay is stale and fails the test: delete it. Entries for other scenarios
 are ignored.
+
+## OS-specific files
+
+A file may start with a top-level `goos` list of `linux`, `darwin` or `windows`
+(any other value is a load error). When the list is non-empty and the OS running
+the tests is not in it, the file's entries are validated but not loaded, so they
+neither match differences nor count as stale. A file without `goos` applies on
+every OS.
+
+```yaml
+goos: [windows]
+differences:
+  - path: commit-user-claude/*/HOME/.local/share/**
+    reason: Missing on Windows
+    decision: docs/windows.md
+```

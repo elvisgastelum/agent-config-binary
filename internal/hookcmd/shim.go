@@ -18,9 +18,63 @@ const ShimItem = "agi-hook-shim"
 // can reach the shim again.
 const ShimEnv = "AGI_HOOK_SHIM"
 
-// ErrWindowsShim is returned by ShimOp on Windows: the shim there is a launcher .exe that
-// ships in the release zip (RIG-62), not a file agi writes.
+// ShimTargetName is the file next to the Windows shim that names the agi.exe to run.
+const ShimTargetName = "agi.target"
+
+// ErrWindowsShim is returned by ShimOp on Windows: the shim at ShimPath there is the launcher
+// .exe from the release zip (RIG-62), not a file agi writes. The launcher runs the agi.exe
+// named in ShimTargetPath; apply writes neither file.
 var ErrWindowsShim = errors.New("hookcmd: the Windows hook shim is a launcher .exe shipped in the release zip, not written by agi")
+
+// ShimTargetPath is the Windows shim target file: <data dir>/bin/agi.target. The launcher
+// (RIG-105) reads it; the Windows install channels and self-update write it. agi apply never
+// does.
+func ShimTargetPath(p paths.Paths) string {
+	return filepath.Join(p.DataDir(), "bin", ShimTargetName)
+}
+
+// ShimTargetContent is the content of the shim target file for the agi at agiExe.
+func ShimTargetContent(agiExe string) string { return agiExe + "\n" }
+
+// ParseShimTarget reads the agi path from the shim target file: it strips a leading UTF-8
+// BOM and one trailing line break, and rejects an empty file, more than one line and a path
+// that is not absolute.
+func ParseShimTarget(data []byte) (string, error) {
+	s := strings.TrimPrefix(string(data), "\ufeff")
+	if t, ok := strings.CutSuffix(s, "\r\n"); ok {
+		s = t
+	} else {
+		s = strings.TrimSuffix(s, "\n")
+	}
+	if s == "" {
+		return "", errors.New("hookcmd: shim target is empty")
+	}
+	if strings.ContainsAny(s, "\r\n") {
+		return "", errors.New("hookcmd: shim target has more than one line")
+	}
+	if !isAbs(s) {
+		return "", errors.New("hookcmd: shim target is not an absolute path: " + s)
+	}
+	return s, nil
+}
+
+// isAbs reports whether s is absolute for the package goos, never the host: a leading / off
+// Windows, a drive path (C:\ or C:/) or a UNC path (\\server\share\...) on Windows.
+func isAbs(s string) bool {
+	if goos != "windows" {
+		return strings.HasPrefix(s, "/")
+	}
+	if len(s) >= 3 && (s[1] == ':') && (s[2] == '\\' || s[2] == '/') {
+		c := s[0] | 0x20
+		return c >= 'a' && c <= 'z'
+	}
+	if strings.HasPrefix(s, `\\`) {
+		server, rest, ok := strings.Cut(s[2:], `\`)
+		share, _, _ := strings.Cut(rest, `\`)
+		return ok && server != "" && share != ""
+	}
+	return false
+}
 
 // DefaultBinDirs are the directories a channel installs agi into, searched after PATH:
 // install.sh (~/.local/bin), Homebrew (macOS ARM, macOS Intel and Linux) and the AUR.
@@ -47,7 +101,7 @@ func shQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) 
 // When there is no agi it prints an install line to stderr and exits 2, which Claude Code
 // treats as a block. It uses no external command.
 func ShimScript(shimPath string, binDirs []string) string {
-	notFound := shQuote("agi: not found; install it with: " + InstallCommand + " (" + InstallURL + ")")
+	notFound := shQuote(notFoundPosix())
 	reentered := shQuote("agi: hook shim re-entered itself; check that " + shimPath + " is not the agi on PATH")
 	var b strings.Builder
 	b.WriteString("#!/bin/sh\n")

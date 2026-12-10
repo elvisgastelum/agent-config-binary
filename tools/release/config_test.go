@@ -333,11 +333,11 @@ func TestWorkflowsAllowed(t *testing.T) {
 		switch name := e.Name(); name {
 		case "release.yml":
 			hasRelease = true
-		case "snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml", "ci.yml":
+		case "snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml", "windows-hooks.yml", "ci.yml":
 		case "golden-pin.yml":
 			t.Errorf("%s was removed and must stay removed", name)
 		default:
-			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml, packages.yml, handoff.yml, cutover.yml and parity.yml, found %s", name)
+			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml, packages.yml, handoff.yml, cutover.yml, parity.yml and windows-hooks.yml, found %s", name)
 		}
 	}
 	if !hasRelease {
@@ -588,6 +588,96 @@ func TestPRWorkflowRunners(t *testing.T) {
 			job, _ := j.(map[string]any)
 			if !onAllowedRunner(job) {
 				t.Errorf("%s job %s runs-on must be the homelab labels %v or one of the hosted labels %v, got %v", file, name, homelabLabels, hostedLabels, job["runs-on"])
+			}
+		}
+	}
+}
+
+// windowsLabel is the GitHub-hosted Windows label. Only windows-hooks.yml may
+// use it (docs/ci.md); every other workflow stays on homelab, Ubuntu or macOS.
+const windowsLabel = "windows-latest"
+
+// workflowUses returns the uses value of every step of every job of a workflow,
+// keyed by action name (the part before @).
+func workflowUses(t *testing.T, file string) map[string]string {
+	t.Helper()
+	uses := map[string]string{}
+	for name, j := range workflowJobs(t, file) {
+		job, _ := j.(map[string]any)
+		steps, _ := job["steps"].([]any)
+		for i, s := range steps {
+			step, _ := s.(map[string]any)
+			u, ok := step["uses"].(string)
+			if !ok {
+				continue
+			}
+			action, _, _ := strings.Cut(u, "@")
+			if !regexp.MustCompile(`@[0-9a-f]{40}( |$)`).MatchString(u) {
+				t.Errorf("%s job %s steps[%d] uses %q must be pinned to a 40-hex commit SHA", file, name, i, u)
+			}
+			uses[action] = u
+		}
+	}
+	return uses
+}
+
+// TestWindowsHooksWorkflow pins windows-hooks.yml: it triggers on pull
+// requests and by hand only, pins the same action SHAs as parity.yml, and its
+// go-test job runs on windows-latest. No other workflow may use that label.
+func TestWindowsHooksWorkflow(t *testing.T) {
+	triggers := workflowTriggers(t, "windows-hooks.yml")
+	got := make([]string, 0, len(triggers))
+	for k := range triggers {
+		got = append(got, k)
+	}
+	slices.Sort(got)
+	if want := []string{"pull_request", "workflow_dispatch"}; !slices.Equal(got, want) {
+		t.Errorf("windows-hooks.yml triggers must be exactly %v, got %v", want, got)
+	}
+
+	jobs := workflowJobs(t, "windows-hooks.yml")
+	goTest, ok := jobs["go-test"].(map[string]any)
+	if !ok {
+		t.Fatalf("windows-hooks.yml must have a go-test job")
+	}
+	for name, j := range jobs {
+		job, _ := j.(map[string]any)
+		if !onLabel(job, windowsLabel) {
+			t.Errorf("windows-hooks.yml job %s runs-on must be exactly %s, got %v", name, windowsLabel, job["runs-on"])
+		}
+	}
+	if !onLabel(goTest, windowsLabel) {
+		t.Errorf("windows-hooks.yml job go-test runs-on must be exactly %s, got %v", windowsLabel, goTest["runs-on"])
+	}
+
+	hooksUses := workflowUses(t, "windows-hooks.yml")
+	parityUses := workflowUses(t, "parity.yml")
+	for _, action := range []string{"actions/checkout", "actions/setup-go"} {
+		if hooksUses[action] == "" || hooksUses[action] != parityUses[action] {
+			t.Errorf("windows-hooks.yml must use %s at the same pinned SHA as parity.yml, got %q want %q", action, hooksUses[action], parityUses[action])
+		}
+	}
+
+	entries, err := os.ReadDir(repoPath(".github", "workflows"))
+	if err != nil {
+		t.Fatalf("read workflows dir: %v", err)
+	}
+	for _, e := range entries {
+		if e.Name() == "windows-hooks.yml" || filepath.Ext(e.Name()) != ".yml" {
+			continue
+		}
+		for name, j := range workflowJobs(t, e.Name()) {
+			job, _ := j.(map[string]any)
+			labels := runsOnLabels(job)
+			strategy, _ := job["strategy"].(map[string]any)
+			matrix, _ := strategy["matrix"].(map[string]any)
+			if values, ok := matrix["os"].([]any); ok {
+				for _, v := range values {
+					labels = append(labels, fmt.Sprint(v))
+				}
+			}
+			if slices.Contains(labels, windowsLabel) {
+				t.Errorf("%s job %s must not run on %s; only windows-hooks.yml may", e.Name(), name, windowsLabel)
 			}
 		}
 	}

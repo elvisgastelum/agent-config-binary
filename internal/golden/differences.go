@@ -7,6 +7,8 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
@@ -25,7 +27,16 @@ type Entry struct {
 	File string `yaml:"-"`
 }
 
+// goos is the operating system LoadDifferences matches a file's goos list
+// against; tests replace it.
+var goos = runtime.GOOS
+
+// knownGOOS are the values a differences file may list under goos.
+var knownGOOS = []string{"linux", "darwin", "windows"}
+
 // LoadDifferences reads every *.yaml file in dir. A missing or empty dir yields no entries.
+// A file with a non-empty top-level goos list is validated on every OS but
+// contributes entries only when the running OS is in the list.
 func LoadDifferences(dir string) ([]Entry, error) {
 	files, err := os.ReadDir(dir)
 	if errors.Is(err, os.ErrNotExist) {
@@ -47,17 +58,26 @@ func LoadDifferences(dir string) ([]Entry, error) {
 		dec := yaml.NewDecoder(strings.NewReader(string(data)))
 		dec.KnownFields(true)
 		var doc struct {
-			Differences []Entry `yaml:"differences"`
+			GOOS        []string `yaml:"goos"`
+			Differences []Entry  `yaml:"differences"`
 		}
 		if err := dec.Decode(&doc); err != nil && !errors.Is(err, io.EOF) {
 			return nil, fmt.Errorf("%s: %w", file, err)
 		}
+		for _, name := range doc.GOOS {
+			if !slices.Contains(knownGOOS, name) {
+				return nil, fmt.Errorf("%s: goos %q must be one of %s", file, name, strings.Join(knownGOOS, ", "))
+			}
+		}
+		skip := len(doc.GOOS) > 0 && !slices.Contains(doc.GOOS, goos)
 		for i, e := range doc.Differences {
 			e.File = file
 			if err := e.validate(); err != nil {
 				return nil, fmt.Errorf("%s: entry %d: %w", file, i+1, err)
 			}
-			entries = append(entries, e)
+			if !skip {
+				entries = append(entries, e)
+			}
 		}
 	}
 	return entries, nil

@@ -31,11 +31,29 @@ const MinClaudeCodeVersion = "2.1.295"
 // InstallCommand installs agi on Linux and macOS.
 const InstallCommand = "curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh | sh"
 
+// WindowsInstallCommand installs agi on Windows, from Git Bash.
+const WindowsInstallCommand = "git clone https://github.com/elvisgastelum/agent-config && cd agent-config && make install"
+
 // InstallURL is the install documentation.
 const InstallURL = "https://github.com/elvisgastelum/agent-config#install"
 
 // goos is the target OS; tests replace it.
 var goos = runtime.GOOS
+
+// NotFoundLine is the line printed when no agi is found: the POSIX shim writes it to stderr
+// and exits 2, and the Windows launcher (RIG-105) prints it and exits 2. On Windows it names
+// the Git Bash install command.
+func NotFoundLine() string {
+	if goos == "windows" {
+		return "agi: not found; install it from Git Bash with: " + WindowsInstallCommand + " (" + InstallURL + ")"
+	}
+	return notFoundPosix()
+}
+
+// notFoundPosix is the not-found line of the POSIX shim, whatever the target OS.
+func notFoundPosix() string {
+	return "agi: not found; install it with: " + InstallCommand + " (" + InstallURL + ")"
+}
 
 // IsGuardEvent reports whether event can block a tool call, so its hooks fail closed.
 func IsGuardEvent(event string) bool {

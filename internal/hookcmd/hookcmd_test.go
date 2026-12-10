@@ -13,9 +13,19 @@ import (
 	"github.com/elvisgastelum/agent-config/internal/paths"
 )
 
-// testEnv is a temp HOME with its Paths and an Engine whose state lives under it.
+// setGoos makes the package behave as on os for the rest of the test.
+func setGoos(t *testing.T, os string) {
+	t.Helper()
+	old := goos
+	goos = os
+	t.Cleanup(func() { goos = old })
+}
+
+// testEnv is a temp HOME with its Paths and an Engine whose state lives under it. It sets goos
+// to "linux" so the logic tests run the POSIX shim path on every OS.
 func testEnv(t *testing.T) (paths.Paths, *ops.Engine, string) {
 	t.Helper()
+	setGoos(t, "linux")
 	home := t.TempDir()
 	p := paths.New(map[string]string{"HOME": home}, paths.Posix(), func() string { return home })
 	return p, &ops.Engine{Paths: p, Version: "9.9.9"}, home
@@ -58,8 +68,7 @@ func TestShimPath(t *testing.T) {
 	if got := ShimPath(xdg); got != filepath.Join("/x", "agent-config", "bin", "agi") {
 		t.Errorf("XDG ShimPath = %q", got)
 	}
-	defer func(old string) { goos = old }(goos)
-	goos = "windows"
+	setGoos(t, "windows")
 	if got := ShimPath(p); !strings.HasSuffix(got, "agi.exe") {
 		t.Errorf("windows ShimPath = %q", got)
 	}

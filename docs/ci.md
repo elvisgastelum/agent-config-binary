@@ -24,9 +24,11 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
 test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml`,
-`install.yml`, `packages.yml` and `parity.yml` trigger on `pull_request` and
-`workflow_dispatch`, and nothing else. Jobs in those workflows run on the
-homelab runner or on the GitHub-hosted labels `ubuntu-latest` or `macos-latest`.
+`install.yml`, `packages.yml`, `parity.yml` and `windows-hooks.yml` trigger on
+`pull_request` and `workflow_dispatch`, and nothing else. Jobs in those workflows
+run on the homelab runner or on the GitHub-hosted labels `ubuntu-latest` or
+`macos-latest`; `windows-latest` is allowed only for `windows-hooks.yml`
+(`TestWindowsHooksWorkflow`).
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
 (`TestReleaseWorkflowSelfHosted`); no job in any other workflow may name that
@@ -42,6 +44,11 @@ jobs above:
   TUI flows and the hook, delegate, macfix, selfupdate and start-up re-apply
   tests) for the Linux + macOS parity milestone. It skips the hook timing test,
   which `ci.yml` measures on the homelab runner.
+- `windows-hooks.yml`, job `go-test`, on `windows-latest` with `bash` as the
+  shell (RIG-62): `go vet` and `go test` over `internal/hookcmd` and
+  `internal/shellsplit`, and `TestInstallWindowsExe`, which runs `make install`
+  with `OS=Windows_NT` and checks that `agi.exe` and the `.exe` aliases install.
+  The full Windows runner is RIG-64.
 - `cutover.yml`, job `rehearsal`, the cutover merge rehearsal, on `ubuntu-latest`
   and `macos-latest`.
 - `install.yml`, job `snapshot-macos`, installs the pull request snapshot served
@@ -66,8 +73,9 @@ pull request cancels the superseded run.
 
 The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
-`gh workflow run install.yml -f source=published-pre`. Nothing runs on Windows in
-CI; Windows builds from a clone ([windows.md](windows.md)), and every OS can
+`gh workflow run install.yml -f source=published-pre`. Only
+`windows-hooks.yml` runs on Windows, for pull requests (the full Windows runner
+is RIG-64); Windows builds from a clone ([windows.md](windows.md)), and every OS can
 install from a git clone with `make install`, which needs Go and git
 ([Build](build.md#make)).
 
