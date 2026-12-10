@@ -3,6 +3,7 @@ package tuiapp_test
 import (
 	"fmt"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -88,7 +89,17 @@ func pageIn(t *testing.T, view string, height int) (rows []string, pos string) {
 	return rows, ""
 }
 
+// skipWindowsGoldens skips a test that replays goldens recorded on Linux: on Windows the
+// paths differ (~\.codex, C:\...\Temp homes) until RIG-64 reviews Windows goldens.
+func skipWindowsGoldens(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows golden replay belongs to RIG-64: goldens are recorded on Linux and Windows paths differ (~\\.codex, C:\\...\\Temp homes)")
+	}
+}
+
 func TestStatusAndDoctorMatchGoldens(t *testing.T) {
+	skipWindowsGoldens(t)
 	const scenario = "continue-user-codex"
 	tests := []struct {
 		name, step, title string
