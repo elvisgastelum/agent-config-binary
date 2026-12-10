@@ -8,6 +8,11 @@
 # shasum. It never uses sudo and never evaluates downloaded content. The
 # checksum is always verified; the signature is verified when cosign (v3+) or
 # gh is available, otherwise a warning says only the checksum was checked.
+# When a TypeScript agent-config install is found (through an agent-config
+# wrapper on PATH, else AGENT_CONFIG_HOME/AGENT_CONFIG_BIN_DIR, else
+# ~/.local/share/agent-config and ~/.local/bin), it runs the downloaded agi's
+# finish-upgrade --yes before linking agi, and leaves the TypeScript install
+# working if that fails.
 # Any failed check aborts with nothing installed. See docs/install.md.
 set -eu
 
@@ -31,6 +36,13 @@ VERSION_PIN="${AGI_VERSION:-}"
 REQUIRE_SIGNATURE=0
 UNINSTALL=0
 BIN_DIR="${AGENT_CONFIG_BIN_DIR:-}"
+BIN_DIR_SET=0
+TS_HOME=""
+TS_BIN=""
+TS_FOUND=0
+HANDOFF_PARTIAL=0
+WRAPPER_COUNT=0
+HANDOFF_RUNNING=0
 
 usage() {
 	cat <<'EOF'
@@ -38,11 +50,19 @@ Usage: install.sh [options]
 
 Install agi, with agent-config and model-ladder aliases, from GitHub releases.
 
+When a TypeScript agent-config install is found (through an agent-config
+wrapper on PATH, else AGENT_CONFIG_HOME/AGENT_CONFIG_BIN_DIR, else
+~/.local/share/agent-config and ~/.local/bin), install.sh runs the downloaded
+agi's finish-upgrade --yes before linking agi, and leaves the TypeScript
+install working if that fails. Its wrapper directory is the default install
+directory.
+
 Options:
   --pre                 Install the newest release, pre-releases included.
   --version <v>         Install exactly this version (also: AGI_VERSION).
   --bin-dir <dir>       Install into <dir> (also: AGENT_CONFIG_BIN_DIR;
-                        default: $HOME/.local/bin).
+                        default: the TypeScript wrapper directory, else
+                        $HOME/.local/bin).
   --require-signature   Fail unless cosign or gh verifies the signature.
   --dry-run             Show what would be installed; change nothing.
   --json                Print one JSON document to stdout; progress goes to stderr.
@@ -80,8 +100,17 @@ cleanup() {
 	done
 }
 trap cleanup EXIT
-trap 'cleanup; exit 130' INT
-trap 'cleanup; exit 143' TERM
+# on_signal CODE undoes an interrupted finish-upgrade, then cleans up and exits.
+on_signal() {
+	if [ "$HANDOFF_RUNNING" = 1 ]; then
+		HANDOFF_RUNNING=0
+		restore_wrappers
+	fi
+	cleanup
+	exit "$1"
+}
+trap 'on_signal 130' INT
+trap 'on_signal 143' TERM
 
 need() {
 	command -v "$1" >/dev/null 2>&1 || die "$1 is required but was not found on PATH"
@@ -373,6 +402,16 @@ verify_signature() {
 	fi
 }
 
+# hook_findable succeeds when the Go hook shim can find agi in BIN_DIR: it
+# searches PATH and a fixed list of directories.
+hook_findable() {
+	path_has "$BIN_DIR" && return 0
+	case "$BIN_DIR" in
+	"${HOME:-/nonexistent}/.local/bin" | /opt/homebrew/bin | /usr/local/bin | /home/linuxbrew/.linuxbrew/bin | /usr/bin) return 0 ;;
+	esac
+	return 1
+}
+
 # path_has DIR succeeds when DIR is an entry of PATH.
 path_has() {
 	case ":${PATH:-}:" in
@@ -399,6 +438,155 @@ json_list() {
 		json_str "$item"
 	done
 	printf ']'
+}
+
+# ts_value FILE NAME prints the single-quoted body of the first
+# "export NAME='...'" line in FILE when it is an absolute path with no single
+# quote; otherwise it prints nothing. The text is only read, never evaluated.
+ts_value() {
+	v=$(sed -n "s/^export $2='\([^']*\)'\$/\1/p" "$1" | head -n 1)
+	case "$v" in
+	/*) printf '%s' "$v" ;;
+	esac
+}
+
+# ts_wrapper FILE succeeds when FILE is a TypeScript agent-config wrapper whose
+# home has dist/cli.mjs; it sets W_HOME and W_BIN.
+ts_wrapper() {
+	[ -f "$1" ] && [ ! -L "$1" ] || return 1
+	[ "$(head -n 1 "$1")" = '#!/bin/sh' ] || return 1
+	grep -q '^export AGENT_CONFIG_HOME=' "$1" || return 1
+	grep -q 'dist/cli.mjs' "$1" || return 1
+	W_HOME=$(ts_value "$1" AGENT_CONFIG_HOME)
+	[ -n "$W_HOME" ] || return 1
+	[ -f "$W_HOME/dist/cli.mjs" ] || return 1
+	W_BIN=$(ts_value "$1" AGENT_CONFIG_BIN_DIR)
+	if [ -z "$W_BIN" ]; then W_BIN=$(dirname "$1"); fi
+}
+
+# find_ts_install sets TS_HOME, TS_BIN and TS_FOUND (1 when the TypeScript
+# agent-config checkout has dist/cli.mjs).
+find_ts_install() {
+	TS_HOME=""
+	TS_BIN=""
+	oldifs=$IFS
+	set -f
+	IFS=:
+	# shellcheck disable=SC2086 # PATH is split on purpose; globbing is off
+	for d in $PATH; do
+		case "$d" in
+		/*) ;;
+		*) continue ;;
+		esac
+		for n in agent-config model-ladder; do
+			if ts_wrapper "$d/$n"; then
+				TS_HOME="$W_HOME"
+				TS_BIN="$W_BIN"
+				break 2
+			fi
+		done
+	done
+	IFS=$oldifs
+	set +f
+	if [ -z "$TS_HOME" ]; then
+		TS_HOME="${AGENT_CONFIG_HOME:-${HOME:-}/.local/share/agent-config}"
+		TS_BIN="${AGENT_CONFIG_BIN_DIR:-${HOME:-}/.local/bin}"
+	fi
+	TS_FOUND=0
+	if [ -f "$TS_HOME/dist/cli.mjs" ]; then TS_FOUND=1; fi
+}
+
+# handoff_field prints the JSON handoff member, or nothing without a
+# TypeScript install.
+handoff_field() {
+	if [ "$TS_FOUND" = 1 ]; then
+		printf ',\n  "handoff": %s' "$(json_str "$TS_HOME")"
+	fi
+}
+
+# backup_wrappers saves the agi, agent-config and model-ladder entries of
+# TS_BIN and BIN_DIR under TMP_DIR/wrappers as numbered N.path, N.kind
+# (link or file) and N.target or N.data files.
+backup_wrappers() {
+	w="$TMP_DIR/wrappers"
+	mkdir "$w" || die "could not back up the wrappers; nothing was changed"
+	WRAPPER_COUNT=0
+	for d in "$TS_BIN" "$BIN_DIR"; do
+		if [ "$d" = "$BIN_DIR" ] && [ "$BIN_DIR" = "$TS_BIN" ] && [ "$WRAPPER_COUNT" != 0 ]; then continue; fi
+		for name in agi $ALIASES; do
+			p="$d/$name"
+			if [ -L "$p" ]; then
+				WRAPPER_COUNT=$((WRAPPER_COUNT + 1))
+				# shellcheck disable=SC2012
+				target=$(ls -l "$p" | sed 's/.* -> //')
+				{
+					printf '%s\n' "$p" >"$w/$WRAPPER_COUNT.path" &&
+						printf 'link\n' >"$w/$WRAPPER_COUNT.kind" &&
+						printf '%s\n' "$target" >"$w/$WRAPPER_COUNT.target"
+				} || die "could not back up $p; nothing was changed"
+			elif [ -f "$p" ]; then
+				WRAPPER_COUNT=$((WRAPPER_COUNT + 1))
+				{
+					printf '%s\n' "$p" >"$w/$WRAPPER_COUNT.path" &&
+						printf 'file\n' >"$w/$WRAPPER_COUNT.kind" &&
+						cp -p "$p" "$w/$WRAPPER_COUNT.data"
+				} || die "could not back up $p; nothing was changed"
+			fi
+		done
+	done
+}
+
+# restore_wrappers recreates each backed-up entry that is now missing; it never
+# overwrites a path that exists.
+restore_wrappers() {
+	i=1
+	while [ "$i" -le "$WRAPPER_COUNT" ]; do
+		path=$(cat "$TMP_DIR/wrappers/$i.path")
+		if [ ! -e "$path" ] && [ ! -L "$path" ]; then
+			if [ "$(cat "$TMP_DIR/wrappers/$i.kind")" = link ]; then
+				target=$(cat "$TMP_DIR/wrappers/$i.target")
+				ln -s "$target" "$path" || warn "could not restore $path"
+			else
+				cp -p "$TMP_DIR/wrappers/$i.data" "$path" || warn "could not restore $path"
+			fi
+		fi
+		i=$((i + 1))
+	done
+}
+
+# handoff runs the staged agi's finish-upgrade to take over the TypeScript
+# install. On failure it rolls back and dies; HANDOFF_PARTIAL=1 means the
+# take-over finished and only removing the checkout or wrappers failed.
+handoff() {
+	backup_wrappers
+	err="$TMP_DIR/finish-upgrade.err"
+	run_path="$PATH"
+	case "$TS_BIN" in
+	*:*) ;;
+	*) run_path="$TS_BIN:$PATH" ;;
+	esac
+	log "taking over the TypeScript install at $TS_HOME with agi finish-upgrade"
+	# stdin is /dev/null: install.sh is usually piped into sh and a child
+	# reading stdin would eat the rest of the script.
+	HANDOFF_RUNNING=1
+	if PATH="$run_path" "$bin" finish-upgrade --yes </dev/null >&2 2>"$err"; then
+		fu=0
+	else
+		fu=$?
+	fi
+	HANDOFF_RUNNING=0
+	cat "$err" >&2
+	if [ "$fu" = 0 ]; then
+		log "finish-upgrade took over the TypeScript install"
+	elif ! grep -q '^error: finish-upgrade failed:' "$err" &&
+		grep -Eq '^error: (the TypeScript checkout and wrappers were left:|could not remove )' "$err"; then
+		warn "agi finish-upgrade took over the hooks but left part of the TypeScript checkout or wrappers; installing agi so the hooks keep working"
+		HANDOFF_PARTIAL=1
+	else
+		rm -f "$bin" "$stage"
+		restore_wrappers
+		die "agi finish-upgrade failed (exit $fu); agi was not installed and the TypeScript install at $TS_HOME was left in place"
+	fi
 }
 
 uninstall() {
@@ -432,9 +620,20 @@ uninstall() {
 
 main() {
 	parse_args "$@"
-	if [ -z "$BIN_DIR" ]; then
-		[ -n "${HOME:-}" ] || die "HOME is not set; pass --bin-dir"
-		BIN_DIR="$HOME/.local/bin"
+	if [ -n "$BIN_DIR" ]; then BIN_DIR_SET=1; fi
+	if [ "$UNINSTALL" != 1 ]; then
+		find_ts_install
+		if [ "$TS_FOUND" = 1 ]; then
+			log "found a TypeScript agent-config install at $TS_HOME (wrappers in $TS_BIN)"
+		fi
+	fi
+	if [ "$BIN_DIR_SET" = 0 ]; then
+		if [ "$TS_FOUND" = 1 ]; then
+			BIN_DIR="$TS_BIN"
+		else
+			[ -n "${HOME:-}" ] || die "HOME is not set; pass --bin-dir"
+			BIN_DIR="$HOME/.local/bin"
+		fi
 	fi
 	case "$BIN_DIR" in
 	/*) ;;
@@ -448,6 +647,10 @@ main() {
 	if [ "$UNINSTALL" = 1 ]; then
 		uninstall
 		return
+	fi
+
+	if [ "$TS_FOUND" = 1 ] && [ "$DRY_RUN" != 1 ] && ! hook_findable; then
+		die "$BIN_DIR is not on PATH, so the agi hooks could not find agi after the take-over; add it to PATH or pass --bin-dir with a directory on PATH; nothing was changed"
 	fi
 
 	need uname
@@ -467,10 +670,16 @@ main() {
 
 	if [ "$DRY_RUN" = 1 ]; then
 		log "dry run: would download $URL/$ASSET, verify it and install $BIN_DIR/agi"
+		if [ "$TS_FOUND" = 1 ]; then
+			log "dry run: would run agi finish-upgrade to take over the TypeScript install at $TS_HOME before linking agi"
+			if ! hook_findable; then
+				warn "$BIN_DIR is not on PATH, so the agi hooks could not find agi after the take-over; add it to PATH or pass --bin-dir with a directory on PATH"
+			fi
+		fi
 		if [ "$JSON" = 1 ]; then
-			printf '{\n  "ok": true,\n  "action": "install",\n  "dry_run": true,\n  "version": %s,\n  "channel": %s,\n  "repo": %s,\n  "asset": %s,\n  "bin_dir": %s\n}\n' \
+			printf '{\n  "ok": true,\n  "action": "install",\n  "dry_run": true,\n  "version": %s,\n  "channel": %s,\n  "repo": %s,\n  "asset": %s,\n  "bin_dir": %s%s\n}\n' \
 				"$(json_str "$VERSION")" "$(json_str "$CHANNEL")" "$(json_str "$REPO")" \
-				"$(json_str "$ASSET")" "$(json_str "$BIN_DIR")"
+				"$(json_str "$ASSET")" "$(json_str "$BIN_DIR")" "$(handoff_field)"
 		fi
 		return
 	fi
@@ -507,17 +716,28 @@ main() {
 			die "$p exists and is not a regular file or symlink; remove it or pass another --bin-dir"
 		fi
 	done
-	if [ -L "$BIN_DIR/agi" ]; then
-		warn "replacing the symlink $BIN_DIR/agi (a TypeScript agent-config install?) with the Go agi; run agi finish-upgrade afterwards"
-	fi
-
-	# Stage in BIN_DIR so each rename is atomic on the same filesystem.
+	# Stage in BIN_DIR so each rename is atomic on the same filesystem. The
+	# stage comes before the hand-off so only one rename can fail after it.
 	stage="$BIN_DIR/.agi.install.$$"
 	STAGED="$stage"
 	rm -f "$stage"
 	cp "$bin" "$stage" || die "could not write to $BIN_DIR"
 	chmod 755 "$stage"
-	mv -f "$stage" "$BIN_DIR/agi" || die "could not install $BIN_DIR/agi"
+
+	if [ "$TS_FOUND" = 1 ]; then
+		handoff
+	elif [ -L "$BIN_DIR/agi" ]; then
+		warn "replacing the symlink $BIN_DIR/agi (a TypeScript agent-config install?) with the Go agi; run agi finish-upgrade afterwards"
+	fi
+
+	if ! mv -f "$stage" "$BIN_DIR/agi"; then
+		if [ "$TS_FOUND" = 1 ]; then
+			# The hand-off ran: keep the staged agi for the user to move.
+			STAGED=""
+			die "could not move the staged agi into place; the hooks need it: run mv -f '$stage' '$BIN_DIR/agi'"
+		fi
+		die "could not install $BIN_DIR/agi"
+	fi
 	log "installed $BIN_DIR/agi ($VERSION)"
 
 	# The receipt comes before the aliases so --uninstall can always clean up.
@@ -559,12 +779,16 @@ main() {
 		log "  echo 'export PATH=\"$BIN_DIR:\$PATH\"' >> ~/.profile"
 	fi
 
+	if [ "$HANDOFF_PARTIAL" = 1 ]; then
+		die "the TypeScript checkout or wrappers at $TS_HOME / $TS_BIN were not fully removed; run the commands printed above, then run install.sh again"
+	fi
+
 	if [ "$JSON" = 1 ]; then
 		# shellcheck disable=SC2086 # paths are split on purpose; BIN_DIR has no whitespace
-		printf '{\n  "ok": true,\n  "action": "install",\n  "dry_run": false,\n  "version": %s,\n  "channel": %s,\n  "repo": %s,\n  "asset": %s,\n  "bin_dir": %s,\n  "binary": %s,\n  "aliases": %s,\n  "receipt": %s,\n  "signature": %s\n}\n' \
+		printf '{\n  "ok": true,\n  "action": "install",\n  "dry_run": false,\n  "version": %s,\n  "channel": %s,\n  "repo": %s,\n  "asset": %s,\n  "bin_dir": %s,\n  "binary": %s,\n  "aliases": %s,\n  "receipt": %s,\n  "signature": %s%s\n}\n' \
 			"$(json_str "$VERSION")" "$(json_str "$CHANNEL")" "$(json_str "$REPO")" \
 			"$(json_str "$ASSET")" "$(json_str "$BIN_DIR")" "$(json_str "$BIN_DIR/agi")" \
-			"$(json_list $linked)" "$(json_str "$receipt")" "$(json_str "$SIGNATURE")"
+			"$(json_list $linked)" "$(json_str "$receipt")" "$(json_str "$SIGNATURE")" "$(handoff_field)"
 	else
 		log "done: run 'agi --version' to check"
 	fi

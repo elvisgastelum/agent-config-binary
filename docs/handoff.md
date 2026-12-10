@@ -49,5 +49,6 @@ Any of these prints one stderr line, `agent-config: notice: a TypeScript agent-c
 - Any failure in those steps puts every snapshotted file, the manifest and the configuration back and removes what the run created, so the `.mjs` hooks keep running.
 - Only after all of that succeeded does it plan the checkout removal again and run it (`internal/handoff/tscheckout`); a plan that differs from the confirmed one is refused. A failure there leaves the take-over done and prints the commands that finish the job.
 - A second run finds nothing to take over and changes nothing.
+- install.sh runs `agi finish-upgrade --yes` itself when it finds a TypeScript install (see [install.md](install.md)).
 
 `TestFinishUpgradeGoldens` takes over every TypeScript tree the base, seeded and hand-off goldens recorded before their first uninstall, then checks that a re-apply changes nothing, doctor and the notice no longer see TypeScript, a second run changes nothing, and the uninstalls TypeScript recorded next leave the same files (TypeScript can leave an empty hooks folder that the take-over prunes).

@@ -180,8 +180,14 @@ func tarGz(t *testing.T, files map[string]struct {
 // checksums.txt entries before they are written.
 func buildDist(t *testing.T, version string, mutate ...func([]sumEntry) []sumEntry) dist {
 	t.Helper()
-	d := dist{dir: t.TempDir(), version: version, sha: map[string]string{}}
 	agi := []byte("#!/bin/sh\nif [ \"${1:-}\" = --version ]; then echo " + version + "; fi\n")
+	return buildDistAgi(t, version, agi, mutate...)
+}
+
+// buildDistAgi is buildDist with the agi file in every archive set to agi.
+func buildDistAgi(t *testing.T, version string, agi []byte, mutate ...func([]sumEntry) []sumEntry) dist {
+	t.Helper()
+	d := dist{dir: t.TempDir(), version: version, sha: map[string]string{}}
 	type file = struct {
 		data []byte
 		mode int64

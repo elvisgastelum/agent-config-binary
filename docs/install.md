@@ -132,12 +132,15 @@ directory `${TMPDIR:-/tmp}/agi-install.*` is removed.
 - An existing `agi` symlink, such as a TypeScript `agent-config` install, is
   replaced by the rename, not followed: the link's old target is not changed.
   A warning says "replacing the symlink" and points to `agi finish-upgrade`.
+  When install.sh finds a TypeScript install it takes it over first, see
+  [Taking over a TypeScript install](#taking-over-a-typescript-install).
 - The receipt is written right after `agi` and before the aliases, so
   `--uninstall` can always clean up.
 - `agent-config` and `model-ladder` are symlinks to `agi`.
 - An alias path is replaced only when it is missing or is already a symlink to
   `agi`. Any other file at that path is left in place, and a warning says so.
-  After a TypeScript install, `agi finish-upgrade` takes over.
+  After a TypeScript install, `agi finish-upgrade` takes over; install.sh
+  runs it itself.
 - If `agi` or `agi.receipt.json` exists and is neither a regular file nor a
   symlink (for example a directory, or a symlink to one), the install stops
   before it changes anything. Remove it or pass another `--bin-dir`.
@@ -145,6 +148,40 @@ directory `${TMPDIR:-/tmp}/agi-install.*` is removed.
   stops.
 - If the install directory is not on `PATH`, the script prints the line to add
   to your shell profile.
+
+## Taking over a TypeScript install
+
+`install.sh` takes over an existing TypeScript agent-config install itself. It
+finds the install in this order:
+
+1. through an `agent-config` wrapper on `PATH`, using the
+   `AGENT_CONFIG_HOME` and `AGENT_CONFIG_BIN_DIR` the wrapper exports,
+2. else through `AGENT_CONFIG_HOME` and `AGENT_CONFIG_BIN_DIR`,
+3. else `~/.local/share/agent-config` and `~/.local/bin`.
+
+Without `--bin-dir` or `AGENT_CONFIG_BIN_DIR`, it installs into the TypeScript
+bin directory. With one, that directory wins.
+
+The Go hook shim finds `agi` only through `PATH` and a fixed list of
+directories (`~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`,
+`/home/linuxbrew/.linuxbrew/bin`, `/usr/bin`), so when the bin directory is in
+neither, the script stops before it changes anything (`--dry-run` only warns).
+
+The script stages `agi` in the bin directory, then backs up the wrappers and runs the downloaded `agi`'s `finish-upgrade --yes` from its
+temporary directory, with stdin from `/dev/null`. It links `agi`,
+`agent-config` and `model-ladder` only after that succeeded.
+
+- If `finish-upgrade` fails, the script deletes the downloaded `agi`, puts back
+  any wrapper that went missing and exits 1. The TypeScript install keeps
+  working.
+- If `finish-upgrade` took over the hooks but could not remove the checkout or
+  the wrappers, the script installs `agi` anyway, because the hooks need it,
+  and exits 1. It asks you to run the printed commands and `install.sh` again.
+- If the final rename of the staged `agi` fails after the hand-off, the script
+  keeps the staged file and says so: run `mv -f '<stage>' '<bin dir>/agi'`.
+
+`--json` adds `"handoff": <TypeScript home>` to the install document. See
+[handoff.md](handoff.md) for what `finish-upgrade` does.
 
 ## Receipt
 
@@ -283,3 +320,18 @@ The `published-pre` source runs only by hand
 (`gh workflow run install.yml -f source=published-pre`): it installs the newest
 published pre-release on `ubuntu-latest` and `macos-latest` and checks the
 signature with `--require-signature`. No CI job runs on Windows.
+
+`.github/workflows/handoff.yml` runs on every pull request on GitHub-hosted
+`ubuntu-latest` and `macos-latest`. It builds the snapshot and installs
+TypeScript agent-config with the TypeScript `install.sh` at `TS_REF` (every
+item at user scope plus one project scope). It then takes that install over
+with the Go `install.sh` one-liner from the snapshot, once with the default
+folders and once with custom `AGENT_CONFIG_HOME` and `AGENT_CONFIG_BIN_DIR`,
+and checks the swapped hooks, the removed checkout and wrappers and
+`agi doctor`. `agi uninstall --yes` follows (the pre-install files come back
+and the files the user edited are kept). A forced `finish-upgrade` failure
+after the hook swap (a read-only hooks folder) must leave the `.mjs` hooks and
+the TypeScript CLI working. Locally, after
+`goreleaser release --snapshot --clean --skip=sign`, run
+`go test ./tests/install/handoff/ -v -count=1 -handoff` (Node 22.13+, `git`
+and network access, or `-ts-repo <local clone>`).

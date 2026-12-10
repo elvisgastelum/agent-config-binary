@@ -333,11 +333,11 @@ func TestWorkflowsAllowed(t *testing.T) {
 		switch name := e.Name(); name {
 		case "release.yml":
 			hasRelease = true
-		case "snapshot.yml", "install.yml", "packages.yml", "ci.yml":
+		case "snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "ci.yml":
 		case "golden-pin.yml":
 			t.Errorf("%s was removed and must stay removed", name)
 		default:
-			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml and packages.yml, found %s", name)
+			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml, packages.yml and handoff.yml, found %s", name)
 		}
 	}
 	if !hasRelease {
@@ -362,16 +362,17 @@ func TestCIWorkflowSelfHosted(t *testing.T) {
 	}
 }
 
-// TestPRWorkflowRunners pins the runners of snapshot.yml, install.yml and
-// packages.yml: all three run on pull requests and by hand, snapshot.yml and
+// TestPRWorkflowRunners pins the runners of snapshot.yml, install.yml,
+// packages.yml and handoff.yml: all four run on pull requests and by hand, snapshot.yml and
 // the Linux snapshot run on the homelab runner, the macOS snapshot and the
 // Homebrew job run on macos-latest (the snapshot on pull requests too), the
 // AUR job runs the container test on ubuntu-latest over a snapshot build, the
 // published pre-release check stays dispatch-only over ubuntu-latest and
-// macos-latest, and every job of the three runs on the homelab runner or a
-// GitHub-hosted one.
+// macos-latest, the hand-off takeover job runs the ./tests/install/handoff/
+// test with -handoff on both hosted labels, and every job of the four runs on
+// the homelab runner or a GitHub-hosted one.
 func TestPRWorkflowRunners(t *testing.T) {
-	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml"} {
+	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml", "handoff.yml"} {
 		triggers := workflowTriggers(t, file)
 		got := make([]string, 0, len(triggers))
 		for k := range triggers {
@@ -477,10 +478,45 @@ func TestPRWorkflowRunners(t *testing.T) {
 		}
 	}
 
+	handoffJobs := workflowJobs(t, "handoff.yml")
+	takeover, ok := handoffJobs["takeover"].(map[string]any)
+	if !ok {
+		t.Errorf("handoff.yml must have a takeover job")
+	} else {
+		if takeover["runs-on"] != matrixOS {
+			t.Errorf("handoff.yml job takeover runs-on must be %s, got %v", matrixOS, takeover["runs-on"])
+		}
+		strategy, _ := takeover["strategy"].(map[string]any)
+		matrix, _ := strategy["matrix"].(map[string]any)
+		var gotOS []string
+		values, _ := matrix["os"].([]any)
+		for _, v := range values {
+			s, _ := v.(string)
+			gotOS = append(gotOS, s)
+		}
+		slices.Sort(gotOS)
+		if want := []string{"macos-latest", "ubuntu-latest"}; !slices.Equal(gotOS, want) {
+			t.Errorf("handoff.yml job takeover strategy.matrix.os must be exactly %v, got %v", want, gotOS)
+		}
+		var test bool
+		steps, _ := takeover["steps"].([]any)
+		for _, s := range steps {
+			step, _ := s.(map[string]any)
+			run, _ := step["run"].(string)
+			if strings.Contains(run, "./tests/install/handoff/") && strings.Contains(run, "-handoff") {
+				test = true
+			}
+		}
+		if !test {
+			t.Errorf("handoff.yml job takeover must run ./tests/install/handoff/ with -handoff")
+		}
+	}
+
 	for file, jobs := range map[string]map[string]any{
 		"snapshot.yml": workflowJobs(t, "snapshot.yml"),
 		"install.yml":  install,
 		"packages.yml": packagesJobs,
+		"handoff.yml":  handoffJobs,
 	} {
 		for name, j := range jobs {
 			job, _ := j.(map[string]any)

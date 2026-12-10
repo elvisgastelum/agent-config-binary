@@ -1,6 +1,7 @@
 package upgrade
 
 import (
+	"bytes"
 	"errors"
 	"io/fs"
 	"os"
@@ -154,6 +155,12 @@ func (s *snapshot) restore() error {
 
 func restoreFile(e entry) error {
 	info, err := os.Lstat(e.path)
+	if err == nil && info.Mode().IsRegular() && info.Mode().Perm() == e.mode {
+		// Already as it was: a rollback writes nothing, so an unchanged file in a folder it cannot write is not an error.
+		if data, err := os.ReadFile(e.path); err == nil && bytes.Equal(data, e.data) {
+			return nil
+		}
+	}
 	if err == nil && info.IsDir() {
 		return errors.New("cannot restore " + e.path + ": it is now a directory")
 	}

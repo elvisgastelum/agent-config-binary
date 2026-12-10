@@ -1,0 +1,65 @@
+# This workflow runs the TypeScript hand-off test on every pull request, and
+# when started by hand (workflow_dispatch: Actions tab, "Run workflow", or `gh
+# workflow run handoff.yml`). It has no push, schedule or tag triggers.
+#
+# takeover: on GitHub-hosted Linux and macOS runners, builds an unsigned
+# snapshot, installs TypeScript agent-config with the TypeScript install.sh at
+# TS_REF, then takes that install over with the Go install.sh from the snapshot
+# and checks the result, the uninstall and a forced finish-upgrade failure
+# (tests/install/handoff). The -handoff flag opts in to the run.
+#
+# tools/release/config_test.go (TestPRWorkflowRunners) pins these triggers and
+# runners. docs/install.md, "Tests", describes what this workflow checks.
+name: handoff
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The TypeScript agent-config tag whose install.sh makes the install that the
+# Go install.sh takes over.
+env:
+  TS_REF: v0.26.0
+
+# One run per ref; a new push to a pull request cancels its running hand-off
+# tests, while manual runs always finish.
+concurrency:
+  group: handoff-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  takeover:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # The TypeScript CLI (prebuilt dist/cli.mjs) needs node 22.13 or later.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Unsigned snapshot build: no tag, no publishing, no cosign.
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign
+
+      # The test starts the release server itself (tools/releaseserver) on
+      # dist/, so no server step is needed here.
+      - name: Test the hand-off
+        run: go test ./tests/install/handoff/ -v -count=1 -handoff -ts-ref "$TS_REF"
