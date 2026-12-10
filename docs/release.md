@@ -42,7 +42,8 @@ check below.
 There are four release workflows: `release.yml`, `snapshot.yml`, `install.yml`
 and `packages.yml`. The repository is public, so GitHub-hosted runners
 (`ubuntu-latest`, `macos-latest`) are free, and `install.yml`, `snapshot.yml` and
-`packages.yml` jobs may use them. `release.yml` is manual-only by design, so a
+`packages.yml` jobs may use them, as do the pull request test workflows
+`parity.yml`, `handoff.yml` and `cutover.yml`. `release.yml` is manual-only by design, so a
 release is always a deliberate dispatch.
 
 | Workflow | Runs on pull requests | Runner |
@@ -55,6 +56,9 @@ release is always a deliberate dispatch.
 | `release.yml` | no, by hand only | homelab release runner (`homelab-release`) |
 | `packages.yml`, job `homebrew` | yes | GitHub-hosted (`macos-latest`) |
 | `packages.yml`, job `aur` | yes | GitHub-hosted (`ubuntu-latest`) |
+| `parity.yml`, job `go-test` | yes | GitHub-hosted (`ubuntu-latest`, `macos-latest`) |
+| `handoff.yml`, job `takeover` | yes | GitHub-hosted (`ubuntu-latest`, `macos-latest`) |
+| `cutover.yml`, job `rehearsal` | yes | GitHub-hosted (`ubuntu-latest`, `macos-latest`) |
 
 `release.yml` is manual-only: it has a single trigger, `workflow_dispatch`, with
 no push, pull request, schedule, tag or release triggers. `snapshot.yml`,

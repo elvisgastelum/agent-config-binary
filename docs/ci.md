@@ -24,8 +24,8 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
 test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml`,
-`install.yml` and `packages.yml` trigger on `pull_request` and
-`workflow_dispatch`, and nothing else. Jobs in those three workflows run on the
+`install.yml`, `packages.yml` and `parity.yml` trigger on `pull_request` and
+`workflow_dispatch`, and nothing else. Jobs in those workflows run on the
 homelab runner or on the GitHub-hosted labels `ubuntu-latest` or `macos-latest`.
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
@@ -34,9 +34,16 @@ label (`TestReleaseRunnerReserved`), so no pull request job can run on the
 runner that holds the release signing identity
 ([Release](release.md#the-release-workflows)).
 
-Three GitHub-hosted jobs run in every pull request, in addition to the homelab
-jobs above, two on `macos-latest` and one on `ubuntu-latest`:
+Several GitHub-hosted jobs run in every pull request, in addition to the homelab
+jobs above:
 
+- `parity.yml`, job `go-test`, on `ubuntu-latest` and `macos-latest`, the full Go
+  suite (`go vet ./...` and `go test ./...`, the golden replays, content checks,
+  TUI flows and the hook, delegate, macfix, selfupdate and start-up re-apply
+  tests) for the Linux + macOS parity milestone. It skips the hook timing test,
+  which `ci.yml` measures on the homelab runner.
+- `cutover.yml`, job `rehearsal`, the cutover merge rehearsal, on `ubuntu-latest`
+  and `macos-latest`.
 - `install.yml`, job `snapshot-macos`, installs the pull request snapshot served
   by the local release server through `install.sh --pre` and the stable channel,
   the same checks `snapshot-linux` runs on Linux.

@@ -1,0 +1,49 @@
+# This workflow runs the whole Go suite on every pull request, and when started
+# by hand (workflow_dispatch: Actions tab, "Run workflow", or `gh workflow run
+# parity.yml`). It has no push, schedule or tag triggers.
+#
+# go-test: runs go vet and go test ./... on GitHub-hosted Ubuntu and macOS for
+# the Linux + macOS parity milestone (RIG-73). That covers the golden replays,
+# the content checks, the TUI teatest flows and the ported hook, delegate,
+# macfix, selfupdate and start-up re-apply tests. The hook timing test
+# (TestHookMedianRunTime) is skipped: its 30ms bound is measured on the homelab
+# runner by ci.yml.
+#
+# tools/release/config_test.go (TestPRWorkflowRunners) pins these triggers and
+# runners.
+name: parity
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per ref; a new push to a pull request cancels its running tests,
+# while manual runs always finish.
+concurrency:
+  group: parity-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  go-test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Vet and test
+        run: |
+          go vet ./...
+          go test -count=1 -skip '^TestHookMedianRunTime$' ./...

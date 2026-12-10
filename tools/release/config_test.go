@@ -333,11 +333,11 @@ func TestWorkflowsAllowed(t *testing.T) {
 		switch name := e.Name(); name {
 		case "release.yml":
 			hasRelease = true
-		case "snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "ci.yml":
+		case "snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml", "ci.yml":
 		case "golden-pin.yml":
 			t.Errorf("%s was removed and must stay removed", name)
 		default:
-			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml, packages.yml, handoff.yml and cutover.yml, found %s", name)
+			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml, packages.yml, handoff.yml, cutover.yml and parity.yml, found %s", name)
 		}
 	}
 	if !hasRelease {
@@ -362,18 +362,41 @@ func TestCIWorkflowSelfHosted(t *testing.T) {
 	}
 }
 
+// assertMatrixBothOS fails unless job runs on the matrix os and its
+// strategy.matrix.os is exactly ubuntu-latest and macos-latest.
+func assertMatrixBothOS(t *testing.T, file, name string, job map[string]any) {
+	t.Helper()
+	if job["runs-on"] != matrixOS {
+		t.Errorf("%s job %s runs-on must be %s, got %v", file, name, matrixOS, job["runs-on"])
+	}
+	strategy, _ := job["strategy"].(map[string]any)
+	matrix, _ := strategy["matrix"].(map[string]any)
+	var gotOS []string
+	values, _ := matrix["os"].([]any)
+	for _, v := range values {
+		s, _ := v.(string)
+		gotOS = append(gotOS, s)
+	}
+	slices.Sort(gotOS)
+	if want := []string{"macos-latest", "ubuntu-latest"}; !slices.Equal(gotOS, want) {
+		t.Errorf("%s job %s strategy.matrix.os must be exactly %v, got %v", file, name, want, gotOS)
+	}
+}
+
 // TestPRWorkflowRunners pins the runners of snapshot.yml, install.yml,
-// packages.yml, handoff.yml and cutover.yml: all five run on pull requests and by hand, snapshot.yml and
+// packages.yml, handoff.yml, cutover.yml and parity.yml: all six run on pull
+// requests and by hand, snapshot.yml and
 // the Linux snapshot run on the homelab runner, the macOS snapshot and the
 // Homebrew job run on macos-latest (the snapshot on pull requests too), the
 // AUR job runs the container test on ubuntu-latest over a snapshot build, the
 // published pre-release check stays dispatch-only over ubuntu-latest and
 // macos-latest, the hand-off takeover job runs the ./tests/install/handoff/
 // test with -handoff on both hosted labels, the cutover rehearsal job runs
-// scripts/cutover/merge-rehearsal.sh on ubuntu-latest, and every job of the
-// five runs on the homelab runner or a GitHub-hosted one.
+// scripts/cutover/merge-rehearsal.sh on both hosted labels, the parity go-test
+// job runs go test ./... on both hosted labels, and every job of the
+// six runs on the homelab runner or a GitHub-hosted one.
 func TestPRWorkflowRunners(t *testing.T) {
-	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml"} {
+	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml"} {
 		triggers := workflowTriggers(t, file)
 		got := make([]string, 0, len(triggers))
 		for k := range triggers {
@@ -518,9 +541,7 @@ func TestPRWorkflowRunners(t *testing.T) {
 	if !ok {
 		t.Errorf("cutover.yml must have a rehearsal job")
 	} else {
-		if !onLabel(rehearsal, "ubuntu-latest") {
-			t.Errorf("cutover.yml job rehearsal runs-on must be exactly ubuntu-latest, got %v", rehearsal["runs-on"])
-		}
+		assertMatrixBothOS(t, "cutover.yml", "rehearsal", rehearsal)
 		var rehearse bool
 		steps, _ := rehearsal["steps"].([]any)
 		for _, s := range steps {
@@ -535,12 +556,33 @@ func TestPRWorkflowRunners(t *testing.T) {
 		}
 	}
 
+	parityJobs := workflowJobs(t, "parity.yml")
+	goTest, ok := parityJobs["go-test"].(map[string]any)
+	if !ok {
+		t.Errorf("parity.yml must have a go-test job")
+	} else {
+		assertMatrixBothOS(t, "parity.yml", "go-test", goTest)
+		var test bool
+		steps, _ := goTest["steps"].([]any)
+		for _, s := range steps {
+			step, _ := s.(map[string]any)
+			run, _ := step["run"].(string)
+			if strings.Contains(run, "go test") && strings.Contains(run, "./...") {
+				test = true
+			}
+		}
+		if !test {
+			t.Errorf("parity.yml job go-test must run go test ./...")
+		}
+	}
+
 	for file, jobs := range map[string]map[string]any{
 		"snapshot.yml": workflowJobs(t, "snapshot.yml"),
 		"install.yml":  install,
 		"packages.yml": packagesJobs,
 		"handoff.yml":  handoffJobs,
 		"cutover.yml":  cutoverJobs,
+		"parity.yml":   parityJobs,
 	} {
 		for name, j := range jobs {
 			job, _ := j.(map[string]any)

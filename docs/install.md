@@ -337,7 +337,7 @@ the TypeScript CLI working. Locally, after
 and network access, or `-ts-repo <local clone>`).
 
 `.github/workflows/cutover.yml` runs on every pull request on GitHub-hosted
-`ubuntu-latest` and rehearses the cutover merge with
+`ubuntu-latest` and `macos-latest` and rehearses the cutover merge with
 `scripts/cutover/merge-rehearsal.sh`. The script clones TypeScript
 agent-config read-only, merges its `main` with this repository
 (`git merge --allow-unrelated-histories`), removes every Node file and pushes
