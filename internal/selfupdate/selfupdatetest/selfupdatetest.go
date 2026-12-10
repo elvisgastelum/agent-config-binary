@@ -120,7 +120,13 @@ type Install struct{ Dir, Exe, Receipt string }
 // NewInstall writes an old executable and a receipt for version on channel.
 func NewInstall(t testing.TB, version, channel string) Install {
 	t.Helper()
+	// Detect resolves symlinks in the executable path, so the install lives in
+	// the resolved temp dir (on macOS /var/folders is a symlink to
+	// /private/var/folders) and Exe matches what selfupdate reports.
 	dir := t.TempDir()
+	if resolved, err := filepath.EvalSymlinks(dir); err == nil {
+		dir = resolved
+	}
 	in := Install{Dir: dir, Exe: filepath.Join(dir, "agi"), Receipt: filepath.Join(dir, selfupdate.ReceiptName)}
 	rec := selfupdate.Receipt{
 		Schema: 1, Method: "install.sh", Channel: channel, Version: version, Repo: selfupdate.StableRepo,

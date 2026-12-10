@@ -336,8 +336,17 @@ func TestFinishPlanScrolls(t *testing.T) {
 	if len(lines) < height {
 		t.Fatalf("the scenario plan has only %d lines", len(lines))
 	}
-	flat := func(s string) string { return strings.Join(strings.Fields(s), " ") }
+	// The view hard-wraps long paths at any character, so compare with all
+	// whitespace removed: the temp dir's length must not decide the result.
+	flat := func(s string) string { return strings.Join(strings.Fields(s), "") }
 	first, last := flat(lines[0]), flat(lines[len(lines)-1])
+	// A last line longer than the window keeps only its end on screen, and its
+	// path recurs in earlier lines, so the bottom check reads the scroll
+	// indicator: the window must end on the plan's last row.
+	atEnd := func(raw string) bool {
+		m := regexp.MustCompile(`lines \d+-(\d+) of (\d+);`).FindStringSubmatch(raw)
+		return m != nil && m[1] == m[2]
+	}
 	view := flat(f.View())
 	raw := f.View()
 	if !strings.Contains(view, first) || strings.Contains(view, last) || !strings.HasSuffix(raw, "Take over the TypeScript install? (y/n)") {
@@ -349,7 +358,7 @@ func TestFinishPlanScrolls(t *testing.T) {
 	f = finishKey(f, tea.KeyMsg{Type: tea.KeyEnd})
 	raw = f.View()
 	view = flat(raw)
-	if strings.Contains(view, first) || !strings.Contains(view, last) || !strings.HasSuffix(raw, "Take over the TypeScript install? (y/n)") {
+	if strings.Contains(view, first) || !atEnd(raw) || !strings.HasSuffix(raw, "Take over the TypeScript install? (y/n)") {
 		t.Errorf("bottom of the plan:\n%s", view)
 	}
 	f = finishKey(f, tea.KeyMsg{Type: tea.KeyHome})
