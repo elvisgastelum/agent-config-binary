@@ -525,3 +525,72 @@ func TestAssetSwappedForSymlink(t *testing.T) {
 		t.Errorf("symlinked asset served: %d", resp.StatusCode)
 	}
 }
+
+func TestRecordsRequests(t *testing.T) {
+	d := newDist(t)
+	srv := releaseserver.StartT(t, releaseserver.Options{Dir: d.dir})
+	get := func(path, auth string) int {
+		t.Helper()
+		req, err := http.NewRequest(http.MethodGet, srv.URL+path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if auth != "" {
+			req.Header.Set("Authorization", auth)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		return resp.StatusCode
+	}
+	if got := get("/repos/"+repoMain+"/releases", "Bearer abc"); got != http.StatusOK {
+		t.Errorf("listing with auth = %d, want 200", got)
+	}
+	if got := get("/nowhere", ""); got != http.StatusNotFound {
+		t.Errorf("unknown path = %d, want 404", got)
+	}
+	want := []releaseserver.Request{
+		{Path: "/repos/" + repoMain + "/releases", Authorization: "Bearer abc"},
+		{Path: "/nowhere"},
+	}
+	got := srv.Requests()
+	if !slices.Equal(got, want) {
+		t.Errorf("Requests() = %+v, want %+v", got, want)
+	}
+	got[0].Path = "changed"
+	if srv.Requests()[0].Path == "changed" {
+		t.Error("Requests() returned the internal slice")
+	}
+}
+
+func TestRejectAuth(t *testing.T) {
+	d := newDist(t)
+	srv := releaseserver.StartT(t, releaseserver.Options{Dir: d.dir, RejectAuth: true})
+	status := func(auth string) int {
+		t.Helper()
+		req, err := http.NewRequest(http.MethodGet, srv.URL+"/repos/"+repoMain+"/releases", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if auth != "" {
+			req.Header.Set("Authorization", auth)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		return resp.StatusCode
+	}
+	if got := status("Bearer abc"); got != http.StatusUnauthorized {
+		t.Errorf("with Authorization = %d, want 401", got)
+	}
+	if got := status(""); got != http.StatusOK {
+		t.Errorf("without Authorization = %d, want 200", got)
+	}
+	if n := len(srv.Requests()); n != 2 {
+		t.Errorf("recorded %d requests, want 2", n)
+	}
+}

@@ -264,6 +264,9 @@ type rig struct {
 	ghLog   string   // gh log path once addGh ran
 	shell   []string // shell argv prefix; default sh
 	noCurl  bool     // run with a PATH that has no curl
+	noBase  bool     // leave AGI_RELEASE_BASE_URL unset
+	xtrace  bool     // run the shell with -x
+	curlLog string   // curl proxy log path once addCurlProxy ran
 	env     []string
 }
 
@@ -331,6 +334,43 @@ func (r *rig) addGh(auth, verify int) {
 	r.env = append(r.env, "FAKE_GH_LOG="+r.ghLog, fmt.Sprintf("FAKE_GH_AUTH=%d", auth), fmt.Sprintf("FAKE_GH_EXIT=%d", verify))
 }
 
+// addCurlProxy puts a curl on PATH that logs each call (the URL, and AUTH:
+// plus the contents of any -H @FILE header file), points the https://github.com
+// and https://api.github.com prefixes at upstream, allows plain http, and runs
+// the real curl.
+func (r *rig) addCurlProxy(upstream string) {
+	r.t.Helper()
+	real, err := exec.LookPath("curl")
+	if err != nil {
+		r.t.Skip("curl not found on PATH")
+	}
+	script := "#!/bin/sh\n" +
+		"prev=\n" +
+		"n=$#\n" +
+		"while [ \"$n\" -gt 0 ]; do\n" +
+		"a=$1\n" +
+		"shift\n" +
+		"n=$((n - 1))\n" +
+		"orig=$a\n" +
+		"case \"$prev\" in\n" +
+		"--proto|--proto-redir) a='=http,https' ;;\n" +
+		"-H) case \"$a\" in @*) echo \"AUTH:$(cat \"${a#@}\")\" >> \"$FAKE_CURL_LOG\" ;; esac ;;\n" +
+		"esac\n" +
+		"case \"$a\" in\n" +
+		"https://api.github.com*|https://github.com*)\n" +
+		"echo \"$a\" >> \"$FAKE_CURL_LOG\"\n" +
+		"a=\"$FAKE_UPSTREAM${a#https://api.github.com}\"\n" +
+		"case \"$orig\" in https://github.com*) a=\"$FAKE_UPSTREAM${orig#https://github.com}\" ;; esac ;;\n" +
+		"esac\n" +
+		"set -- \"$@\" \"$a\"\n" +
+		"prev=$orig\n" +
+		"done\n" +
+		"exec \"$FAKE_REAL_CURL\" \"$@\"\n"
+	writeFile(r.t, filepath.Join(r.fakeDir, "curl"), []byte(script), 0o755)
+	r.curlLog = filepath.Join(r.t.TempDir(), "curl.log")
+	r.env = append(r.env, "FAKE_CURL_LOG="+r.curlLog, "FAKE_UPSTREAM="+upstream, "FAKE_REAL_CURL="+real)
+}
+
 // readLog returns a fake tool's log, or "" when the tool never logged.
 func (r *rig) readLog(path string) string {
 	r.t.Helper()
@@ -361,13 +401,19 @@ func (r *rig) runEnv(extra []string, args ...string) result {
 		base = sanitizedPathNoCurl(r.t)
 	}
 	argv := append(append([]string{}, shell[1:]...), scriptPath(r.t))
+	if r.xtrace {
+		argv = append([]string{"-x"}, argv...)
+	}
 	cmd := exec.CommandContext(ctx, shell[0], append(argv, args...)...)
-	cmd.Env = append([]string{
+	env := []string{
 		"HOME=" + r.home,
 		"TMPDIR=" + r.tmp,
-		"AGI_RELEASE_BASE_URL=" + r.url,
 		"PATH=" + r.fakeDir + string(os.PathListSeparator) + base,
-	}, append(r.env, extra...)...)
+	}
+	if !r.noBase {
+		env = append(env, "AGI_RELEASE_BASE_URL="+r.url)
+	}
+	cmd.Env = append(env, append(r.env, extra...)...)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err := cmd.Run()

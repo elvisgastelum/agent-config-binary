@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/elvisgastelum/agent-config/internal/paths"
+	"github.com/elvisgastelum/agent-config/tools/releaseserver"
 )
 
 type receipt struct {
@@ -520,6 +521,157 @@ func TestWgetFetcher(t *testing.T) {
 	}
 	if got := r.agiVersion(); got != "0.30.0" {
 		t.Errorf("agi --version = %q", got)
+	}
+}
+
+// proxyRig is a rig with AGI_RELEASE_BASE_URL unset whose curl reaches srv.
+func proxyRig(t *testing.T, srv *releaseserver.Server) *rig {
+	t.Helper()
+	r := newRig(t, srv.URL)
+	r.noBase = true
+	r.addCurlProxy(srv.URL)
+	return r
+}
+
+func isListing(path string) bool {
+	return strings.Contains(path, "/repos/") && strings.HasSuffix(path, "/releases")
+}
+
+// assertAuth checks that every release listing request carries wantListing and
+// every other request carries wantOther, and that both kinds were seen.
+func assertAuth(t *testing.T, srv *releaseserver.Server, wantListing, wantOther string) {
+	t.Helper()
+	listings, others := 0, 0
+	for _, req := range srv.Requests() {
+		if isListing(req.Path) {
+			listings++
+			if req.Authorization != wantListing {
+				t.Errorf("listing %s Authorization = %q, want %q", req.Path, req.Authorization, wantListing)
+			}
+			continue
+		}
+		others++
+		if req.Authorization != wantOther {
+			t.Errorf("request %s Authorization = %q, want %q", req.Path, req.Authorization, wantOther)
+		}
+	}
+	if listings == 0 || others == 0 {
+		t.Errorf("saw %d listing and %d other requests, want at least one of each: %+v", listings, others, srv.Requests())
+	}
+}
+
+func assertNoToken(t *testing.T, res result, token string) {
+	t.Helper()
+	if strings.Contains(res.stdout+res.stderr, token) {
+		t.Errorf("output contains the token:\n%s\n%s", res.stdout, res.stderr)
+	}
+}
+
+func TestTokenSentOnlyToAPIListing(t *testing.T) {
+	t.Parallel()
+	srv := serve(t, buildDist(t, "0.30.0"), true)
+	r := proxyRig(t, srv)
+	res := r.runEnv([]string{"GH_TOKEN=ghp_testtoken123"})
+	r.assertOK(res)
+	assertAuth(t, srv, "Bearer ghp_testtoken123", "")
+	assertNoToken(t, res, "ghp_testtoken123")
+}
+
+func TestGithubTokenFallback(t *testing.T) {
+	t.Parallel()
+	srv := serve(t, buildDist(t, "0.30.0"), true)
+	r := proxyRig(t, srv)
+	res := r.runEnv([]string{"GITHUB_TOKEN=ghp_fallback456"})
+	r.assertOK(res)
+	assertAuth(t, srv, "Bearer ghp_fallback456", "")
+	assertNoToken(t, res, "ghp_fallback456")
+}
+
+func TestGhTokenWinsOverGithubToken(t *testing.T) {
+	t.Parallel()
+	srv := serve(t, buildDist(t, "0.30.0"), true)
+	r := proxyRig(t, srv)
+	res := r.runEnv([]string{"GH_TOKEN=ghp_first", "GITHUB_TOKEN=ghp_second"})
+	r.assertOK(res)
+	assertAuth(t, srv, "Bearer ghp_first", "")
+	assertNoToken(t, res, "ghp_first")
+	assertNoToken(t, res, "ghp_second")
+}
+
+func TestTokenWithBadCharactersIgnored(t *testing.T) {
+	t.Parallel()
+	srv := serve(t, buildDist(t, "0.30.0"), true)
+	r := proxyRig(t, srv)
+	res := r.runEnv([]string{"GH_TOKEN=ghp_bad\ntoken"})
+	r.assertOK(res)
+	if !strings.Contains(res.stderr, "GH_TOKEN/GITHUB_TOKEN has unexpected characters") {
+		t.Errorf("stderr missing bad-character warning:\n%s", res.stderr)
+	}
+	assertAuth(t, srv, "", "")
+	assertNoToken(t, res, "ghp_bad")
+}
+
+func TestNoTokenNoAuthorization(t *testing.T) {
+	t.Parallel()
+	srv := serve(t, buildDist(t, "0.30.0"), true)
+	r := proxyRig(t, srv)
+	r.assertOK(r.run())
+	assertAuth(t, srv, "", "")
+}
+
+func TestTokenNotSentToReleaseBase(t *testing.T) {
+	t.Parallel()
+	srv := serve(t, buildDist(t, "0.30.0"), true)
+	r := newRig(t, srv.URL)
+	res := r.runEnv([]string{"GH_TOKEN=ghp_testtoken123"})
+	r.assertOK(res)
+	for _, req := range srv.Requests() {
+		if req.Authorization != "" {
+			t.Errorf("request %s carried Authorization %q", req.Path, req.Authorization)
+		}
+	}
+	if len(srv.Requests()) == 0 {
+		t.Error("server saw no requests")
+	}
+	assertNoToken(t, res, "ghp_testtoken123")
+}
+
+func TestRejectedTokenFallsBackAnonymously(t *testing.T) {
+	t.Parallel()
+	srv := releaseserver.StartT(t, releaseserver.Options{Dir: buildDist(t, "0.30.0").dir, Stable: true, RejectAuth: true})
+	r := proxyRig(t, srv)
+	res := r.runEnv([]string{"GH_TOKEN=ghp_testtoken123"})
+	r.assertOK(res)
+	if !strings.Contains(res.stderr, "GitHub rejected GH_TOKEN/GITHUB_TOKEN") {
+		t.Errorf("stderr lacks the rejected-token warning:\n%s", res.stderr)
+	}
+	assertNoToken(t, res, "ghp_testtoken123")
+	withAuth, without := 0, 0
+	for _, req := range srv.Requests() {
+		if !isListing(req.Path) {
+			continue
+		}
+		if req.Authorization != "" {
+			withAuth++
+		} else {
+			without++
+		}
+	}
+	if withAuth == 0 || without == 0 {
+		t.Errorf("listing requested %d times with and %d without Authorization: %+v", withAuth, without, srv.Requests())
+	}
+}
+
+func TestTokenNotInXtrace(t *testing.T) {
+	t.Parallel()
+	srv := serve(t, buildDist(t, "0.30.0"), true)
+	r := proxyRig(t, srv)
+	r.xtrace = true
+	res := r.runEnv([]string{"GH_TOKEN=ghp_testtoken123"})
+	r.assertOK(res)
+	assertNoToken(t, res, "ghp_testtoken123")
+	if !strings.Contains(res.stderr, "+ ") {
+		t.Errorf("stderr has no xtrace output:\n%s", res.stderr)
 	}
 }
 

@@ -260,9 +260,69 @@ fetch() {
 	fi
 }
 
-# fetch_releases REPO FILE saves the release listing of REPO to FILE.
+# auth_header writes "Authorization: Bearer <token>" from GH_TOKEN, else
+# GITHUB_TOKEN, to a file in TMP_DIR and prints its path; it prints nothing
+# when no usable token is set. The token goes only to the release listing on
+# https://api.github.com, never to downloads or AGI_RELEASE_BASE_URL, and it
+# never reaches argv, logs or xtrace output.
+auth_header() {
+	[ "$API_BASE" = "https://api.github.com" ] || return 0
+	case $- in
+	*x*) set +x; AUTH_XTRACE=1 ;;
+	*) AUTH_XTRACE=0 ;;
+	esac
+	AUTH_FILE=""
+	AUTH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+	case "$AUTH_TOKEN" in
+	"") ;;
+	*[!A-Za-z0-9_.-]*) warn "GH_TOKEN/GITHUB_TOKEN has unexpected characters; listing releases without it" ;;
+	*)
+		AUTH_FILE="$TMP_DIR/auth-header"
+		(umask 077 && printf 'Authorization: Bearer %s\n' "$AUTH_TOKEN" >"$AUTH_FILE") || AUTH_FILE=""
+		;;
+	esac
+	AUTH_TOKEN=""
+	[ "$AUTH_XTRACE" = 1 ] && set -x
+	[ -z "$AUTH_FILE" ] || printf '%s' "$AUTH_FILE"
+}
+
+# fetch_auth URL FILE HEADER fetches URL to FILE with the header in the file
+# HEADER, following no redirect so the header stays on that host. It succeeds
+# only on HTTP 200, and returns 2 when the server rejects the token (401).
+fetch_auth() {
+	if [ "$FETCH" = curl ]; then
+		code=$(curl --proto "$PROTO" --tlsv1.2 -sS --retry 2 -H @"$3" -w '%{http_code}' -o "$2" "$1") || return 1
+		[ "$code" = 200 ] && return 0
+		[ "$code" = 401 ] && return 2
+		return 1
+	fi
+	# wget reads the header from a wgetrc file, so it never reaches argv.
+	(umask 077 && sed 's/^/header = /' "$3" >"$3.wgetrc") || return 1
+	rc=0
+	# shellcheck disable=SC2086 # WGET_HTTPS is empty or one flag
+	WGETRC="$3.wgetrc" wget -q $WGET_HTTPS --max-redirect=0 -O "$2" "$1" || rc=$?
+	rm -f "$3.wgetrc"
+	[ "$rc" = 0 ] && return 0
+	[ "$rc" = 6 ] && return 2
+	return 1
+}
+
+# fetch_releases REPO FILE saves the release listing of REPO to FILE. With a
+# token (auth_header) it tries an authenticated request first, which raises the
+# GitHub API rate limit, and falls back to an anonymous one when that fails.
 fetch_releases() {
-	fetch "$API_BASE/repos/$1/releases?per_page=100" "$2" ||
+	url="$API_BASE/repos/$1/releases?per_page=100"
+	header=$(auth_header)
+	if [ -n "$header" ]; then
+		rc=0
+		fetch_auth "$url" "$2" "$header" || rc=$?
+		rm -f "$header"
+		[ "$rc" = 0 ] && return 0
+		if [ "$rc" = 2 ]; then
+			warn "GitHub rejected GH_TOKEN/GITHUB_TOKEN; listing the releases of $1 without it"
+		fi
+	fi
+	fetch "$url" "$2" ||
 		die "could not list the releases of $1"
 }
 

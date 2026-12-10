@@ -33,6 +33,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -75,6 +76,15 @@ type Options struct {
 	// a pre-release part, so /releases/latest serves it. Snapshot versions
 	// (0.30.0-0.snapshot+<commit>) are pre-releases otherwise.
 	Stable bool
+	// RejectAuth answers 401 to any request that carries an Authorization
+	// header, as GitHub does for a bad token. The request is still recorded.
+	RejectAuth bool
+}
+
+// Request is one request the server received.
+type Request struct {
+	Path          string
+	Authorization string
 }
 
 // Asset is one served release file.
@@ -163,8 +173,12 @@ type Server struct {
 	Release Release
 	Repos   []string
 
-	srv *http.Server
-	ln  net.Listener
+	srv        *http.Server
+	ln         net.Listener
+	rejectAuth bool
+
+	mu   sync.Mutex
+	reqs []Request
 }
 
 // Start loads the release from opts.Dir and serves it on a loopback listener
@@ -207,6 +221,8 @@ func Start(opts Options) (*Server, error) {
 		Release: rel,
 		Repos:   slices.Clone(repos),
 		ln:      ln,
+
+		rejectAuth: opts.RejectAuth,
 	}
 	s.srv = &http.Server{Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	go func() { _ = s.srv.Serve(ln) }()
@@ -255,8 +271,30 @@ func checkLoopback(addr string) error {
 	return nil
 }
 
+// Requests returns a copy of every request received so far, in order.
+func (s *Server) Requests() []Request {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.reqs)
+}
+
 // Handler returns the HTTP handler; Start serves it.
 func (s *Server) Handler() http.Handler {
+	routes := s.routes()
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth := r.Header.Get("Authorization")
+		s.mu.Lock()
+		s.reqs = append(s.reqs, Request{Path: r.URL.Path, Authorization: auth})
+		s.mu.Unlock()
+		if s.rejectAuth && auth != "" {
+			notAuthorizedJSON(w)
+			return
+		}
+		routes.ServeHTTP(w, r)
+	})
+}
+
+func (s *Server) routes() *http.ServeMux {
 	mux := http.NewServeMux()
 	for _, repo := range s.Repos {
 		mux.HandleFunc("GET /"+repo+"/releases/download/{tag}/{asset}", func(w http.ResponseWriter, r *http.Request) {
@@ -370,4 +408,10 @@ func notFoundJSON(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(http.StatusNotFound)
 	_, _ = w.Write([]byte(`{"message":"Not Found"}` + "\n"))
+}
+
+func notAuthorizedJSON(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(http.StatusUnauthorized)
+	_, _ = w.Write([]byte(`{"message":"Bad credentials"}` + "\n"))
 }

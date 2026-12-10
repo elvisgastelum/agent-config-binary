@@ -91,6 +91,15 @@ Production never sets it. See [release.md](release.md).
   `elvisgastelum/agent-config`. A leading `v` is allowed. A version below
   0.30.0 is refused.
 
+The release listing comes from the GitHub API, which limits anonymous requests
+per IP address; shared CI runners often hit that limit (HTTP 403). When
+`GH_TOKEN` (or else `GITHUB_TOKEN`) is set, the script sends it as a bearer
+token on the release listing requests to `https://api.github.com` only, which
+raises the limit. It never sends the token with a download, follows no redirect
+with it, never sends it to `AGI_RELEASE_BASE_URL`, and never prints it. If
+GitHub rejects the token (HTTP 401), the script warns and lists the releases
+anonymously. A pinned version lists nothing, so it needs no token.
+
 ## Verification
 
 Every download is checked in this order:
