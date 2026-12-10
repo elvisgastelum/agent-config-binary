@@ -335,3 +335,20 @@ the TypeScript CLI working. Locally, after
 `goreleaser release --snapshot --clean --skip=sign`, run
 `go test ./tests/install/handoff/ -v -count=1 -handoff` (Node 22.13+, `git`
 and network access, or `-ts-repo <local clone>`).
+
+`.github/workflows/cutover.yml` runs on every pull request on GitHub-hosted
+`ubuntu-latest` and rehearses the cutover merge with
+`scripts/cutover/merge-rehearsal.sh`. The script clones TypeScript
+agent-config read-only, merges its `main` with this repository
+(`git merge --allow-unrelated-histories`), removes every Node file and pushes
+the result without `--tags` to a local bare remote only, never to GitHub. It
+checks that the remote lists only `v0.26.x` tags until `v0.30.0` is tagged on
+the merged `main`, and that the `v0.30.0` tree holds no Node files outside Go
+`testdata` and `tools/golden` fixtures. A TypeScript 0.26 install that follows
+`main` then runs `agent-config self-update --yes` and must report "the previous
+version is still installed and working" and keep running. Finally the
+`v0.26.0` `install.sh`, taken from the merged copy, installs TypeScript 0.26.0
+with `AGENT_CONFIG_REF=v0.26.0`, and the Go `install.sh` one-liner takes it
+over. Locally, start the release server on a snapshot (as above) and run the
+script with `AGI_RELEASE_BASE_URL` set; without it the takeover step is
+skipped. `TS_REPO`, `GO_REF` and `KEEP_WORK=1` adjust the run.

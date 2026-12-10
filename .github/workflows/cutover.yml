@@ -1,0 +1,72 @@
+# This workflow runs the cutover merge rehearsal on every pull request, and when
+# started by hand (workflow_dispatch: Actions tab, "Run workflow", or `gh
+# workflow run cutover.yml`). It has no push, schedule or tag triggers.
+#
+# rehearsal: runs scripts/cutover/merge-rehearsal.sh on GitHub-hosted Ubuntu. The
+# script clones the TypeScript repo read-only, merges agent-config main with this
+# repo into a local copy, and pushes it to a local bare remote only, never to
+# GitHub. It checks the tags and that the v0.30.0 tree has no Node files, checks
+# that a TypeScript 0.26 self-update rolls back and keeps working, and checks
+# that the v0.26.0 install.sh still installs and the Go install.sh takes it over
+# (decision cutover; findings 22, 34, 43).
+#
+# tools/release/config_test.go (TestPRWorkflowRunners) pins these triggers and
+# runners. docs/install.md, "Tests", describes what this workflow checks.
+name: cutover
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per ref; a new push to a pull request cancels its running rehearsal,
+# while manual runs always finish.
+concurrency:
+  group: cutover-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # The TypeScript CLI (prebuilt dist/cli.mjs) needs node 22.13 or later.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Unsigned snapshot build: no tag, no publishing, no cosign.
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign
+
+      # The one documented way a job starts the local release server: it serves
+      # dist/ as a GitHub release and exports its base URL to later steps.
+      - name: Start release server
+        run: |
+          go run ./tools/releaseserver/cmd/releaseserver -dir dist -url-file "$RUNNER_TEMP/url" > "$RUNNER_TEMP/releaseserver.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            [ -s "$RUNNER_TEMP/url" ] && break
+            sleep 1
+          done
+          if [ ! -s "$RUNNER_TEMP/url" ]; then
+            echo "release server did not write its URL within 60s" >&2
+            cat "$RUNNER_TEMP/releaseserver.log" >&2
+            exit 1
+          fi
+          echo "AGI_RELEASE_BASE_URL=$(cat "$RUNNER_TEMP/url")" >> "$GITHUB_ENV"
+
+      - name: Rehearse the cutover merge
+        run: scripts/cutover/merge-rehearsal.sh
