@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"testing"
 	"time"
 
@@ -42,8 +43,10 @@ func TestBackupFile(t *testing.T) {
 	if err := os.WriteFile(src, []byte("hello"), 0o640); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Chmod(src, 0o751); err != nil {
-		t.Fatal(err)
+	if runtime.GOOS != "windows" {
+		if err := os.Chmod(src, 0o751); err != nil {
+			t.Fatal(err)
+		}
 	}
 	now := time.Date(2026, 12, 2, 10, 11, 12, 345e6, time.UTC)
 	backups := filepath.Join(dir, "backups")
@@ -51,13 +54,17 @@ func TestBackupFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := filepath.Join(backups, "2026-12-02T10-11-12-345Z", src[1:]); dest != want {
+	rel, err := BackupRel(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(backups, "2026-12-02T10-11-12-345Z", rel); dest != want {
 		t.Errorf("dest %q want %q", dest, want)
 	}
 	if got := readFile(t, dest); got != "hello" {
 		t.Errorf("content %q", got)
 	}
-	if st, _ := os.Stat(dest); st.Mode().Perm() != 0o751 {
+	if st, _ := os.Stat(dest); runtime.GOOS != "windows" && st.Mode().Perm() != 0o751 {
 		t.Errorf("mode %v", st.Mode())
 	}
 
@@ -85,7 +92,7 @@ func TestBackupFile(t *testing.T) {
 	if got := readFile(t, dest); got != "new" {
 		t.Errorf("overwritten content %q", got)
 	}
-	if st, _ := os.Stat(dest); st.Mode().Perm() != 0o600 {
+	if st, _ := os.Stat(dest); runtime.GOOS != "windows" && st.Mode().Perm() != 0o600 {
 		t.Errorf("overwritten mode %v", st.Mode())
 	}
 	if _, err := BackupFile(backups, filepath.Join(dir, "missing"), now); err == nil {
@@ -95,9 +102,9 @@ func TestBackupFile(t *testing.T) {
 
 func TestResolveBackup(t *testing.T) {
 	tmp := t.TempDir()
-	p := paths.New(map[string]string{"HOME": tmp, "XDG_STATE_HOME": tmp + "/state"}, paths.Posix(), func() string { return tmp })
-	legacy := tmp + "/state/model-ladder"
-	current := tmp + "/state/agent-config"
+	p := paths.New(map[string]string{"HOME": tmp, "XDG_STATE_HOME": filepath.Join(tmp, "state")}, paths.Posix(), func() string { return tmp })
+	legacy := filepath.Join(tmp, "state", "model-ladder")
+	current := filepath.Join(tmp, "state", "agent-config")
 
 	existing := filepath.Join(tmp, "kept.txt")
 	if err := os.WriteFile(existing, nil, 0o600); err != nil {
@@ -107,10 +114,10 @@ func TestResolveBackup(t *testing.T) {
 		t.Errorf("existing: %q", got)
 	}
 	cases := map[string]string{
-		legacy + "/backups/s/a.md": current + "/backups/s/a.md",
-		tmp + "/elsewhere/a.md":    tmp + "/elsewhere/a.md",
-		legacy + "x/backups/a.md":  legacy + "x/backups/a.md",
-		legacy:                     legacy,
+		filepath.Join(legacy, "backups", "s", "a.md"): filepath.Join(current, "backups", "s", "a.md"),
+		filepath.Join(tmp, "elsewhere", "a.md"):       filepath.Join(tmp, "elsewhere", "a.md"),
+		filepath.Join(legacy+"x", "backups", "a.md"):  filepath.Join(legacy+"x", "backups", "a.md"),
+		legacy: legacy,
 	}
 	for in, want := range cases {
 		if got := ResolveBackup(p, in); got != want {
@@ -118,10 +125,82 @@ func TestResolveBackup(t *testing.T) {
 		}
 	}
 	// a legacy path that still exists is left alone
-	if err := os.MkdirAll(legacy+"/backups", 0o755); err != nil {
+	legacyBackups := filepath.Join(legacy, "backups")
+	if err := os.MkdirAll(legacyBackups, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if got := ResolveBackup(p, legacy+"/backups"); got != legacy+"/backups" {
+	if got := ResolveBackup(p, legacyBackups); got != legacyBackups {
 		t.Errorf("existing legacy: %q", got)
+	}
+}
+
+func TestBackupRelWindows(t *testing.T) {
+	cases := []struct {
+		in, want string
+		windows  bool
+		err      bool
+	}{
+		{`C:\Users\x\.claude\settings.json`, `C\Users\x\.claude\settings.json`, true, false},
+		{`D:\a`, `D\a`, true, false},
+		{`c:/a/b`, `c\a\b`, true, false},
+		{`\\server\share\dir\f`, `UNC\server\share\dir\f`, true, false},
+		{`\\?\C:\x`, "", true, true},
+		{`\\.\pipe\x`, "", true, true},
+		{"/home/u/a", "home/u/a", false, false},
+	}
+	for _, c := range cases {
+		got, err := backupRel(c.in, c.windows)
+		if c.err {
+			if err == nil {
+				t.Errorf("backupRel(%q, %v): want error, got %q", c.in, c.windows, got)
+			}
+			continue
+		}
+		if err != nil || got != c.want {
+			t.Errorf("backupRel(%q, %v) = %q, %v; want %q", c.in, c.windows, got, err, c.want)
+		}
+	}
+}
+
+func TestBackupRestoreWindows(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("needs a Windows drive-letter path")
+	}
+	dir := t.TempDir()
+	src := filepath.Join(dir, "a.txt")
+	if err := os.WriteFile(src, []byte("hello"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 2, 10, 11, 12, 345e6, time.UTC)
+	backups := filepath.Join(dir, "backups")
+	dest, err := BackupFile(backups, src, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel, err := BackupRel(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rel) < 2 || rel[1] != '\\' || rel[0] < 'A' || (rel[0] > 'Z' && rel[0] < 'a') || rel[0] > 'z' {
+		t.Errorf("rel %q does not start with a drive letter folder", rel)
+	}
+	if want := filepath.Join(backups, Stamp(now), rel); dest != want {
+		t.Errorf("dest %q want %q", dest, want)
+	}
+	if got := readFile(t, dest); got != "hello" {
+		t.Errorf("content %q", got)
+	}
+
+	file := filepath.Join(dir, "manifest.json")
+	m := &Manifest{Records: []*Record{{Kind: "file", Path: src, Backup: &dest}}}
+	if err := Save(file, m); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := Load(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(loaded.Records) != 1 || loaded.Records[0].Backup == nil || *loaded.Records[0].Backup != dest {
+		t.Errorf("backup not preserved: %+v", loaded.Records)
 	}
 }

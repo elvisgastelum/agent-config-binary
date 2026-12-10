@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -90,6 +91,9 @@ func TestJSONCreatedFileDroppedWithFolder(t *testing.T) {
 }
 
 func TestJSONKeepsFileMode(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no POSIX permission bits")
+	}
 	e, home := newEngine(t)
 	path := filepath.Join(home, ".claude", "settings.json")
 	put(t, path, "{ \"env\": { \"TOKEN\": \"s3cret\" } }\n")

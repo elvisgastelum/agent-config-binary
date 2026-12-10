@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -191,6 +192,9 @@ func lineDiff(want, got string) string {
 }
 
 func TestGoldenJSONC(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("TypeScript parity goldens on Windows are RIG-64")
+	}
 	root, err := golden.RepoRoot()
 	if err != nil {
 		t.Fatal(err)

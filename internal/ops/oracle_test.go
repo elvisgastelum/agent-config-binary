@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -369,6 +370,9 @@ func (f *filterSpec) match(home string) func(*manifest.Record) bool {
 }
 
 func TestMatchesTypeScript(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("TypeScript parity goldens on Windows are RIG-64")
+	}
 	var scenarios []scenarioSpec
 	var want map[string][]any
 	readTestdata(t, "scenarios.json", &scenarios)

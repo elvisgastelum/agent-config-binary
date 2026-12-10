@@ -3,6 +3,7 @@ package manifest
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -283,7 +284,7 @@ func TestSaveKeepsModeAndSymlink(t *testing.T) {
 	if err := Save(file, &Manifest{}); err != nil {
 		t.Fatal(err)
 	}
-	if st, _ := os.Stat(file); st.Mode().Perm() != 0o600 {
+	if st, _ := os.Stat(file); runtime.GOOS != "windows" && st.Mode().Perm() != 0o600 {
 		t.Errorf("mode %v", st.Mode())
 	}
 
@@ -310,7 +311,7 @@ func TestSaveKeepsModeAndSymlink(t *testing.T) {
 	if got := readFile(t, target); got != Encode(&Manifest{}) {
 		t.Errorf("target = %q", got)
 	}
-	if st, _ := os.Stat(target); st.Mode().Perm() != 0o640 {
+	if st, _ := os.Stat(target); runtime.GOOS != "windows" && st.Mode().Perm() != 0o640 {
 		t.Errorf("target mode %v", st.Mode())
 	}
 }

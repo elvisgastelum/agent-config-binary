@@ -3,7 +3,9 @@ package paths
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"reflect"
+	"runtime"
 	"testing"
 
 	"github.com/elvisgastelum/agent-config/internal/tiers"
@@ -63,7 +65,7 @@ func TestFixture(t *testing.T) {
 			w := c.Want
 			check := func(name, got, want string) {
 				t.Helper()
-				if got != want {
+				if filepath.ToSlash(got) != want {
 					t.Errorf("%s: got %q, want %q", name, got, want)
 				}
 			}
@@ -98,7 +100,7 @@ func TestHomeFallback(t *testing.T) {
 	if got := p.Home(); got != "/fallback" {
 		t.Errorf("Home = %q, want /fallback", got)
 	}
-	if got := p.ClaudeDir(); got != "/fallback/.claude" {
+	if got := filepath.ToSlash(p.ClaudeDir()); got != "/fallback/.claude" {
 		t.Errorf("ClaudeDir = %q", got)
 	}
 	if got := New(nil, Posix(), nil).Home(); got != "" {
@@ -142,7 +144,7 @@ func TestNewCopiesEnv(t *testing.T) {
 	if got := p.Home(); got != "/home/u" {
 		t.Errorf("Home = %q after mutation", got)
 	}
-	if got := p.CodexDir(); got != "/home/u/.codex" {
+	if got := filepath.ToSlash(p.CodexDir()); got != "/home/u/.codex" {
 		t.Errorf("CodexDir = %q after mutation", got)
 	}
 }
@@ -156,11 +158,100 @@ func TestEnviron(t *testing.T) {
 
 func TestDataDir(t *testing.T) {
 	p := New(map[string]string{"HOME": "/h"}, Posix(), nil)
-	if got := p.DataDir(); got != "/h/.local/share/agent-config" {
+	if got := filepath.ToSlash(p.DataDir()); got != "/h/.local/share/agent-config" {
 		t.Errorf("default DataDir = %q", got)
 	}
 	p = New(map[string]string{"HOME": "/h", "XDG_DATA_HOME": "/x"}, Posix(), nil)
-	if got := p.DataDir(); got != "/x/agent-config" {
+	if got := filepath.ToSlash(p.DataDir()); got != "/x/agent-config" {
 		t.Errorf("XDG DataDir = %q", got)
+	}
+}
+
+func TestWindowsPlatform(t *testing.T) {
+	const home = `C:\Users\Jane Doe`
+	base := map[string]string{"USERPROFILE": home, "HOME": "/home/other"}
+	with := func(kv ...string) map[string]string {
+		env := map[string]string{}
+		for k, v := range base {
+			env[k] = v
+		}
+		for i := 0; i < len(kv); i += 2 {
+			env[kv[i]] = kv[i+1]
+		}
+		return env
+	}
+	cases := []struct {
+		name string
+		env  map[string]string
+		got  func(Paths) string
+		want string
+	}{
+		{"Home", base, Paths.Home, home},
+		{"ClaudeDir", base, Paths.ClaudeDir, home + `\.claude`},
+		{"ClaudeJSONPath", base, Paths.ClaudeJSONPath, home + `\.claude.json`},
+		{"OpencodeDir", base, Paths.OpencodeDir, home + `\.config\opencode`},
+		{"CodexDir", base, Paths.CodexDir, home + `\.codex`},
+		{"PiDir", base, Paths.PiDir, home + `\.pi\agent`},
+		{"StatePaths.Dir", base, func(p Paths) string { return p.StatePaths().Dir }, home + `\.local\state\agent-config`},
+		{"StatePaths.Manifest", base, func(p Paths) string { return p.StatePaths().Manifest }, home + `\.local\state\agent-config\manifest.json`},
+		{"StatePaths.Backups", base, func(p Paths) string { return p.StatePaths().Backups }, home + `\.local\state\agent-config\backups`},
+		{"ConfigPath", base, Paths.ConfigPath, home + `\.config\agent-config\config.json`},
+		{"DataDir", base, Paths.DataDir, home + `\.local\share\agent-config`},
+		{"CLAUDE_CONFIG_DIR dir", with("CLAUDE_CONFIG_DIR", `D:\claude`), Paths.ClaudeDir, `D:\claude`},
+		{"CLAUDE_CONFIG_DIR json", with("CLAUDE_CONFIG_DIR", `D:\claude`), Paths.ClaudeJSONPath, `D:\claude\.claude.json`},
+		{"CODEX_HOME", with("CODEX_HOME", `D:\codex`), Paths.CodexDir, `D:\codex`},
+		{"PI_CODING_AGENT_DIR", with("PI_CODING_AGENT_DIR", `D:\pi`), Paths.PiDir, `D:\pi`},
+		{"XDG_STATE_HOME", with("XDG_STATE_HOME", `D:\state`), func(p Paths) string { return p.StatePaths().Manifest }, `D:\state\agent-config\manifest.json`},
+		{"XDG_CONFIG_HOME", with("XDG_CONFIG_HOME", `D:\cfg`), Paths.ConfigPath, `D:\cfg\agent-config\config.json`},
+		{"XDG_CONFIG_HOME opencode", with("XDG_CONFIG_HOME", `D:\cfg`), Paths.OpencodeDir, `D:\cfg\opencode`},
+		{"XDG_DATA_HOME", with("XDG_DATA_HOME", `D:\data`), Paths.DataDir, `D:\data\agent-config`},
+		{"empty USERPROFILE falls back", with("USERPROFILE", ""), Paths.Home, `C:\Fallback`},
+		{"empty USERPROFILE ClaudeDir", with("USERPROFILE", ""), Paths.ClaudeDir, `C:\Fallback\.claude`},
+		{"HOME alone is ignored", map[string]string{"HOME": "/home/other"}, Paths.Home, `C:\Fallback`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			p := New(c.env, Windows(), func() string { return `C:\Fallback` })
+			if got := c.got(p); got != c.want {
+				t.Errorf("got %q, want %q", got, c.want)
+			}
+		})
+	}
+	if got := Windows(); got.Name != "windows" || got.HomeVar != "USERPROFILE" {
+		t.Errorf("Windows() = %+v", got)
+	}
+}
+
+func TestCurrentPlatform(t *testing.T) {
+	want := "posix"
+	if runtime.GOOS == "windows" {
+		want = "windows"
+	}
+	if got := Current().Name; got != want {
+		t.Errorf("Current().Name = %q, want %q", got, want)
+	}
+}
+
+func TestWindowsJoin(t *testing.T) {
+	cases := []struct {
+		in   []string
+		want string
+	}{
+		{nil, ""},
+		{[]string{"", ""}, ""},
+		{[]string{`C:\Users\x`, ".claude"}, `C:\Users\x\.claude`},
+		{[]string{`C:\Users\x\`, ".claude"}, `C:\Users\x\.claude`},
+		{[]string{"C:/Users/x", "a", "b"}, `C:\Users\x\a\b`},
+		{[]string{`C:\`}, `C:\`},
+		{[]string{`C:\`, "a"}, `C:\a`},
+		{[]string{`\\server\share`, "dir", "f"}, `\\server\share\dir\f`},
+		{[]string{`C:\a`, "", "b"}, `C:\a\b`},
+		{[]string{`C:\a\\b`, `\c`}, `C:\a\b\c`},
+		{[]string{"a"}, "a"},
+	}
+	for _, c := range cases {
+		if got := windowsJoin(c.in...); got != c.want {
+			t.Errorf("windowsJoin(%q) = %q, want %q", c.in, got, c.want)
+		}
 	}
 }
