@@ -90,9 +90,8 @@ release:
   draft: false
   mode: replace
 
-# Package publishers: the Homebrew cask is the only publisher here; an AUR
-# publisher is added by a later ticket. Every publisher must set
-# `skip_upload: auto` so pre-releases never reach Homebrew or AUR;
+# Package publishers: the Homebrew cask and the AUR package. Every publisher must
+# set `skip_upload: auto` so pre-releases never reach Homebrew or AUR;
 # tools/release/config_test.go enforces it.
 homebrew_casks:
   - name: agent-config
@@ -113,3 +112,27 @@ homebrew_casks:
           on_macos do
             run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/agi"]
           end
+
+# The AUR package agent-config-bin installs the release archive for stable
+# releases only. GoReleaser renders PKGBUILD and .SRCINFO into dist/aur/ on
+# every run, including snapshots, and pushes them to the AUR only for a stable
+# tag. private_key is read only when it pushes (a bare {{ .Env.NAME }}, as for
+# the Homebrew token above): the repository secret AUR_KEY holds the SSH key.
+aurs:
+  - name: agent-config-bin
+    ids: [agi]
+    homepage: https://github.com/elvisgastelum/agent-config
+    description: Install and manage agent configuration for Claude Code, Codex and other runtimes
+    license: MIT
+    provides: [agent-config]
+    conflicts: [agent-config]
+    private_key: "{{ .Env.AUR_KEY }}"
+    git_url: ssh://aur@aur.archlinux.org/agent-config-bin.git
+    skip_upload: auto
+    # The archive holds agi, LICENSE and README.md at its root. agent-config and
+    # model-ladder are symlinks to agi, as in the Makefile and install.sh.
+    package: |-
+      install -Dm755 "./agi" "${pkgdir}/usr/bin/agi"
+      ln -s agi "${pkgdir}/usr/bin/agent-config"
+      ln -s agi "${pkgdir}/usr/bin/model-ladder"
+      install -Dm644 "./LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"

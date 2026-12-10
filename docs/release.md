@@ -361,9 +361,54 @@ on every pull request and can be dispatched by hand
 with `go test ./tests/packages/... ./tools/release/...`. The published cask is
 install-tested on 0.30.0 at the retire gate (RIG-76).
 
-AUR (`agent-config-bin`) is added by a later ticket. Every publisher must set
-`skip_upload: auto`, so GoReleaser skips them for pre-releases and only stable
-releases reach them. The config test fails on any publisher without it.
+### AUR
+
+The AUR package is `agent-config-bin`, configured under `aurs:` in
+[`.goreleaser.yaml`](../.goreleaser.yaml) with `skip_upload: auto` and pushed to
+`ssh://aur@aur.archlinux.org/agent-config-bin.git`. Only stable tags publish
+it; for a pre-release (any semver prerelease, such as `v0.30.0-alpha.N`) the
+PKGBUILD is rendered but nothing is pushed. It is a `-bin` package: the PKGBUILD
+downloads the release archives from the GitHub release (`x86_64` is
+`linux_amd64`, `aarch64` is `linux_arm64`) with their sha256 sums. `package()`
+installs `agi` to `/usr/bin/agi`, symlinks `/usr/bin/agent-config` and
+`/usr/bin/model-ladder` to it, and installs the `LICENSE` under
+`/usr/share/licenses/agent-config-bin/`. The package provides and conflicts with
+`agent-config`. Users run, once a stable release is published:
+
+```sh
+yay -S agent-config-bin
+```
+
+`agi` selfupdate detects this package by `/usr/bin/agi` being owned by
+`agent-config-bin`.
+
+What is tested where: GoReleaser renders `dist/aur/agent-config-bin.pkgbuild`
+and `.srcinfo` on every run, including `--snapshot --skip=sign`. The snapshot
+`pkgver` is the snapshot version with `-` as `_`, for example
+`0.30.0_0.snapshot+3d10be8`. `TestRenderedPKGBUILD` in
+`tests/packages/aur/aur_test.go` checks the rendered files whenever `dist/aur`
+exists. `TestArchContainerInstallsSnapshotPackage` is opt-in
+(`-aur-container`): it serves the snapshot from the local release server
+(`tools/releaseserver`), points a copy of the rendered PKGBUILD at it, runs
+`makepkg` as a non-root user in an `archlinux:base-devel` container (override
+with `-aur-image`; docker or podman, with `--platform linux/amd64 --network
+host`), installs the package with `pacman -U`, and checks `agi --version`,
+`agent-config --version`, `model-ladder --version` and `pacman -Qi`. Run it
+locally with:
+
+```sh
+goreleaser release --snapshot --clean --skip=sign
+go test ./tests/packages/aur/ -v -aur-container
+```
+
+It does not run in CI yet; a plain `go test ./...` skips it. An install test of
+the published package from the stable channel waits for the retire gate.
+
+### Publishers
+
+Every publisher must set `skip_upload: auto`, so GoReleaser skips them for
+pre-releases and only stable releases reach them. The config test fails on any
+publisher without it.
 
 ## Tokens and secrets
 
@@ -374,7 +419,7 @@ No token or key is stored in the repository.
 | `GITHUB_TOKEN` | GitHub, automatically per run | Creating the release and uploading assets on the workflow's own repository (the workflow grants `contents: write`), and `gh release upload` of the attestation bundle. |
 | `GitHub OIDC token` | GitHub, per run (`id-token: write`) | Keyless cosign signing and the attestation; nothing stored. |
 | `HOMEBREW_TAP_TOKEN` | Owner, as a repository secret; empty is fine until the first stable release | Goreleaser step in `release.yml` pushing the cask to `elvisgastelum/homebrew-tap`. A fine-grained token with Contents read/write on `elvisgastelum/homebrew-tap` only; used only by stable releases. |
-| AUR SSH private key | User, as a repository secret, when the AUR package is added | Pushing `agent-config-bin` to the AUR (stable releases only). |
+| `AUR_KEY` | User, as a repository secret; empty is fine until the first stable release. The user registers the matching public key on the AUR account; an agent never creates or reads it | Goreleaser step in `release.yml` pushing `agent-config-bin` to the AUR over SSH. The SSH private key; read only when GoReleaser pushes a stable release. |
 
-After the cutover the same secrets must be set on elvisgastelum/agent-config,
-since stable releases run there.
+After the cutover the same secrets (`HOMEBREW_TAP_TOKEN` and `AUR_KEY`) must be
+re-created on elvisgastelum/agent-config, since stable releases run there.

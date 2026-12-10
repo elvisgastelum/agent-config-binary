@@ -705,6 +705,57 @@ func TestGoreleaserHomebrewCask(t *testing.T) {
 	}
 }
 
+func TestGoreleaserAUR(t *testing.T) {
+	doc := loadYAML(t, repoPath(".goreleaser.yaml"))
+
+	aur := onlyEntry(t, doc, "aurs")
+	if aur["name"] != "agent-config-bin" {
+		t.Errorf("aurs name must be agent-config-bin, got %v", aur["name"])
+	}
+	if aur["skip_upload"] != "auto" {
+		t.Errorf("aurs skip_upload must be auto so pre-releases never reach the AUR, got %v", aur["skip_upload"])
+	}
+
+	// The package must be built from the archive the archives entry produces,
+	// the same one the Homebrew cask packages.
+	archive := onlyEntry(t, doc, "archives")
+	archiveID, _ := archive["id"].(string)
+	sameSet(t, aur["ids"], "aurs ids", archiveID)
+	cask := onlyEntry(t, doc, "homebrew_casks")
+	if cask["skip_upload"] != "auto" {
+		t.Errorf("homebrew_casks skip_upload must stay auto, got %v", cask["skip_upload"])
+	}
+	sameSet(t, cask["ids"], "homebrew_casks ids", archiveID)
+
+	sameSet(t, aur["provides"], "aurs provides", "agent-config")
+	sameSet(t, aur["conflicts"], "aurs conflicts", "agent-config")
+
+	// The key is read from the environment at release time, never written into the file.
+	key, _ := aur["private_key"].(string)
+	if key != "{{ .Env.AUR_KEY }}" {
+		t.Errorf("aurs private_key must be exactly {{ .Env.AUR_KEY }}, got %v", aur["private_key"])
+	}
+	if strings.Contains(key, "PRIVATE KEY") || strings.Contains(key, "OPENSSH") {
+		t.Errorf("aurs private_key must not hold literal key material")
+	}
+	if aur["git_url"] != "ssh://aur@aur.archlinux.org/agent-config-bin.git" {
+		t.Errorf("aurs git_url must be ssh://aur@aur.archlinux.org/agent-config-bin.git, got %v", aur["git_url"])
+	}
+
+	script, _ := aur["package"].(string)
+	if !strings.Contains(script, "usr/bin/agi") {
+		t.Errorf("aurs package must install usr/bin/agi, got %q", script)
+	}
+	for _, link := range []string{"agent-config", "model-ladder"} {
+		if !strings.Contains(script, "ln -s agi \"${pkgdir}/usr/bin/"+link+"\"") {
+			t.Errorf("aurs package must symlink %s to agi with ln -s agi, got %q", link, script)
+		}
+	}
+	if !strings.Contains(script, "LICENSE") {
+		t.Errorf("aurs package must install a LICENSE, got %q", script)
+	}
+}
+
 func TestReleaseWorkflowSigning(t *testing.T) {
 	doc := loadYAML(t, repoPath(".github", "workflows", "release.yml"))
 
@@ -732,6 +783,13 @@ func TestReleaseWorkflowSigning(t *testing.T) {
 			}
 			if strings.HasPrefix(uses, "sigstore/cosign-installer@") {
 				cosign = true
+			}
+			if strings.HasPrefix(uses, "goreleaser/goreleaser-action@") {
+				env := asMap(t, step["env"], "goreleaser env")
+				// The AUR key is always a secrets reference, never a literal.
+				if env["AUR_KEY"] != "${{ secrets.AUR_KEY }}" {
+					t.Errorf("goreleaser env AUR_KEY must be ${{ secrets.AUR_KEY }}, got %v", env["AUR_KEY"])
+				}
 			}
 			if strings.HasPrefix(uses, "actions/attest@") {
 				attest = true

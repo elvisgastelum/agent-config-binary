@@ -5,11 +5,11 @@ script is the path `agi` uses to self-update (RIG-51). `install.sh` does not
 support Windows; Windows builds from a clone (see the matrix and
 [windows.md](windows.md)).
 
-| Platform | `git clone` + `make install` | Homebrew cask | `install.sh` |
-| --- | --- | --- | --- |
-| Linux | yes | no | yes, once releases are published |
-| macOS | yes | yes, once a stable release is published | yes, once releases are published |
-| Windows | yes, from Git Bash; `.exe` naming and PATH unverified (RIG-62) | no | no |
+| Platform | `git clone` + `make install` | Homebrew cask | AUR | `install.sh` |
+| --- | --- | --- | --- | --- |
+| Linux | yes | no | yes on Arch Linux, once a stable release is published (`yay -S agent-config-bin`) | yes, once releases are published |
+| macOS | yes | yes, once a stable release is published | no | yes, once releases are published |
+| Windows | yes, from Git Bash; `.exe` naming and PATH unverified (RIG-62) | no | no | no |
 
 Building from source needs Go (1.27+, from `go.mod`), `git` and `make`.
 
