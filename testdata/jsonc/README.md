@@ -40,7 +40,7 @@ npm i jsonc-parser@3.3.1
 
 3.3.1 is the version agent-config 0.26.0 pins through `pnpm-lock.yaml` (`^3.3.1` in `package.json`).
 
-A Node script (`gen.mjs`, an ES module) reimplements each operation by copying these functions from agent-config 0.26.0 `src/ops.ts`, with the TypeScript types stripped and nothing else changed:
+A Node script (`gen.mjs`, an ES module, kept in the scratch directory and not in this repository) reimplements each operation by copying these functions from agent-config 0.26.0 `src/ops.ts`, with the TypeScript types stripped and nothing else changed:
 
 - `formatFor`: lines 155-159
 - `parseJson`: lines 246-251

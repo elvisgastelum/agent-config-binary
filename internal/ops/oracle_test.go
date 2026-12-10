@@ -22,7 +22,8 @@ import (
 )
 
 // TestMatchesTypeScript replays testdata/scenarios.json through the Engine and compares every
-// step with testdata/expected.json, which oracle.ts recorded from the TypeScript src/ops.ts.
+// step with testdata/expected.json, which a Node oracle (no longer kept in this repository)
+// recorded from the TypeScript src/ops.ts.
 // Paths and backup stamps are normalized the way the oracle does, and record versions become
 // "<version>". Nothing else is normalized: error texts are not recorded (only how many ops
 // failed), and the one OS-dependent note, "could not restore the symlink", is compared whole

@@ -10,6 +10,13 @@
 #   - the v0.26.0 install.sh one-liner still working after the merge (finding 34),
 #   - the Go install.sh taking over that install (only with AGI_RELEASE_BASE_URL).
 #
+# Before the cutover (RIG-76): v0.30.0 in this rehearsal still carries three Node files,
+# tools/golden/hookrec/{hooks,run,vitest}.mjs, allowed through ALLOWED_NODE_FILES below. The
+# cutover change that tags v0.30.0 (RIG-76) must delete tools/golden/hookrec/, the `hooks`
+# subcommand of tools/golden (the hooks.go embed and run) and the embed check in
+# tools/golden/hooks_test.go, and remove ALLOWED_NODE_FILES from this script. Run with STRICT=1
+# to check that final state: no Node file at all.
+#
 # It NEVER pushes to or tags a real remote: every push goes to the bare repo under the work dir
 # and is refused unless the push URL is that path.
 #
@@ -21,6 +28,7 @@
 #   WORK_DIR             work directory (default mktemp -d; removed on exit only when created here)
 #   KEEP_WORK=1          never remove the work directory and print its path
 #   AGI_RELEASE_BASE_URL when set, the Go install.sh takeover stage runs
+#   STRICT=1             empties ALLOWED_NODE_FILES: the final, literal check that no Node file stays
 set -euo pipefail
 
 TS_REPO="${TS_REPO:-https://github.com/elvisgastelum/agent-config.git}"
@@ -47,7 +55,9 @@ else
 fi
 WORK="$WORK_DIR"
 cleanup() {
-  if [ "$created" = 1 ] && [ "$KEEP_WORK" != 1 ]; then
+  if [ "$KEEP_WORK" = 1 ]; then
+    printf 'work dir: %s\n' "$WORK" >&2
+  elif [ "$created" = 1 ]; then
     rm -rf "$WORK"
   fi
 }
@@ -73,19 +83,54 @@ in_home() {
     ${HOME_EXTRA[@]+"${HOME_EXTRA[@]}"} "$@"
 }
 
-# Paths where Go-side fixtures live: golden generators and test data that exercise the TS CLI.
-is_fixture_path() {
-  case "$1" in
-    tools/golden/* | testdata/* | */testdata/*) return 0 ;;
-  esac
+# The only Node files allowed to stay in the merged tree: the hook golden recorder, which
+# tools/golden/hooks.go embeds and runs until the cutover. RIG-76 removes hookrec and then this
+# allowance. STRICT=1 empties it.
+if [ "${STRICT:-0}" = 1 ]; then
+  ALLOWED_NODE_FILES=()
+else
+  ALLOWED_NODE_FILES=(tools/golden/hookrec/hooks.mjs tools/golden/hookrec/run.mjs tools/golden/hookrec/vitest.mjs)
+fi
+readonly ALLOWED_NODE_FILES
+
+# ALLOWED_LIST: the allowance, sorted, one path per line.
+ALLOWED_LIST="$WORK/allowed.list"
+: >"$ALLOWED_LIST"
+for f in ${ALLOWED_NODE_FILES[@]+"${ALLOWED_NODE_FILES[@]}"}; do
+  printf '%s\n' "$f" >>"$ALLOWED_LIST"
+done
+LC_ALL=C sort -u -o "$ALLOWED_LIST" "$ALLOWED_LIST"
+
+# is_kept <path>: true for a path in the allowance. A TS-side file is never kept: the checks
+# below need the same blob in binary/main.
+is_kept() {
+  local f
+  for f in ${ALLOWED_NODE_FILES[@]+"${ALLOWED_NODE_FILES[@]}"}; do
+    [ "$f" = "$1" ] && return 0
+  done
   return 1
 }
 
-# Go fixtures kept on purpose: a fixture path that is also a Node-like file listed in
-# $GO_FIXTURES (the Node-like fixture paths of binary/main). A TS-side file is never kept.
-GO_FIXTURES="$WORK/go-fixtures.list"
-is_kept() {
-  is_fixture_path "$1" && [ -f "$GO_FIXTURES" ] && grep -Fxq -- "$1" "$GO_FIXTURES"
+# allowance_note <warn>: a loud block on stderr while the allowance is not empty; with warn=1 and
+# GITHUB_ACTIONS=true it also emits a workflow annotation on stdout.
+allowance_note() {
+  [ "${#ALLOWED_NODE_FILES[@]}" -gt 0 ] || return 0
+  local list
+  list="$(printf '%s ' "${ALLOWED_NODE_FILES[@]}")"
+  {
+    printf '%s\n' '################################################################################'
+    printf 'NOTE: v0.30.0 in this rehearsal still carries %s Node files, allowed until the cutover:\n' "${#ALLOWED_NODE_FILES[@]}"
+    printf '  %s\n' "${ALLOWED_NODE_FILES[@]}"
+    printf '%s\n' 'The cutover change that tags v0.30.0 (RIG-76) must delete tools/golden/hookrec/,' \
+      "the \`hooks\` subcommand of tools/golden (the hooks.go embed and run) and the embed check in" \
+      'tools/golden/hooks_test.go, and remove ALLOWED_NODE_FILES from scripts/cutover/merge-rehearsal.sh.' \
+      'Run with STRICT=1 to check.'
+    printf '%s\n' '################################################################################'
+  } >&2
+  if [ "${1:-0}" = 1 ] && [ "${GITHUB_ACTIONS:-}" = true ]; then
+    printf '::warning title=cutover allowance::v0.30.0 still carries %s Node files (%s); RIG-76 must delete tools/golden/hookrec and remove ALLOWED_NODE_FILES from merge-rehearsal.sh\n' \
+      "${#ALLOWED_NODE_FILES[@]}" "${list% }"
+  fi
 }
 
 is_node() {
@@ -102,8 +147,8 @@ is_node() {
   return 1
 }
 
-# node_files: reads NUL-separated paths on stdin, prints the Node files NUL-separated. Kept Go
-# fixtures are skipped; they are appended to $KEPT_FILE when it is set.
+# node_files: reads NUL-separated paths on stdin, prints the Node files NUL-separated. Allowed
+# files are skipped; they are appended to $KEPT_FILE when it is set.
 node_files() {
   local p
   while IFS= read -r -d '' p; do
@@ -173,32 +218,37 @@ ok "TS install runs ($ver1) at $head1"
 
 # ---------------------------------------------------------------------------------------------
 say "3. Merge the Go tree into TypeScript $TS_BRANCH"
+allowance_note 0
 git clone --quiet "$WORK/remote.git" "$WORK/merged"
 cd "$WORK/merged"
 git fetch --quiet --no-tags "$GO_REPO" "+$GO_REF:refs/remotes/binary/main"
 only_026_tags "the merged clone" "$WORK/merged"
 go_sha="$(git rev-parse refs/remotes/binary/main)"
-# The Node-like fixture paths of the Go tree: the only Node-like files allowed to stay.
+# The Node-like files of the Go tree must be exactly the allowance.
 git ls-tree -r -z --name-only binary/main | while IFS= read -r -d '' p; do
-  if is_fixture_path "$p" && is_node "$p"; then
+  if is_node "$p"; then
     printf '%s\n' "$p"
   fi
-done | LC_ALL=C sort -u >"$GO_FIXTURES"
+done | LC_ALL=C sort -u >"$WORK/go-node.list"
+stale="$(LC_ALL=C comm -13 "$WORK/go-node.list" "$ALLOWED_LIST")"
+[ -z "$stale" ] ||
+  die "the allowance is stale: expected binary/main to carry $(printf '%s' "$stale" | tr '\n' ' '), found none; remove ALLOWED_NODE_FILES from scripts/cutover/merge-rehearsal.sh"
+extra="$(LC_ALL=C comm -23 "$WORK/go-node.list" "$ALLOWED_LIST")"
+[ -z "$extra" ] ||
+  die "expected no Node file in the Go tree beyond the allowance, found: $(printf '%s' "$extra" | tr '\n' ' ')"
 git checkout -q "$TS_BRANCH"
 # Go wins every conflict. A conflict -X theirs cannot settle (modify/delete) is checked below.
 gc merge --allow-unrelated-histories --no-commit --no-ff -X theirs binary/main >/dev/null ||
   say "merge reported conflicts; checking that removing the Node files settles them"
+# assets/statusline.sh is the TS-only status line script from the TypeScript repo; Go ports it in
+# internal/statusline and installs no statusline.sh.
+if [ -n "$(git ls-files -- assets/statusline.sh)" ] && ! git cat-file -e "binary/main:assets/statusline.sh" 2>/dev/null; then
+  git rm -q -f -- assets/statusline.sh
+fi
+[ -z "$(git ls-files -- assets/statusline.sh)" ] || die "expected no assets/statusline.sh after the merge, found one"
 
 : >"$WORK/kept.list"
 git ls-files -z | KEPT_FILE="$WORK/kept.list" node_files >"$WORK/node-files.z"
-carried=""
-while IFS= read -r -d '' p; do
-  if git cat-file -e "binary/main:$p" 2>/dev/null; then
-    carried="$carried$p"$'\n'
-  fi
-done <"$WORK/node-files.z"
-[ -z "$carried" ] ||
-  die "expected no Node file in the Go tree outside tools/golden and testdata, found: $(printf '%s' "$carried" | tr '\n' ' ')"
 xargs -0 -r git rm -q -f -- <"$WORK/node-files.z"
 
 left="$(git ls-files -z | node_files | nul_to_lines)"
@@ -206,16 +256,16 @@ left="$(git ls-files -z | node_files | nul_to_lines)"
 left="$(git ls-files -z --others | node_files | nul_to_lines)"
 [ -z "$left" ] || die "expected no untracked or ignored Node file after the merge, found: $(printf '%s' "$left" | tr '\n' ' ')"
 [ -z "$(git ls-files -u)" ] || die "expected no unmerged paths after the merge, found: $(git ls-files -u | awk '{print $4}' | sort -u | tr '\n' ' ')"
-# Every kept file must be the Go blob, and the kept list must be exactly the Go fixture list.
+# Every kept file must be the Go blob, and the kept list must be exactly the allowance.
 while IFS= read -r p; do
   [ "$(git rev-parse "binary/main:$p")" = "$(git rev-parse ":$p")" ] ||
-    die "expected kept fixture $p to be the binary/main blob, found a different one"
+    die "expected allowed file $p to be the binary/main blob, found a different one"
 done <"$WORK/kept.list"
 LC_ALL=C sort -u "$WORK/kept.list" >"$WORK/kept.sorted"
-cmp -s "$WORK/kept.sorted" "$GO_FIXTURES" ||
-  die "expected the kept fixtures to equal the binary/main fixtures; kept: $(tr '\n' ' ' <"$WORK/kept.sorted"); binary/main: $(tr '\n' ' ' <"$GO_FIXTURES")"
+cmp -s "$WORK/kept.sorted" "$ALLOWED_LIST" ||
+  die "expected the kept files to equal the allowance; kept: $(tr '\n' ' ' <"$WORK/kept.sorted"); allowed: $(tr '\n' ' ' <"$ALLOWED_LIST")"
 kept_count="$(wc -l <"$WORK/kept.sorted" | tr -d ' ')"
-printf 'note: kept Go fixture Node-like files: %s\n' "$kept_count" >&2
+printf 'note: kept allowed Node files: %s\n' "$kept_count" >&2
 
 gc commit -q -m "Merge agent-config-binary into agent-config"
 parents="$(git rev-list --parents -n 1 HEAD | cut -d' ' -f2- | tr ' ' '\n')"
@@ -225,7 +275,7 @@ parents="$(git rev-list --parents -n 1 HEAD | cut -d' ' -f2- | tr ' ' '\n')"
   die "expected first parent $ts_sha, found $(printf '%s\n' "$parents" | sed -n 1p)"
 [ "$(printf '%s\n' "$parents" | sed -n 2p)" = "$go_sha" ] ||
   die "expected second parent $go_sha, found $(printf '%s\n' "$parents" | sed -n 2p)"
-ok "merge commit has parents $ts_sha and $go_sha, and no Node files"
+ok "merge commit has parents $ts_sha and $go_sha, and no Node files beyond the allowance"
 
 # ---------------------------------------------------------------------------------------------
 say "4. Push like the cutover (no --tags) to the local bare repo"
@@ -250,13 +300,14 @@ git clone --quiet --branch "$CUTOVER_TAG" "file://$WORK/remote.git" "$WORK/check
 left="$(git -C "$WORK/check" ls-tree -r -z --name-only HEAD | KEPT_FILE="$WORK/kept-check.list" node_files | nul_to_lines)"
 [ -z "$left" ] || die "expected no Node file at $CUTOVER_TAG, found: $(printf '%s' "$left" | tr '\n' ' ')"
 LC_ALL=C sort -u "$WORK/kept-check.list" >"$WORK/kept-check.sorted"
-cmp -s "$WORK/kept-check.sorted" "$GO_FIXTURES" ||
-  die "expected the fixtures at $CUTOVER_TAG to equal the binary/main fixtures; kept: $(tr '\n' ' ' <"$WORK/kept-check.sorted"); binary/main: $(tr '\n' ' ' <"$GO_FIXTURES")"
+cmp -s "$WORK/kept-check.sorted" "$ALLOWED_LIST" ||
+  die "expected the Node files at $CUTOVER_TAG to equal the allowance; kept: $(tr '\n' ' ' <"$WORK/kept-check.sorted"); allowed: $(tr '\n' ' ' <"$ALLOWED_LIST")"
 while IFS= read -r p; do
   [ -n "$p" ] || continue
   [ "$(git -C "$WORK/check" rev-parse "HEAD:$p")" = "$(git rev-parse "binary/main:$p")" ] ||
     die "expected $p at $CUTOVER_TAG to equal binary/main's copy, found a different blob"
 done <"$WORK/kept-check.sorted"
+[ ! -e "$WORK/check/assets/statusline.sh" ] || die "expected no assets/statusline.sh at $CUTOVER_TAG, found one"
 [ -f "$WORK/check/go.mod" ] || die "expected go.mod at $CUTOVER_TAG, found none"
 [ -f "$WORK/check/install.sh" ] || die "expected install.sh at $CUTOVER_TAG, found none"
 git show binary/main:install.sh | cmp -s - "$WORK/check/install.sh" ||
@@ -264,7 +315,7 @@ git show binary/main:install.sh | cmp -s - "$WORK/check/install.sh" ||
 for f in package.json dist node_modules; do
   [ ! -e "$WORK/check/$f" ] || die "expected no $f at the top of the $CUTOVER_TAG checkout, found one"
 done
-ok "$CUTOVER_TAG points at $TS_BRANCH ($tag_commit); a fresh clone has the Go tree and no Node files"
+ok "$CUTOVER_TAG points at $TS_BRANCH ($tag_commit); a fresh clone has the Go tree and no Node files beyond the allowance"
 
 # ---------------------------------------------------------------------------------------------
 say "5. Self-update of the TS 0.26 install rolls back (finding 22)"
@@ -324,7 +375,5 @@ else
   printf 'skip: AGI_RELEASE_BASE_URL is not set; the Go install.sh takeover needs a release server (see .github/workflows/cutover.yml)\n' >&2
 fi
 
+allowance_note 1
 ok "cutover rehearsal passed"
-if [ "$KEEP_WORK" = 1 ]; then
-  printf 'work dir: %s\n' "$WORK" >&2
-fi
