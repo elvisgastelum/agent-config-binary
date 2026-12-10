@@ -24,9 +24,11 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
 test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml`,
-`install.yml`, `packages.yml` and `parity.yml` trigger on `pull_request` and
-`workflow_dispatch`, and nothing else. Jobs in those workflows run on the
-homelab runner or on the GitHub-hosted labels `ubuntu-latest` or `macos-latest`.
+`install.yml`, `packages.yml`, `parity.yml` and `windows.yml` trigger on
+`pull_request` and `workflow_dispatch`, and nothing else. Jobs in those
+workflows run on the homelab runner or on the GitHub-hosted labels
+`ubuntu-latest` or `macos-latest`; the one exception is the `windows.yml` job
+`go-test`, which runs on `windows-latest` and no other job may.
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
 (`TestReleaseWorkflowSelfHosted`); no job in any other workflow may name that
@@ -42,6 +44,10 @@ jobs above:
   TUI flows and the hook, delegate, macfix, selfupdate and start-up re-apply
   tests) for the Linux + macOS parity milestone. It skips the hook timing test,
   which `ci.yml` measures on the homelab runner.
+- `windows.yml`, job `go-test`, on `windows-latest`, `go vet` and `go test` for
+  `internal/paths`, `internal/manifest` and `internal/ops`: the Windows
+  platform-mapping, backup and symlink-fallback tests (RIG-61). It runs on pull
+  requests and by hand only.
 - `cutover.yml`, job `rehearsal`, the cutover merge rehearsal, on `ubuntu-latest`
   and `macos-latest`.
 - `install.yml`, job `snapshot-macos`, installs the pull request snapshot served
@@ -66,9 +72,10 @@ pull request cancels the superseded run.
 
 The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
-`gh workflow run install.yml -f source=published-pre`. Nothing runs on Windows in
-CI; Windows builds from a clone ([windows.md](windows.md)), and every OS can
-install from a git clone with `make install`, which needs Go and git
+`gh workflow run install.yml -f source=published-pre`. The only Windows job in
+CI is `windows.yml` `go-test` (pull requests only, three packages); the full
+Windows CI is RIG-64. Windows builds from a clone ([windows.md](windows.md)), and
+every OS can install from a git clone with `make install`, which needs Go and git
 ([Build](build.md#make)).
 
 ## The runners
