@@ -48,10 +48,37 @@ There is no stable release yet, so for now install a pre-release with
 
 Building from source needs Go (1.27+, from `go.mod`), `git` and `make`.
 
+## Upgrading from the TypeScript CLI
+
+One manual command per machine. Linux and macOS:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh | sh
+```
+
+Windows:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.ps1)))
+```
+
+It installs `agi` and, when it finds a TypeScript 0.26 install, runs `agi finish-upgrade --yes` itself.
+
+`agi` refuses a layout older than 0.26. Update TypeScript first, then run the Go installer:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/v0.26.0/install.sh | AGENT_CONFIG_REF=v0.26.0 bash
+curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh | sh
+```
+
+Breaking change: every machine runs the upgrade once, and 0.26 cannot read the rewritten records. Teammates upgrade `agi` before re-applying a repo, because project hooks call `agi`. Homebrew, AUR and Scoop get stable releases only; opt in to pre-releases with `install.sh --pre` or `install.ps1 -Pre`. See [Upgrading](docs/upgrading.md).
+
 ## Docs
 
 - [Build](docs/build.md)
 - [CI](docs/ci.md)
 - [Golden recorder](docs/golden.md)
 - [Install](docs/install.md)
+- [Intentional differences](docs/intentional-differences.md)
 - [Release](docs/release.md)
+- [Upgrading](docs/upgrading.md)

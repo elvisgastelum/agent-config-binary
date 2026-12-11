@@ -1,0 +1,7 @@
+# pacman install script for agent-config-bin (.goreleaser.yaml aurs.install).
+# post_install prints the finish-upgrade line of docs/upgrading.md with the
+# absolute agi path: TypeScript wrappers earlier on PATH can shadow a bare agi.
+post_install() {
+  echo "If this machine has a TypeScript agent-config install, finish the upgrade once with:"
+  echo "  /usr/bin/agi finish-upgrade"
+}

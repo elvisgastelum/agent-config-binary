@@ -1325,3 +1325,67 @@ func TestVerifyDocConstants(t *testing.T) {
 		}
 	}
 }
+
+// finishUpgradeLine is the first line every package manager prints after an install.
+const finishUpgradeLine = "If this machine has a TypeScript agent-config install, finish the upgrade once with:"
+
+func TestPackageFinishUpgradeMessages(t *testing.T) {
+	doc := loadYAML(t, repoPath(".goreleaser.yaml"))
+
+	cask := onlyEntry(t, doc, "homebrew_casks")
+	caveats, _ := cask["caveats"].(string)
+	if !strings.Contains(caveats, finishUpgradeLine) {
+		t.Errorf("homebrew_casks caveats must contain %q, got %q", finishUpgradeLine, caveats)
+	}
+	var caskCmd bool
+	for _, line := range strings.Split(caveats, "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "#{HOMEBREW_PREFIX}/") && strings.HasSuffix(line, "bin/agi finish-upgrade") {
+			caskCmd = true
+		}
+	}
+	if !caskCmd {
+		t.Errorf("homebrew_casks caveats must have an absolute #{HOMEBREW_PREFIX}/bin/agi finish-upgrade line, got %q", caveats)
+	}
+
+	aur := onlyEntry(t, doc, "aurs")
+	if aur["install"] != "./packaging/aur/agent-config.install" {
+		t.Errorf("aurs install must be ./packaging/aur/agent-config.install, got %v", aur["install"])
+	}
+	install, err := os.ReadFile(repoPath("packaging", "aur", "agent-config.install"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"post_install()", finishUpgradeLine, "/usr/bin/agi finish-upgrade"} {
+		if !strings.Contains(string(install), want) {
+			t.Errorf("packaging/aur/agent-config.install must contain %q", want)
+		}
+	}
+
+	scoop := onlyEntry(t, doc, "scoops")
+	var scoopFirst, scoopCmd bool
+	for _, line := range strList(t, scoop["post_install"], "scoops post_install") {
+		if strings.HasPrefix(line, "Write-Host") && strings.Contains(line, finishUpgradeLine) {
+			scoopFirst = true
+		}
+		if strings.HasPrefix(line, "Write-Host") && strings.Contains(line, "Join-Path $dir 'agi.exe'") && strings.Contains(line, "finish-upgrade") {
+			scoopCmd = true
+		}
+	}
+	if !scoopFirst {
+		t.Errorf("scoops post_install must Write-Host %q", finishUpgradeLine)
+	}
+	if !scoopCmd {
+		t.Errorf("scoops post_install must Write-Host a line with Join-Path $dir 'agi.exe' and finish-upgrade")
+	}
+
+	upgrading, err := os.ReadFile(repoPath("docs", "upgrading.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{finishUpgradeLine, "/usr/bin/agi finish-upgrade", "bin/agi finish-upgrade", "agi.exe finish-upgrade"} {
+		if !strings.Contains(string(upgrading), want) {
+			t.Errorf("docs/upgrading.md must contain %q", want)
+		}
+	}
+}
