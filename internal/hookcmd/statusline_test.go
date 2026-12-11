@@ -269,3 +269,44 @@ func TestPruneShimWithStatusLine(t *testing.T) {
 		t.Errorf("shim file remains: %v", err)
 	}
 }
+
+func TestStatusLineCommandWindows(t *testing.T) {
+	setGoos(t, "windows")
+	cases := []struct{ name, shim, want string }{
+		{"plain drive path", `C:\Users\jane\.local\share\agent-config\bin\agi.exe`, `C:/Users/jane/.local/share/agent-config/bin/agi.exe statusline`},
+		{"short-name tilde", `C:\Users\RUNNER~1\x\agi.exe`, `C:/Users/RUNNER~1/x/agi.exe statusline`},
+		{"space", `C:\Users\Jane Doe\.local\bin\agi.exe`, `'C:/Users/Jane Doe/.local/bin/agi.exe' statusline`},
+		{"single quote", `C:\Users\O'Brien\agi.exe`, `'C:/Users/O'\''Brien/agi.exe' statusline`},
+		{"parentheses and space", `C:\Program Files (x86)\agi\agi.exe`, `'C:/Program Files (x86)/agi/agi.exe' statusline`},
+		{"parentheses", `C:\tools(x)\agi.exe`, `'C:/tools(x)/agi.exe' statusline`},
+		{"unc", `\\server\share\bin\agi.exe`, `//server/share/bin/agi.exe statusline`},
+		{"unc admin share", `\\localhost\C$\bin\agi.exe`, `'//localhost/C$/bin/agi.exe' statusline`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := StatusLineCommand(c.shim); got != c.want {
+				t.Errorf("StatusLineCommand = %q, want %q", got, c.want)
+			}
+			value := jsonc.NewObject(
+				jsonc.Member{Key: "type", Value: jsonc.NewString("command")},
+				jsonc.Member{Key: "command", Value: jsonc.NewString(StatusLineCommand(c.shim))},
+			)
+			if !statusLineRunsShim(c.shim, StatusLinePointer, value) {
+				t.Error("statusLineRunsShim = false")
+			}
+			op := manifest.Op{Kind: manifest.KindJSONSet, Pointer: StatusLinePointer, Value: value}
+			if !opRunsShim(c.shim, op) {
+				t.Error("opRunsShim = false")
+			}
+		})
+	}
+	for _, os := range []string{"linux", "darwin"} {
+		t.Run(os, func(t *testing.T) {
+			setGoos(t, os)
+			want := `"/home/Jane Doe/x/agi" statusline`
+			if got := StatusLineCommand("/home/Jane Doe/x/agi"); got != want {
+				t.Errorf("StatusLineCommand = %q, want %q", got, want)
+			}
+		})
+	}
+}
