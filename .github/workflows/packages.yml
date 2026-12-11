@@ -11,10 +11,23 @@
 # installs the rendered AUR package inside an archlinux container
 # (tests/packages/aur).
 #
+# The homebrew, aur and scoop jobs then run a hand-off test: with a real
+# TypeScript agent-config install at TS_REF in a sandbox HOME (built under Git
+# Bash on Windows), they run the installed package's absolute `agi
+# finish-upgrade --yes` and check that the TypeScript checkout and wrappers are
+# replaced by the Go install, that a forced failure leaves the TypeScript CLI
+# working, and that a second run changes nothing.
+# The -handoff flag opts in to those runs.
+#
 # scoop: on a GitHub-hosted Windows runner, builds the same snapshot, installs
 # Scoop, points the rendered Scoop manifest at the local release server and runs
 # `scoop install` from the manifest file (tests/packages/scoop).
 name: packages
+
+# The TypeScript agent-config tag whose install.sh makes the install that the
+# package's finish-upgrade takes over.
+env:
+  TS_REF: v0.26.0
 
 on:
   pull_request:
@@ -42,6 +55,11 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # The TypeScript CLI (prebuilt dist/cli.mjs) needs node 22.13 or later.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
       # Unsigned snapshot build: no tag, no publishing, no cosign.
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
@@ -57,6 +75,15 @@ jobs:
           HOMEBREW_NO_ANALYTICS: "1"
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: go test ./tests/packages/homebrew/ -v -count=1
+
+      # Installs the cask over a TypeScript install and runs the cask's
+      # finish-upgrade (tests/packages/homebrew); -handoff opts in.
+      - name: Test the TypeScript hand-off
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_ANALYTICS: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: go test ./tests/packages/homebrew/ -run Handoff -v -count=1 -handoff -ts-ref "${{ env.TS_REF }}"
 
   aur:
     runs-on: ubuntu-latest
@@ -85,6 +112,11 @@ jobs:
       - name: Test AUR package
         run: go test ./tests/packages/aur/ -v -count=1 -aur-container
 
+      # Installs the package in the container over a TypeScript install and runs
+      # its finish-upgrade (tests/packages/aur/handoff.sh); -handoff opts in.
+      - name: Test the TypeScript hand-off
+        run: go test ./tests/packages/aur/ -run Handoff -v -count=1 -handoff -ts-ref "${{ env.TS_REF }}"
+
   scoop:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -96,6 +128,11 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+
+      # The TypeScript CLI (prebuilt dist/cli.mjs) needs node 22.13 or later.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
 
       # Unsigned snapshot build: no tag, no publishing, no cosign.
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
@@ -120,3 +157,8 @@ jobs:
       # install.
       - name: Test Scoop manifest
         run: go test ./tests/packages/scoop/ -v -count=1 -scoop-install
+
+      # Installs the app over a TypeScript install (built under Git Bash) and
+      # runs its finish-upgrade (tests/packages/scoop); -handoff opts in.
+      - name: Test the TypeScript hand-off
+        run: go test ./tests/packages/scoop/ -run Handoff -v -count=1 -handoff -ts-ref "${{ env.TS_REF }}"

@@ -171,7 +171,11 @@ func runBrew(args ...string) (string, error) {
 	return buf.String(), err
 }
 
-func TestBrewInstallsSnapshotCask(t *testing.T) {
+// installSnapshotCask installs the rendered cask from a throwaway tap, served by
+// the release server, and removes it when the test ends. It returns the cask
+// version and the output of `brew install --cask`.
+func installSnapshotCask(t *testing.T) (version, installOut string) {
+	t.Helper()
 	if runtime.GOOS != "darwin" {
 		t.Skip("brew cask install runs on macOS only")
 	}
@@ -186,7 +190,7 @@ func TestBrewInstallsSnapshotCask(t *testing.T) {
 	if m == nil {
 		t.Fatal(`cask has no version "..." line`)
 	}
-	version := m[1]
+	version = m[1]
 
 	brew(t, "tap-new", "--no-git", tapName)
 	t.Cleanup(func() {
@@ -205,7 +209,12 @@ func TestBrewInstallsSnapshotCask(t *testing.T) {
 
 	// Newer Homebrew may ask to trust a tap cask; older versions lack the command.
 	_, _ = runBrew("trust", "--cask", tapName+"/agent-config")
-	brew(t, "install", "--cask", tapName+"/agent-config")
+	installOut = brew(t, "install", "--cask", tapName+"/agent-config")
+	return version, installOut
+}
+
+func TestBrewInstallsSnapshotCask(t *testing.T) {
+	version, _ := installSnapshotCask(t)
 
 	agi := filepath.Join(brew(t, "--prefix"), "bin", "agi")
 	out, err := exec.Command(agi, "--version").CombinedOutput()
