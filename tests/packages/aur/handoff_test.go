@@ -52,6 +52,14 @@ func TestAURHandoff(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "PKGBUILD"), []byte(rewritten), 0o644); err != nil {
 		t.Fatalf("write PKGBUILD: %v", err)
 	}
+	// The PKGBUILD names install=agent-config.install, which makepkg reads beside it.
+	installFile, err := os.ReadFile(filepath.Join("..", "..", "..", "packaging", "aur", "agent-config.install"))
+	if err != nil {
+		t.Fatalf("read agent-config.install: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "agent-config.install"), installFile, 0o644); err != nil {
+		t.Fatalf("write agent-config.install: %v", err)
+	}
 	clone := tshandoff.Clone(t, *tsRepo, *tsRef)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
@@ -65,7 +73,7 @@ func TestAURHandoff(t *testing.T) {
 		*containerImage, "bash", "-c", handoffScript)
 	var buf bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &buf, &buf
-	err := cmd.Run()
+	err = cmd.Run()
 	out := buf.String()
 	t.Logf("container output:\n%s", out)
 	if err != nil {

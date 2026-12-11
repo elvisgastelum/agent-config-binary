@@ -33,6 +33,7 @@ pacman -Sy --noconfirm --needed git nodejs
 # prebuilt binary with no dependencies, hence --nodeps.
 useradd -m builder
 install -o builder -g builder /pkg/PKGBUILD /home/builder/PKGBUILD
+install -o builder -g builder /pkg/agent-config.install /home/builder/agent-config.install
 su builder -c 'cd ~ && makepkg -f --nodeps --noconfirm'
 
 pacman_out=$(mktemp)
