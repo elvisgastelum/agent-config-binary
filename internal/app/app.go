@@ -6,6 +6,7 @@ package app
 import (
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 
 	"github.com/elvisgastelum/agent-config/internal/catalog"
@@ -24,6 +25,13 @@ type App struct {
 	LookPath func(string) (string, error)
 	// Cwd is the working directory the project hooks doctor check looks at; "" means os.Getwd.
 	Cwd string
+	// GOOS is the OS the Windows doctor checks follow; "" means runtime.GOOS.
+	GOOS string
+	// Getenv reads an environment variable for the Windows doctor checks; nil means the
+	// captured environment of Paths, with the name matched case-insensitively as on Windows.
+	Getenv func(string) string
+	// Runner runs the doctor probes; nil means the real exec runner.
+	Runner CommandRunner
 }
 
 // New builds an App over p.
@@ -47,6 +55,28 @@ func (a *App) lookPath(bin string) (string, error) {
 		return a.LookPath(bin)
 	}
 	return exec.LookPath(bin)
+}
+
+func (a *App) goos() string {
+	if a.GOOS != "" {
+		return a.GOOS
+	}
+	return runtime.GOOS
+}
+
+func (a *App) getenv(k string) string {
+	if a.Getenv != nil {
+		return a.Getenv(k)
+	}
+	if v := a.Paths().Var(k); v != "" {
+		return v
+	}
+	for _, kv := range a.Paths().Environ() {
+		if name, v, ok := strings.Cut(kv, "="); ok && strings.EqualFold(name, k) && v != "" {
+			return v
+		}
+	}
+	return ""
 }
 
 // LoadConfig reads the saved configuration with the registered catalog items.
