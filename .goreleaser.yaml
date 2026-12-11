@@ -35,10 +35,33 @@ builds:
       - -s -w -X github.com/elvisgastelum/agent-config/internal/version.Version={{ .Version }}
     mod_timestamp: "{{ .CommitTimestamp }}"
 
+  # The Windows hook launcher (docs/windows.md, "Hook shell, entry form and the
+  # fixed shim"). Windows install channels copy agi-hook-shim.exe to
+  # <data dir>/bin/agi.exe and write agi.target beside it (internal/hookcmd).
+  - id: agi-hook-shim
+    main: ./cmd/agi-hook-shim
+    binary: agi-hook-shim
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
 archives:
   - id: agi
     ids:
       - agi
+      # Built for windows only, so only the zips ship it.
+      - agi-hook-shim
+    # The zips hold agi.exe and agi-hook-shim.exe, the tarballs agi alone.
+    allow_different_binary_count: true
     formats:
       - tar.gz
     format_overrides:

@@ -123,6 +123,9 @@ func TestNoEnvReadsOutsidePaths(t *testing.T) {
 		root = parent
 	}
 	pathsDir := filepath.Join(root, "internal", "paths")
+	// The Windows hook launcher imports only the standard library (it cannot use this
+	// package) and reads AGI_HOOK_SHIM and passes its environment to agi.
+	shimDir := filepath.Join(root, "cmd", "agi-hook-shim")
 	fset := token.NewFileSet()
 	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -130,7 +133,7 @@ func TestNoEnvReadsOutsidePaths(t *testing.T) {
 		}
 		name := d.Name()
 		if d.IsDir() {
-			if path == pathsDir || name == "testdata" || (path != root && strings.HasPrefix(name, ".")) {
+			if path == pathsDir || path == shimDir || name == "testdata" || (path != root && strings.HasPrefix(name, ".")) {
 				return filepath.SkipDir
 			}
 			return nil

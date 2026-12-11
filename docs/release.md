@@ -275,15 +275,17 @@ Every release (pre-release or stable) carries exactly these assets, where
 | `agent-config_<version>_linux_arm64.tar.gz` | `agi`, `LICENSE`, `README.md` |
 | `agent-config_<version>_darwin_amd64.tar.gz` | `agi`, `LICENSE`, `README.md` |
 | `agent-config_<version>_darwin_arm64.tar.gz` | `agi`, `LICENSE`, `README.md` |
-| `agent-config_<version>_windows_amd64.zip` | `agi.exe`, `LICENSE`, `README.md` |
-| `agent-config_<version>_windows_arm64.zip` | `agi.exe`, `LICENSE`, `README.md` |
+| `agent-config_<version>_windows_amd64.zip` | `agi.exe`, `agi-hook-shim.exe`, `LICENSE`, `README.md` |
+| `agent-config_<version>_windows_arm64.zip` | `agi.exe`, `agi-hook-shim.exe`, `LICENSE`, `README.md` |
 | `checksums.txt` | SHA-256 of each archive above |
 | `checksums.txt.sigstore.json` | Sigstore bundle: keyless cosign signature of `checksums.txt` |
 | `attestation.sigstore.json` | Sigstore bundle: build provenance attestation for every archive |
 
 - OS names are Go's `GOOS` (`linux`, `darwin`, `windows`) and arch names are
   Go's `GOARCH` (`amd64`, `arm64`), unmapped.
-- Files sit at the archive root (no wrapping directory).
+- Files sit at the archive root (no wrapping directory). The Windows zips also
+  ship `agi-hook-shim.exe`, the hook launcher that install channels copy to the
+  hook shim path ([windows.md](windows.md)).
 - `checksums.txt` has the fixed name (no version in it) and one line per
   archive in `sha256sum` format: `<64 hex digits><two spaces><asset name>`.
   `sha256sum --check --ignore-missing checksums.txt` verifies a download.
