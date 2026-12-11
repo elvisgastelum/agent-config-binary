@@ -375,8 +375,11 @@ moves onto agent-config at the first pre-release (or stable release) there
 that is newer, and the receipt is rewritten with the new `repo`. Binaries
 released before this change list only agent-config-binary for pre-releases:
 they move forward when agent-config has a newer stable release, or by
-reinstalling with the one-liner and `--pre`. agent-config-binary must stay
-readable (archived, not deleted) for as long as such installs exist.
+reinstalling with the one-liner and `--pre`. So before agent-config-binary is
+archived, the cutover publishes one last pre-release there from a commit that
+contains this change: every `--pre` install updates to it and from then on also
+lists agent-config. agent-config-binary must stay readable (archived, not
+deleted) for as long as such installs exist.
 
 ## Release runs
 
@@ -408,7 +411,8 @@ sh install.sh --pre --require-signature --bin-dir <dir>
 
 ## Package managers
 
-Pre-releases go to GitHub Releases on agent-config-binary only.
+Pre-releases go to GitHub Releases only (agent-config-binary before the cutover,
+agent-config after it), never to a package manager.
 
 ### Homebrew
 
