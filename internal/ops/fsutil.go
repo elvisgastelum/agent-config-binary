@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -105,11 +106,12 @@ func missingDirs(dir string) []string {
 // missing counts: a loop or an unreadable target is a live link the user still owns.
 func isDangling(path string) bool {
 	st, err := os.Lstat(path)
-	if err != nil || st.Mode()&os.ModeSymlink == 0 {
+	if err != nil || !isLink(path, st) {
 		return false
 	}
 	_, err = os.Stat(path)
-	return errors.Is(err, syscall.ENOENT) || errors.Is(err, syscall.ENOTDIR)
+	// fs.ErrNotExist is ENOENT on POSIX, and also ERROR_PATH_NOT_FOUND on Windows.
+	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR)
 }
 
 // danglingLinks lists the broken symlinks on a target path: the file itself or a parent
@@ -144,7 +146,7 @@ func replaceDanglingLinks(path string) ([]manifest.ReplacedLink, error) {
 
 // underLink reports whether p is the link or inside it.
 func underLink(p, link string) bool {
-	return p == link || strings.HasPrefix(p, link+"/")
+	return p == link || strings.HasPrefix(p, link+string(filepath.Separator))
 }
 
 // jsTrim trims like JavaScript String.prototype.trim.

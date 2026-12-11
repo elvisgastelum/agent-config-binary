@@ -1,0 +1,45 @@
+# This workflow runs the Windows platform-mapping, backup and symlink-fallback
+# tests (RIG-61) on GitHub-hosted windows-latest, for pull requests only, and
+# when started by hand (workflow_dispatch: Actions tab, "Run workflow", or `gh
+# workflow run windows.yml`). It has no push, schedule or tag triggers.
+#
+# go-test: runs go vet and go test on internal/paths, internal/manifest and
+# internal/ops. The full Windows CI and goldens are RIG-64.
+#
+# tools/release/config_test.go (TestPRWorkflowRunners) pins these triggers and
+# the runner.
+name: windows
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per ref; a new push to a pull request cancels its running tests,
+# while manual runs always finish.
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  go-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      # Before checkout, so testdata keeps LF line endings.
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Vet and test
+        shell: bash
+        run: |
+          go vet ./internal/paths/... ./internal/manifest/... ./internal/ops/...
+          go test -count=1 ./internal/paths/... ./internal/manifest/... ./internal/ops/...

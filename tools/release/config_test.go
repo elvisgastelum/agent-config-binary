@@ -333,11 +333,11 @@ func TestWorkflowsAllowed(t *testing.T) {
 		switch name := e.Name(); name {
 		case "release.yml":
 			hasRelease = true
-		case "snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml", "windows-hooks.yml", "ci.yml":
+		case "snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml", "windows.yml", "windows-hooks.yml", "ci.yml":
 		case "golden-pin.yml":
 			t.Errorf("%s was removed and must stay removed", name)
 		default:
-			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml, packages.yml, handoff.yml, cutover.yml, parity.yml and windows-hooks.yml, found %s", name)
+			t.Errorf("workflows dir may hold only ci.yml, release.yml, snapshot.yml, install.yml, packages.yml, handoff.yml, cutover.yml, parity.yml, windows.yml and windows-hooks.yml, found %s", name)
 		}
 	}
 	if !hasRelease {
@@ -384,8 +384,8 @@ func assertMatrixBothOS(t *testing.T, file, name string, job map[string]any) {
 }
 
 // TestPRWorkflowRunners pins the runners of snapshot.yml, install.yml,
-// packages.yml, handoff.yml, cutover.yml and parity.yml: all six run on pull
-// requests and by hand, snapshot.yml and
+// packages.yml, handoff.yml, cutover.yml, parity.yml and windows.yml: all seven
+// run on pull requests and by hand, snapshot.yml and
 // the Linux snapshot run on the homelab runner, the macOS snapshot and the
 // Homebrew job run on macos-latest (the snapshot on pull requests too), the
 // AUR job runs the container test on ubuntu-latest over a snapshot build, the
@@ -393,10 +393,13 @@ func assertMatrixBothOS(t *testing.T, file, name string, job map[string]any) {
 // macos-latest, the hand-off takeover job runs the ./tests/install/handoff/
 // test with -handoff on both hosted labels, the cutover rehearsal job runs
 // scripts/cutover/merge-rehearsal.sh on both hosted labels, the parity go-test
-// job runs go test ./... on both hosted labels, and every job of the
+// job runs go test ./... on both hosted labels, the windows go-test job runs go
+// test on internal/paths, internal/manifest and internal/ops on exactly
+// windows-latest (with windows-hooks.yml, pinned by TestWindowsHooksWorkflow,
+// the only workflows allowed that label), and every job of the other
 // six runs on the homelab runner or a GitHub-hosted one.
 func TestPRWorkflowRunners(t *testing.T) {
-	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml"} {
+	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml", "windows.yml"} {
 		triggers := workflowTriggers(t, file)
 		got := make([]string, 0, len(triggers))
 		for k := range triggers {
@@ -576,6 +579,34 @@ func TestPRWorkflowRunners(t *testing.T) {
 		}
 	}
 
+	// windows-latest is allowed only for this workflow and windows-hooks.yml
+	// (TestWindowsHooksWorkflow), and not through hostedLabels.
+	windowsJobs := workflowJobs(t, "windows.yml")
+	if len(windowsJobs) != 1 {
+		t.Errorf("windows.yml must have exactly one job, go-test, got %d jobs", len(windowsJobs))
+	}
+	winTest, ok := windowsJobs["go-test"].(map[string]any)
+	if !ok {
+		t.Errorf("windows.yml must have a go-test job")
+	} else {
+		if !onLabel(winTest, "windows-latest") {
+			t.Errorf("windows.yml job go-test runs-on must be exactly windows-latest, got %v", winTest["runs-on"])
+		}
+		var test bool
+		steps, _ := winTest["steps"].([]any)
+		for _, s := range steps {
+			step, _ := s.(map[string]any)
+			run, _ := step["run"].(string)
+			if strings.Contains(run, "go test") && strings.Contains(run, "./internal/paths/...") &&
+				strings.Contains(run, "./internal/manifest/...") && strings.Contains(run, "./internal/ops/...") {
+				test = true
+			}
+		}
+		if !test {
+			t.Errorf("windows.yml job go-test must run go test on ./internal/paths/..., ./internal/manifest/... and ./internal/ops/...")
+		}
+	}
+
 	for file, jobs := range map[string]map[string]any{
 		"snapshot.yml": workflowJobs(t, "snapshot.yml"),
 		"install.yml":  install,
@@ -593,7 +624,7 @@ func TestPRWorkflowRunners(t *testing.T) {
 	}
 }
 
-// windowsLabel is the GitHub-hosted Windows label. Only windows-hooks.yml may
+// windowsLabel is the GitHub-hosted Windows label. Only windows.yml and windows-hooks.yml may
 // use it (docs/ci.md); every other workflow stays on homelab, Ubuntu or macOS.
 const windowsLabel = "windows-latest"
 
@@ -623,7 +654,8 @@ func workflowUses(t *testing.T, file string) map[string]string {
 
 // TestWindowsHooksWorkflow pins windows-hooks.yml: it triggers on pull
 // requests and by hand only, pins the same action SHAs as parity.yml, and its
-// go-test job runs on windows-latest. No other workflow may use that label.
+// go-test job runs on windows-latest. Only windows.yml (TestPRWorkflowRunners)
+// and windows-hooks.yml may use that label.
 func TestWindowsHooksWorkflow(t *testing.T) {
 	triggers := workflowTriggers(t, "windows-hooks.yml")
 	got := make([]string, 0, len(triggers))
@@ -663,7 +695,7 @@ func TestWindowsHooksWorkflow(t *testing.T) {
 		t.Fatalf("read workflows dir: %v", err)
 	}
 	for _, e := range entries {
-		if e.Name() == "windows-hooks.yml" || filepath.Ext(e.Name()) != ".yml" {
+		if e.Name() == "windows-hooks.yml" || e.Name() == "windows.yml" || filepath.Ext(e.Name()) != ".yml" {
 			continue
 		}
 		for name, j := range workflowJobs(t, e.Name()) {
@@ -677,7 +709,7 @@ func TestWindowsHooksWorkflow(t *testing.T) {
 				}
 			}
 			if slices.Contains(labels, windowsLabel) {
-				t.Errorf("%s job %s must not run on %s; only windows-hooks.yml may", e.Name(), name, windowsLabel)
+				t.Errorf("%s job %s must not run on %s; only windows.yml and windows-hooks.yml may", e.Name(), name, windowsLabel)
 			}
 		}
 	}

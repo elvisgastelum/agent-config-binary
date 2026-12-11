@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -215,7 +216,9 @@ func TestAtomicWriteKeepsModeAndExecBit(t *testing.T) {
 	if err := e.writeAtomic(priv, "new", false); err != nil {
 		t.Fatal(err)
 	}
-	if st, _ := os.Stat(priv); st.Mode().Perm() != 0o600 {
+	// Windows has no POSIX permission bits, so the mode assertions are skipped there.
+	posixModes := runtime.GOOS != "windows"
+	if st, _ := os.Stat(priv); posixModes && st.Mode().Perm() != 0o600 {
 		t.Errorf("mode = %v", st.Mode().Perm())
 	}
 
@@ -223,7 +226,7 @@ func TestAtomicWriteKeepsModeAndExecBit(t *testing.T) {
 	if err := e.writeAtomic(run, "#!/bin/sh\n", true); err != nil {
 		t.Fatal(err)
 	}
-	if st, _ := os.Stat(run); st.Mode().Perm()&0o111 != 0o111 {
+	if st, _ := os.Stat(run); posixModes && st.Mode().Perm()&0o111 != 0o111 {
 		t.Errorf("new exec mode = %v", st.Mode().Perm())
 	}
 	// A rewrite without the flag keeps the bit; a private executable keeps its other bits.
@@ -233,7 +236,7 @@ func TestAtomicWriteKeepsModeAndExecBit(t *testing.T) {
 	if err := e.writeAtomic(run, "again\n", false); err != nil {
 		t.Fatal(err)
 	}
-	if st, _ := os.Stat(run); st.Mode().Perm() != 0o750 {
+	if st, _ := os.Stat(run); posixModes && st.Mode().Perm() != 0o750 {
 		t.Errorf("kept mode = %v", st.Mode().Perm())
 	}
 	if _, err := os.Stat(run + ".agent-config-tmp"); err == nil {
@@ -242,6 +245,9 @@ func TestAtomicWriteKeepsModeAndExecBit(t *testing.T) {
 }
 
 func TestApplyFileExecutable(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no POSIX permission bits")
+	}
 	e, home := newEngine(t)
 	path := filepath.Join(home, "hook.sh")
 	op := fileOp(path, "#!/bin/sh\n")

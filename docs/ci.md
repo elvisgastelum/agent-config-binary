@@ -24,11 +24,12 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
 test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml`,
-`install.yml`, `packages.yml`, `parity.yml` and `windows-hooks.yml` trigger on
-`pull_request` and `workflow_dispatch`, and nothing else. Jobs in those workflows
-run on the homelab runner or on the GitHub-hosted labels `ubuntu-latest` or
-`macos-latest`; `windows-latest` is allowed only for `windows-hooks.yml`
-(`TestWindowsHooksWorkflow`).
+`install.yml`, `packages.yml`, `parity.yml`, `windows.yml` and `windows-hooks.yml`
+trigger on `pull_request` and `workflow_dispatch`, and nothing else. Jobs in those
+workflows run on the homelab runner or on the GitHub-hosted labels
+`ubuntu-latest` or `macos-latest`; the exceptions are the `windows.yml` job
+`go-test` and the `windows-hooks.yml` job `go-test`, which run on
+`windows-latest`, and no other job may (`TestWindowsHooksWorkflow`).
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
 (`TestReleaseWorkflowSelfHosted`); no job in any other workflow may name that
@@ -44,6 +45,10 @@ jobs above:
   TUI flows and the hook, delegate, macfix, selfupdate and start-up re-apply
   tests) for the Linux + macOS parity milestone. It skips the hook timing test,
   which `ci.yml` measures on the homelab runner.
+- `windows.yml`, job `go-test`, on `windows-latest`, `go vet` and `go test` for
+  `internal/paths`, `internal/manifest` and `internal/ops`: the Windows
+  platform-mapping, backup and symlink-fallback tests (RIG-61). It runs on pull
+  requests and by hand only.
 - `windows-hooks.yml`, job `go-test`, on `windows-latest` with `bash` as the
   shell (RIG-62): `go vet` and `go test` over `internal/hookcmd` and
   `internal/shellsplit`, and `TestInstallWindowsExe`, which runs `make install`
@@ -73,10 +78,11 @@ pull request cancels the superseded run.
 
 The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
-`gh workflow run install.yml -f source=published-pre`. Only
-`windows-hooks.yml` runs on Windows, for pull requests (the full Windows runner
-is RIG-64); Windows builds from a clone ([windows.md](windows.md)), and every OS can
-install from a git clone with `make install`, which needs Go and git
+`gh workflow run install.yml -f source=published-pre`. The only Windows jobs in
+CI are `windows.yml` `go-test` (pull requests only, three packages) and
+`windows-hooks.yml` `go-test` (pull requests only, hook, splitter and make-install
+checks); the full Windows CI is RIG-64. Windows builds from a clone ([windows.md](windows.md)), and
+every OS can install from a git clone with `make install`, which needs Go and git
 ([Build](build.md#make)).
 
 ## The runners

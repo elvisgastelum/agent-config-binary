@@ -1,6 +1,7 @@
 package ops
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -222,8 +223,12 @@ func (e *Engine) ApplyOp(p Planned, existing *manifest.Record, notes *[]string) 
 					break // Not created by this write, or holds something else.
 				}
 			}
-			// Occupied: the error returned below still reports the failed write.
-			_ = os.Symlink(link.Target, link.Path)
+			// Occupied: the error returned below still reports the failed write. A link above
+			// the target held a directory. On Windows a link that cannot be made (no symlink
+			// privilege) is reported with the write, so it is not lost silently.
+			if lerr := restoreLink(link.Target, link.Path, link.Path != p.Op.Path); lerr != nil && retryFailedLinks {
+				err = errors.Join(err, fmt.Errorf("could not restore the symlink %s -> %s: %w", link.Path, link.Target, lerr))
+			}
 		}
 		return nil, err
 	}
@@ -532,6 +537,9 @@ func pruneCreatedDirs(records []*manifest.Record) {
 type linkFailures struct {
 	order []*manifest.Record
 	notes map[*manifest.Record]string
+	// retry holds, by record, the links that could not be made (not those whose place was
+	// taken).
+	retry map[*manifest.Record][]manifest.ReplacedLink
 }
 
 func (f *linkFailures) add(r *manifest.Record, note string) {
@@ -547,7 +555,7 @@ func (f *linkFailures) add(r *manifest.Record, note string) {
 // folder still holds other managed files moves to one of those records (remaining), to come
 // back when the last one goes.
 func restoreLinks(records, remaining []*manifest.Record) *linkFailures {
-	failed := &linkFailures{notes: map[*manifest.Record]string{}}
+	failed := &linkFailures{notes: map[*manifest.Record]string{}, retry: map[*manifest.Record][]manifest.ReplacedLink{}}
 	for _, r := range records {
 		for _, link := range r.ReplacedLinks {
 			lost := fmt.Sprintf("could not restore the symlink %s -> %s", link.Path, link.Target)
@@ -589,8 +597,10 @@ func restoreLinks(records, remaining []*manifest.Record) *linkFailures {
 				heir.CreatedDirs = dirs
 				continue
 			}
-			if err := os.Symlink(link.Target, link.Path); err != nil {
+			// A link above the record's target held a directory.
+			if err := restoreLink(link.Target, link.Path, link.Path != r.Path); err != nil {
 				failed.add(r, lost+": "+err.Error())
+				failed.retry[r] = append(failed.retry[r], link)
 			}
 		}
 	}
@@ -634,6 +644,24 @@ func (e *Engine) Uninstall(filter func(*manifest.Record) bool, force bool) ([]Un
 	}
 	pruneCreatedDirs(undone)
 	failed := restoreLinks(undone, keep)
+	if retryFailedLinks && len(failed.retry) > 0 {
+		// Windows: a record whose link could not be made stays, in manifest order, so
+		// re-running uninstall retries the link once Developer Mode is on.
+		kept := map[*manifest.Record]bool{}
+		for _, r := range keep {
+			kept[r] = true
+		}
+		keep = keep[:0:0]
+		for _, r := range m.Records {
+			if kept[r] {
+				keep = append(keep, r)
+			} else if links, ok := failed.retry[r]; ok {
+				// Only the links still missing come back on the retry.
+				r.ReplacedLinks = links
+				keep = append(keep, r)
+			}
+		}
+	}
 	for i := range results {
 		if note, ok := failed.notes[results[i].Record]; ok {
 			if results[i].Note != "" {
