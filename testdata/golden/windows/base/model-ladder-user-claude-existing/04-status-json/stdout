@@ -9,7 +9,7 @@
       "item": "model-ladder@user",
       "createdDirs": [],
       "sha": "fce4ae4846ce8524c0067c84c93f48145c89d02b9c0fb679de47a00af4bc4531",
-      "backup": "<HOME>\\.local\\state\\agent-config\\backups\\<STAMP>\\C\\Users\\RUNNER~1\\AppData\\Local\\Temp\\agi-replay-212642342\\home\\.claude\\agents\\ladder-read-fast.md",
+      "backup": "<HOME>\\.local\\state\\agent-config\\backups\\<STAMP>\\<HOME>\\.claude\\agents\\ladder-read-fast.md",
       "version": "<VERSION>",
       "state": "ok"
     },

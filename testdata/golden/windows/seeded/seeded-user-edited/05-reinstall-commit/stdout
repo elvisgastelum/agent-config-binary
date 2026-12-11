@@ -61,8 +61,8 @@
   ],
   "applied": true,
   "notes": [
-    "<HOME>\\.claude\\skills\\commit\\SKILL.md was edited since install; your copy was saved to <HOME>\\.local\\state\\agent-config\\backups\\<STAMP>\\C\\Users\\RUNNER~1\\AppData\\Local\\Temp\\agi-replay-659000662\\home\\.claude\\skills\\commit\\SKILL.md",
-    "<HOME>\\.claude\\agents\\commit-writer.md was edited since install; your copy was saved to <HOME>\\.local\\state\\agent-config\\backups\\<STAMP>\\C\\Users\\RUNNER~1\\AppData\\Local\\Temp\\agi-replay-659000662\\home\\.claude\\agents\\commit-writer.md"
+    "<HOME>\\.claude\\skills\\commit\\SKILL.md was edited since install; your copy was saved to <HOME>\\.local\\state\\agent-config\\backups\\<STAMP>\\<HOME>\\.claude\\skills\\commit\\SKILL.md",
+    "<HOME>\\.claude\\agents\\commit-writer.md was edited since install; your copy was saved to <HOME>\\.local\\state\\agent-config\\backups\\<STAMP>\\<HOME>\\.claude\\agents\\commit-writer.md"
   ],
   "errors": []
 }

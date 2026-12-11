@@ -10,7 +10,7 @@
       "item": "commit@user",
       "createdDirs": [],
       "sha": "97d4b7ba1bc2a96ba428ee23aea339605a74ec280364ab10f200be234d4b59de",
-      "backup": "<HOME>\\.local\\state\\agent-config\\backups\\<STAMP-3>\\C\\Users\\RUNNER~1\\AppData\\Local\\Temp\\agi-replay-1040902247\\home\\.claude\\skills\\commit\\SKILL.md",
+      "backup": "<HOME>\\.local\\state\\agent-config\\backups\\<STAMP-2>\\<HOME>\\.claude\\skills\\commit\\SKILL.md",
       "version": "<VERSION>"
     },
     {
@@ -22,7 +22,7 @@
       "item": "commit@user",
       "createdDirs": [],
       "sha": "1238df4ad9f762beb62ab1353ecd4986555137b815eb656d51078941c4bbb6b3",
-      "backup": "<HOME>\\.local\\state\\agent-config\\backups\\<STAMP-3>\\C\\Users\\RUNNER~1\\AppData\\Local\\Temp\\agi-replay-1040902247\\home\\.claude\\agents\\commit-writer.md",
+      "backup": "<HOME>\\.local\\state\\agent-config\\backups\\<STAMP-2>\\<HOME>\\.claude\\agents\\commit-writer.md",
       "version": "<VERSION>"
     },
     {

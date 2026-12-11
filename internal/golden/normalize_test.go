@@ -33,17 +33,17 @@ func newTestNormalizer(t *testing.T) (*Normalizer, string) {
 func TestNormalizerPaths(t *testing.T) {
 	n, root := newTestNormalizer(t)
 	cases := map[string]string{
-		root + "/home/.claude/x":                       "<HOME>/.claude/x",
-		root + "/project/a":                            "<PROJECT>/a",
-		root + "/bin:" + root + "/other":               "<BIN>:<TMP>/other",
-		strings.TrimPrefix(root, "/") + "/home/backup": "<HOME>/backup",
+		filepath.Join(root, "home") + "/.claude/x":                       "<HOME>/.claude/x",
+		filepath.Join(root, "project") + "/a":                            "<PROJECT>/a",
+		filepath.Join(root, "bin") + ":" + root + "/other":               "<BIN>:<TMP>/other",
+		strings.TrimPrefix(filepath.Join(root, "home"), "/") + "/backup": "<HOME>/backup",
 	}
 	for in, want := range cases {
 		if got := n.Text(in); got != want {
 			t.Errorf("Text(%q) = %q, want %q", in, got, want)
 		}
 	}
-	if got := n.Text("run " + filepath.Join(filepath.Dir(root), "ts", "dist", "cli.mjs")); got != "run <TS>/dist/cli.mjs" {
+	if got := n.Text("run " + filepath.Join(filepath.Dir(root), "ts", "dist", "cli.mjs")); got != "run "+filepath.Join("<TS>", "dist", "cli.mjs") {
 		t.Errorf("ts dir: %q", got)
 	}
 	if got := n.Text(filepath.Join(filepath.Dir(root), "nodebin", "node")); got != "<NODE>" {
@@ -63,10 +63,11 @@ func TestNormalizerSymlinkForm(t *testing.T) {
 	}
 	n := NewNormalizer(link, "", "", "0.26.0", "")
 	realResolved, _ := filepath.EvalSymlinks(real)
-	if got := n.Text(filepath.Join(realResolved, "home", "f")); got != "<HOME>/f" {
+	want := filepath.Join("<HOME>", "f")
+	if got := n.Text(filepath.Join(realResolved, "home", "f")); got != want {
 		t.Errorf("resolved form: %q", got)
 	}
-	if got := n.Text(filepath.Join(link, "home", "f")); got != "<HOME>/f" {
+	if got := n.Text(filepath.Join(link, "home", "f")); got != want {
 		t.Errorf("given form: %q", got)
 	}
 }
@@ -102,7 +103,7 @@ func TestNormalizerVersionOnlyTargeted(t *testing.T) {
 
 func TestNormalizerSHAMap(t *testing.T) {
 	n, root := newTestNormalizer(t)
-	raw := []byte("path " + root + "/home/x\n")
+	raw := []byte("path " + filepath.Join(root, "home") + "/x\n")
 	rawSum := sha256Hex(raw)
 	normSum := sha256Hex([]byte("path <HOME>/x\n"))
 	if got := n.Text(`{"sha256": "` + rawSum + `"}`); !strings.Contains(got, rawSum) {

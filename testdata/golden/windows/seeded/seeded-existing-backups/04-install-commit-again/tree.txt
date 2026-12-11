@@ -32,4 +32,4 @@ HOME/.local/state/agent-config/backups/<STAMP-3>/<HOME>/.claude/skills/commit/SK
 HOME/.local/state/agent-config/backups/<STAMP>/	dir
 HOME/.local/state/agent-config/backups/<STAMP>/old/	dir
 HOME/.local/state/agent-config/backups/<STAMP>/old/file.txt	0644	68c656755a2986a69189feaa015799fa1eb8bba7fddde88d536c39e64a0978b6
-HOME/.local/state/agent-config/manifest.json	0644	9d6b686d5a44b74f59d4a783be24524368570f6cb8f63dfde658a3388ecd0aa2
+HOME/.local/state/agent-config/manifest.json	0644	467b3b6355172ee9bd670ae2b3984172b2aab940bba01325b9859c6565194137

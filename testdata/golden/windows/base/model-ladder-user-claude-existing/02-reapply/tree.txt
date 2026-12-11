@@ -39,4 +39,4 @@ HOME/.local/state/agent-config/backups/<STAMP>/<HOME>/	dir
 HOME/.local/state/agent-config/backups/<STAMP>/<HOME>/.claude/	dir
 HOME/.local/state/agent-config/backups/<STAMP>/<HOME>/.claude/agents/	dir
 HOME/.local/state/agent-config/backups/<STAMP>/<HOME>/.claude/agents/ladder-read-fast.md	0644	1d6e613e60cd63c8928b14311c06b2df6663264e33e7f5baaab9c3da53d95bd8
-HOME/.local/state/agent-config/manifest.json	0644	b0d322a3deee368f51ce545e75dd8ea9beb7b018bff427b995736e28ae9ddc6e
+HOME/.local/state/agent-config/manifest.json	0644	29e0c8f30014c469917283ebdbdf0874407bf92d9a314a04f3dfcbe1bdd7f61e
