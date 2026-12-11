@@ -1,10 +1,13 @@
 # On every pull request, and when started by hand (Actions tab, "Run workflow",
-# or `gh workflow run install.yml -f source=snapshot`), two jobs build a local
-# snapshot release and test install.sh against it. snapshot-linux runs on the
-# self-hosted homelab runner (the unprivileged LXC container described in
+# or `gh workflow run install.yml -f source=snapshot`), three jobs build a local
+# snapshot release and test the installers against it. snapshot-linux runs on
+# the self-hosted homelab runner (the unprivileged LXC container described in
 # docs/ci.md) and installs the real snapshot through both channels (--pre, and
 # stable from a stable-versioned rebuild of the same commit). snapshot-macos
-# runs on a GitHub-hosted macOS runner.
+# runs on a GitHub-hosted macOS runner. snapshot-windows runs on a
+# GitHub-hosted Windows runner and tests install.ps1: lint, unit tests, and
+# installs of the snapshot through both channels under PowerShell 7 and
+# Windows PowerShell 5.1.
 #
 # Started by hand with -f source=published-pre, the workflow instead installs
 # the newest published pre-release on GitHub-hosted Linux and macOS runners.
@@ -219,6 +222,94 @@ jobs:
           got="$("$RUNNER_TEMP/bin-stable/agi" --version)"
           echo "stable channel: agi --version: $got"
           [ "$got" = "$want" ] || { echo "want $want" >&2; exit 1; }
+
+  snapshot-windows:
+    if: github.event_name == 'pull_request' || inputs.source == 'snapshot'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # Unsigned snapshot build: no tag, no publishing, no cosign.
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign
+
+      # The stable channel skips pre-release versions, and the snapshot version
+      # (0.30.0-0.snapshot+<commit>) is one, so serving dist/ with -stable alone
+      # would find nothing to install. Rebuild the same commit with the stable
+      # version 0.30.0+snapshot.<commit> into $RUNNER_TEMP/dist-stable.
+      - name: Write stable snapshot config
+        run: |
+          $config = [IO.File]::ReadAllText("$PWD/.goreleaser.yaml") -replace "`r`n", "`n"
+          $want = '  version_template: "0.30.0+snapshot.{{ .ShortCommit }}"'
+          $config = $config -replace '(?m)^  version_template: "0\.30\.0-0\.snapshot\+\{\{ \.ShortCommit \}\}"$', $want
+          $dist = "$env:RUNNER_TEMP/dist-stable" -replace '\\', '/'
+          $config = $config + "`ndist: `"$dist`"`n"
+          if (-not $config.Contains("`n$want`n")) {
+            [Console]::Error.WriteLine("snapshot.version_template in .goreleaser.yaml changed; update this step")
+            exit 1
+          }
+          [IO.File]::WriteAllText("$env:RUNNER_TEMP/goreleaser-stable.yaml", $config)
+
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign --config ${{ runner.temp }}/goreleaser-stable.yaml
+
+      # The e2e script starts the release servers itself (pre from dist/, stable
+      # from the stable rebuild); this step only builds the server binary.
+      - name: Build release server
+        run: go build -o "$env:RUNNER_TEMP\releaseserver.exe" ./tools/releaseserver/cmd/releaseserver
+
+      - name: Lint install.ps1
+        run: |
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+          $results = @('install.ps1', 'tests/install-windows' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Settings tests/install-windows/PSScriptAnalyzerSettings.psd1 })
+          $results | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+          $bad = @($results | Where-Object { $_.Severity -in 'Error', 'Warning' })
+          if ($bad.Count -gt 0) {
+            [Console]::Error.WriteLine("PSScriptAnalyzer found $($bad.Count) error or warning result(s)")
+            exit 1
+          }
+
+      - name: Unit tests (pwsh)
+        run: pwsh -NoProfile -File tests/install-windows/unit.ps1
+
+      - name: Unit tests (Windows PowerShell 5.1)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/install-windows/unit.ps1
+
+      - name: Install tests (pwsh)
+        run: |
+          $short = git rev-parse --short HEAD
+          pwsh -NoProfile -File tests/install-windows/e2e.ps1 `
+            -Dist "$PWD\dist" -StableDist "$env:RUNNER_TEMP\dist-stable" `
+            -ReleaseServer "$env:RUNNER_TEMP\releaseserver.exe" `
+            -WantPre "0.30.0-0.snapshot+$short" -WantStable "0.30.0+snapshot.$short"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install tests (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $short = git rev-parse --short HEAD
+          powershell -NoProfile -ExecutionPolicy Bypass -File tests/install-windows/e2e.ps1 `
+            -Dist "$PWD\dist" -StableDist "$env:RUNNER_TEMP\dist-stable" `
+            -ReleaseServer "$env:RUNNER_TEMP\releaseserver.exe" `
+            -WantPre "0.30.0-0.snapshot+$short" -WantStable "0.30.0+snapshot.$short"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   published-pre:
     if: github.event_name == 'workflow_dispatch' && inputs.source == 'published-pre'
