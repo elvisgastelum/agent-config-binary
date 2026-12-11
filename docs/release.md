@@ -434,8 +434,10 @@ The Scoop manifest is `agent-config.json` in the bucket repo
 `elvisgastelum/scoop-bucket` (at the repo root), configured under `scoops:` in
 [`.goreleaser.yaml`](../.goreleaser.yaml) with `skip_upload: auto`. Only stable
 tags publish it; for a pre-release the manifest is rendered to
-`dist/scoop/agent-config.json` but nothing is pushed. The bucket repo must exist,
-with a default branch, before the first stable release; the user creates it. The
+`dist/scoop/agent-config.json` but nothing is pushed. Before the first stable
+release publishes it, the user creates the bucket repo as a public repository
+(`scoop bucket add` clones it without credentials) with a default branch, and the
+owner sets the `SCOOP_BUCKET_TOKEN` secret ([Tokens and secrets](#tokens-and-secrets)). The
 manifest points at the `windows_amd64` (`64bit`) and `windows_arm64` zips on the
 GitHub release with their sha256 hashes, and shims `agi.exe` and
 `agi-hook-shim.exe` (GoReleaser lists every binary in the zip). GoReleaser cannot

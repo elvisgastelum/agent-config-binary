@@ -115,7 +115,7 @@ every OS can install from a git clone with `make install`, which needs Go and gi
 
 | | PR runner | Release runner |
 | --- | --- | --- |
-| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` (the macOS jobs run on GitHub-hosted `macos-latest` the `packages.yml` `aur` job on `ubuntu-latest` and the `scoop` job on `windows-latest`, not here) | `release.yml` only |
+| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` (the macOS jobs run on GitHub-hosted `macos-latest`, the `packages.yml` `aur` job on `ubuntu-latest`, and every Windows job, `scoop` included, on `windows-latest`, not here) | `release.yml` only |
 | Runner name | `gh-runner-agent-config` | `gh-runner-agent-config-release` |
 | Labels | `self-hosted`, `Linux`, `X64`, `homelab-lxc` | `homelab-release` only (registered with `--no-default-labels`) |
 | Host | Unprivileged LXC container `101` on the Proxmox node `pve-3` | Unprivileged LXC container `116` on the Proxmox node `pve-3` (`192.168.1.53`) |

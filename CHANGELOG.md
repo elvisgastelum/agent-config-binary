@@ -3,6 +3,33 @@
 Notable changes to the Go `agi` CLI. Release notes for each tag are generated
 from the git history by GoReleaser; this file records milestones.
 
+## Unreleased
+
+### Windows (RIG-7)
+
+`agi` runs on native Windows. [docs/windows.md](docs/windows.md) records each
+decision and its limits.
+
+- Install with `install.ps1` (Windows PowerShell 5.1 and PowerShell 7+, native
+  architecture, user `PATH`, safe reinstall over a running `agi.exe`) or, from
+  the first stable release on, with Scoop from `elvisgastelum/scoop-bucket`.
+  `make install` from Git Bash builds from a clone. `install.ps1` and Scoop
+  install no `agent-config` or `model-ladder` aliases; run `agi uninstall`
+  before `scoop uninstall agent-config`.
+- The Windows zips ship `agi-hook-shim.exe`, which `install.ps1` and Scoop
+  install as the hook launcher `<data dir>\bin\agi.exe` beside `agi.target`.
+  Hooks run it in exec form. The status line runs it with forward slashes,
+  unquoted when the path is a plain word; otherwise it is single-quoted, which
+  only Git Bash runs.
+- Paths map to `%USERPROFILE%`, backups handle drive letters and UNC paths, and
+  link restores fall back to junctions. `agi self-update` swaps a running
+  `agi.exe`.
+- planning-guard denies the PowerShell tool and commands that run another shell
+  while planning is active; brief-guard does not read the PowerShell tool. The
+  skills add `py -3 -m sqlite3` as a store fallback. `agi doctor` adds the
+  `git bash` and `sqlite` lines.
+- Under mintty, bare `agi` says what to run instead of opening the TUI.
+
 ## v0.30.0-beta.1 (2026-12-10)
 
 ### Linux + macOS parity milestone (RIG-73)

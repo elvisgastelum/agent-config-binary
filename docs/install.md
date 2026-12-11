@@ -11,7 +11,7 @@ release is published, or build from a clone (see the matrix and
 | --- | --- | --- | --- | --- | --- |
 | Linux | yes | no | yes on Arch Linux, once a stable release is published (`yay -S agent-config-bin`) | no | yes, once releases are published |
 | macOS | yes | yes, once a stable release is published | no | no | yes, once releases are published |
-| Windows | yes, from Git Bash; `.exe` naming and PATH unverified (RIG-62) | no | no | yes, once a stable release is published | yes, `install.ps1` (RIG-67) |
+| Windows | yes, from Git Bash: `agi.exe` plus hard-linked `.exe` aliases, no hook launcher and no `PATH` change (RIG-62) | no | no | yes, once a stable release is published | yes, `install.ps1` (RIG-67) |
 
 Building from source needs Go (1.27+, from `go.mod`), `git` and `make`.
 
@@ -74,16 +74,21 @@ The release selection, `AGI_RELEASE_BASE_URL` (test only), `GH_TOKEN` and
 
 What gets installed:
 
-- `<bin dir>\agi.exe` and `<bin dir>\agi.receipt.json`. There are no
-  `agent-config` or `model-ladder` aliases on Windows, and no TypeScript
+- `<bin dir>\agi.exe` and `<bin dir>\agi.receipt.json`. `install.ps1` and
+  Scoop install no `agent-config` or `model-ladder` aliases (only `make install`
+  from Git Bash does, as hard links), and there is no TypeScript
   take-over: a symlink needs Developer Mode or an administrator, and a copy
   would go stale when `agi self-update` replaces `agi.exe`.
 - The hook launcher `<data dir>\bin\agi.exe`, a copy of `agi-hook-shim.exe` from
   the zip, and `<data dir>\bin\agi.target`, one line with the full path of
   `<bin dir>\agi.exe`. The data dir is `%XDG_DATA_HOME%\agent-config` when
   `XDG_DATA_HOME` is set, else `%USERPROFILE%\.local\share\agent-config`. The bin
-  dir must not be the launcher dir.
-- A running `agi.exe` cannot be overwritten on Windows, so the script stages
+  dir must not be the launcher dir. The last channel to install (`install.ps1` or
+  Scoop) owns `agi.target`: each one rewrites it to name its own `agi.exe`.
+- A running `agi.exe` cannot be overwritten on Windows. The script first takes
+  the `agi.exe.updating` lock that `agi self-update` uses (an `agi` started
+  mid-swap then skips its start-up clean-up; a lock older than 10 minutes is taken
+  over, a fresher one stops the install), then stages
   both binaries as `.new` files, renames the old ones to `.old` and puts the new
   ones in place. If the old `agi.exe` is still running, `agi.exe.old` stays and
   `agi` removes it at its next start. When a binary is locked and cannot be
@@ -151,6 +156,11 @@ as `install.ps1`: `<data dir>\bin\agi.exe` and `agi.target` beside it, here nami
 The last channel to install owns `agi.target`. Update with `scoop update agent-config`;
 `agi self-update` detects Scoop and prints that command. The `agent-config` and
 `model-ladder` aliases are not shimmed. See [release.md](release.md#scoop).
+
+To uninstall, run `agi uninstall` first, then `scoop uninstall agent-config`.
+Scoop's uninstall leaves the launcher and `agi.target`, now naming a removed
+`agi.exe`, so hook and status line entries that `agi uninstall` did not remove
+fail closed: the launcher exits 2 and guarded tool calls are blocked.
 
 ## Options
 

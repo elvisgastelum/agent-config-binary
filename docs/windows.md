@@ -69,7 +69,8 @@ Hook entries use exec form at both scopes on all OSes, never shell form. No entr
   - It runs the `agi.exe` recorded in a target file beside it. It passes stdin, stdout, stderr and the exit code through.
   - When the target is missing it prints an install line to stderr and exits 2.
   - A Windows install channel updates the target file, never the shim path; `make install` does not install the shim. A locked running `agi.exe` (finding 15) therefore never blocks the shim.
-  - `install.ps1` installs no `agent-config` or `model-ladder` aliases (symlinks need Developer Mode or admin, and a copy would go stale on self-update).
+  - `install.ps1` and Scoop install the launcher: they copy `agi-hook-shim.exe` from the zip to `<data dir>\bin\agi.exe` and write `agi.target` beside it, one line naming the `agi.exe` they installed (see Install channels and Scoop below).
+  - `install.ps1` and Scoop install no `agent-config` or `model-ladder` aliases (symlinks need Developer Mode or admin, and a copy would go stale on self-update; GoReleaser cannot emit Scoop aliases). Only `make install` from Git Bash adds them, as hard links.
   - On Linux and macOS the shim is `$XDG_DATA_HOME/agent-config/bin/agi` (default `~/.local/share/agent-config/bin/agi`), a POSIX sh script written by agi through a file Op. It runs the first `agi` found on PATH, then in the install.sh, Homebrew and AUR bin dirs, and exits 2 with an install line when none is found, so switching channels needs no re-apply.
 - Project scope (committed, used by any teammate), guard events: `{"type":"command","command":"agi","args":["hook","<name>"],"onFailure":"block"}`. Other events omit `onFailure`.
   - A missing `agi` fails to start. With `onFailure: "block"` that blocks like exit 2. This is fail closed in every shell, Git Bash or not.
@@ -84,6 +85,27 @@ Hook entries use exec form at both scopes on all OSes, never shell form. No entr
 - Run the same on Linux and macOS.
 - Verify `args` is honoured at the minimum version, and run exec form on a Claude Code version below 2.1.295 too, to find where `args` arrived. Raise the minimum if needed.
 
+## Install channels
+
+`install.ps1` and Scoop install the release zip; `make install` from Git Bash builds
+from a clone and installs `agi.exe` with hard-linked `agent-config.exe` and
+`model-ladder.exe`, but no hook launcher. [install.md](install.md#windows-installps1)
+has the full `install.ps1` reference. In short:
+
+- It picks the machine's native architecture (`IsWow64Process2`, then the registry
+  and environment), so an emulated x64 PowerShell on ARM64 gets the `windows_arm64`
+  zip. Only amd64 and arm64 are accepted.
+- The default bin dir is `%USERPROFILE%\.local\bin` (`-BinDir` or
+  `AGENT_CONFIG_BIN_DIR` override it); the bin dir is added to the user `PATH`.
+- It reinstalls over a running `agi.exe`: it holds the `agi.exe.updating` lock that
+  `agi self-update` uses, stages `.new` files, renames the old binaries to `.old` and
+  moves the new ones in. A still-running `agi.exe.old` is removed by `agi` at its next
+  start. A locked binary that cannot be renamed rolls the install back.
+- It writes the launcher `<data dir>\bin\agi.exe` and `agi.target`, naming
+  `<bin dir>\agi.exe`.
+- The last channel to install (`install.ps1` or Scoop) owns `agi.target`; each
+  install or update rewrites it to name its own `agi.exe`.
+
 ## Scoop
 
 The Scoop manifest ([release.md](release.md#scoop)) shims `agi.exe` and
@@ -92,7 +114,8 @@ The Scoop manifest ([release.md](release.md#scoop)) shims `agi.exe` and
 - It copies `agi-hook-shim.exe` to `<data dir>\bin\agi.exe` (data dir =
   `$XDG_DATA_HOME\agent-config`, default `%USERPROFILE%\.local\share\agent-config`)
   and writes `agi.target` beside it. The launcher is replaced only when its hash
-  differs; a held-open one is renamed aside first.
+  differs; the old one is renamed to `agi.exe.old` first, since a running hook
+  may hold it open, and that file is deleted after the copy when it is free.
 - `agi.target` names the `current` junction path,
   `...\scoop\apps\agent-config\current\agi.exe`, not the version directory. Scoop
   runs `post_install` after linking `current`, so `$dir` is that path, and
@@ -104,6 +127,9 @@ The Scoop manifest ([release.md](release.md#scoop)) shims `agi.exe` and
 - Uninstall leaves the launcher and a target naming a removed path (GoReleaser's
   `scoops` has no `pre_uninstall`). Hooks then fail closed with exit 2 and the
   install line.
+- So run `agi uninstall` before `scoop uninstall agent-config`: it removes the
+  hook and status line entries while `agi` still exists. Run after, the entries
+  stay and every guarded tool call is blocked until they are removed by hand.
 - `scoop install -g` writes the launcher for the installing user only.
 - If `install.ps1` and Scoop are both used, the last channel to install wins
   `agi.target`.
@@ -113,15 +139,15 @@ The Scoop manifest ([release.md](release.md#scoop)) shims `agi.exe` and
 **Facts**
 
 - "On Windows, exec form requires command to resolve to a real executable such as a .exe. The .cmd and .bat shims that npm, npx, eslint, and other tools install in node_modules/.bin are not executables and can't be spawned without a shell." https://code.claude.com/docs/en/hooks
-- Plan decision windows-install: the Windows install path is `git clone` + `make install` from Git Bash. That it yields `agi.exe` on PATH is unverified: the Makefile installs `$(BINDIR)/agi` with no `.exe` and symlinks its aliases.
+- Plan decision windows-install: the Windows install path is `git clone` + `make install` from Git Bash. With `OS=Windows_NT` (set by Windows, so Git Bash has it) the Makefile installs `$(BINDIR)/agi.exe` and hard-links `agent-config.exe` and `model-ladder.exe` to it, since `ln -s` copies under Git Bash. `TestInstallWindowsExe` checks this on `windows-latest` (RIG-62). It does not change `PATH`.
 
 **Decision**
 
-Every hook `command` on Windows resolves to a `.exe`. The user shim is `agi.exe`. At project scope, `agi` must resolve to `agi.exe` on PATH. The Windows install path is `git clone` + `make install`, which must put `agi.exe` on PATH with no `.cmd` or `.ps1` wrapper. That is unverified, so it is tested.
+Every hook `command` on Windows resolves to a `.exe`. The user shim is `agi.exe`. At project scope, `agi` must resolve to `agi.exe` on PATH. `make install`, `install.ps1` and Scoop each install `agi.exe` with no `.cmd` or `.ps1` wrapper. `install.ps1` adds its bin dir to the user `PATH`; after `make install` the bin dir must be on `PATH` already.
 
 **Windows test (RIG-62)**
 
-From a Claude hook, exec form resolves `agi` after `make install`.
+From a Claude hook, exec form resolves `agi` after `make install`. `TestInstallWindowsExe` covers the install; the hook resolving `agi` on `PATH` is still open.
 
 ## Quoting and backslashes
 
@@ -142,6 +168,25 @@ Paths inside hook input (`tool_input.file_path` and similar) may use backslashes
 
 - Shim under a profile path with a space (`C:\Users\Jane Doe`).
 - Guard input with `C:\` and forward-slash forms.
+
+## Status line command
+
+`statusLine` has no exec form: Claude Code runs its command through a shell, Git Bash on
+Windows when it is installed, else PowerShell (https://code.claude.com/docs/en/statusline).
+`hookcmd.StatusLineCommand` (`internal/hookcmd/statusline.go`) builds the command from the
+user shim path (RIG-106):
+
+- macOS and Linux: the shim path double-quoted, then `statusline` (TS parity).
+- Windows: the launcher path with forward slashes, then `statusline`. When the path is a
+  plain word (only letters, digits and `_ . / : - ~ +`, not starting with `-` or `~`) it
+  is unquoted, so the same string runs in Git Bash and in PowerShell. Otherwise (a space
+  in the profile path, as in `C:/Users/Jane Doe/...`) it is POSIX single-quoted, which
+  only Git Bash runs.
+
+Limit: no quoting works in both shells (a quoted first word is a PowerShell parse error
+without `&`, and a leading `&` is a bash syntax error). So on Windows without Git Bash,
+where Claude Code runs the status line in PowerShell, a launcher path that is not a plain
+word gives no status line. Hooks are not affected: they use exec form.
 
 ## Symlink privileges and the restore fallback
 
@@ -206,14 +251,19 @@ Backup and restore for `C:\...`, `D:\...` and a UNC path. Manifest round-trip.
 
 The Go splitter stays a POSIX (bash) splitter on every OS, matching TS. It is not taught PowerShell or cmd.
 
-Guards that act on commands (planning-guard, brief guard) treat as opaque, and deny while their guard is active, any command they cannot read:
+The decision: guards that act on commands (planning-guard, brief guard) treat as opaque, and deny while their guard is active, any command they cannot read. As built, only planning-guard does (see below):
 
 - A Bash command whose command word is `powershell`, `pwsh` or `cmd` (or the `.exe` forms), or that contains a `-Command` or `/c` payload.
-- Every call of Claude's `PowerShell` tool. The guard does not parse PowerShell, so its input is opaque and denied while a guard is active.
+- Every call of Claude's `PowerShell` tool. The guard does not parse PowerShell, so its input is opaque and denied while planning is active.
 
 Guard matchers are `Bash|PowerShell`. Command names are matched case-insensitively with an optional `.exe` on Windows.
 
-On Windows, planning and brief (and any action whose guard reads shell commands) require Git for Windows, so store commands come through the Bash tool (Git Bash). Without Git Bash every command arrives through the PowerShell tool, so every PowerShell tool call is denied while a guard is active, with a message to install Git for Windows. `agi doctor` on Windows warns when Git Bash is not found. The `git bash` line looks at `CLAUDE_CODE_GIT_BASH_PATH`, then `Git\bin\bash.exe` and `Git\usr\bin\bash.exe` under `ProgramFiles`, `ProgramW6432`, `ProgramFiles(x86)` and `LocalAppData\Programs`, then `bash` on PATH, ignoring the WSL launcher in `System32` and `WindowsApps` (RIG-107). The planning skill text also says Git for Windows is required on Windows.
+As built (RIG-63), only planning-guard applies these rules (`internal/hooks/planningguard/windows.go`). It denies every `PowerShell` tool call while planning is active, and treats as opaque a Bash command that runs `powershell`, `pwsh`, `cmd`, `wsl`, a WSL distribution launcher, `winpty`, `start`, `conhost`, `wt`, `runas` or an 8.3 short name, or that holds a `-Command`, `/c`, `//c`, `/k`, `//k`, `/r`, `//r`, `-EncodedCommand`, `-enc` or `-ec` word. Limits:
+
+- brief-guard lists `PowerShell` in its matcher on Windows but has no rule for it, so it lets every `PowerShell` tool call through, as it does any tool it does not check.
+- `wmic`, `cscript`, `wscript`, `mshta` and `.bat` or `.cmd` runners are not on the opaque list. planning-guard does not look inside what they run, so a write they make is unchecked.
+
+On Windows, planning and brief (and any action whose guard reads shell commands) require Git for Windows, so store commands come through the Bash tool (Git Bash). Without Git Bash every command arrives through the PowerShell tool, so every PowerShell tool call is denied while planning is active (brief-guard lets it through), with a message to install Git for Windows. `agi doctor` on Windows warns when Git Bash is not found. The `git bash` line looks at `CLAUDE_CODE_GIT_BASH_PATH`, then `Git\bin\bash.exe` and `Git\usr\bin\bash.exe` under `ProgramFiles`, `ProgramW6432`, `ProgramFiles(x86)` and `LocalAppData\Programs`, then `bash` on PATH, ignoring the WSL launcher in `System32` and `WindowsApps` (RIG-107). The planning skill text also says Git for Windows is required on Windows.
 
 **Windows test (RIG-62)**
 
@@ -235,6 +285,8 @@ TS `src/planning.ts:122` `PYTHON_FALLBACK`: when `sqlite3` is missing, pipe the 
 **Decision**
 
 Skills keep `sqlite3` first and `python3 -m sqlite3` second. On Windows the text adds a third fallback, `py -3 -m sqlite3 <store>`, and says to write the store path with forward slashes.
+
+The Windows text also renders at project scope. A project-scope skill applied on Windows therefore differs from one applied on Linux or macOS, and a repo that commits it sees the text change with the OS of whoever applied last. This is an accepted difference, listed in `testdata/differences/content-windows.yaml`.
 
 planning-guard on Windows accepts `sqlite3` and `sqlite3.exe`, `python`, `python3` and `python3.x` (with `.exe`), and `py -3[.x]`, as Bash tool input (Git Bash; see the shell splitter topic). It treats `.plans\` and drive-letter paths under the repo's `.plans` as inside (RIG-63). The same commands sent through the PowerShell tool are denied, not accepted.
 
@@ -308,7 +360,7 @@ Detection is `tuiapp.Terminal.Mintty` in `internal/tui/app/terminal.go`. The con
 | Splitter fixtures (backtick, `$env:X`, leading `&`, `^`, `%VAR%`) | RIG-62 | Fixture per syntax in the Windows test |
 | `ops.go` rollback on junctions and directory links | RIG-61 | Run the rollback on both |
 | Claude's text when a hook fails to start | RIG-37 | Record the message in the matrix run |
-| `make install` puts `agi.exe` on PATH | RIG-62 | Hook resolves `agi` after `make install` |
+| A hook resolves `agi.exe` on PATH after `make install` (the install itself is covered by `TestInstallWindowsExe`) | RIG-62 | Hook resolves `agi` after `make install` |
 | Symlink error without privilege is 1314 | RIG-61 | Assert the error code on a non-admin runner without Developer Mode |
 | Junction needs no symlink privilege | RIG-61 | Restore a dir link on that runner |
 | Quoting or forward slashes fix issue 21878 | RIG-62 | Not needed by exec form; run the path-with-space test |
