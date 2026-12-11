@@ -1,0 +1,1 @@
+agent-config install t3-code-integration --project <PROJECT> --runtime opencode --yes

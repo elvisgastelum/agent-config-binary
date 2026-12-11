@@ -1,0 +1,1 @@
+agent-config install continue --runtime claude --yes --json

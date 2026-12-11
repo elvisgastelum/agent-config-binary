@@ -1,0 +1,14 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	02cd9a2d06eeb43c51679cd83ee9ab1b77dc468b8cfba51d631ea89a7e61152a
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	025cc718efed617770c8ff93649cf87d44cd9ae85c6ee919fb5589dc7a817ece
+PROJECT/.pi/	dir
+PROJECT/.pi/agents/	dir
+PROJECT/.pi/agents/commit-writer.md	0644	5dd760ff0702580e708ac2ced4f0a59e63d88cdd379f0f3f2bf3b0e8c3235638
+PROJECT/.pi/skills/	dir
+PROJECT/.pi/skills/commit/	dir
+PROJECT/.pi/skills/commit/SKILL.md	0644	df3cee20a0193bc01c5434cae08415a913c3fe244977b02e7e168f869709065a
+PROJECT/AGENTS.md	0644	ffd853375c273254558dff92b127b903609ed05b695d7941361c97e20ff1d5c5

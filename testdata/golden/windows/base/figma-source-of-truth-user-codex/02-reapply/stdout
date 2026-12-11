@@ -1,0 +1,13 @@
+{
+  "plan": [
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "figma-source-of-truth@user",
+      "label": "figma source of truth skill figma-source-of-truth",
+      "path": "<HOME>\\.codex\\skills\\figma-source-of-truth\\SKILL.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

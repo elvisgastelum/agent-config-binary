@@ -1,0 +1,189 @@
+{
+  "plan": [
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-read-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-read-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-read-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-read-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-explorer-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-explorer-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-explorer-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-explorer-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-researcher-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-researcher-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-researcher-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-researcher-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-designer-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-designer-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-designer-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-designer-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-user-experience-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-user-experience-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-user-experience-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-user-experience-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-edit-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-edit-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-edit-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-edit-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-fast (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-reviewer-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-reviewer-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-reviewer-deep (anthropic/claude-opus-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-reviewer-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "agents",
+      "item": "model-ladder@user",
+      "label": "ladder-orchestrator (anthropic/claude-opus-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-orchestrator.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "skill",
+      "item": "model-ladder@user",
+      "label": "skill model-ladder",
+      "path": "<HOME>\\.pi\\agent\\skills\\model-ladder\\SKILL.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

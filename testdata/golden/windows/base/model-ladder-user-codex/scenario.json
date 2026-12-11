@@ -1,0 +1,10 @@
+{
+  "name": "model-ladder-user-codex",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

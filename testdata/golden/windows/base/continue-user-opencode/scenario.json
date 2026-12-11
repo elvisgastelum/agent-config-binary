@@ -1,0 +1,10 @@
+{
+  "name": "continue-user-opencode",
+  "item": "continue",
+  "scope": "user",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [],
+  "seed": []
+}

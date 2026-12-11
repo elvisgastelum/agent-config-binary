@@ -1,0 +1,3 @@
+HOME/.claude/	dir
+HOME/.claude/CLAUDE.md	0644	8c7039accb1323ba34a9374facee4e33fbe043d2f9c2d39e728f91e666f30b9b
+HOME/.claude/settings.json	0644	a8a28ecb399fd2c762c77aad3fc22b6d8bca94c4c368cbd27b676f4031094d64

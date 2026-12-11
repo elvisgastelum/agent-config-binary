@@ -39,6 +39,9 @@ func names(checks []app.Check) []string {
 
 func TestDoctorBaseline(t *testing.T) {
 	e := newEnv(t)
+	// The baseline is the check list every OS shares; the Windows-only git bash and sqlite
+	// checks have their own tests (doctor_windows_checks_test.go).
+	e.a.GOOS = "linux"
 	e.found["claude"] = true
 	checks := doctor(t, e)
 	want := []string{"claude", "opencode", "codex", "pi", "fake-before-gentle", "gentle-ai", "managed files", "installed version"}

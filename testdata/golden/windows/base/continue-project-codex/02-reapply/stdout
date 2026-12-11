@@ -1,0 +1,21 @@
+{
+  "plan": [
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "continue@<PROJECT>",
+      "label": "continue action",
+      "path": "<PROJECT>\\.agents\\skills\\continue\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "continue@<PROJECT>",
+      "label": "continue action policy (explicit invocation only)",
+      "path": "<PROJECT>\\.agents\\skills\\continue\\agents\\openai.yaml",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

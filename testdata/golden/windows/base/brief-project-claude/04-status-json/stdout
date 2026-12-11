@@ -1,0 +1,39 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\skills\\brief\\SKILL.md",
+      "label": "brief action",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.claude\\skills\\brief",
+        "<PROJECT>\\.claude\\skills",
+        "<PROJECT>\\.claude"
+      ],
+      "sha": "7f29167a14328e4c8a75201d65711eee60157c0fa71a7de04b1a8abba4a0b469",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\settings.json",
+      "label": "PreToolUse hook (^(?:Agent|Task|Bash|PowerShell|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "agi",
+      "args": [
+        "hook",
+        "brief-guard"
+      ],
+      "createdFile": true,
+      "hookCreated": "hooks",
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

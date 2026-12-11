@@ -54,11 +54,11 @@ func decodeInput(t *testing.T, raw json.RawMessage) any {
 }
 
 // skipWindowsGoldens skips a test that replays goldens recorded on Linux: on Windows the
-// sandbox paths differ until RIG-64 reviews Windows goldens.
+// sandbox paths differ until RIG-109 covers them.
 func skipWindowsGoldens(t *testing.T) {
 	t.Helper()
 	if runtime.GOOS == "windows" {
-		t.Skip("Windows golden replay belongs to RIG-64: goldens are recorded on Linux and Windows paths differ")
+		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences (paths differ)")
 	}
 }
 

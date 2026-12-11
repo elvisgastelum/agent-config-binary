@@ -1,0 +1,4 @@
+ok       pi        kaneo skill kaneo-work-tracking  ~\.pi\agent\skills\kaneo-work-tracking\SKILL.md
+ok       pi        kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)  ~\.pi\agent\agents\kaneo-scribe.md
+ok       pi        kaneo instructions block  ~\.pi\agent\AGENTS.md
+ok       pi        kaneo MCP server https://kaneo.example.com/api/mcp  ~\.pi\agent\mcp.json

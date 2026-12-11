@@ -1,0 +1,37 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo skill kaneo-work-tracking",
+      "path": "<PROJECT>\\.claude\\skills\\kaneo-work-tracking\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo agent kaneo-scribe (claude-haiku-5-5)",
+      "path": "<PROJECT>\\.claude\\agents\\kaneo-scribe.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo instructions block",
+      "path": "<PROJECT>\\CLAUDE.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "path": "<PROJECT>\\.mcp.json",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

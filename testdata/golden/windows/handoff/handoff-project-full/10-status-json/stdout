@@ -1,0 +1,2287 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-read-fast.md",
+      "label": "ladder-read-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>\\.claude\\agents",
+        "<HOME>\\.claude"
+      ],
+      "sha": "fce4ae4846ce8524c0067c84c93f48145c89d02b9c0fb679de47a00af4bc4531",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-read-balanced.md",
+      "label": "ladder-read-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "05718b074b867a781b85e06d099e39202513da12573af58c9db2260bddb75893",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-read-deep.md",
+      "label": "ladder-read-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "34d04d5caac3fa77fba6246295330c77ef39fb6eec7aba34d93852d1efedc991",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-explorer-fast.md",
+      "label": "ladder-explorer-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "b668a97d0931daf6093ccdd7aa6573b9918bbb89e73cbb250cab49235867b649",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-explorer-balanced.md",
+      "label": "ladder-explorer-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "9510d4a8fc7154fdbeefb645af3e4e4efa5c68aa3f81ad1827a0ad7b35af725a",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-explorer-deep.md",
+      "label": "ladder-explorer-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "79e91115af9b504c1c643408d3c7101f92cbdfb46caa1a7d669e0fd73e0c4d49",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-researcher-fast.md",
+      "label": "ladder-researcher-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "e7da3a35fee50be38c3dd2d0f194928601177663ad01061068787a6c2515e45d",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-researcher-balanced.md",
+      "label": "ladder-researcher-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "621cd903f834ce36b79b8e88754c359c59d3d781685742caf826c3e28b1b2a07",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-researcher-deep.md",
+      "label": "ladder-researcher-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "c3eed3984823ec4e09aa7dd90f202c27c8232bfa1495a474f13756ab85fbdf51",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-designer-fast.md",
+      "label": "ladder-designer-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "3db395c5a542cc13429ee91699fdb69d84f52fa2536ee79a186c258d1ff25425",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-designer-balanced.md",
+      "label": "ladder-designer-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "114be48a93e85b91aacaa8ab9523ff048a71694684803c315bb208b536ac3a67",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-designer-deep.md",
+      "label": "ladder-designer-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "67d25bd7fe4cfc505160105f41d859885a41e73a801dbe11676922c1f5cd9d64",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-user-experience-fast.md",
+      "label": "ladder-user-experience-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "9b5dd02aa1ae02ab2028a09b4cc0bd927f0c3eab082cfc737216d965acab6ad4",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-user-experience-balanced.md",
+      "label": "ladder-user-experience-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "0e304ff075a732178b794c3b46ea34b92c5db5add1da407dfc40c0f120c25eb4",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-user-experience-deep.md",
+      "label": "ladder-user-experience-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "2f128c8115cc8bde281beb891fe0f5784f8674805523bf73b186677fd659261b",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-edit-fast.md",
+      "label": "ladder-edit-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "746fda9adb56d2741699d063f9525c750c9e9aaef74123b9b859fcc9c9bc1d66",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-edit-balanced.md",
+      "label": "ladder-edit-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "4ffeb286d9a7e7ecb502a273607a0fee2c8536c6cefde84992fb7b6695503007",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-edit-deep.md",
+      "label": "ladder-edit-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "16ceadd4ef10dc6d908c6b45801491fbc444b1123873ea1c8130fde3a9a7a9b8",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-reviewer-fast.md",
+      "label": "ladder-reviewer-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "314bb1b3fd97e427d50be460c2bf844e501ce7125fb09ee8e2abba168990aefe",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-reviewer-balanced.md",
+      "label": "ladder-reviewer-balanced (claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "cff4b1e6f026e7233803d3c2d3ba1430d0d1694694dbcdb37afded5ea3839b2d",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-reviewer-deep.md",
+      "label": "ladder-reviewer-deep (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "cceeffd0f049769ea68ba46c7770bb50de9aa6102c55934e52af9c956a660c47",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-orchestrator.md",
+      "label": "ladder-orchestrator (claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "f615b86f04c4ce6196bd9710a3bfb4e90c228de319ca56007cdb42d30b2e836b",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "skill",
+      "path": "<HOME>\\.claude\\skills\\model-ladder\\SKILL.md",
+      "label": "skill model-ladder",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>\\.claude\\skills\\model-ladder",
+        "<HOME>\\.claude\\skills"
+      ],
+      "sha": "7a491bd61a3100a5eba7bfa72b9606f51d8002f2f94fec65d6211c999dcf1a7d",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "instructions",
+      "path": "<HOME>\\.claude\\CLAUDE.md",
+      "label": "instructions block",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "read-guard",
+      "path": "<HOME>\\.claude\\settings.json",
+      "label": "PreToolUse hook (Read|Bash)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "<HOME>\\.local\\share\\agent-config\\bin\\agi.exe",
+      "args": [
+        "hook",
+        "read-guard"
+      ],
+      "createdFile": true,
+      "hookCreated": "hooks",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "read-guard",
+      "path": "<HOME>\\.claude\\settings.json",
+      "label": "env AGENT_CONFIG_MIN_LINES=350",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "pointer": [
+        "env",
+        "AGENT_CONFIG_MIN_LINES"
+      ],
+      "value": "350",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-read-fast.md",
+      "label": "ladder-read-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>\\.config\\opencode\\agents",
+        "<HOME>\\.config\\opencode",
+        "<HOME>\\.config"
+      ],
+      "sha": "f739986a1db3c390e625a5708822e2fdf9e0a2b0ebc4f4dc33237318b214b8e8",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-read-balanced.md",
+      "label": "ladder-read-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "d2fd00edf58304811180a91075bbe76e53e44eb74d999f73b743b1178755c300",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-read-deep.md",
+      "label": "ladder-read-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "0a16384631177d534a4cf092337dcafcc26b727b04f057d5da539a4dc09e2cde",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-explorer-fast.md",
+      "label": "ladder-explorer-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "6f9a8fb3f37c49bebecd26345866844d75eadb30d8d28fd1524c1c2417300f24",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-explorer-balanced.md",
+      "label": "ladder-explorer-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "465099d688228f1d484803af797ab8c1e493f461a51de319f1fe27f2247e7280",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-explorer-deep.md",
+      "label": "ladder-explorer-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "bbf1eaffe67a556a02d6545c25541ea737e9340540c919d56c169df7e99c798d",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-researcher-fast.md",
+      "label": "ladder-researcher-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "3ae373d7b3e896fef179fc62863b6c344bb629523b9219f92fe5a87eaf365810",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-researcher-balanced.md",
+      "label": "ladder-researcher-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "861a6360140992242e399e46a2913a0af44f591cb86124e9a0ec331adb7d6632",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-researcher-deep.md",
+      "label": "ladder-researcher-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "a87c5e0603677cec2b4792bbd7be4497b6762e64fc10e0bd331f6d5744158592",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-designer-fast.md",
+      "label": "ladder-designer-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "bf07847c08a19e6c7656e0286a20b028b17be8f8cf3bffc3c26cc5f2c33f2983",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-designer-balanced.md",
+      "label": "ladder-designer-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "138cfd69f0aefeee4bb33e6cd7181ed738716b0152e0d44bb7e2c31f8ee0405c",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-designer-deep.md",
+      "label": "ladder-designer-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "99030a7a840a00fe5e8f5361cd5031c8b93089341522607b75f36f81dfba7239",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-user-experience-fast.md",
+      "label": "ladder-user-experience-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "114c8ecf086d2b7e3264f74595a3c7a180ecb6f6eed25f119b8e7eaa8b23d2dc",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-user-experience-balanced.md",
+      "label": "ladder-user-experience-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "0464e98a48f06ecbd41ad880d8c7afd4a4aa02a830d764702a19acf6aa7d123e",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-user-experience-deep.md",
+      "label": "ladder-user-experience-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "2fb737a7540d570e8bf39364d245d97db027c946e714c6498b890db46884c665",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-edit-fast.md",
+      "label": "ladder-edit-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "56e843803e37a7238b86e212911ae301313bd75da39495bcfa10187811cd57df",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-edit-balanced.md",
+      "label": "ladder-edit-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "0e940d0c4c2568f5adb5d31fc9016e7d70ce697b6bc17b56f325f30a9f2772d9",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-edit-deep.md",
+      "label": "ladder-edit-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "e066448235e26b93e88d2b3e457c338fe31a1c18340794cf15f1f9bc5f2f3245",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-reviewer-fast.md",
+      "label": "ladder-reviewer-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "c97ca0c726119944272688573587fbb5be895ca2cd4ee48507792bfb0ff0b248",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-reviewer-balanced.md",
+      "label": "ladder-reviewer-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "9bd30b6cc128d68464b159e9c22b2fd82102c82d90ee1c202fa24047a7429bc7",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-reviewer-deep.md",
+      "label": "ladder-reviewer-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "cc8e1cfeff29b6f597545d8e4a5b6377421d074b4150c695544b53cac9570439",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "agents",
+      "path": "<HOME>\\.config\\opencode\\agents\\ladder-orchestrator.md",
+      "label": "ladder-orchestrator (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "0540074311d1730c30356f575175ff5f5a628dffc949bce096bbb95703d028a9",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "skill",
+      "path": "<HOME>\\.config\\opencode\\skills\\model-ladder\\SKILL.md",
+      "label": "skill model-ladder",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>\\.config\\opencode\\skills\\model-ladder",
+        "<HOME>\\.config\\opencode\\skills"
+      ],
+      "sha": "998a9ef7d68a4adf2256b6b66fcb093c248c375d5af316cfed39f2f6bce983c7",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "opencode",
+      "component": "instructions",
+      "path": "<HOME>\\.config\\opencode\\AGENTS.md",
+      "label": "instructions block",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-read-fast.toml",
+      "label": "ladder-read-fast (session model, low)",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>\\.codex\\agents",
+        "<HOME>\\.codex"
+      ],
+      "sha": "ad238deace2ff1b358d9725e225e39bd7a9b72af0a2d601cf98d0f0326eda699",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-read-balanced.toml",
+      "label": "ladder-read-balanced (session model, medium)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "619cba3b9c290a4fa7446628611b49060f09e2f94dc378ba1ad364414107730c",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-read-deep.toml",
+      "label": "ladder-read-deep (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "326c366d54de88ae30543c755fba1301ea53250b2d5b43ac223b683b3e320b64",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-explorer-fast.toml",
+      "label": "ladder-explorer-fast (session model, low)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "770d02955e867a67fc07fbd9137cf0f0985984bf5f776e8d24ec91554cf8c42f",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-explorer-balanced.toml",
+      "label": "ladder-explorer-balanced (session model, medium)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "8080ae82ded2608908475232ac8c0d67645fa3fcaa7c19f62883d5bc4603936d",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-explorer-deep.toml",
+      "label": "ladder-explorer-deep (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "f2d808e35df4a6c7e64cb552f86336332b791e752140ee982eaf7bd30b419d1e",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-researcher-fast.toml",
+      "label": "ladder-researcher-fast (session model, low)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "bda26b74e5e8e161788c3d328cd633477a00c52abca16ceaf204aeeae69586ad",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-researcher-balanced.toml",
+      "label": "ladder-researcher-balanced (session model, medium)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "dbf1914519f7ed2c17dd4053218dbedec5b1567a6f220e2fe514f711f9b59240",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-researcher-deep.toml",
+      "label": "ladder-researcher-deep (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "65980b85958434bed474a616ce5aa741b90011aa2f851e6b1c791dddbfc6146f",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-designer-fast.toml",
+      "label": "ladder-designer-fast (session model, low)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "897faafa0604e9674eb2f5e1c32969af829c76552daad579e0f8055c59590613",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-designer-balanced.toml",
+      "label": "ladder-designer-balanced (session model, medium)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "d6ad8253533b510d7efdc332286db63ab980bb689a59fd459deb4ca9612ea39f",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-designer-deep.toml",
+      "label": "ladder-designer-deep (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "92062ac4d4aa2e80b9b06c790a488d475c9f554f06283ddb1b10e6876edecea3",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-user-experience-fast.toml",
+      "label": "ladder-user-experience-fast (session model, low)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "37e9aef13ef7af5e198af957167a41881ce331042e6e1a093393c4fb10ef6970",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-user-experience-balanced.toml",
+      "label": "ladder-user-experience-balanced (session model, medium)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "a3cf44a3e64dbdbf4fd87b43e320aa3a5c34a9259078cf98b16ba3eea3e504e0",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-user-experience-deep.toml",
+      "label": "ladder-user-experience-deep (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "38b80ec876d7e9b8c1eaa5c732087444fdc8b66b482148f399145bbc677ff0fa",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-edit-fast.toml",
+      "label": "ladder-edit-fast (session model, low)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "be69398e965152ed0de607dc5b1b3b785a0ce764bc6c48217c3577e40fb3e627",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-edit-balanced.toml",
+      "label": "ladder-edit-balanced (session model, medium)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "23835ddb355c7f39542cb900d818bb535160a69d2d9225b237a6c7d55a07ae1b",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-edit-deep.toml",
+      "label": "ladder-edit-deep (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "6b6a5018207d86ec609325f73547f49495b4e7d4520e350fad0d5fbc98226a29",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-reviewer-fast.toml",
+      "label": "ladder-reviewer-fast (session model, low)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "43166d59cb0bc3a7b5984d0fa7f6eacc2e15220c33fab31bbb6e0a762bc2d582",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-reviewer-balanced.toml",
+      "label": "ladder-reviewer-balanced (session model, medium)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "36346dcdd52505bf196f9f1c397109a696ea6c02f8e814dbeaad100bf51413d7",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-reviewer-deep.toml",
+      "label": "ladder-reviewer-deep (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "e61d87d55c5befc3a5e6e63a5e5f0da856332343543d516459d13094a6c9d699",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "agents",
+      "path": "<HOME>\\.codex\\agents\\ladder-orchestrator.toml",
+      "label": "ladder-orchestrator (session model, high)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "9fa79c2adc596665eb1469fb5d06881fd3a8246405b41ea195a30bd8ebbcf85a",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "skill",
+      "path": "<HOME>\\.codex\\skills\\model-ladder\\SKILL.md",
+      "label": "skill model-ladder",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>\\.codex\\skills\\model-ladder",
+        "<HOME>\\.codex\\skills"
+      ],
+      "sha": "024288f8eec4c40ae06f057909de146d8fd938ae07723ddefb0e939706a2d2eb",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "codex",
+      "component": "instructions",
+      "path": "<HOME>\\.codex\\AGENTS.md",
+      "label": "instructions block",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-read-fast.md",
+      "label": "ladder-read-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>\\.pi\\agent\\agents",
+        "<HOME>\\.pi\\agent",
+        "<HOME>\\.pi"
+      ],
+      "sha": "fc9dfc908953055f1b2dbab552819f32bb9162458034b4f09ae7b805601cf577",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-read-balanced.md",
+      "label": "ladder-read-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "8221b4399cb6dbacd3fa5c7d168ff24441ef98ab6398a80b44e1939ddb2fe372",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-read-deep.md",
+      "label": "ladder-read-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "2d15c5f963dbcc0d9f80a77ffbe4d7b2a1dbcdf993a6f59434b31c5257127bc5",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-explorer-fast.md",
+      "label": "ladder-explorer-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "6175a76f4425295ee6c30b921bd94d8de0d6678a4e409e365548bdea3df4880f",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-explorer-balanced.md",
+      "label": "ladder-explorer-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "ca11018a0a4c46ffcc5db7163782b996dae5b56ed90ea270f627e417e0048f65",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-explorer-deep.md",
+      "label": "ladder-explorer-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "30c036648cb7bf4dd51cfe32b6b1f5dd999cf635809188e1b8d72f02c3113796",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-researcher-fast.md",
+      "label": "ladder-researcher-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "5a1225ec0c17669346d1ab03a740089d24b93fb1b13030ffb84660ed73d24239",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-researcher-balanced.md",
+      "label": "ladder-researcher-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "982f1775b8faa480b2be6d75ccc9e94aa634aeb83556497b38e1f1a287344551",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-researcher-deep.md",
+      "label": "ladder-researcher-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "825089d82797284b27a0379079268e0ed569e924e0e75e7ab28fb20bdabfcc27",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-designer-fast.md",
+      "label": "ladder-designer-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "63bd1190e1fe73b6bd30e335497f345bc95f6c6f7ab404c976fe60325ddece13",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-designer-balanced.md",
+      "label": "ladder-designer-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "5da54d4c1245faac982164a4f71135e175a3eb9ab298c35eed5b9f075dfc6ab8",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-designer-deep.md",
+      "label": "ladder-designer-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "511272e4ea85fab80bf26df612ba4e3e41b70b3e16aa350b5809c54f2b2ef336",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-user-experience-fast.md",
+      "label": "ladder-user-experience-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "26eb321a7c21956c5448a97cbdd3ac051634ba081536cb261450b55b62e4d8b1",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-user-experience-balanced.md",
+      "label": "ladder-user-experience-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "aebeb50a98de81adf9f96c8629ecfeb21832e78d52e7520878a7704d17dd0d5d",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-user-experience-deep.md",
+      "label": "ladder-user-experience-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "9f7996183e036e847fc83b541ecb5e5eb3b05d596bb332f7456e4e9802ff4fea",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-edit-fast.md",
+      "label": "ladder-edit-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "df384cd98c51288547872fe9b0ac35d01ab3713b483b20f66210dca3ef1fe3cf",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-edit-balanced.md",
+      "label": "ladder-edit-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "65e9225c1b013f84aedf94eebbadd76797eddad11e2e1e41d9233a2af1235543",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-edit-deep.md",
+      "label": "ladder-edit-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "612aa4068e92238e2a20cbdbc3d3ed8ccd13615ea827feddc4d4754ce6ddb9ff",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-reviewer-fast.md",
+      "label": "ladder-reviewer-fast (anthropic/claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "d7a185a187cb5a631ff9c8b71c76421088ea8a2f6f7c439a60c256f034fecf8b",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-reviewer-balanced.md",
+      "label": "ladder-reviewer-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "9d24456b1e9b1e7953a1b32e4715aaadf2c410adaa85a3062a1445183da1c200",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-reviewer-deep.md",
+      "label": "ladder-reviewer-deep (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "3820bef96c6beb4e9636f27e0b950eab199bde9da8335e4f4b98dbdebf427826",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "agents",
+      "path": "<HOME>\\.pi\\agent\\agents\\ladder-orchestrator.md",
+      "label": "ladder-orchestrator (anthropic/claude-opus-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "sha": "0f333beba4f4fb770c187649af3012cdc46e359f24911a916e4925abdb331640",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "skill",
+      "path": "<HOME>\\.pi\\agent\\skills\\model-ladder\\SKILL.md",
+      "label": "skill model-ladder",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>\\.pi\\agent\\skills\\model-ladder",
+        "<HOME>\\.pi\\agent\\skills"
+      ],
+      "sha": "5e7d21347a98da54df30a75534039c40c05227afb83a90a6bb43dbc1d5d30d5b",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "pi",
+      "component": "instructions",
+      "path": "<HOME>\\.pi\\agent\\AGENTS.md",
+      "label": "instructions block",
+      "item": "model-ladder@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\skills\\kaneo-work-tracking\\SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.claude\\skills\\kaneo-work-tracking",
+        "<PROJECT>\\.claude\\skills",
+        "<PROJECT>\\.claude"
+      ],
+      "sha": "327049bb25be7588aede013cdfdc2f3b2ea323db94140e447270773e0dbf056c",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\agents\\kaneo-scribe.md",
+      "label": "kaneo agent kaneo-scribe (claude-haiku-5-5)",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.claude\\agents"
+      ],
+      "sha": "31a0900c71a1003f34cf14ff5bf90a8d6d8a407815410a58f6de1aba44def33f",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\CLAUDE.md",
+      "label": "kaneo instructions block",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:kaneo -->"
+        ],
+        [
+          "<!-- BEGIN kaneo-work-tracking-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END kaneo-work-tracking-skill -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.mcp.json",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "mcpServers",
+        "kaneo"
+      ],
+      "value": {
+        "type": "http",
+        "url": "https://kaneo.example.com/api/mcp"
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\skills\\kaneo-work-tracking\\SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.opencode\\skills\\kaneo-work-tracking",
+        "<PROJECT>\\.opencode\\skills",
+        "<PROJECT>\\.opencode"
+      ],
+      "sha": "8e31b6e3a49c9f64e80e1532a8f5d6ddd4c0c188f70bbe1f29fe4adcb4148639",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\agents\\kaneo-scribe.md",
+      "label": "kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.opencode\\agents"
+      ],
+      "sha": "6006b57c4209ad2e224ee5f564fd7c78e90cab9cde31db5158ebb53d6f947239",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\AGENTS.md",
+      "label": "kaneo instructions block",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:kaneo -->"
+        ],
+        [
+          "<!-- BEGIN kaneo-work-tracking-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END kaneo-work-tracking-skill -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\opencode.json",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "mcp",
+        "kaneo"
+      ],
+      "value": {
+        "enabled": true,
+        "type": "remote",
+        "url": "https://kaneo.example.com/api/mcp"
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\kaneo-work-tracking\\SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\kaneo-work-tracking",
+        "<PROJECT>\\.agents\\skills",
+        "<PROJECT>\\.agents"
+      ],
+      "sha": "f2914bf1044fe14fbcf5fa7e86b997037e982ffa1527951d21ecce6f538eca2f",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.codex\\agents\\kaneo-scribe.toml",
+      "label": "kaneo agent kaneo-scribe (session model, low effort)",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.codex\\agents",
+        "<PROJECT>\\.codex"
+      ],
+      "sha": "b332d70b8f99ea25489520f938bff6e901222e7677d5e4e607131731a3b24cd3",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.codex\\config.toml",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "# BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten",
+          "# END agent-config:kaneo"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\skills\\kaneo-work-tracking\\SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.pi\\skills\\kaneo-work-tracking",
+        "<PROJECT>\\.pi\\skills",
+        "<PROJECT>\\.pi"
+      ],
+      "sha": "40dd448f6a1ce9b93ab0992ff606b5c7f8fdb342242dc85288fa40802338f82c",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\agents\\kaneo-scribe.md",
+      "label": "kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.pi\\agents"
+      ],
+      "sha": "35440b1054e079d23a19e6880838547fe1d869dce3213d8f82cab326b20352eb",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\mcp.json",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "mcpServers",
+        "kaneo"
+      ],
+      "value": {
+        "url": "https://kaneo.example.com/api/mcp"
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\skills\\commit\\SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.claude\\skills\\commit"
+      ],
+      "sha": "97d4b7ba1bc2a96ba428ee23aea339605a74ec280364ab10f200be234d4b59de",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\agents\\commit-writer.md",
+      "label": "commit agent commit-writer (claude-haiku-5-5)",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "sha": "1238df4ad9f762beb62ab1353ecd4986555137b815eb656d51078941c4bbb6b3",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\CLAUDE.md",
+      "label": "commit instructions block",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": false,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:commit: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:commit -->"
+        ],
+        [
+          "<!-- BEGIN claude-commit-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END claude-commit-skill -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\settings.json",
+      "label": "PreToolUse hook (Bash) commit guard",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "agi",
+      "args": [
+        "hook",
+        "commit-guard"
+      ],
+      "createdFile": true,
+      "hookCreated": "hooks",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\settings.json",
+      "label": "attribution.commit = \"\"",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "attribution",
+        "commit"
+      ],
+      "value": "",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\settings.json",
+      "label": "attribution.pr = \"\"",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "attribution",
+        "pr"
+      ],
+      "value": "",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 1,
+      "createdFile": false,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\settings.json",
+      "label": "includeCoAuthoredBy = false",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "pointer": [
+        "includeCoAuthoredBy"
+      ],
+      "value": false,
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\skills\\commit\\SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.opencode\\skills\\commit"
+      ],
+      "sha": "83a9032088407134185be213ab30939689c48ea5d7cc49ffe6b9671f1ccddaf4",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\agents\\commit-writer.md",
+      "label": "commit agent commit-writer (anthropic/claude-haiku-5-5)",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "sha": "ae7037906bcd01277adf92c1a9f1d7928a035b608fd26e6eb01ddccd4026a3f8",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\AGENTS.md",
+      "label": "commit instructions block",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": false,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:commit: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:commit -->"
+        ],
+        [
+          "<!-- BEGIN claude-commit-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END claude-commit-skill -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\commit\\SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\commit"
+      ],
+      "sha": "4861be17e58fb8dbf41ebdd8f1a00738453f4e5589d7596f491597aeb525b4ad",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.codex\\agents\\commit-writer.toml",
+      "label": "commit agent commit-writer (session model, low effort)",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "sha": "fd6ab6ec0467feb65591c8059c635dfd44836b7990e7b84aebd10bd42da2d382",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\skills\\commit\\SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.pi\\skills\\commit"
+      ],
+      "sha": "df3cee20a0193bc01c5434cae08415a913c3fe244977b02e7e168f869709065a",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\agents\\commit-writer.md",
+      "label": "commit agent commit-writer (anthropic/claude-haiku-5-5)",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "sha": "5dd760ff0702580e708ac2ced4f0a59e63d88cdd379f0f3f2bf3b0e8c3235638",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\skills\\continue\\SKILL.md",
+      "label": "continue action",
+      "item": "continue@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.claude\\skills\\continue"
+      ],
+      "sha": "f5433676d93438dc3afdb49a7752a7ff790efccc142ea7a9a38425bf5a92d1d6",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\commands\\continue.md",
+      "label": "continue action",
+      "item": "continue@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.opencode\\commands"
+      ],
+      "sha": "35bbacb9fb69d79d913142dfd63ef9d8875a9c8ff7f813361d0216acf4803c57",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\continue\\SKILL.md",
+      "label": "continue action",
+      "item": "continue@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\continue"
+      ],
+      "sha": "ccf16863bb0ec959348c041afc34ef2a01a1fc5264deee0d1d6017a6cc9c3c1a",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\continue\\agents\\openai.yaml",
+      "label": "continue action policy (explicit invocation only)",
+      "item": "continue@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\continue\\agents"
+      ],
+      "sha": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\prompts\\continue.md",
+      "label": "continue action",
+      "item": "continue@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.pi\\prompts"
+      ],
+      "sha": "151b4622f528b0322072a3ffdd3f4c49375966380c23d5e8333a11000013d1de",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\skills\\brief\\SKILL.md",
+      "label": "brief action",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.claude\\skills\\brief"
+      ],
+      "sha": "523904ea2ca51843e36cc81bcf614464892b4d410c6cf196d0bc4ab3f3c7b127",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\settings.json",
+      "label": "PreToolUse hook (^(?:Agent|Task|Bash|PowerShell|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "agi",
+      "args": [
+        "hook",
+        "brief-guard"
+      ],
+      "createdFile": false,
+      "hookCreated": "group",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\commands\\brief.md",
+      "label": "brief action",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [],
+      "sha": "c30bd4b99b6fb28521e7e8ad07f74bc40fb087efc714975a235c3d5dd600d6bd",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\brief\\SKILL.md",
+      "label": "brief action",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\brief"
+      ],
+      "sha": "86bb4b8aa39c2bdf177e598c2eff5e2632766500b3dd47fcdf4325faaa0ff0a5",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\brief\\agents\\openai.yaml",
+      "label": "brief action policy (explicit invocation only)",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\brief\\agents"
+      ],
+      "sha": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\prompts\\brief.md",
+      "label": "brief action",
+      "item": "brief@<PROJECT>",
+      "createdDirs": [],
+      "sha": "fb6a92cb1c267eb5232a18270c05c3790fced76e715ed81eb7342df5102bbaed",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\skills\\planning\\SKILL.md",
+      "label": "planning action",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.claude\\skills\\planning"
+      ],
+      "sha": "ce1104fedbbc0c4266b08a2569200ecdbf250908cd2117731515c0098ef06a8b",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\agents\\planner-fast.md",
+      "label": "planning agent planner-fast (claude-haiku-5-5)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "a85ac2bbad2184301e853db311c3b6aad29e8cefcad5b604a70a2ecd531aa7e6",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\agents\\planner-balanced.md",
+      "label": "planning agent planner-balanced (claude-sonnet-5-5)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "5d1b52139c3615728050c3c7070da02d68406d6f76621154cf76f724387bd2e5",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\agents\\planner-deep.md",
+      "label": "planning agent planner-deep (claude-opus-5-5)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "95fb0e5a1c57d4aa28a184961e3739396c65528bd81710a17b9cede2228e2e6b",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\CLAUDE.md",
+      "label": "planning instructions block",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": false,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\settings.json",
+      "label": "PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "agi",
+      "args": [
+        "hook",
+        "planning-guard"
+      ],
+      "createdFile": false,
+      "hookCreated": "group",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\commands\\planning.md",
+      "label": "planning action",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "71eef3f42cde85725b82e54c13f826458d32cc3244dc0ae09deccf8e26c1a3e0",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\agents\\planner-fast.md",
+      "label": "planning agent planner-fast (anthropic/claude-haiku-5-5)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "bb55ab749ddd3cbd66a7451f9c7742625ffe5930d3f97d4c73a1987ffa1a2a93",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\agents\\planner-balanced.md",
+      "label": "planning agent planner-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "c7570f83d7905bbdb7b168ee8f49917b342353fb8d6c0c10a337dadb52dba4ae",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\agents\\planner-deep.md",
+      "label": "planning agent planner-deep (anthropic/claude-opus-5-5)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "2ca73b7f48a8d7690775cafabd5b72685f0c333b1e6b2d047b050aaa3a9ce324",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\AGENTS.md",
+      "label": "planning instructions block",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": false,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:planning -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\planning\\SKILL.md",
+      "label": "planning action",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\planning"
+      ],
+      "sha": "aa0c0a9abf8527c79551239626a43e69b99dc250b727cce6aa8765965412f716",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\planning\\agents\\openai.yaml",
+      "label": "planning action policy (explicit invocation only)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\planning\\agents"
+      ],
+      "sha": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.codex\\agents\\planner-fast.toml",
+      "label": "planning agent planner-fast (session model, low effort)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "ec065bb774d262526c8d7660dfb15dd8e611a087a71eb716ad8f3278d8f8fe0b",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.codex\\agents\\planner-balanced.toml",
+      "label": "planning agent planner-balanced (session model, medium effort)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "f8212110d334d1e98d9f2c7ea8efdfe480c46691cbd4f795e752d70962f6cdd5",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.codex\\agents\\planner-deep.toml",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "e8910d8eaa77f74b07a84534211578d5a73333e331d2acaeaedc7ad4f0dace86",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\prompts\\planning.md",
+      "label": "planning action",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "2822d1f09775c8f03754e0642c1ea1a68ea994cd8fc9bf0056a0b6e3286652f1",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\agents\\planner-fast.md",
+      "label": "planning agent planner-fast (anthropic/claude-haiku-5-5)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "57226d0619b753075127a265185369c4d4fd3fcf889766cfb33087d1627dcd7a",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\agents\\planner-balanced.md",
+      "label": "planning agent planner-balanced (anthropic/claude-sonnet-5-5)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "e7b102289eac025596c283d7cc4338c334ac95a8d63d1a061c4cda3ec54edd9c",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\agents\\planner-deep.md",
+      "label": "planning agent planner-deep (anthropic/claude-opus-5-5)",
+      "item": "planning@<PROJECT>",
+      "createdDirs": [],
+      "sha": "ede2759f4d974a0b3d9b730846f2341413ba3966ab72a8d919d09c4245d9dca4",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\skills\\t3-code\\SKILL.md",
+      "label": "t3 code skill t3-code",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.claude\\skills\\t3-code"
+      ],
+      "sha": "ee00f3e5ed13f1ee720cf9ac8ae55454761bf9f9288c1dfe1d50dc7c4d82a4b3",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\CLAUDE.md",
+      "label": "t3 code instructions block",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": false,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:t3-code-integration: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:t3-code-integration -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\skills\\t3-code\\SKILL.md",
+      "label": "t3 code skill t3-code",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.opencode\\skills\\t3-code"
+      ],
+      "sha": "e795dfed3835bce566c55f9ca99b6d2729a7f2248ca194b58cb0413900f2ff5b",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\AGENTS.md",
+      "label": "t3 code instructions block",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": false,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:t3-code-integration: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:t3-code-integration -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\t3-code\\SKILL.md",
+      "label": "t3 code skill t3-code",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\t3-code"
+      ],
+      "sha": "d02dae63faa2bc8e0fa72ebd81977681c61a3a2d50517095c7cb0555b83e504a",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\skills\\t3-code\\SKILL.md",
+      "label": "t3 code skill t3-code",
+      "item": "t3-code-integration@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.pi\\skills\\t3-code"
+      ],
+      "sha": "87e90cb989e30c766f7c77b7547d3d7717abb356cf7623248f06200ace5aac06",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<PROJECT>\\.claude\\skills\\figma-source-of-truth\\SKILL.md",
+      "label": "figma source of truth skill figma-source-of-truth",
+      "item": "figma-source-of-truth@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.claude\\skills\\figma-source-of-truth"
+      ],
+      "sha": "f6f74d0da12145924004524953a8d77c6d7d7efbde5f9f80fa1c4db8f0013842",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\skills\\figma-source-of-truth\\SKILL.md",
+      "label": "figma source of truth skill figma-source-of-truth",
+      "item": "figma-source-of-truth@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.opencode\\skills\\figma-source-of-truth"
+      ],
+      "sha": "f6f74d0da12145924004524953a8d77c6d7d7efbde5f9f80fa1c4db8f0013842",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\figma-source-of-truth\\SKILL.md",
+      "label": "figma source of truth skill figma-source-of-truth",
+      "item": "figma-source-of-truth@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\figma-source-of-truth"
+      ],
+      "sha": "f6f74d0da12145924004524953a8d77c6d7d7efbde5f9f80fa1c4db8f0013842",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\skills\\figma-source-of-truth\\SKILL.md",
+      "label": "figma source of truth skill figma-source-of-truth",
+      "item": "figma-source-of-truth@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.pi\\skills\\figma-source-of-truth"
+      ],
+      "sha": "f6f74d0da12145924004524953a8d77c6d7d7efbde5f9f80fa1c4db8f0013842",
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

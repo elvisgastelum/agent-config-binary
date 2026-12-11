@@ -172,6 +172,8 @@ All text is rewritten into environment-independent form with these tokens:
 | `<TIMESTAMP>` | ISO 8601 timestamp |
 | `<VERSION>` | TypeScript package version in version fields and `at <version>` text |
 | `<NODE_VERSION>` | `node --version` string |
+| `<GIT_BASH_PATH>` | the Git Bash path the Windows doctor check found, in `found, <path>` (RIG-107) |
+| `<SQLITE_RUNNER>` | the sqlite runner the Windows doctor check ran, in `` `<runner>` runs SELECT 1`` (RIG-107) |
 | `<sha256>` | raw file digests replaced by digests of normalised content |
 
 Path needles are tried longest first. Each path is matched in its given form and its symlink-resolved form (on macOS this covers the `/private` prefix of temp directories), and also without the leading slash, the form backups use when mirroring an absolute path. A backup path therefore reads `backups/<STAMP><HOME>/...`: the HOME needle that keeps its leading slash matches first, and the slashless form only applies where no slash precedes it, such as tree directory names.

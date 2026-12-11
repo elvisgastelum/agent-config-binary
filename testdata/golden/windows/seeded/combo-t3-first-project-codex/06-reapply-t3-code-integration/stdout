@@ -1,0 +1,133 @@
+{
+  "plan": [
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "continue@<PROJECT>",
+      "label": "continue action",
+      "path": "<PROJECT>\\.agents\\skills\\continue\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "continue@<PROJECT>",
+      "label": "continue action policy (explicit invocation only)",
+      "path": "<PROJECT>\\.agents\\skills\\continue\\agents\\openai.yaml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "brief@<PROJECT>",
+      "label": "brief action",
+      "path": "<PROJECT>\\.agents\\skills\\brief\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "brief@<PROJECT>",
+      "label": "brief action policy (explicit invocation only)",
+      "path": "<PROJECT>\\.agents\\skills\\brief\\agents\\openai.yaml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning action",
+      "path": "<PROJECT>\\.agents\\skills\\planning\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning action policy (explicit invocation only)",
+      "path": "<PROJECT>\\.agents\\skills\\planning\\agents\\openai.yaml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-fast (session model, low effort)",
+      "path": "<PROJECT>\\.codex\\agents\\planner-fast.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-balanced (session model, medium effort)",
+      "path": "<PROJECT>\\.codex\\agents\\planner-balanced.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-deep (session model, high effort)",
+      "path": "<PROJECT>\\.codex\\agents\\planner-deep.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning instructions block",
+      "path": "<PROJECT>\\AGENTS.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo skill kaneo-work-tracking",
+      "path": "<PROJECT>\\.agents\\skills\\kaneo-work-tracking\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo agent kaneo-scribe (session model, low effort)",
+      "path": "<PROJECT>\\.codex\\agents\\kaneo-scribe.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo instructions block",
+      "path": "<PROJECT>\\AGENTS.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "path": "<PROJECT>\\.codex\\config.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "t3-code-integration@<PROJECT>",
+      "label": "t3 code skill t3-code",
+      "path": "<PROJECT>\\.agents\\skills\\t3-code\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "t3-code-integration@<PROJECT>",
+      "label": "t3 code instructions block",
+      "path": "<PROJECT>\\AGENTS.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

@@ -193,7 +193,7 @@ func lineDiff(want, got string) string {
 
 func TestGoldenJSONC(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("TypeScript parity goldens on Windows are RIG-64")
+		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences")
 	}
 	root, err := golden.RepoRoot()
 	if err != nil {

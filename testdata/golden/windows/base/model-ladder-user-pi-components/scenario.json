@@ -1,0 +1,15 @@
+{
+  "name": "model-ladder-user-pi-components",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [
+    "--component",
+    "agents",
+    "--component",
+    "skill"
+  ],
+  "seed": []
+}

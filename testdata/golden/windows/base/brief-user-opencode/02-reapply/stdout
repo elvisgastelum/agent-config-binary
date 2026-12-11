@@ -1,0 +1,13 @@
+{
+  "plan": [
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "brief@user",
+      "label": "brief action",
+      "path": "<HOME>\\.config\\opencode\\commands\\brief.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

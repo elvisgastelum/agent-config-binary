@@ -102,9 +102,9 @@ not run on `macos-latest`, on a `packages.yml` `aur` job that does not run on
 `ubuntu-latest` or does not run the AUR test with `-aur-container`, on a
 `packages.yml` `scoop` job that does not run on `windows-latest`, on a
 `handoff.yml` `takeover-windows` job that does not run on `windows-latest` or
-does not run `tests/install-windows/handoff.ps1` (with `install.yml`
-`snapshot-windows`, the only `windows-latest` jobs outside `windows.yml`,
-`windows-hooks.yml` and `windows-tui.yml`), on an
+does not run `tests/install-windows/handoff.ps1` (with the `ci.yml` `windows`
+job and the `install.yml` `snapshot-windows` job, the only `windows-latest`
+jobs), on an
 `install.yml` `snapshot-macos` job that does not run on `macos-latest` or whose `if` does not allow `pull_request`, on a
 `published-pre` job that runs on pull requests, on a `ci.yml` or `snapshot.yml`
 job or the `install.yml` `snapshot-linux` job that does not run on the homelab

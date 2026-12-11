@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\skills\\commit\\SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@user",
+      "createdDirs": [
+        "<HOME>\\.claude\\skills\\commit",
+        "<HOME>\\.claude\\skills",
+        "<HOME>\\.claude"
+      ],
+      "sha": "97d4b7ba1bc2a96ba428ee23aea339605a74ec280364ab10f200be234d4b59de",
+      "version": "<VERSION>"
+    }
+  ]
+}

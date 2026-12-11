@@ -1,0 +1,10 @@
+{
+  "name": "t3-code-integration-user-codex",
+  "item": "t3-code-integration",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

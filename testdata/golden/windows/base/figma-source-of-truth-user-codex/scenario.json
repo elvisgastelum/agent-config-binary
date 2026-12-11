@@ -1,0 +1,10 @@
+{
+  "name": "figma-source-of-truth-user-codex",
+  "item": "figma-source-of-truth",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

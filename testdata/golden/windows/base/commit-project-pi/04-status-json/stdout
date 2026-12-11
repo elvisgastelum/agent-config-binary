@@ -1,0 +1,57 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\skills\\commit\\SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.pi\\skills\\commit",
+        "<PROJECT>\\.pi\\skills",
+        "<PROJECT>\\.pi"
+      ],
+      "sha": "df3cee20a0193bc01c5434cae08415a913c3fe244977b02e7e168f869709065a",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "file",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\.pi\\agents\\commit-writer.md",
+      "label": "commit agent commit-writer (anthropic/claude-haiku-5-5)",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.pi\\agents"
+      ],
+      "sha": "5dd760ff0702580e708ac2ced4f0a59e63d88cdd379f0f3f2bf3b0e8c3235638",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "block",
+      "runtime": "pi",
+      "component": "catalog",
+      "path": "<PROJECT>\\AGENTS.md",
+      "label": "commit instructions block",
+      "item": "commit@<PROJECT>",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:commit: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:commit -->"
+        ],
+        [
+          "<!-- BEGIN claude-commit-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END claude-commit-skill -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

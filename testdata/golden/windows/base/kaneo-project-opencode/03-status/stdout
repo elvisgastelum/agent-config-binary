@@ -1,0 +1,4 @@
+ok       opencode  kaneo skill kaneo-work-tracking  <PROJECT>\.opencode\skills\kaneo-work-tracking\SKILL.md
+ok       opencode  kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)  <PROJECT>\.opencode\agents\kaneo-scribe.md
+ok       opencode  kaneo instructions block  <PROJECT>\AGENTS.md
+ok       opencode  kaneo MCP server https://kaneo.example.com/api/mcp  <PROJECT>\opencode.json

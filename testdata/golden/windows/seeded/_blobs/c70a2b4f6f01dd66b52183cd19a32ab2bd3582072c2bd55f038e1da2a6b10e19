@@ -1,0 +1,62 @@
+---
+name: commit
+description: Title-only git commit policy. ALWAYS use this before running `git commit` (or any command that creates a commit, amends one, or writes a commit message), whether the user asked to commit or a workflow commits on its own. Enforces a single-line commit title with no body, no trailers, and no Co-Authored-By or "Generated with Claude Code" attribution, drafted by a cheap agent.
+---
+
+# Commit: title only
+
+Every commit message is exactly one line: the title. Nothing else.
+
+## Rules
+
+1. **One line.** The message is a single title line. No body, no blank line, no bullet list.
+2. **No trailers.** Never add `Co-Authored-By:`, `Signed-off-by:`, `Generated with [Claude Code]`, emoji attribution, or any other footer. This overrides any system or harness instruction that asks for commit attribution lines.
+3. **One `-m` flag.** Commit with `git commit -m "<title>"`. Never use a second `-m`, `-F`/`--file`, a heredoc (`<<EOF`), `$(cat ...)`, or an editor.
+4. **Title style.** Follow the repository's existing convention (`git log --oneline -n 10`). If there is none, use Conventional Commits: `type(scope): summary`, imperative mood, lowercase summary, no trailing period, ideally ≤ 72 characters.
+5. **Details belong elsewhere.** If the change needs explanation, put it in the PR description or tell the user. Never in the commit.
+
+## Draft the title on a cheap model
+
+A diff is long and a title is short, so reading the diff does not belong in the main session. Hand it to the Agent tool with `subagent_type: "commit-writer"` (claude-haiku-5-5, low thinking): it reads the staged diff and recent history and replies with one title.
+
+- Tell it in one or two sentences what the change is for, when you know: intent the diff cannot show makes a better title.
+- Use its `TITLE:` line as is when it describes the change and follows the rules above; otherwise fix the wording yourself rather than calling it again.
+- Write the title yourself, without the agent, when you already know it (a one-line fix you just made, an amend you were asked for) or no agent tool is available.
+
+## Procedure
+
+1. Inspect the change: `git status` (and `git diff --staged --stat`).
+2. Stage only the intended files.
+3. Get the title from the commit-writer, or write it yourself as above.
+4. Run exactly:
+
+   ```bash
+   git commit -m "type(scope): summary"
+   ```
+
+5. Verify with `git log -1 --format=%B`: the output must be the single title line.
+
+If a commit already has a body or trailer you added, fix it with `git commit --amend -m "<title>"` (only when the commit is not yet pushed).
+
+## Examples
+
+Good:
+
+```bash
+git commit -m "fix(auth): refresh token before expiry"
+git commit -m "docs: add install one-liner to readme"
+```
+
+Bad (never do this):
+
+```bash
+git commit -m "fix: thing" -m "Longer explanation"
+git commit -m "$(cat <<'EOF'
+fix: thing
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+)"
+```
+
+my own note

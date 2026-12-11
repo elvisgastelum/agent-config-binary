@@ -1,0 +1,1 @@
+agent-config install commit --project <PROJECT> --runtime claude --runtime opencode --runtime codex --runtime pi --yes --json

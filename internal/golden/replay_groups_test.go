@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"sort"
 	"strconv"
@@ -195,6 +196,9 @@ func (p *playback) run(env Env, args []string) (Result, error) {
 // TestReplayRecordedGroups replays every recorded scenario against a playback fake that
 // reproduces the recorded outputs and trees, so the replayer itself must show no difference.
 func TestReplayRecordedGroups(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("RIG-109: the playback replays the TypeScript goldens, whose hook scripts are 0755; Windows reports no exec bit (TestReplayRealAgi replays testdata/golden/windows)")
+	}
 	repo, err := RepoRoot()
 	if err != nil {
 		t.Fatal(err)
@@ -236,6 +240,7 @@ func TestReplayRecordedGroups(t *testing.T) {
 // TestReplayStampGroups replays a step that writes two backups at distinct stamps, which the
 // golden shows under one shared token.
 func TestReplayStampGroups(t *testing.T) {
+	skipFakeOnWindows(t)
 	const backups = ".local/state/agent-config/backups"
 	writeBackup := func(env Env, stamp, name string) {
 		dir := filepath.Join(env.Home, backups, stamp)

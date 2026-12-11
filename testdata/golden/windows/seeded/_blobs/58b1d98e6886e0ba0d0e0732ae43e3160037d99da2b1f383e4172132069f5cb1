@@ -1,0 +1,9 @@
+{
+  "mcp": {
+    "kaneo": {
+      "enabled": true,
+      "type": "remote",
+      "url": "https://kaneo.example.com/api/mcp"
+    }
+  }
+}

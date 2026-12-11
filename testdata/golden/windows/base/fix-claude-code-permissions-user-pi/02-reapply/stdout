@@ -1,0 +1,13 @@
+{
+  "plan": [
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "fix-claude-code-permissions@user",
+      "label": "fix claude code permissions skill fix-claude-code-permissions",
+      "path": "<HOME>\\.pi\\agent\\skills\\fix-claude-code-permissions\\SKILL.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

@@ -1,0 +1,7 @@
+OpenCode
+  create    kaneo skill kaneo-work-tracking ~\.config\opencode\skills\kaneo-work-tracking\SKILL.md
+  create    kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5) ~\.config\opencode\agents\kaneo-scribe.md
+  update    kaneo instructions block ~\.config\opencode\AGENTS.md
+  create    kaneo MCP server https://kaneo.example.com/api/mcp ~\.config\opencode\opencode.jsonc
+
+Applied 4 change(s). Restart running agent sessions to load them.

@@ -1,0 +1,10 @@
+{
+  "name": "brief-user-opencode",
+  "item": "brief",
+  "scope": "user",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [],
+  "seed": []
+}

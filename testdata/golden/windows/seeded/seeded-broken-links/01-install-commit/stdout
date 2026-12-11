@@ -1,0 +1,10 @@
+Claude Code
+  create    commit skill commit (replaces a broken symlink at <HOME>\.claude\skills\commit) ~\.claude\skills\commit\SKILL.md
+  create    commit agent commit-writer (claude-haiku-5-5) (replaces a broken symlink at <HOME>\.claude\agents) ~\.claude\agents\commit-writer.md
+  create    commit instructions block (replaces a broken symlink at <HOME>\.claude\CLAUDE.md) ~\.claude\CLAUDE.md
+  create    PreToolUse hook (Bash) commit guard ~\.claude\settings.json
+  create    attribution.commit = "" ~\.claude\settings.json
+  create    attribution.pr = "" ~\.claude\settings.json
+  create    includeCoAuthoredBy = false ~\.claude\settings.json
+
+Applied 7 change(s). Restart running agent sessions to load them.

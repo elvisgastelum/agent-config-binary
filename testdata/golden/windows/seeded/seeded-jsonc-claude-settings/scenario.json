@@ -1,0 +1,17 @@
+{
+  "name": "seeded-jsonc-claude-settings",
+  "group": "seeded",
+  "seed": [
+    "HOME/.claude/CLAUDE.md",
+    "HOME/.claude/settings.json"
+  ],
+  "steps": [
+    "00-seed",
+    "01-install-model-ladder",
+    "02-install-commit",
+    "03-reapply-commit",
+    "04-status-json",
+    "05-uninstall-commit",
+    "06-uninstall-model-ladder"
+  ]
+}

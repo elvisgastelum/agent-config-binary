@@ -1,0 +1,20 @@
+{
+  "name": "seeded-symlinked-dotfiles",
+  "group": "seeded",
+  "seed": [
+    "HOME/.claude/CLAUDE.md",
+    "HOME/.claude/settings.json",
+    "HOME/.claude/skills",
+    "HOME/dotfiles/claude/CLAUDE.md",
+    "HOME/dotfiles/claude/settings.json",
+    "HOME/dotfiles/claude/skills"
+  ],
+  "steps": [
+    "00-seed",
+    "01-install-model-ladder",
+    "02-install-commit",
+    "03-reapply-commit",
+    "04-uninstall-commit",
+    "05-uninstall-model-ladder"
+  ]
+}

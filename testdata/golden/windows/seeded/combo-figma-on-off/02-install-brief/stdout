@@ -1,0 +1,5 @@
+Claude Code
+  create    brief action ~\.claude\skills\brief\SKILL.md
+  create    PreToolUse hook (^(?:Agent|Task|Bash|PowerShell|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard ~\.claude\settings.json
+
+Applied 2 change(s). Restart running agent sessions to load them.

@@ -1,0 +1,15 @@
+{
+  "name": "model-ladder-user-codex-components",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [
+    "--component",
+    "agents",
+    "--component",
+    "skill"
+  ],
+  "seed": []
+}

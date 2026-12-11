@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "name": "claude",
+      "ok": false,
+      "detail": "not installed"
+    },
+    {
+      "name": "opencode",
+      "ok": false,
+      "detail": "not installed"
+    },
+    {
+      "name": "codex",
+      "ok": false,
+      "detail": "not installed"
+    },
+    {
+      "name": "pi",
+      "ok": false,
+      "detail": "not installed"
+    },
+    {
+      "name": "gentle-ai",
+      "ok": true,
+      "detail": "not installed (review-models skips)"
+    },
+    {
+      "name": "git bash",
+      "ok": false,
+      "detail": "not found (looked for bash.exe in Git for Windows' usual locations and on PATH); planning-guard denies .plans store commands sent through PowerShell or cmd, so install Git for Windows: `winget install --id Git.Git -e` or https://git-scm.com/download/win"
+    },
+    {
+      "name": "sqlite",
+      "ok": false,
+      "detail": "none of sqlite3, python3, python or py -3 runs SELECT 1 (python3 may be the Microsoft Store stub); the planning store commands need one: install Python 3.12 or later (`winget install --id Python.Python.3.12 -e` or https://www.python.org/downloads/windows/) or sqlite3 (`winget install --id SQLite.SQLite -e`)"
+    },
+    {
+      "name": "managed files",
+      "ok": true,
+      "detail": "all as installed"
+    },
+    {
+      "name": "installed version",
+      "ok": true,
+      "detail": "all at <VERSION>"
+    },
+    {
+      "name": "project hooks",
+      "ok": false,
+      "detail": "<PROJECT>\\.claude\\settings.json runs agi hooks but agi is not on PATH, so guarded tool calls are blocked. Install it with: curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh | sh (https://github.com/elvisgastelum/agent-config#install)"
+    }
+  ]
+}

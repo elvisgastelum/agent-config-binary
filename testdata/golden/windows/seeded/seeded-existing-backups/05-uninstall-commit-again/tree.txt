@@ -1,0 +1,33 @@
+HOME/.claude/	dir
+HOME/.claude/agents/	dir
+HOME/.claude/agents/commit-writer.md	0644	1d55bc7e4b51b3f06a84a39f734b196548d993c8ffd35f24115e94bed543c4c9
+HOME/.claude/skills/	dir
+HOME/.claude/skills/commit/	dir
+HOME/.claude/skills/commit/SKILL.md	0644	45d337d99154ae351a6921b413070f43b107d54b115ab5a66443ee3be7ac8824
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	409ccd5c4420c7fbf234433a254e9162947e5d3a2d1c5c018db07347a8ba2216
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/backups/	dir
+HOME/.local/state/agent-config/backups/<STAMP-2>/	dir
+HOME/.local/state/agent-config/backups/<STAMP-2>/<HOME>/	dir
+HOME/.local/state/agent-config/backups/<STAMP-2>/<HOME>/.claude/	dir
+HOME/.local/state/agent-config/backups/<STAMP-2>/<HOME>/.claude/agents/	dir
+HOME/.local/state/agent-config/backups/<STAMP-2>/<HOME>/.claude/agents/commit-writer.md	0644	1d55bc7e4b51b3f06a84a39f734b196548d993c8ffd35f24115e94bed543c4c9
+HOME/.local/state/agent-config/backups/<STAMP-2>/<HOME>/.claude/skills/	dir
+HOME/.local/state/agent-config/backups/<STAMP-2>/<HOME>/.claude/skills/commit/	dir
+HOME/.local/state/agent-config/backups/<STAMP-2>/<HOME>/.claude/skills/commit/SKILL.md	0644	45d337d99154ae351a6921b413070f43b107d54b115ab5a66443ee3be7ac8824
+HOME/.local/state/agent-config/backups/<STAMP-3>/	dir
+HOME/.local/state/agent-config/backups/<STAMP-3>/<HOME>/	dir
+HOME/.local/state/agent-config/backups/<STAMP-3>/<HOME>/.claude/	dir
+HOME/.local/state/agent-config/backups/<STAMP-3>/<HOME>/.claude/agents/	dir
+HOME/.local/state/agent-config/backups/<STAMP-3>/<HOME>/.claude/agents/commit-writer.md	0644	1d55bc7e4b51b3f06a84a39f734b196548d993c8ffd35f24115e94bed543c4c9
+HOME/.local/state/agent-config/backups/<STAMP-3>/<HOME>/.claude/skills/	dir
+HOME/.local/state/agent-config/backups/<STAMP-3>/<HOME>/.claude/skills/commit/	dir
+HOME/.local/state/agent-config/backups/<STAMP-3>/<HOME>/.claude/skills/commit/SKILL.md	0644	45d337d99154ae351a6921b413070f43b107d54b115ab5a66443ee3be7ac8824
+HOME/.local/state/agent-config/backups/<STAMP>/	dir
+HOME/.local/state/agent-config/backups/<STAMP>/old/	dir
+HOME/.local/state/agent-config/backups/<STAMP>/old/file.txt	0644	68c656755a2986a69189feaa015799fa1eb8bba7fddde88d536c39e64a0978b6
+HOME/.local/state/agent-config/manifest.json	0644	7aae0c9795ac2243505a4b797593feadc7e2ae8e20dc5ace2d7f9f3f0bf3186f

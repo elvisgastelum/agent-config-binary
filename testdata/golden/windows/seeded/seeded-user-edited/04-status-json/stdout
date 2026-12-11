@@ -1,0 +1,138 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\skills\\commit\\SKILL.md",
+      "label": "commit skill commit",
+      "item": "commit@user",
+      "createdDirs": [
+        "<HOME>\\.claude\\skills\\commit",
+        "<HOME>\\.claude\\skills",
+        "<HOME>\\.claude"
+      ],
+      "sha": "97d4b7ba1bc2a96ba428ee23aea339605a74ec280364ab10f200be234d4b59de",
+      "version": "<VERSION>",
+      "state": "drifted"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\agents\\commit-writer.md",
+      "label": "commit agent commit-writer (claude-haiku-5-5)",
+      "item": "commit@user",
+      "createdDirs": [
+        "<HOME>\\.claude\\agents"
+      ],
+      "sha": "1238df4ad9f762beb62ab1353ecd4986555137b815eb656d51078941c4bbb6b3",
+      "version": "<VERSION>",
+      "state": "drifted"
+    },
+    {
+      "kind": "block",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\CLAUDE.md",
+      "label": "commit instructions block",
+      "item": "commit@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:commit: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:commit -->"
+        ],
+        [
+          "<!-- BEGIN claude-commit-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END claude-commit-skill -->"
+        ]
+      ],
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\settings.json",
+      "label": "PreToolUse hook (Bash) commit guard",
+      "item": "commit@user",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "<HOME>\\.local\\share\\agent-config\\bin\\agi.exe",
+      "args": [
+        "hook",
+        "commit-guard"
+      ],
+      "createdFile": true,
+      "hookCreated": "hooks",
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\settings.json",
+      "label": "attribution.commit = \"\"",
+      "item": "commit@user",
+      "createdDirs": [],
+      "pointer": [
+        "attribution",
+        "commit"
+      ],
+      "value": "",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\settings.json",
+      "label": "attribution.pr = \"\"",
+      "item": "commit@user",
+      "createdDirs": [],
+      "pointer": [
+        "attribution",
+        "pr"
+      ],
+      "value": "",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 1,
+      "createdFile": false,
+      "version": "<VERSION>",
+      "state": "ok"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\settings.json",
+      "label": "includeCoAuthoredBy = false",
+      "item": "commit@user",
+      "createdDirs": [],
+      "pointer": [
+        "includeCoAuthoredBy"
+      ],
+      "value": false,
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+ok       codex     ladder-read-fast (session model, low)  ~\.codex\agents\ladder-read-fast.toml
+ok       codex     ladder-read-balanced (session model, medium)  ~\.codex\agents\ladder-read-balanced.toml
+ok       codex     ladder-read-deep (session model, high)  ~\.codex\agents\ladder-read-deep.toml
+ok       codex     ladder-explorer-fast (session model, low)  ~\.codex\agents\ladder-explorer-fast.toml
+ok       codex     ladder-explorer-balanced (session model, medium)  ~\.codex\agents\ladder-explorer-balanced.toml
+ok       codex     ladder-explorer-deep (session model, high)  ~\.codex\agents\ladder-explorer-deep.toml
+ok       codex     ladder-researcher-fast (session model, low)  ~\.codex\agents\ladder-researcher-fast.toml
+ok       codex     ladder-researcher-balanced (session model, medium)  ~\.codex\agents\ladder-researcher-balanced.toml
+ok       codex     ladder-researcher-deep (session model, high)  ~\.codex\agents\ladder-researcher-deep.toml
+ok       codex     ladder-designer-fast (session model, low)  ~\.codex\agents\ladder-designer-fast.toml
+ok       codex     ladder-designer-balanced (session model, medium)  ~\.codex\agents\ladder-designer-balanced.toml
+ok       codex     ladder-designer-deep (session model, high)  ~\.codex\agents\ladder-designer-deep.toml
+ok       codex     ladder-user-experience-fast (session model, low)  ~\.codex\agents\ladder-user-experience-fast.toml
+ok       codex     ladder-user-experience-balanced (session model, medium)  ~\.codex\agents\ladder-user-experience-balanced.toml
+ok       codex     ladder-user-experience-deep (session model, high)  ~\.codex\agents\ladder-user-experience-deep.toml
+ok       codex     ladder-edit-fast (session model, low)  ~\.codex\agents\ladder-edit-fast.toml
+ok       codex     ladder-edit-balanced (session model, medium)  ~\.codex\agents\ladder-edit-balanced.toml
+ok       codex     ladder-edit-deep (session model, high)  ~\.codex\agents\ladder-edit-deep.toml
+ok       codex     ladder-reviewer-fast (session model, low)  ~\.codex\agents\ladder-reviewer-fast.toml
+ok       codex     ladder-reviewer-balanced (session model, medium)  ~\.codex\agents\ladder-reviewer-balanced.toml
+ok       codex     ladder-reviewer-deep (session model, high)  ~\.codex\agents\ladder-reviewer-deep.toml
+ok       codex     ladder-orchestrator (session model, high)  ~\.codex\agents\ladder-orchestrator.toml
+ok       codex     skill model-ladder  ~\.codex\skills\model-ladder\SKILL.md

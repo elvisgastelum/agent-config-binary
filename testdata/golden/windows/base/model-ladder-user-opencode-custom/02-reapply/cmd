@@ -1,0 +1,1 @@
+agent-config install model-ladder --runtime opencode --model opencode:fast=custom-fast --model opencode:deep=custom-deep --effort opencode:balanced=high --review review-risk=deep --min-lines 200 --yes --json

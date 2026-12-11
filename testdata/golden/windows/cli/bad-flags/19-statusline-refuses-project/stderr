@@ -1,0 +1,2 @@
+error: statusline installs at user scope only; drop --project
+Run agent-config --help for usage.

@@ -1,0 +1,15 @@
+{
+  "name": "content-empty",
+  "group": "cli",
+  "seed": [],
+  "steps": [
+    "01-catalog",
+    "02-catalog-json",
+    "03-status",
+    "04-status-json",
+    "05-doctor",
+    "06-doctor-json",
+    "07-config",
+    "08-config-json"
+  ]
+}

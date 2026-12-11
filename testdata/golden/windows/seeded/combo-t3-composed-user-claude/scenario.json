@@ -1,0 +1,20 @@
+{
+  "name": "combo-t3-composed-user-claude",
+  "group": "seeded",
+  "seed": [],
+  "steps": [
+    "01-install-continue",
+    "02-install-brief",
+    "03-install-planning",
+    "04-install-kaneo",
+    "05-install-t3-code-integration",
+    "06-reapply-t3-code-integration",
+    "07-status-json",
+    "08-uninstall-t3-code-integration",
+    "09-reapply-continue",
+    "10-uninstall-continue",
+    "11-uninstall-brief",
+    "12-uninstall-planning",
+    "13-uninstall-kaneo"
+  ]
+}

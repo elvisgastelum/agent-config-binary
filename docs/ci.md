@@ -24,15 +24,13 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
 test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml`,
-`install.yml`, `packages.yml`, `parity.yml`, `windows.yml`, `windows-hooks.yml`
-and `windows-tui.yml` trigger on `pull_request` and `workflow_dispatch`, and
-nothing else. Jobs in those workflows run on the homelab runner or on the
-GitHub-hosted labels `ubuntu-latest` or `macos-latest`; the exceptions are the
-`windows.yml` job `go-test`, the `windows-hooks.yml` job `go-test` and the
-`windows-tui.yml` job `tui`, the `install.yml` job `snapshot-windows`, the
-`packages.yml` job `scoop` and the `handoff.yml` job `takeover-windows`, which
-run on `windows-latest`, and no other job may
-(`TestWindowsHooksWorkflow`).
+`install.yml`, `packages.yml` and `parity.yml` trigger on `pull_request` and
+`workflow_dispatch`, and nothing else. Jobs in those workflows run on the
+homelab runner or on the GitHub-hosted labels `ubuntu-latest` or `macos-latest`.
+The exceptions are the `ci.yml` job `windows`, the `install.yml` job
+`snapshot-windows`, the `packages.yml` job `scoop` and the `handoff.yml` job
+`takeover-windows`, which run on `windows-latest`; no other job may
+(`TestCIWorkflowWindowsJob`).
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
 (`TestReleaseWorkflowSelfHosted`); no job in any other workflow may name that
@@ -48,24 +46,30 @@ jobs above:
   TUI flows and the hook, delegate, macfix, selfupdate and start-up re-apply
   tests) for the Linux + macOS parity milestone. It skips the hook timing test,
   which `ci.yml` measures on the homelab runner.
-- `windows.yml`, job `go-test`, on `windows-latest`, `go vet` and `go test` for
-  `internal/paths`, `internal/manifest`, `internal/ops` and `internal/selfupdate`:
-  the Windows platform-mapping, backup and symlink-fallback tests (RIG-61) and
-  the self-update swap tests (RIG-65). It runs on pull
-  requests and by hand only.
-- `windows-hooks.yml`, job `go-test`, on `windows-latest` with `bash` as the
-  shell (RIG-62): `go vet` and `go test` over `internal/hookcmd`,
-  `internal/shellsplit`, `cmd/agi-hook-shim` (the hook launcher, RIG-105) and
-  `internal/hooks/planningguard` (RIG-63), `TestStoreCommands`, which runs the
-  skills' `sqlite3`, `python -m sqlite3` and `py -3 -m sqlite3` store commands
-  against the plan schema (RIG-63), the doctor Windows checks tests in
-  `internal/app` (RIG-107), and `TestInstallWindowsExe`, which runs `make install`
-  with `OS=Windows_NT` and checks that `agi.exe` and the `.exe` aliases install.
-  The full Windows runner is RIG-64.
 - `cutover.yml`, job `rehearsal`, the cutover merge rehearsal, on `ubuntu-latest`
   and `macos-latest`.
-- `windows-tui.yml`, job `tui`, on `windows-latest`, `go vet` and `go test` on
-  `internal/tui/app` (the TUI app, RIG-66).
+- `ci.yml`, job `windows`, on GitHub-hosted `windows-latest`, with `bash` as the
+  shell. It runs on pull requests only, never on a push to main
+  (`TestCIWorkflowWindowsJob` pins the label, the `if` and the steps;
+  `TestCIWorkflowSelfHosted` pins that it is the only job off the homelab
+  runner). It runs:
+  - `go vet ./...`;
+  - `go test` over the packages that pass on Windows, including the golden replay
+    of `testdata/golden/windows` (`internal/golden`), the platform-mapping,
+    backup and symlink-fallback tests (RIG-61), the hook, launcher and splitter
+    tests (RIG-62, RIG-105), the planning guard (RIG-63) and the TUI app (RIG-66).
+    Widening this list to `./...` is follow-up work;
+  - the self-update swap test `TestWindowsSwapRunningExe` 20 times (RIG-65);
+  - `TestStoreCommands`, which runs the skills' `sqlite3`, `python -m sqlite3` and
+    `py -3 -m sqlite3` store commands against the plan schema (RIG-63);
+  - the doctor Windows checks tests `TestDoctorWindows*` in `internal/app`
+    (git bash and the sqlite runner, RIG-107);
+  - `TestInstallWindowsExe`, which runs `make install` with `OS=Windows_NT` and
+    checks that `agi.exe` and the `.exe` aliases install (RIG-62).
+
+  It then uploads the `golden-windows` artifact (kept 14 days): what `agi`
+  produced on Windows, in the golden layout, for re-reviewing the Windows goldens
+  in `testdata/golden/windows`.
 - `install.yml`, job `snapshot-macos`, installs the pull request snapshot served
   by the local release server through `install.sh --pre` and the stable channel,
   the same checks `snapshot-linux` runs on Linux.
@@ -111,11 +115,10 @@ pull request cancels the superseded run.
 The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
 `gh workflow run install.yml -f source=published-pre`. The only Windows jobs in
-CI are `install.yml` `snapshot-windows` (pull requests and manual snapshot runs,
-`install.ps1` lint, unit and install tests), `windows.yml` `go-test` (pull requests only, four packages),
-`windows-hooks.yml` `go-test` (pull requests only, hook, launcher, splitter, doctor and make-install
-checks) and `windows-tui.yml` `tui` (pull requests only, `internal/tui/app`), plus `packages.yml`
-`scoop` (pull requests and by hand, the Scoop install test); the full Windows CI is RIG-64. Windows builds from a clone, or installs with Scoop once a stable release is published ([windows.md](windows.md)), and
+CI are `ci.yml` `windows` (pull requests only), `install.yml` `snapshot-windows`
+(pull requests and manual snapshot runs, `install.ps1` lint, unit and install
+tests) and `packages.yml` `scoop` (pull requests and by hand, the Scoop install
+test). Windows builds from a clone, or installs with Scoop once a stable release is published ([windows.md](windows.md)), and
 every OS can install from a git clone with `make install`, which needs Go and git
 ([Build](build.md#make)).
 

@@ -1,0 +1,10 @@
+{
+  "name": "continue-user-claude",
+  "item": "continue",
+  "scope": "user",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

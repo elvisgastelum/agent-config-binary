@@ -77,6 +77,7 @@ func replay(t *testing.T, o Options) *Report {
 }
 
 func TestReplayPass(t *testing.T) {
+	skipFakeOnWindows(t)
 	rep := replay(t, opts(t, fakeCLI{}, "none"))
 	if err := rep.Err(); err != nil {
 		t.Fatal(err)
@@ -88,6 +89,7 @@ func TestReplayPass(t *testing.T) {
 }
 
 func TestReplayListed(t *testing.T) {
+	skipFakeOnWindows(t)
 	rep := replay(t, opts(t, fakeCLI{stdout: "hello\n"}, "listed"))
 	if err := rep.Err(); err != nil {
 		t.Fatal(err)
@@ -134,6 +136,7 @@ func TestReplayMissingAndExtra(t *testing.T) {
 }
 
 func TestReplayStale(t *testing.T) {
+	skipFakeOnWindows(t)
 	rep := replay(t, opts(t, fakeCLI{}, "stale"))
 	if len(rep.Stale) != 1 || rep.Stale[0].Path != "fake-user-claude/01-apply/stdout" {
 		t.Fatalf("stale: %+v", rep.Stale)
@@ -238,6 +241,47 @@ func TestLoadDifferencesGOOS(t *testing.T) {
 	}
 }
 
+func TestWindowsDifferences(t *testing.T) {
+	const body = "differences:\n  - path: %s\n    reason: r\n    decision: d\n"
+	dir := t.TempDir()
+	for name, head := range map[string]string{"plain": "", "win": "goos: [windows]\n", "both": "goos: [linux, windows]\n"} {
+		content := head + fmt.Sprintf(body, name+"/x")
+		if err := os.WriteFile(filepath.Join(dir, name+".yaml"), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// dir/windows holds entries only the Windows cross-check reads; they come first.
+	if err := os.Mkdir(filepath.Join(dir, "windows"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "windows", "sub.yaml"), []byte("goos: [windows]\n"+fmt.Sprintf(body, "sub/x")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := WindowsDifferences(dir)
+	if err != nil || len(entries) != 2 || entries[0].Path != "sub/x" || entries[1].Path != "win/x" {
+		t.Errorf("entries = %+v, err = %v", entries, err)
+	}
+	// LoadDifferences on Windows loads the goos files here but never dir/windows.
+	saved := goos
+	goos = "windows"
+	t.Cleanup(func() { goos = saved })
+	loaded, err := LoadDifferences(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var paths []string
+	for _, e := range loaded {
+		paths = append(paths, e.Path)
+	}
+	slices.Sort(paths)
+	if want := []string{"both/x", "plain/x", "win/x"}; !slices.Equal(paths, want) {
+		t.Errorf("LoadDifferences on windows = %v, want %v", paths, want)
+	}
+	if entries, err := WindowsDifferences(filepath.Join(dir, "missing")); err != nil || entries != nil {
+		t.Errorf("missing dir: %+v, %v", entries, err)
+	}
+}
+
 func TestMatchPath(t *testing.T) {
 	cases := []struct {
 		pattern, key string
@@ -332,7 +376,7 @@ func TestRealGoldensLoad(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		r := &replayer{opts: Options{Scenario: d.Name()}, scDir: scDir, blobs: filepath.Join(base, "_blobs"), env: env, paths: denormalizer(env), norm: NewNormalizer(root, "", "", "", "")}
+		r := &replayer{opts: Options{Scenario: d.Name()}, scDir: scDir, blobs: filepath.Join(base, "_blobs"), seedScDir: scDir, seedBlobs: filepath.Join(base, "_blobs"), env: env, paths: denormalizer(env), norm: NewNormalizer(root, "", "", "", "")}
 		if err := r.materialiseSeed(sc.Seed); err != nil {
 			t.Errorf("%s: %v", d.Name(), err)
 		}
@@ -343,6 +387,9 @@ func TestRealGoldensLoad(t *testing.T) {
 }
 
 func TestRemoveSandboxReadOnlyDirs(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no POSIX directory permissions: a read-only directory does not stop writes")
+	}
 	base := t.TempDir()
 	outside := filepath.Join(base, "outside")
 	if err := os.Mkdir(outside, 0o500); err != nil {
@@ -379,5 +426,51 @@ func TestRemoveSandboxReadOnlyDirs(t *testing.T) {
 	}
 	if info.Mode().Perm() != 0o500 {
 		t.Fatalf("outside dir mode changed to %o", info.Mode().Perm())
+	}
+}
+
+func TestReplayRecord(t *testing.T) {
+	skipFakeOnWindows(t)
+	rec := t.TempDir()
+	o := opts(t, fakeCLI{}, "none")
+	o.Record = rec
+	if err := replay(t, o).Err(); err != nil {
+		t.Fatal(err)
+	}
+	step := filepath.Join(rec, fakeScenario, "01-apply")
+	for _, name := range []string{"cmd", "stdout", "stderr", "exit_code", "tree.txt"} {
+		if _, err := os.Stat(filepath.Join(step, name)); err != nil {
+			t.Errorf("recorded %s: %v", name, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(rec, fakeScenario, "scenario.json")); err != nil {
+		t.Error(err)
+	}
+	blobs, err := os.ReadDir(filepath.Join(rec, "_blobs"))
+	if err != nil || len(blobs) == 0 {
+		t.Fatalf("_blobs: %v, %d entries", err, len(blobs))
+	}
+	got, err := os.ReadFile(filepath.Join(step, "stdout"))
+	if err != nil || string(got) != "wrote <HOME>/.claude/x.md\n" {
+		t.Errorf("stdout = %q, %v", got, err)
+	}
+	back := opts(t, fakeCLI{}, "none")
+	back.GoldenDir = rec
+	rep := replay(t, back)
+	if len(rep.Differences) != 0 {
+		t.Errorf("replaying the recording differs: %+v", rep.Differences)
+	}
+	if err := rep.Err(); err != nil {
+		t.Error(err)
+	}
+}
+
+// skipFakeOnWindows skips a test that replays the fake scenarios in testdata/golden: they record
+// a 0755 script and POSIX paths, and Windows reports no exec bit. TestReplayRealAgi covers the
+// replay on Windows against testdata/golden/windows.
+func skipFakeOnWindows(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("RIG-109: the fake scenarios record a 0755 script and POSIX paths; Windows reports no exec bit")
 	}
 }

@@ -1,0 +1,1 @@
+agent-config install kaneo --project <PROJECT> --runtime claude --url https://kaneo.example.com --yes --json

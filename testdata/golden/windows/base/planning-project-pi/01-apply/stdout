@@ -1,0 +1,8 @@
+Pi
+  create    planning action <PROJECT>\.pi\prompts\planning.md
+  create    planning agent planner-fast (anthropic/claude-haiku-5-5) <PROJECT>\.pi\agents\planner-fast.md
+  create    planning agent planner-balanced (anthropic/claude-sonnet-5-5) <PROJECT>\.pi\agents\planner-balanced.md
+  create    planning agent planner-deep (anthropic/claude-opus-5-5) <PROJECT>\.pi\agents\planner-deep.md
+  create    planning instructions block <PROJECT>\AGENTS.md
+
+Applied 5 change(s). Restart running agent sessions to load them.

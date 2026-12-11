@@ -1,0 +1,2 @@
+error: kaneo needs --url <https://kaneo.example.com>
+Run agent-config --help for usage.

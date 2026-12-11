@@ -1,0 +1,17 @@
+{
+  "name": "content-installed",
+  "group": "cli",
+  "seed": [],
+  "steps": [
+    "01-install-model-ladder",
+    "02-install-kaneo",
+    "03-catalog",
+    "04-catalog-json",
+    "05-status",
+    "06-status-json",
+    "07-doctor",
+    "08-doctor-json",
+    "09-config",
+    "10-config-json"
+  ]
+}

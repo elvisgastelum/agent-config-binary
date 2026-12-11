@@ -1,0 +1,21 @@
+{
+  "plan": [
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "brief@<PROJECT>",
+      "label": "brief action",
+      "path": "<PROJECT>\\.agents\\skills\\brief\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "brief@<PROJECT>",
+      "label": "brief action policy (explicit invocation only)",
+      "path": "<PROJECT>\\.agents\\skills\\brief\\agents\\openai.yaml",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}
