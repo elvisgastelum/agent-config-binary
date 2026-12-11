@@ -35,7 +35,7 @@ those files has to be listed scenario by scenario.
 | `HOME/.local/state/agent-config/backups/**`, "saved to" and "restored from" lines | `<STAMP>/<HOME>/...` instead of `<STAMP><HOME>/...` | backups mirror `C:\x` as `<stamp>\C\x` | `windows/paths-windows.yaml` (text lines set aside by `windowsCanonical`) |
 | seeded symlinks (`seeded-broken-links`, `seeded-symlinked-dotfiles`) | targets read back as `..\nowhere` | `os.Symlink` writes Windows separators | `windows/paths-windows.yaml` |
 | user scope `HOME/.local/share/**`, the shim manifest record | absent | the shim is the `agi.exe` launcher from the release zip; agi does not write it (RIG-62, RIG-105) | `hooks-windows.yaml` |
-| user-scope Claude plan and status output (22 scenarios) | no hook-shim line; `Applied N change(s)` one lower | same | `windows/shim-windows.yaml` |
+| user-scope Claude plan and status output (22 scenarios) | no hook-shim line; `Applied N change(s)` one lower; in `status --json` the hook records (and the statusLine record of `handoff-user-full`) name the `agi.exe` launcher as their `command` (16 scenarios) | same | `windows/shim-windows.yaml` |
 | user scope `HOME/.claude/settings.json` (and the `dotfiles` file behind a symlink) | the hook command is the `agi.exe` launcher path | RIG-62 | `hooks-windows.yaml`, `windows/paths-windows.yaml` |
 | brief, continue and planning skill, command and prompt texts (both scopes) | the store fallback sentence ends with the Windows commands | RIG-63 | `content-windows.yaml` |
 | `status --json` of the brief, continue and planning scenarios | the `sha` of those texts | same | `windows/content-sha-windows.yaml` |
