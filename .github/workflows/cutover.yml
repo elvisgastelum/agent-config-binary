@@ -5,10 +5,11 @@
 # rehearsal: runs scripts/cutover/merge-rehearsal.sh on GitHub-hosted Ubuntu and
 # macOS. The script clones the TypeScript repo read-only, merges agent-config
 # main with this repo into a local copy, and pushes it to a local bare remote
-# only, never to GitHub. It checks the tags and that the v0.30.0 tree has no
-# Node files, checks that a TypeScript 0.26 self-update rolls back and keeps
-# working, and checks that the v0.26.0 install.sh still installs and the Go
-# install.sh takes it over (decision cutover; findings 22, 34, 43).
+# only, never to GitHub. It checks the tags and, with STRICT=1, that neither
+# the Go tree nor the v0.30.0 tree has any Node file (RIG-76), checks that a
+# TypeScript 0.26 self-update rolls back and keeps working, and checks that
+# the v0.26.0 install.sh still installs and the Go install.sh takes it over
+# (decision cutover; findings 22, 34, 43).
 #
 # tools/release/config_test.go (TestPRWorkflowRunners) pins these triggers and
 # runners. docs/install.md, "Tests", describes what this workflow checks.
@@ -73,4 +74,6 @@ jobs:
           echo "AGI_RELEASE_BASE_URL=$(cat "$RUNNER_TEMP/url")" >> "$GITHUB_ENV"
 
       - name: Rehearse the cutover merge
+        env:
+          STRICT: "1"
         run: scripts/cutover/merge-rehearsal.sh

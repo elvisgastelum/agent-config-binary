@@ -543,9 +543,9 @@ agent-config read-only, merges its `main` with this repository
 (`git merge --allow-unrelated-histories`), removes every Node file and pushes
 the result without `--tags` to a local bare remote only, never to GitHub. It
 checks that the remote lists only `v0.26.x` tags until `v0.30.0` is tagged on
-the merged `main`, and that the `v0.30.0` tree holds no Node files except the
-three `tools/golden/hookrec/*.mjs` hook recorders, allowed until the cutover
-(the script prints a NOTE while they are; `STRICT=1` allows none). It also drops
+the merged `main`, and, with `STRICT=1` (the only mode since RIG-76 deleted
+the `tools/golden/hookrec` recorders), that neither the Go tree nor the
+`v0.30.0` tree holds any Node file. It also drops
 the TypeScript-only `assets/statusline.sh`. A TypeScript 0.26 install that follows
 `main` then runs `agent-config self-update --yes` and must report "the previous
 version is still installed and working" and keep running. Finally the

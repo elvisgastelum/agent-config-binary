@@ -581,3 +581,171 @@ No token or key is stored in the repository.
 These are owner-only steps (runners in [CI](ci.md#operating-them)); none of them
 are done by an agent, and secret values are never written to the repository or a
 ticket.
+
+## Cutover runbook
+
+The one-time merge of this repository into `elvisgastelum/agent-config` and the
+stable `v0.30.0` (RIG-76). No script pushes: the owner runs these steps by
+hand, in order, in one shell, and stops at the first check that fails.
+
+- agent-config has **no branch protection** on `main` (owner decision): the
+  push in step 6 lands directly and nothing else gates it.
+- The repository is merged into, not renamed: the install one-liners stay
+  `https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh`
+  (and `install.ps1`). install.sh sends the GitHub token only on the release
+  listing request (RIG-73); with no rename there is no redirect, so that
+  concern does not apply.
+- RIG-113 (Windows take-over gaps) does not block `v0.30.0`; it goes in the
+  release notes as a known limit (step 7).
+- Tag policy: agent-config carries only `v0.26.x` and `v0.30.0`+ tags. No
+  agent-config-binary tag (`v0.30.0-alpha.N`, `v0.30.0-beta.N`) is ever
+  pushed there.
+
+Needs `git`, `gh` logged in as the owner, `cosign`, and Node 22.13+ (the
+rehearsal installs TypeScript 0.26).
+
+### 1. Gate: goldens green on Linux, macOS and Windows
+
+`release.yml` tests on Linux only and no check is required on `main`
+(RIG-116), so confirm that the agent-config-binary `main` commit being merged
+passed on every OS:
+
+```sh
+BIN=elvisgastelum/agent-config-binary
+BIN_SHA="$(git ls-remote "https://github.com/$BIN.git" refs/heads/main | cut -f1)"
+gh run list -R "$BIN" --workflow ci.yml --branch main --commit "$BIN_SHA" \
+  --json workflowName,event,status,conclusion,url
+PR="$(gh api "repos/$BIN/commits/$BIN_SHA/pulls" --jq '.[0].number')"
+gh pr checks "$PR" -R "$BIN"
+```
+
+The ci.yml push run must be `completed` / `success` (job `test`: Linux,
+homelab). `gh pr checks` must show every check as `pass`, including `test` and
+`windows` (ci.yml: Linux and the Windows goldens), `go-test (ubuntu-latest)`
+and `go-test (macos-latest)` (parity.yml: the golden replays on Linux and
+macOS) and `rehearsal (ubuntu-latest)` and `rehearsal (macos-latest)`
+(cutover.yml, `STRICT=1`). The pull request must have been up to date with
+`main` when it merged; otherwise stop and rerun its checks.
+
+### 2. Clone agent-config and check its tags
+
+```sh
+cd "$(mktemp -d)"
+git clone https://github.com/elvisgastelum/agent-config.git agent-config
+cd agent-config
+git config push.followTags false
+TS_SHA="$(git rev-parse main)"
+git ls-remote --tags origin | awk '{print $2}' |
+  grep -Ev '^refs/tags/v0\.26\.[0-9]+(\^\{\})?$' && echo "STOP: stray tag" || echo ok
+```
+
+### 3. Fetch agent-config-binary main without tags
+
+```sh
+git remote add binary "https://github.com/$BIN.git"
+git config remote.binary.tagOpt --no-tags
+git fetch --no-tags binary main
+test "$(git rev-parse binary/main)" = "$BIN_SHA" && echo ok
+git tag -l | grep -Ev '^v0\.26\.[0-9]+$' && echo "STOP: stray local tag" || echo ok
+```
+
+### 4. Merge as the rehearsal does
+
+Go wins every conflict, and the TypeScript-only `assets/statusline.sh` and
+every Node file (the `is_node` patterns of `scripts/cutover/merge-rehearsal.sh`)
+are removed:
+
+```sh
+git checkout main
+git merge --allow-unrelated-histories --no-commit --no-ff -X theirs binary/main || true
+git rm -q -f --ignore-unmatch -- assets/statusline.sh
+git ls-files -z |
+  grep -zE '(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|\.npmrc|\.nvmrc|\.node-version|pnpm-[^/]*\.(json|yaml)|tsconfig[^/]*\.(json|yaml)|vite\.config\.[^/]*|vitest\.config\.[^/]*|[^/]*\.(ts|mts|cts|tsx|mjs|cjs))$|(^|/)(dist|node_modules)/' |
+  xargs -0 -r git rm -q -f --
+test -z "$(git ls-files -u)" && echo ok
+git commit -m "chore(cutover): merge agent-config-binary into agent-config (RIG-76)"
+MERGE_SHA="$(git rev-parse HEAD)"
+```
+
+### 5. Rehearse with STRICT=1 and compare
+
+The rehearsal redoes the merge from the same two commits in a scratch
+directory, pushes only to a local bare repository, and checks the tags, that no
+Node file is left, the TypeScript 0.26 self-update rollback and the v0.26.0
+one-liner. The real merge must have its tree and parents:
+
+```sh
+RH="$(mktemp -d)"
+STRICT=1 KEEP_WORK=1 WORK_DIR="$RH" GO_REPO="$PWD" GO_REF=refs/remotes/binary/main \
+  scripts/cutover/merge-rehearsal.sh
+test "$(git rev-parse 'HEAD^{tree}')" = "$(git -C "$RH/merged" rev-parse 'HEAD^{tree}')" && echo "ok: same tree"
+test "$(git rev-parse HEAD^1) $(git rev-parse HEAD^2)" = "$TS_SHA $BIN_SHA" && echo "ok: parents"
+```
+
+The rehearsal must end with `ok: cutover rehearsal passed`.
+
+### 6. Push main, then tag v0.30.0 on the merge commit
+
+```sh
+git push --no-follow-tags origin main
+git ls-remote --tags origin | awk '{print $2}' |
+  grep -Ev '^refs/tags/v0\.26\.[0-9]+(\^\{\})?$' && echo "STOP: stray tag" || echo ok
+git tag -a v0.30.0 -m v0.30.0 "$MERGE_SHA"
+git push origin refs/tags/v0.30.0
+git ls-remote --tags origin | awk '{print $2}' |
+  grep -Ev '^refs/tags/(v0\.26\.[0-9]+|v0\.30\.0)(\^\{\})?$' && echo "STOP: stray tag" || echo ok
+test "$(git ls-remote origin 'refs/tags/v0.30.0^{}' | cut -f1)" = "$MERGE_SHA" && echo ok
+```
+
+### 7. Release
+
+Confirm the
+[stable release prerequisites](#stable-release-prerequisites-on-agent-config),
+then dispatch from `main` and follow the run:
+
+```sh
+AC=elvisgastelum/agent-config
+gh run list -R "$AC" --workflow ci.yml --branch main --commit "$MERGE_SHA" --json status,conclusion,url
+BEFORE="$(date -u -d '-1 minute' +%Y-%m-%dT%H:%M:%SZ)"
+gh workflow run release.yml -R "$AC" --ref main -f tag=v0.30.0
+RUN=""
+for _ in $(seq 1 24); do
+  sleep 5
+  RUN="$(gh run list -R "$AC" --workflow release.yml --event workflow_dispatch --limit 1 \
+    --json databaseId,createdAt --jq ".[] | select(.createdAt >= \"$BEFORE\") | .databaseId")"
+  [ -n "$RUN" ] && break
+done
+[ -n "$RUN" ] && echo "run $RUN" || echo "STOP: no release run found"
+gh run watch "$RUN" -R "$AC" --exit-status
+gh release view v0.30.0 -R "$AC" --json body --jq .body > notes.md
+printf '\n## Known limits\n\n- Windows: taking over a TypeScript install and rolling back have gaps (RIG-113); see https://github.com/elvisgastelum/agent-config/blob/main/docs/windows.md#known-limits\n' >> notes.md
+gh release edit v0.30.0 -R "$AC" --notes-file notes.md
+```
+
+### 8. Post-release checks (RIG-120)
+
+```sh
+D="$(mktemp -d)" && cd "$D"
+gh release download v0.30.0 -R "$AC" -p 'agent-config_*' -p 'checksums.txt*' -p 'attestation.sigstore.json'
+sha256sum --check --strict checksums.txt
+cosign verify-blob --bundle checksums.txt.sigstore.json \
+  --certificate-identity https://github.com/elvisgastelum/agent-config/.github/workflows/release.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  checksums.txt
+for a in agent-config_*; do
+  gh attestation verify "$a" -R "$AC" --signer-workflow "$AC/.github/workflows/release.yml"
+done
+# Sandboxed on purpose: with the owner's PATH, install.sh would take over the
+# owner's own TypeScript install instead of installing into $D.
+curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh |
+  env -i HOME="$D/home" PATH="$(dirname "$(command -v cosign)"):/usr/bin:/bin" \
+  sh -s -- --require-signature --bin-dir "$D/home/.local/bin"
+"$D/home/.local/bin/agi" --version
+git ls-remote --tags "https://github.com/$AC.git"
+```
+
+`agi --version` prints `0.30.0`, and the tags are `v0.26.x` and `v0.30.0`
+only. Then check that the Homebrew cask, the AUR package and the Scoop
+manifest ([Package managers](#package-managers)) show 0.30.0, record the run
+in [Release runs](#release-runs), and archive (never delete)
+agent-config-binary.

@@ -1,6 +1,7 @@
 // Package hookfixtures loads the hook and status line fixtures under
-// testdata/hooks, recorded from the pinned TypeScript agent-config by
-// `go run ./tools/golden hooks`. They are the parity oracle for the Go ports of
+// testdata/hooks, recorded once from the pinned TypeScript agent-config v0.26.0
+// (testdata/hooks/README.md). The recorder was removed at the cutover (RIG-76),
+// so the fixtures are frozen. They are the parity oracle for the Go ports of
 // read-guard, commit-guard, brief-guard, planning-guard, shell-split and the
 // status line.
 //

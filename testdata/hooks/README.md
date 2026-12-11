@@ -1,6 +1,6 @@
 # Hook fixtures
 
-Recorded by `go run ./tools/golden hooks` from agent-config v0.26.0 (commit edadfb8a5bab3cdbbe2af7d5ebb13b7e3b9f75f8) with node v26.14.0: each TS hook test file ran unmodified under the tools/golden/hookrec shim, which logged every call it made into assets/*.mjs and replayed every plain-JSON `decide` input as a real hook run (stdin in, stdout, stderr and exit code out); the status line cases ran `bash` on the recorded statusline.sh. Generated: re-record instead of editing.
+Recorded by `go run ./tools/golden hooks` from agent-config v0.26.0 (commit edadfb8a5bab3cdbbe2af7d5ebb13b7e3b9f75f8) with node v26.14.0: each TS hook test file ran unmodified under the tools/golden/hookrec shim, which logged every call it made into assets/*.mjs and replayed every plain-JSON `decide` input as a real hook run (stdin in, stdout, stderr and exit code out); the status line cases ran `bash` on the recorded statusline.sh. Frozen: do not edit.
 
 ## Layout
 
@@ -12,3 +12,5 @@ Recorded by `go run ./tools/golden hooks` from agent-config v0.26.0 (commit edad
 Paths inside the sandbox are written as `{sandbox}` and the TS checkout as `{ts}`. Recorded environments leave PATH out: it was the recorder's own (node and git for the hooks; jq, git, basename and cat for the status line).
 
 Load them with package `internal/hookfixtures`.
+
+The recorder (`tools/golden hooks` and its `tools/golden/hookrec` shim) was removed at the cutover (RIG-76): these fixtures are frozen and are no longer re-recorded.
