@@ -29,8 +29,8 @@ and `windows-tui.yml` trigger on `pull_request` and `workflow_dispatch`, and
 nothing else. Jobs in those workflows run on the homelab runner or on the
 GitHub-hosted labels `ubuntu-latest` or `macos-latest`; the exceptions are the
 `windows.yml` job `go-test`, the `windows-hooks.yml` job `go-test` and the
-`windows-tui.yml` job `tui`, which run on `windows-latest`, and no other job may
-(`TestWindowsHooksWorkflow`).
+`windows-tui.yml` job `tui` and the `install.yml` job `snapshot-windows`, which run
+on `windows-latest`, and no other job may (`TestWindowsHooksWorkflow`).
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
 (`TestReleaseWorkflowSelfHosted`); no job in any other workflow may name that
@@ -66,6 +66,12 @@ jobs above:
 - `install.yml`, job `snapshot-macos`, installs the pull request snapshot served
   by the local release server through `install.sh --pre` and the stable channel,
   the same checks `snapshot-linux` runs on Linux.
+- `install.yml`, job `snapshot-windows`, on `windows-latest` with `pwsh` as the
+  default shell. It builds the snapshot and the stable rebuild, builds the release
+  server, lints `install.ps1` and `tests/install-windows/` with PSScriptAnalyzer
+  1.25.0, and runs `tests/install-windows/unit.ps1` and `e2e.ps1` under `pwsh` and
+  under Windows PowerShell 5.1 (RIG-67). `e2e.ps1` starts the release servers
+  itself and installs through both channels.
 - `packages.yml`, job `homebrew`, the Homebrew cask install test. It builds an
   unsigned snapshot, serves it from the local release server, points the rendered
   cask at it, runs `brew install --cask` from a throwaway tap, then checks that
@@ -86,7 +92,8 @@ pull request cancels the superseded run.
 The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
 `gh workflow run install.yml -f source=published-pre`. The only Windows jobs in
-CI are `windows.yml` `go-test` (pull requests only, four packages),
+CI are `install.yml` `snapshot-windows` (pull requests and manual snapshot runs,
+`install.ps1` lint, unit and install tests), `windows.yml` `go-test` (pull requests only, four packages),
 `windows-hooks.yml` `go-test` (pull requests only, hook, launcher, splitter and make-install
 checks) and `windows-tui.yml` `tui` (pull requests only, `internal/tui/app`);
 the full Windows CI is RIG-64. Windows builds from a clone ([windows.md](windows.md)), and

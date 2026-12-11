@@ -2,14 +2,15 @@
 
 `install.sh` installs `agi` from GitHub releases on Linux and macOS. The same
 script is the path `agi` uses to self-update (RIG-51). `install.sh` does not
-support Windows; Windows builds from a clone (see the matrix and
-[windows.md](windows.md)).
+support Windows; on Windows use `install.ps1` (see
+[Windows (install.ps1)](#windows-installps1)), or build from a clone (see the
+matrix and [windows.md](windows.md)).
 
-| Platform | `git clone` + `make install` | Homebrew cask | AUR | `install.sh` |
+| Platform | `git clone` + `make install` | Homebrew cask | AUR | `install.sh` / `install.ps1` |
 | --- | --- | --- | --- | --- |
 | Linux | yes | no | yes on Arch Linux, once a stable release is published (`yay -S agent-config-bin`) | yes, once releases are published |
 | macOS | yes | yes, once a stable release is published | no | yes, once releases are published |
-| Windows | yes, from Git Bash; `.exe` naming and PATH unverified (RIG-62) | no | no | no |
+| Windows | yes, from Git Bash; `.exe` naming and PATH unverified (RIG-62) | no | no | yes, `install.ps1` (RIG-67) |
 
 Building from source needs Go (1.27+, from `go.mod`), `git` and `make`.
 
@@ -32,6 +33,76 @@ curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/m
 
 Run `install.sh --help` for the options. To see what would happen without
 changing anything, add `--dry-run`.
+
+## Windows (install.ps1)
+
+`install.ps1` is the Windows installer. It runs on Windows PowerShell 5.1 and
+PowerShell 7+, needs no admin rights and never uses `Invoke-Expression`. It
+installs the `windows_amd64` or `windows_arm64` zip of a release with the same
+version selection, checksum and signature checks as `install.sh`. Every message
+goes to stderr and starts with `install.ps1: `.
+
+Download the script, read it, then run it:
+
+```powershell
+irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1 -OutFile $env:TEMP\install.ps1
+& $env:TEMP\install.ps1
+```
+
+To run it in one line, with pre-releases included:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1))) -Pre
+```
+
+Run `install.ps1 -Help` for the options. To see what would happen without
+changing anything, add `-DryRun`.
+
+| Parameter | Meaning |
+| --- | --- |
+| `-Pre` | Pick the newest release, pre-releases included. |
+| `-Version <ver>` | Install this version. Default from `AGI_VERSION`. |
+| `-BinDir <dir>` | The install directory. Default from `AGENT_CONFIG_BIN_DIR`, else `%USERPROFILE%\.local\bin`. It must be an absolute path; spaces are allowed. |
+| `-RequireSignature` | Fail unless `cosign` (v3+) or a signed-in `gh` verifies the signature. |
+| `-DryRun` | Print what would happen and change nothing. |
+| `-Uninstall` | Remove what `install.ps1` installed. |
+| `-Help` | Print the usage and exit 0. |
+
+The release selection, `AGI_RELEASE_BASE_URL` (test only), `GH_TOKEN` and
+`GITHUB_TOKEN` work as for `install.sh`.
+
+What gets installed:
+
+- `<bin dir>\agi.exe` and `<bin dir>\agi.receipt.json`. There are no
+  `agent-config` or `model-ladder` aliases on Windows, and no TypeScript
+  take-over.
+- The hook launcher `<data dir>\bin\agi.exe`, a copy of `agi-hook-shim.exe` from
+  the zip, and `<data dir>\bin\agi.target`, one line with the full path of
+  `<bin dir>\agi.exe`. The data dir is `%XDG_DATA_HOME%\agent-config` when
+  `XDG_DATA_HOME` is set, else `%USERPROFILE%\.local\share\agent-config`. The bin
+  dir must not be the launcher dir.
+- A running `agi.exe` cannot be overwritten on Windows, so the script moves the
+  old file to `agi.exe.old` and puts the new one in place.
+
+The script checks the SHA-256 of the zip against `checksums.txt` on every run,
+and the signature as `install.sh` does. It runs the downloaded `agi.exe
+--version` only after the checksum matched, and requires the version it
+selected. Nothing is installed when a check fails.
+
+It adds the bin dir to your user `PATH` (the registry value `Path` under
+`HKCU\Environment`, keeping its type) unless an equal entry is already there,
+and tells Windows about the change. Open a new terminal to use `agi`.
+
+The receipt has the same fields as below, with `method` set to `install.ps1`,
+and `asset` naming the zip.
+
+`install.ps1 -Uninstall` needs a receipt in the bin dir whose `method` is
+`install.ps1`, else it refuses and removes nothing. It removes `agi.exe`, its
+`.old` and `.new` leftovers and the receipt, removes the bin dir from the user
+`PATH`, and removes the hook launcher and `agi.target` only when `agi.target`
+names that `agi.exe`. Another channel may own the launcher; otherwise the script
+leaves it and says so. It keeps the directories and every other file. With
+`-DryRun` it lists what it would remove.
 
 ## From a git clone
 
@@ -214,7 +285,7 @@ the aliases. The file looks like this:
 | Field | Meaning |
 | --- | --- |
 | `schema` | Receipt format version. Always `1`. |
-| `method` | Always `install.sh`. `--uninstall` only removes a receipt that says this. `agi self-update` replaces only binaries whose receipt says `install.sh` or `install.ps1`. |
+| `method` | `install.sh`, or `install.ps1` on Windows. `--uninstall` (`-Uninstall` for `install.ps1`) only removes a receipt written by its own script. `agi self-update` replaces only binaries whose receipt says `install.sh` or `install.ps1`. |
 | `channel` | `stable` or `pre`. `agi self-update --pre` or `--stable` switches it. |
 | `version` | The installed version, without a leading `v`. |
 | `repo` | The release repository the archive came from. |
@@ -328,7 +399,17 @@ server started with `-stable`. Started by hand
 The `published-pre` source runs only by hand
 (`gh workflow run install.yml -f source=published-pre`): it installs the newest
 published pre-release on `ubuntu-latest` and `macos-latest` and checks the
-signature with `--require-signature`. No CI job runs on Windows.
+signature with `--require-signature`.
+
+The `snapshot-windows` job tests `install.ps1` on GitHub-hosted `windows-latest`,
+also on every pull request. It builds the snapshot and the stable rebuild the
+same way, lints `install.ps1` and `tests/install-windows/` with PSScriptAnalyzer,
+and runs `tests/install-windows/unit.ps1` (pure functions: versions, URLs,
+checksums, receipt, PATH helpers) and `tests/install-windows/e2e.ps1`, each under
+PowerShell 7 and Windows PowerShell 5.1. `e2e.ps1` starts the release servers and
+installs the snapshot through both channels, checks the receipt, the hook
+launcher, the user `PATH`, the checksum and `-RequireSignature` failures, the
+one-line `[scriptblock]::Create` form and the uninstall cases.
 
 `.github/workflows/handoff.yml` runs on every pull request on GitHub-hosted
 `ubuntu-latest` and `macos-latest`. It builds the snapshot and installs

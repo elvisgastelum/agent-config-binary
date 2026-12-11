@@ -435,7 +435,8 @@ func assertMatrixBothOS(t *testing.T, file, name string, job map[string]any) {
 // test on internal/paths, internal/manifest, internal/ops and internal/selfupdate and the
 // windows-tui tui job runs go test on internal/tui/app, each on exactly
 // windows-latest (with windows-hooks.yml, pinned by TestWindowsHooksWorkflow,
-// the only workflows allowed that label), and every job of the other six runs
+// and the install.yml snapshot-windows job, the only jobs allowed that label),
+// and every other job of the other six runs
 // on the homelab runner or a GitHub-hosted one.
 func TestPRWorkflowRunners(t *testing.T) {
 	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml", "windows.yml", "windows-tui.yml"} {
@@ -515,6 +516,52 @@ func TestPRWorkflowRunners(t *testing.T) {
 		for name, job := range map[string]map[string]any{"snapshot-linux": linux, "snapshot-macos": macos} {
 			if cond, _ := job["if"].(string); strings.TrimSpace(cond) != snapshotIf {
 				t.Errorf("install.yml job %s if must be %q so it runs on pull requests, got %q", name, snapshotIf, cond)
+			}
+		}
+	}
+
+	// snapshot-windows is the one install.yml job allowed on windows-latest: it
+	// tests install.ps1 with unit.ps1 and e2e.ps1 under both PowerShell editions.
+	winSnap, ok := install["snapshot-windows"].(map[string]any)
+	if !ok {
+		t.Errorf("install.yml must have a snapshot-windows job")
+	} else {
+		if !onLabel(winSnap, windowsLabel) {
+			t.Errorf("install.yml job snapshot-windows runs-on must be exactly %s, got %v", windowsLabel, winSnap["runs-on"])
+		}
+		const snapshotIf = "github.event_name == 'pull_request' || inputs.source == 'snapshot'"
+		if cond, _ := winSnap["if"].(string); strings.TrimSpace(cond) != snapshotIf {
+			t.Errorf("install.yml job snapshot-windows if must be %q so it runs on pull requests, got %q", snapshotIf, cond)
+		}
+		defaults, _ := winSnap["defaults"].(map[string]any)
+		defRun, _ := defaults["run"].(map[string]any)
+		defShell, _ := defRun["shell"].(string)
+		if defShell != "pwsh" {
+			t.Errorf("install.yml job snapshot-windows defaults.run.shell must be pwsh, got %q", defShell)
+		}
+		steps, _ := winSnap["steps"].([]any)
+		for _, script := range []string{"tests/install-windows/unit.ps1", "tests/install-windows/e2e.ps1"} {
+			var underPwsh, underPowershell bool
+			for _, s := range steps {
+				step, _ := s.(map[string]any)
+				run, _ := step["run"].(string)
+				if !strings.Contains(run, script) {
+					continue
+				}
+				switch stepShell, _ := step["shell"].(string); stepShell {
+				case "powershell":
+					if strings.Contains(run, "powershell -NoProfile") {
+						underPowershell = true
+					}
+				case "", "pwsh":
+					underPwsh = true
+				}
+			}
+			if !underPwsh {
+				t.Errorf("install.yml job snapshot-windows must run %s under pwsh", script)
+			}
+			if !underPowershell {
+				t.Errorf("install.yml job snapshot-windows must run %s under powershell (shell: powershell)", script)
 			}
 		}
 	}
@@ -618,8 +665,9 @@ func TestPRWorkflowRunners(t *testing.T) {
 		}
 	}
 
-	// windows-latest is allowed only for this workflow, windows-tui.yml and
-	// windows-hooks.yml (TestWindowsHooksWorkflow), and not through hostedLabels.
+	// windows-latest is allowed only for this workflow, windows-tui.yml,
+	// windows-hooks.yml (TestWindowsHooksWorkflow) and install.yml job
+	// snapshot-windows, and not through hostedLabels.
 	windowsJobs := workflowJobs(t, "windows.yml")
 	if len(windowsJobs) != 1 {
 		t.Errorf("windows.yml must have exactly one job, go-test, got %d jobs", len(windowsJobs))
@@ -657,6 +705,10 @@ func TestPRWorkflowRunners(t *testing.T) {
 	} {
 		for name, j := range jobs {
 			job, _ := j.(map[string]any)
+			if file == "install.yml" && name == "snapshot-windows" {
+				// Pinned above: windows-latest, for this one job only.
+				continue
+			}
 			if !onAllowedRunner(job) {
 				t.Errorf("%s job %s runs-on must be the homelab labels %v or one of the hosted labels %v, got %v", file, name, homelabLabels, hostedLabels, job["runs-on"])
 			}
@@ -674,8 +726,8 @@ func TestPRWorkflowRunners(t *testing.T) {
 	}
 }
 
-// windowsLabel is the GitHub-hosted Windows label. Only windows.yml, windows-hooks.yml and
-// windows-tui.yml may use it (docs/ci.md); every other workflow stays on homelab, Ubuntu or macOS.
+// windowsLabel is the GitHub-hosted Windows label. Only windows.yml, windows-hooks.yml,
+// windows-tui.yml and install.yml job snapshot-windows may use it (docs/ci.md); every other workflow stays on homelab, Ubuntu or macOS.
 const windowsLabel = "windows-latest"
 
 // workflowUses returns the uses value of every step of every job of a workflow,
@@ -704,8 +756,9 @@ func workflowUses(t *testing.T, file string) map[string]string {
 
 // TestWindowsHooksWorkflow pins windows-hooks.yml: it triggers on pull
 // requests and by hand only, pins the same action SHAs as parity.yml, and its
-// go-test job runs on windows-latest. Only windows.yml and windows-tui.yml
-// (TestPRWorkflowRunners) and windows-hooks.yml may use that label.
+// go-test job runs on windows-latest. Only windows.yml, windows-tui.yml and
+// install.yml job snapshot-windows (TestPRWorkflowRunners) and windows-hooks.yml
+// may use that label.
 func TestWindowsHooksWorkflow(t *testing.T) {
 	triggers := workflowTriggers(t, "windows-hooks.yml")
 	got := make([]string, 0, len(triggers))
@@ -749,6 +802,9 @@ func TestWindowsHooksWorkflow(t *testing.T) {
 			continue
 		}
 		for name, j := range workflowJobs(t, e.Name()) {
+			if e.Name() == "install.yml" && name == "snapshot-windows" {
+				continue // the one allowed job, pinned by TestPRWorkflowRunners
+			}
 			job, _ := j.(map[string]any)
 			labels := runsOnLabels(job)
 			strategy, _ := job["strategy"].(map[string]any)
@@ -759,7 +815,7 @@ func TestWindowsHooksWorkflow(t *testing.T) {
 				}
 			}
 			if slices.Contains(labels, windowsLabel) {
-				t.Errorf("%s job %s must not run on %s; only windows.yml, windows-hooks.yml and windows-tui.yml may", e.Name(), name, windowsLabel)
+				t.Errorf("%s job %s must not run on %s; only windows.yml, windows-hooks.yml, windows-tui.yml and install.yml job snapshot-windows may", e.Name(), name, windowsLabel)
 			}
 		}
 	}
