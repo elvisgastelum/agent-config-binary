@@ -87,7 +87,7 @@ func StoreAccess(scribe string) string {
 	return content.MustRender("loop/store-access.md.tmpl", storeAccessData{
 		Scribe: scribe, PlansDir: content.PlansDir, StoreGlob: StoreGlob(),
 		WrittenStatus: WrittenStatus, MonthOrderExample: MonthOrderExample,
-		StoreWritePrefix: content.StoreWritePrefix, PythonFallback: content.PythonFallback,
+		StoreWritePrefix: content.StoreWritePrefix, PythonFallback: content.StorePythonFallback(),
 		Migration: StoreMigration, EpicPRURLColumn: EpicPRURLColumn,
 		EpicMergedAtColumn: EpicMergedAtColumn, SessionsTable: SessionsTable, PRURLColumn: PRURLColumn,
 	})

@@ -25,7 +25,9 @@ func exactToolMatcher(tools []string) string { return "^(?:" + strings.Join(tool
 // PlanningGuardMatcher is the tools the planning guard hook runs for, the T3 Code tools that
 // start work elsewhere too (planning.ts PLANNING_GUARD_MATCHER).
 var PlanningGuardMatcher = func() string {
-	tools := []string{"Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "Agent", "Task"}
+	tools := []string{"Write", "Edit", "MultiEdit", "NotebookEdit", "Bash"}
+	tools = append(tools, content.WindowsShellTools()...)
+	tools = append(tools, "Agent", "Task")
 	for _, t := range content.T3LaunchTools() {
 		tools = append(tools, claudeT3Tool(t))
 	}

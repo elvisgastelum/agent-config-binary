@@ -2,6 +2,7 @@ package content
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/elvisgastelum/agent-config/internal/tiers"
@@ -65,6 +66,42 @@ func TestCall(t *testing.T) {
 		t.Run(string(tt.rt), func(t *testing.T) {
 			if got := Call(tt.rt, "x-agent"); got != tt.want {
 				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestPythonFallbackWindows(t *testing.T) {
+	if !strings.HasPrefix(PythonFallbackWindows, PythonFallback) {
+		t.Errorf("PythonFallbackWindows does not start with PythonFallback: %q", PythonFallbackWindows)
+	}
+	for _, want := range []string{"Git for Windows", "`py -3 -m sqlite3 <store>`", "forward slashes"} {
+		if !strings.Contains(PythonFallbackWindows, want) {
+			t.Errorf("PythonFallbackWindows lacks %q", want)
+		}
+	}
+}
+
+func TestStorePythonFallbackAndShellTools(t *testing.T) {
+	tests := []struct {
+		goos         string
+		wantFallback string
+		wantTools    []string
+	}{
+		{"linux", PythonFallback, nil},
+		{"darwin", PythonFallback, nil},
+		{"windows", PythonFallbackWindows, []string{"PowerShell"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.goos, func(t *testing.T) {
+			old := goos
+			goos = tt.goos
+			t.Cleanup(func() { goos = old })
+			if got := StorePythonFallback(); got != tt.wantFallback {
+				t.Errorf("StorePythonFallback: got %q, want %q", got, tt.wantFallback)
+			}
+			if got := WindowsShellTools(); !reflect.DeepEqual(got, tt.wantTools) {
+				t.Errorf("WindowsShellTools: got %v, want %v", got, tt.wantTools)
 			}
 		})
 	}

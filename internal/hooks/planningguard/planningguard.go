@@ -234,7 +234,7 @@ func existingDir(path string) string {
 		if st, err := os.Stat(candidate); err == nil && st.IsDir() {
 			return candidate
 		}
-		parent := nodeDirname(candidate)
+		parent := dirOf(candidate)
 		if parent == candidate {
 			return candidate
 		}
@@ -301,11 +301,11 @@ func (g *Guard) realOf(path string) (string, bool) {
 		if _, err := os.Lstat(candidate); err == nil {
 			return "", false
 		}
-		parent := nodeDirname(candidate)
+		parent := dirOf(candidate)
 		if parent == candidate {
 			return "", false
 		}
-		tail = append([]string{nodeBasename(candidate)}, tail...)
+		tail = append([]string{baseOf(candidate)}, tail...)
 		candidate = parent
 	}
 }
@@ -329,6 +329,11 @@ func (g *Guard) UnderPlans(path, cwd string) bool {
 	if strings.HasPrefix(path, "~") {
 		return false
 	}
+	path, okPath := windowsPath(path)
+	cwd, okCwd := windowsPath(cwd)
+	if !okPath || !okCwd {
+		return false
+	}
 	target, okTarget := g.realOf(g.resolve(cwd, path))
 	root, okRoot := g.realOf(g.RepoRoot(cwd))
 	if !okTarget || !okRoot {
@@ -338,10 +343,13 @@ func (g *Guard) UnderPlans(path, cwd string) bool {
 	if err != nil {
 		return false
 	}
+	if !reparseFree(filepath.Join(root, PlansDir), rel) {
+		return false
+	}
 	if rel == "." {
 		rel = ""
 	}
-	return rel != "" && rel != ".." && !strings.HasPrefix(rel, "../") && !filepath.IsAbs(rel)
+	return rel != "" && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
 }
 
 // FileWriteRule denies a file write unless it lands under .plans/; it fails closed on any error.
@@ -468,6 +476,9 @@ const GitWriteDetail = "git may not change history, branches or the checked-out 
 // ShellWriteRule denies a Bash command that writes outside .plans/; it fails closed on any
 // error.
 func ShellWriteRule(g *Guard, input any) string {
+	if onWindows() && get(input, "tool_name") == PowerShellTool {
+		return PowerShellToolDetail
+	}
 	if get(input, "tool_name") != "Bash" {
 		return ""
 	}

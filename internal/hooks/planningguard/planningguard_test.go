@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -52,6 +53,15 @@ func decodeInput(t *testing.T, raw json.RawMessage) any {
 	return v
 }
 
+// skipWindowsGoldens skips a test that replays goldens recorded on Linux: on Windows the
+// sandbox paths differ until RIG-64 reviews Windows goldens.
+func skipWindowsGoldens(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows golden replay belongs to RIG-64: goldens are recorded on Linux and Windows paths differ")
+	}
+}
+
 // denyAll is the test's own rule: it denies every call.
 func denyAll(*Guard, any) string { return "this call is denied." }
 
@@ -59,6 +69,7 @@ func denyAll(*Guard, any) string { return "this call is denied." }
 // testdata/hooks/planning-guard.json: each exported call against its Go function, and each hook
 // run (every spawn and plain-JSON decide) through Run.
 func TestRecordedCases(t *testing.T) {
+	skipWindowsGoldens(t)
 	dir, err := hookfixtures.Dir()
 	if err != nil {
 		t.Fatal(err)

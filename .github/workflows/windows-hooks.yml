@@ -3,8 +3,9 @@
 # by hand (workflow_dispatch: Actions tab, "Run workflow", or `gh workflow run
 # windows-hooks.yml`). It has no push, schedule or tag triggers.
 #
-# go-test: runs go vet and go test over internal/hookcmd and internal/shellsplit
-# on windows-latest, then TestInstallWindowsExe, which installs agi.exe and its
+# go-test: runs go vet and go test over internal/hookcmd, internal/shellsplit and
+# internal/hooks/planningguard on windows-latest, TestStoreCommands (RIG-63: the
+# skills' sqlite3 / python store commands against PLAN_SCHEMA), then TestInstallWindowsExe, which installs agi.exe and its
 # .exe aliases with make under Git Bash. The full Windows runner is RIG-64;
 # ci.yml stays Linux.
 #
@@ -50,10 +51,13 @@ jobs:
         run: command -v make || choco install make -y --no-progress
 
       - name: Vet
-        run: go vet ./internal/hookcmd/... ./internal/shellsplit/...
+        run: go vet ./internal/hookcmd/... ./internal/shellsplit/... ./internal/hooks/planningguard/... ./internal/items/planning/...
 
       - name: Test hook command and shell splitter
-        run: go test ./internal/hookcmd/... ./internal/shellsplit/... -count=1
+        run: go test ./internal/hookcmd/... ./internal/shellsplit/... ./internal/hooks/planningguard/... -count=1
+
+      - name: Test store commands
+        run: go test ./internal/items/planning/ -run '^TestStoreCommands$' -count=1 -v
 
       - name: Test make install
         run: go test ./tests/make/ -run '^TestInstallWindowsExe$' -count=1 -v

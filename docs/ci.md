@@ -51,8 +51,11 @@ jobs above:
   platform-mapping, backup and symlink-fallback tests (RIG-61). It runs on pull
   requests and by hand only.
 - `windows-hooks.yml`, job `go-test`, on `windows-latest` with `bash` as the
-  shell (RIG-62): `go vet` and `go test` over `internal/hookcmd` and
-  `internal/shellsplit`, and `TestInstallWindowsExe`, which runs `make install`
+  shell (RIG-62): `go vet` and `go test` over `internal/hookcmd`,
+  `internal/shellsplit` and `internal/hooks/planningguard` (RIG-63),
+  `TestStoreCommands`, which runs the skills' `sqlite3`, `python -m sqlite3` and
+  `py -3 -m sqlite3` store commands against the plan schema (RIG-63), and
+  `TestInstallWindowsExe`, which runs `make install`
   with `OS=Windows_NT` and checks that `agi.exe` and the `.exe` aliases install.
   The full Windows runner is RIG-64.
 - `cutover.yml`, job `rehearsal`, the cutover merge rehearsal, on `ubuntu-latest`

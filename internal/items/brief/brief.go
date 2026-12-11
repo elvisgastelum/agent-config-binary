@@ -38,7 +38,8 @@ const GuardHook = "brief-guard"
 // delegate_task, t3_thread_launch and create_threads too), clipboard copies, brief writes
 // (brief.ts BRIEF_GUARD_MATCHER).
 var GuardMatcher = exactToolMatcher(append(
-	[]string{"Agent", "Task", "Bash", "Write", claudeT3Tool(content.T3DelegateTool)},
+	append(append([]string{"Agent", "Task", "Bash"}, content.WindowsShellTools()...),
+		"Write", claudeT3Tool(content.T3DelegateTool)),
 	mapTools(content.T3ThreadStartTools(), claudeT3Tool)...))
 
 // claudeT3Tool is Claude's name for a T3 Code tool, as a hook matcher sees it (t3.ts claudeT3Tool).

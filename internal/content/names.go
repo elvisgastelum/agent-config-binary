@@ -1,6 +1,10 @@
 package content
 
-import "github.com/elvisgastelum/agent-config/internal/tiers"
+import (
+	"runtime"
+
+	"github.com/elvisgastelum/agent-config/internal/tiers"
+)
 
 // Names and texts that more than one item uses. Each comment gives its TypeScript source
 // under src/ in the 0.26.0 CLI.
@@ -61,6 +65,23 @@ const StoreWritePrefix = "PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;"
 // runs one statement per execute() (planning.ts PYTHON_FALLBACK).
 const PythonFallback = "When `sqlite3` is missing, pipe the same statements to `python3 -m sqlite3 <store>` on stdin, never two statements on one line: it runs one statement at a time, so each PRAGMA of the prefix goes on a line of its own."
 
+// PythonFallbackWindows is PythonFallback with the Windows store commands (RIG-63,
+// docs/windows.md "Skills calling sqlite3 or python3"): Git for Windows is required, the Python
+// launcher is the third fallback and the store path takes forward slashes.
+const PythonFallbackWindows = PythonFallback + " On Windows, Git for Windows is required: run store commands in Git Bash. When `python3` is missing too, pipe them the same way to `py -3 -m sqlite3 <store>`, and write the store path with forward slashes (`C:/repo/.plans/...`)."
+
+// goos is runtime.GOOS; tests set it to render the text of another OS.
+var goos = runtime.GOOS
+
+// StorePythonFallback is the store fallback sentence the skills render on this OS:
+// PythonFallbackWindows on Windows, PythonFallback (the TypeScript text) everywhere else.
+func StorePythonFallback() string {
+	if goos == "windows" {
+		return PythonFallbackWindows
+	}
+	return PythonFallback
+}
+
 // T3Server is the MCP server T3 Code adds to every session it starts (t3.ts T3_SERVER).
 const T3Server = "t3-code"
 
@@ -105,4 +126,15 @@ func Call(runtime tiers.Runtime, agent string) string {
 		return "the subagent tool with the `" + agent + "` agent"
 	}
 	return ""
+}
+
+// WindowsShellTools are the Claude tools a guard matcher lists after Bash on Windows only: the
+// PowerShell tool, whose calls the guards deny while active (RIG-63, docs/windows.md "The shell
+// splitter and PowerShell / cmd syntax"). Elsewhere it is empty, so matchers keep the
+// TypeScript text.
+func WindowsShellTools() []string {
+	if goos == "windows" {
+		return []string{"PowerShell"}
+	}
+	return nil
 }

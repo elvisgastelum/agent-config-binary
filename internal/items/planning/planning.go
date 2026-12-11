@@ -300,7 +300,7 @@ func PlanningMarkdown(runtime tiers.Runtime, models content.Models) string {
 		GapLabelColor: gapLabelColor, EpicTitlePrefix: content.EpicTitlePrefix,
 		StopBoth: s.Both, StopBrief: s.Brief, StopContinue: s.Continue, StopNone: s.None,
 		PlanStorePath: PlanStorePath, PlanSchema: PlanSchema(), StoreWritePrefix: content.StoreWritePrefix,
-		PythonFallback: content.PythonFallback, StorePathRule: StorePathRule, Migration: loop.StoreMigration,
+		PythonFallback: content.StorePythonFallback(), StorePathRule: StorePathRule, Migration: loop.StoreMigration,
 	}) + "\n"
 }
 

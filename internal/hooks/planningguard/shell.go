@@ -1,6 +1,7 @@
 package planningguard
 
 import (
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -206,6 +207,9 @@ func init() {
 // writerFor is the writer check for a command name: a python interpreter name (python3.12)
 // resolves to the python check.
 func writerFor(name string) writer {
+	if w := windowsWriter(name); w != nil {
+		return w
+	}
 	if pythonName.MatchString(name) {
 		return shellWriteCommands["python"]
 	}
@@ -230,6 +234,10 @@ func (g *Guard) outsidePlans(path string, cwd where) bool {
 		return true
 	}
 	if !cwd.known {
+		if windowsFS {
+			placed, ok := windowsPath(path)
+			return !ok || !filepath.IsAbs(placed) || !g.UnderPlans(placed, g.processCwd())
+		}
 		return !strings.HasPrefix(path, "/") || !g.UnderPlans(path, g.processCwd())
 	}
 	return !g.UnderPlans(path, cwd.dir)
@@ -459,7 +467,7 @@ func findWrites(g *Guard, args []string, cwd where, depth int) string {
 func commandWords(words []string) (string, []string, bool) {
 	for i := 0; i < len(words); i++ {
 		text := words[i]
-		name := nodeBasename(text)
+		name := commandName(text)
 		if assignment.MatchString(text) || reservedWords[text] {
 			continue
 		}
@@ -762,6 +770,10 @@ func (g *Guard) changeDir(args []string, cwd where) where {
 	if dir == "-" || strings.HasPrefix(dir, "~") || strings.Contains(dir, unknownValue) {
 		return where{}
 	}
+	dir, ok := windowsPath(dir)
+	if !ok {
+		return where{}
+	}
 	return known(g.resolve(cwd.dir, dir))
 }
 
@@ -835,6 +847,9 @@ func (g *Guard) checkCommand(command string, cwd where, depth int) string {
 	masked := maskUnknowns(command, kinds, found)
 	for _, pipeline := range shellsplit.Parse(masked, g.splitEnv(masked)) {
 		for _, words := range pipeline {
+			if onWindows() && opaqueWindows(words) {
+				return OpaqueShellDetail
+			}
 			for _, w := range words {
 				if w.Output && !nonFileTargets[w.Text] && g.outsidePlans(w.Text, here) {
 					return ShellWriteDetail
@@ -867,7 +882,11 @@ func (g *Guard) checkCommand(command string, cwd where, depth int) string {
 			}
 			// A cd inside a subshell would not last, so with any subshell the folder is unknown:
 			// `(cd .plans && rm x)` is denied on purpose.
-			if cdCommands[name] {
+			if (cdCommands[name] || name == "popd") && foldedName(texts, args, name) {
+				// Bash builtins are case-sensitive: CD or cd.exe does not move the shell, so
+				// the guard cannot tell the folder.
+				here = where{}
+			} else if cdCommands[name] {
 				if subshell {
 					here = where{}
 				} else {
