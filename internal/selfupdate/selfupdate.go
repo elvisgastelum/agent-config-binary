@@ -11,7 +11,7 @@
 // into a temporary directory next to the binary, verifies the bundle and the
 // archive checksum (failing closed on any error), extracts agi, smoke-tests it
 // with --version, keeps the current binary as <agi>.old, renames the new one
-// over it, smoke-tests it again and rolls back on any failure, then rewrites
+// over it (on Windows through a staged <agi>.new and the launcher target file), smoke-tests it again and rolls back on any failure, then rewrites
 // the receipt.
 package selfupdate
 
@@ -407,6 +407,14 @@ func install(ctx context.Context, c Check, o Options) (Result, error) {
 
 	o.progress(StepSwap, "replacing "+exe)
 	backup := exe + ".old"
+	if runtime.GOOS == "windows" {
+		// The lock comes first: it stops a second update from moving the backup too.
+		release, err := acquireUpdateLock(osFS{}, exe+".updating", time.Now())
+		if err != nil {
+			return Result{}, err
+		}
+		defer release()
+	}
 	// A backup from an earlier update moves into tmp (removed with it on
 	// success) and comes back if this update fails.
 	prev, err := stashBackup(backup, tmp)
@@ -422,11 +430,15 @@ func install(ctx context.Context, c Check, o Options) (Result, error) {
 		}
 		return cause
 	}
-	if err := swap(exe, newBin, backup); err != nil {
+	target := ""
+	if runtime.GOOS == "windows" {
+		target = resolveTarget(osFS{}, LauncherTargetPath(o.env()), exe, exe+".new", backup)
+	}
+	if err := swap(exe, newBin, backup, target); err != nil {
 		return Result{}, unstash(err)
 	}
 	rollback := func(cause error) (Result, error) {
-		if rerr := restore(exe, backup); rerr != nil {
+		if rerr := restore(exe, backup, target); rerr != nil {
 			// backup still holds the previous binary; keep the earlier backup
 			// out of tmp so its removal does not delete it.
 			if prev != "" {

@@ -64,6 +64,20 @@ func onlyEntry(t *testing.T, doc map[string]any, key string) map[string]any {
 	return asMap(t, list[0], key+"[0]")
 }
 
+// entryByID returns the mapping entry under key whose id is id.
+func entryByID(t *testing.T, doc map[string]any, key, id string) map[string]any {
+	t.Helper()
+	list, _ := doc[key].([]any)
+	for i, e := range list {
+		m := asMap(t, e, fmt.Sprintf("%s[%d]", key, i))
+		if m["id"] == id {
+			return m
+		}
+	}
+	t.Fatalf("%s has no entry with id %q, got %v", key, id, doc[key])
+	return nil
+}
+
 func strList(t *testing.T, v any, what string) []string {
 	t.Helper()
 	list, ok := v.([]any)
@@ -101,7 +115,11 @@ func TestGoreleaserContract(t *testing.T) {
 		t.Errorf("project_name must be agent-config (archive names depend on it), got %v", doc["project_name"])
 	}
 
-	build := onlyEntry(t, doc, "builds")
+	builds, _ := doc["builds"].([]any)
+	if len(builds) != 2 {
+		t.Fatalf("builds must have exactly 2 entries (agi, agi-hook-shim), got %v", doc["builds"])
+	}
+	build := entryByID(t, doc, "builds", "agi")
 	if build["main"] != "./cmd/agi" {
 		t.Errorf("build main must be ./cmd/agi, got %v", build["main"])
 	}
@@ -122,6 +140,21 @@ func TestGoreleaserContract(t *testing.T) {
 		t.Errorf("build ldflags must stamp the version with %q, got %v", wantFlag, build["ldflags"])
 	}
 
+	shim := entryByID(t, doc, "builds", "agi-hook-shim")
+	if shim["main"] != "./cmd/agi-hook-shim" {
+		t.Errorf("shim build main must be ./cmd/agi-hook-shim, got %v", shim["main"])
+	}
+	if shim["binary"] != "agi-hook-shim" {
+		t.Errorf("shim build binary must be agi-hook-shim, got %v", shim["binary"])
+	}
+	// goos is windows only, so the linux and darwin tar.gz archives never
+	// contain the launcher.
+	sameSet(t, shim["goos"], "shim build goos", "windows")
+	sameSet(t, shim["goarch"], "shim build goarch", "amd64", "arm64")
+	if !slices.Contains(strList(t, shim["env"], "shim build env"), "CGO_ENABLED=0") {
+		t.Errorf("shim build env must contain CGO_ENABLED=0, got %v", shim["env"])
+	}
+
 	archive := onlyEntry(t, doc, "archives")
 	if archive["name_template"] != "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}" {
 		t.Errorf("archive name_template breaks the documented archive names, got %v", archive["name_template"])
@@ -139,6 +172,11 @@ func TestGoreleaserContract(t *testing.T) {
 	}
 	if !zipForWindows {
 		t.Errorf("archives must use zip for windows via format_overrides, got %v", archive["format_overrides"])
+	}
+	sameSet(t, archive["ids"], "archive ids (the Windows zip must ship the launcher)", "agi", "agi-hook-shim")
+	// The zips hold two binaries and the tarballs one; GoReleaser refuses that without this.
+	if archive["allow_different_binary_count"] != true {
+		t.Errorf("archive allow_different_binary_count must be true (only the Windows zips ship agi-hook-shim), got %v", archive["allow_different_binary_count"])
 	}
 	if wrap, ok := archive["wrap_in_directory"]; ok && wrap != false {
 		t.Errorf("wrap_in_directory must be absent or false, got %v", wrap)
@@ -394,7 +432,7 @@ func assertMatrixBothOS(t *testing.T, file, name string, job map[string]any) {
 // test with -handoff on both hosted labels, the cutover rehearsal job runs
 // scripts/cutover/merge-rehearsal.sh on both hosted labels, the parity go-test
 // job runs go test ./... on both hosted labels, the windows go-test job runs go
-// test on internal/paths, internal/manifest and internal/ops and the
+// test on internal/paths, internal/manifest, internal/ops and internal/selfupdate and the
 // windows-tui tui job runs go test on internal/tui/app, each on exactly
 // windows-latest (with windows-hooks.yml, pinned by TestWindowsHooksWorkflow,
 // the only workflows allowed that label), and every job of the other six runs
@@ -599,12 +637,13 @@ func TestPRWorkflowRunners(t *testing.T) {
 			step, _ := s.(map[string]any)
 			run, _ := step["run"].(string)
 			if strings.Contains(run, "go test") && strings.Contains(run, "./internal/paths/...") &&
-				strings.Contains(run, "./internal/manifest/...") && strings.Contains(run, "./internal/ops/...") {
+				strings.Contains(run, "./internal/manifest/...") && strings.Contains(run, "./internal/ops/...") &&
+				strings.Contains(run, "./internal/selfupdate/...") {
 				test = true
 			}
 		}
 		if !test {
-			t.Errorf("windows.yml job go-test must run go test on ./internal/paths/..., ./internal/manifest/... and ./internal/ops/...")
+			t.Errorf("windows.yml job go-test must run go test on ./internal/paths/..., ./internal/manifest/..., ./internal/ops/... and ./internal/selfupdate/...")
 		}
 	}
 

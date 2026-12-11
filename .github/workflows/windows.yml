@@ -4,7 +4,8 @@
 # workflow run windows.yml`). It has no push, schedule or tag triggers.
 #
 # go-test: runs go vet and go test on internal/paths, internal/manifest and
-# internal/ops. The full Windows CI and goldens are RIG-64.
+# internal/ops, plus internal/selfupdate (the Windows self-update swap, RIG-65).
+# The full Windows CI and goldens are RIG-64.
 #
 # tools/release/config_test.go (TestPRWorkflowRunners) pins these triggers and
 # the runner.
@@ -41,5 +42,8 @@ jobs:
       - name: Vet and test
         shell: bash
         run: |
-          go vet ./internal/paths/... ./internal/manifest/... ./internal/ops/...
-          go test -count=1 ./internal/paths/... ./internal/manifest/... ./internal/ops/...
+          go vet ./internal/paths/... ./internal/manifest/... ./internal/ops/... ./internal/selfupdate/...
+          go test -count=1 ./internal/paths/... ./internal/manifest/... ./internal/ops/... ./internal/selfupdate/...
+          # Verbose, so the log shows whether the real running-exe rename ran or skipped,
+          # and 20 times, so a flaky rename shows up.
+          go test -count=20 -v -run '^TestWindowsSwapRunningExe$' ./internal/selfupdate/
