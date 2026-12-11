@@ -64,11 +64,15 @@ jobs:
           version=${version%_linux_amd64.tar.gz}
           tag="v$version"
           work=$(mktemp -d)
-          for repo in agent-config-binary agent-config; do
+          # agent-config holds every Go release after the cutover;
+          # agent-config-binary is the archived pre-cutover pre-release source.
+          for repo in agent-config agent-config-binary; do
             base="$AGI_RELEASE_BASE_URL/elvisgastelum/$repo/releases/download/$tag"
             mkdir -p "$work/$repo"
             curl -fsS -o "$work/$repo/checksums.txt" "$base/checksums.txt"
             curl -fsS -o "$work/$repo/$name" "$base/$name"
             (cd "$work/$repo" && sha256sum --check --ignore-missing checksums.txt)
           done
-          curl -fsS "$AGI_RELEASE_BASE_URL/repos/elvisgastelum/agent-config-binary/releases" | grep -q "$tag"
+          for repo in agent-config agent-config-binary; do
+            curl -fsS "$AGI_RELEASE_BASE_URL/repos/elvisgastelum/$repo/releases" | grep -q "$tag"
+          done

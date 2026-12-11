@@ -184,7 +184,8 @@ directory is served.
 
 It listens on a loopback IP only: `127.0.0.1` on an ephemeral port by default,
 and non-loopback addresses are refused. It serves the release under both
-`elvisgastelum/agent-config` and `elvisgastelum/agent-config-binary`. One base
+`elvisgastelum/agent-config` (every Go release after the cutover) and
+`elvisgastelum/agent-config-binary` (the pre-cutover pre-releases). One base
 URL stands in for both `https://github.com` and `https://api.github.com`:
 
 | Endpoint | Returns |
@@ -315,9 +316,10 @@ a GitHub pre-release when its tag has a semver pre-release part.
 
 | Tags | Repository | Notes |
 | --- | --- | --- |
-| `v0.30.0-alpha.N`, `v0.30.0-beta.N` (Go pre-releases) | `elvisgastelum/agent-config-binary` only | Never pushed to agent-config. |
+| `v0.30.0-alpha.N`, `v0.30.0-beta.N` (Go pre-releases before the cutover) | `elvisgastelum/agent-config-binary` only | Never pushed to agent-config, and never moved: they stay there after the repository is archived. |
 | `v0.26.x` (TypeScript) | `elvisgastelum/agent-config` | On TS commits; expected and left as is. |
 | `v0.30.0` and later (Go stable) | `elvisgastelum/agent-config` main | The first, `v0.30.0`, is tagged on agent-config main right after the cutover merge. |
+| Go pre-releases after the cutover | `elvisgastelum/agent-config` main | GitHub pre-releases on the same repository as stable, published by the same `release.yml`. |
 
 Nothing is tagged or published on agent-config before the merge. After a
 pre-release, this still lists only `v0.26.x` tags:
@@ -326,10 +328,55 @@ pre-release, this still lists only `v0.26.x` tags:
 git ls-remote --tags https://github.com/elvisgastelum/agent-config
 ```
 
-Because alpha and beta tags stay on agent-config-binary, no Go tag ever points
-at a TypeScript commit, and the merge brings no tag collisions. Stable
-releases always live on agent-config, so the stable download and update URL
-never changes.
+Because the pre-cutover alpha and beta tags stay on agent-config-binary, no Go
+tag ever points at a TypeScript commit, and the merge brings no tag
+collisions. Stable releases always live on agent-config, so the stable
+download and update URL never changes.
+
+### The pre-release channel after the cutover
+
+Decided on 2026-12-11 (RIG-115):
+
+1. After the cutover, Go pre-releases are published as GitHub pre-releases on
+   elvisgastelum/agent-config, the repository that also holds stable releases.
+   agent-config-binary is archived and takes no new release.
+2. The install one-liners point at
+   `https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh`
+   (and `install.ps1`); the repository is merged into, not renamed.
+3. agent-config-binary's existing pre-releases stay downloadable, so an install
+   made before the cutover with `--pre` keeps updating.
+4. agent-config-binary's tags and releases are not moved.
+
+`install.sh`, `install.ps1` and `agi self-update` (`internal/selfupdate`)
+resolve a channel the same way, from two repositories named once near the
+top of each (`AGI_REPO` and `LEGACY_PRE_REPO`, `$script:AgiRepo` and
+`$script:AgiLegacyPreRepo`, `selfupdate.Repo` and `selfupdate.LegacyPreRepo`):
+
+- A release counts only when its tag is `v` plus well-formed semver at or
+  above `0.30.0-0`, so agent-config's TypeScript `v0.26.x` releases never
+  count, and it is a pre-release exactly when its version has a semver
+  pre-release part (what `prerelease: auto` marks).
+- **stable** is the newest stable release on agent-config. It never takes a
+  pre-release and never reads agent-config-binary.
+- **pre** is the newest release on agent-config, pre-releases included, unless
+  the newest release on agent-config-binary is strictly newer; a tie stays on
+  agent-config. Before the cutover (and until the first pre-release lands on
+  agent-config) this is agent-config-binary's newest pre-release, as before.
+- A pinned pre-release version is taken from agent-config when it is listed
+  there, else from agent-config-binary.
+- The signing identity follows the repository the release came from:
+  agent-config's `release.yml` for agent-config, agent-config-binary's for
+  agent-config-binary ([verify.md](verify.md)).
+
+The receipt's `repo` only records where the installed binary came from; the
+channel decides where updates come from. A receipt written before the cutover
+(`"channel": "pre"`, `"repo": "elvisgastelum/agent-config-binary"`) therefore
+moves onto agent-config at the first pre-release (or stable release) there
+that is newer, and the receipt is rewritten with the new `repo`. Binaries
+released before this change list only agent-config-binary for pre-releases:
+they move forward when agent-config has a newer stable release, or by
+reinstalling with the one-liner and `--pre`. agent-config-binary must stay
+readable (archived, not deleted) for as long as such installs exist.
 
 ## Release runs
 

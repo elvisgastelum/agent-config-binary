@@ -34,7 +34,7 @@ const (
 	scoopApp     = "agent-config"
 	modulePath   = "github.com/elvisgastelum/agent-config/cmd/agi"
 	// InstallCommand is the stable install one-liner (docs/install.md).
-	InstallCommand = "curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.sh | sh"
+	InstallCommand = "curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh | sh"
 )
 
 // Install describes the running agi: where it is and which channel installed it.

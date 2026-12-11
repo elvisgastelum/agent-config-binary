@@ -429,6 +429,37 @@ $createCalls = @($ast.FindAll({
         }, $true))
 Confirm-Equal 'install.ps1: no [scriptblock]::Create' 0 $createCalls.Count
 
+# ---- Resolve-AgiVersion (the tag listing is mocked per repo)
+$agiRepoName = 'elvisgastelum/agent-config'
+$legacyRepoName = 'elvisgastelum/agent-config-binary'
+Confirm-Equal 'resolve: repo constant' $agiRepoName $script:AgiRepo
+Confirm-Equal 'resolve: legacy repo constant' $legacyRepoName $script:AgiLegacyPreRepo
+$script:FakeTags = @{}
+function Get-AgiReleaseTag {
+    param([string]$ApiBase, [string]$Repo, [string]$Token)
+    return (, @($script:FakeTags[$Repo]))
+}
+function Resolve-Fake {
+    param([string[]]$Main, [string[]]$Legacy, [string]$Pin = '', [bool]$Pre = $false)
+    $script:FakeTags = @{ $agiRepoName = $Main; $legacyRepoName = $Legacy }
+    $r = Resolve-AgiVersion -Pin $Pin -Pre $Pre -ApiBase 'http://127.0.0.1:1' -Token ''
+    return "$($r.Version)|$($r.Repo)|$($r.Channel)"
+}
+Confirm-Equal 'resolve: pre newer on agent-config wins' "0.31.0-rc.2|$agiRepoName|pre" (Resolve-Fake -Main @('v0.31.0-rc.2', 'v0.30.0') -Legacy @('v0.31.0-rc.1') -Pre $true)
+Confirm-Equal 'resolve: pre newer on legacy wins' "0.31.0-rc.3|$legacyRepoName|pre" (Resolve-Fake -Main @('v0.31.0-rc.2', 'v0.30.0') -Legacy @('v0.31.0-rc.3') -Pre $true)
+Confirm-Equal 'resolve: pre tie goes to agent-config' "0.31.0-rc.1|$agiRepoName|pre" (Resolve-Fake -Main @('v0.31.0-rc.1') -Legacy @('v0.31.0-rc.1') -Pre $true)
+Confirm-Equal 'resolve: pre with an empty agent-config uses legacy' "0.31.0-rc.1|$legacyRepoName|pre" (Resolve-Fake -Main @('v0.26.5') -Legacy @('v0.31.0-rc.1') -Pre $true)
+Confirm-Equal 'resolve: pre falls back to the stable on agent-config' "0.30.0|$agiRepoName|pre" (Resolve-Fake -Main @('v0.30.0') -Legacy @() -Pre $true)
+Confirm-Equal 'resolve: stable ignores a newer pre-release' "0.30.0|$agiRepoName|stable" (Resolve-Fake -Main @('v0.31.0-rc.2', 'v0.30.0') -Legacy @('v0.32.0-rc.1'))
+Confirm-Throw 'resolve: stable with only pre-releases fails' { Resolve-Fake -Main @('v0.31.0-rc.2') -Legacy @() } @('no stable agi release')
+Confirm-Throw 'resolve: nothing anywhere fails' { Resolve-Fake -Main @('v0.26.5') -Legacy @() -Pre $true } @('no agi release found in', $agiRepoName, $legacyRepoName)
+Confirm-Equal 'resolve: pinned pre only on agent-config' "0.31.0-rc.2|$agiRepoName|pre" (Resolve-Fake -Main @('v0.31.0-rc.2') -Legacy @('v0.31.0-rc.1') -Pin '0.31.0-rc.2')
+Confirm-Equal 'resolve: pinned pre only on legacy' "0.31.0-rc.1|$legacyRepoName|pre" (Resolve-Fake -Main @('v0.31.0-rc.2') -Legacy @('v0.31.0-rc.1') -Pin 'v0.31.0-rc.1')
+Confirm-Equal 'resolve: pinned pre on both uses agent-config' "0.31.0-rc.1|$agiRepoName|pre" (Resolve-Fake -Main @('v0.31.0-rc.1') -Legacy @('v0.31.0-rc.1') -Pin '0.31.0-rc.1')
+Confirm-Equal 'resolve: pinned pre on neither uses agent-config' "0.31.0-rc.9|$agiRepoName|pre" (Resolve-Fake -Main @() -Legacy @() -Pin '0.31.0-rc.9')
+Confirm-Equal 'resolve: pinned stable uses agent-config' "0.30.1|$agiRepoName|stable" (Resolve-Fake -Main @() -Legacy @() -Pin '0.30.1')
+Confirm-Equal 'resolve: pinned stable with -Pre keeps the pre channel' "0.30.1|$agiRepoName|pre" (Resolve-Fake -Main @() -Legacy @() -Pin '0.30.1' -Pre $true)
+
 Write-Host ''
 Write-Host "unit: $($script:Passed) passed, $($script:Failed) failed"
 if ($script:Failed -gt 0) { exit 1 }

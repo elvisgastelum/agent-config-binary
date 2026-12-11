@@ -474,9 +474,9 @@ func install(ctx context.Context, c Check, o Options) (Result, error) {
 // identityFor is the only certificate identity accepted for repo's releases.
 func identityFor(repo string) (string, error) {
 	switch repo {
-	case StableRepo:
+	case Repo:
 		return verify.IdentityStable, nil
-	case PreRepo:
+	case LegacyPreRepo:
 		return verify.IdentityBinary, nil
 	}
 	return "", fmt.Errorf("unknown release repository %s", repo)

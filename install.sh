@@ -1,7 +1,7 @@
 #!/bin/sh
 # install.sh: install a verified agi (agent-config) on Linux or macOS.
 #
-#   curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh | sh
 #   curl -fsSL .../install.sh | sh -s -- --pre
 #
 # It needs only a POSIX shell, curl (or wget), tar, awk and sha256sum or
@@ -17,8 +17,10 @@
 set -eu
 
 # Release sources (docs/release.md) and signing identities (docs/verify.md).
-STABLE_REPO="elvisgastelum/agent-config"
-PRE_REPO="elvisgastelum/agent-config-binary"
+AGI_REPO="elvisgastelum/agent-config"
+# Pre-cutover pre-releases: archived, still listed by --pre so it keeps working
+# until the first pre-release lands on AGI_REPO.
+LEGACY_PRE_REPO="elvisgastelum/agent-config-binary"
 OIDC_ISSUER="https://token.actions.githubusercontent.com"
 IDENTITY_SUFFIX="/.github/workflows/release.yml@refs/heads/main"
 # Go releases start at 0.30.0 (0.30.0-0 is the lowest semver of it, so its
@@ -357,33 +359,39 @@ resolve_version() {
 		valid_version "$VERSION" || die "invalid version: $VERSION_PIN"
 		[ "$(semver_cmp "$VERSION" "$MIN_VERSION")" -ge 0 ] ||
 			die "version $VERSION predates the Go agi (0.30.0); TypeScript versions are not installed by this script"
+		REPO="$AGI_REPO"
 		if is_prerelease "$VERSION"; then
-			REPO="$PRE_REPO"
 			CHANNEL="pre"
-		else
-			REPO="$STABLE_REPO"
+			fetch_releases "$AGI_REPO" "$TMP_DIR/agi.json"
+			if ! list_versions "$TMP_DIR/agi.json" | grep -Fxq -- "$VERSION"; then
+				fetch_releases "$LEGACY_PRE_REPO" "$TMP_DIR/legacy.json"
+				if list_versions "$TMP_DIR/legacy.json" | grep -Fxq -- "$VERSION"; then
+					REPO="$LEGACY_PRE_REPO"
+				fi
+			fi
 		fi
 		return
 	fi
-	fetch_releases "$STABLE_REPO" "$TMP_DIR/stable.json"
-	stable=$(list_versions "$TMP_DIR/stable.json" | newest 0)
+	fetch_releases "$AGI_REPO" "$TMP_DIR/agi.json"
 	if [ "$CHANNEL" = stable ]; then
+		stable=$(list_versions "$TMP_DIR/agi.json" | newest 0)
 		[ -n "$stable" ] ||
-			die "no stable agi release exists yet in $STABLE_REPO; run with --pre to install the newest pre-release"
+			die "no stable agi release exists yet in $AGI_REPO; run with --pre to install the newest pre-release"
 		VERSION="$stable"
-		REPO="$STABLE_REPO"
+		REPO="$AGI_REPO"
 		return
 	fi
-	fetch_releases "$PRE_REPO" "$TMP_DIR/pre.json"
-	pre=$(list_versions "$TMP_DIR/pre.json" | newest 1)
-	if [ -n "$pre" ] && { [ -z "$stable" ] || [ "$(semver_cmp "$pre" "$stable")" -gt 0 ]; }; then
-		VERSION="$pre"
-		REPO="$PRE_REPO"
-	elif [ -n "$stable" ]; then
-		VERSION="$stable"
-		REPO="$STABLE_REPO"
+	best=$(list_versions "$TMP_DIR/agi.json" | newest 1)
+	fetch_releases "$LEGACY_PRE_REPO" "$TMP_DIR/legacy.json"
+	legacy=$(list_versions "$TMP_DIR/legacy.json" | newest 1)
+	if [ -n "$legacy" ] && { [ -z "$best" ] || [ "$(semver_cmp "$legacy" "$best")" -gt 0 ]; }; then
+		VERSION="$legacy"
+		REPO="$LEGACY_PRE_REPO"
+	elif [ -n "$best" ]; then
+		VERSION="$best"
+		REPO="$AGI_REPO"
 	else
-		die "no agi release found in $PRE_REPO or $STABLE_REPO"
+		die "no agi release found in $AGI_REPO or $LEGACY_PRE_REPO"
 	fi
 }
 

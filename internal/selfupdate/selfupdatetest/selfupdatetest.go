@@ -39,7 +39,7 @@ func assetName(version string) string {
 }
 
 // WriteRelease writes a GoReleaser-like dist dir for version, signed (fake) as
-// the stable repo, or as the pre repo when pre is set. An empty script means a
+// the stable repo, or as the legacy pre repo when pre is set. An empty script means a
 // shell script printing version. It returns the dir.
 func WriteRelease(t testing.TB, version, script string, pre bool) string {
 	t.Helper()
@@ -85,7 +85,8 @@ func WriteRelease(t testing.TB, version, script string, pre bool) string {
 	return dir
 }
 
-// Serve serves the stable and pre release dirs behind one URL; "" means that
+// Serve serves the stable release dir on selfupdate.Repo and the pre release
+// dir on selfupdate.LegacyPreRepo behind one URL; "" means that
 // repo has no release. It returns the base URL.
 func Serve(t testing.TB, stableDir, preDir string) string {
 	t.Helper()
@@ -94,12 +95,12 @@ func Serve(t testing.TB, stableDir, preDir string) string {
 		stableH = releaseserver.StartT(t, releaseserver.Options{Dir: stableDir, Repos: []string{selfupdate.StableRepo}, Stable: true}).Handler()
 	}
 	if preDir != "" {
-		preH = releaseserver.StartT(t, releaseserver.Options{Dir: preDir, Repos: []string{selfupdate.PreRepo}}).Handler()
+		preH = releaseserver.StartT(t, releaseserver.Options{Dir: preDir, Repos: []string{selfupdate.LegacyPreRepo}}).Handler()
 	}
 	front := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h, repo := stableH, selfupdate.StableRepo
-		if strings.Contains(r.URL.Path, "/elvisgastelum/agent-config-binary/") {
-			h, repo = preH, selfupdate.PreRepo
+		if strings.Contains(r.URL.Path, "/"+selfupdate.LegacyPreRepo+"/") {
+			h, repo = preH, selfupdate.LegacyPreRepo
 		}
 		switch {
 		case h != nil:

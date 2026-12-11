@@ -83,21 +83,21 @@ func TestStableHappyPath(t *testing.T) {
 
 func TestNoStableRelease(t *testing.T) {
 	t.Parallel()
-	r := newRig(t, serve(t, buildDist(t, "0.30.0-alpha.1"), false).URL)
+	r := newRig(t, servePreCutover(t, buildDist(t, "0.30.0-alpha.1")))
 	r.assertFailed(r.run(), "--pre")
 	r.assertNothingInstalled()
 }
 
 func TestPreJSON(t *testing.T) {
 	t.Parallel()
-	r := newRig(t, serve(t, buildDist(t, "0.30.0-alpha.1"), false).URL)
+	r := newRig(t, servePreCutover(t, buildDist(t, "0.30.0-alpha.1")))
 
 	res := r.run("--pre", "--json")
 	r.assertOK(res)
 	doc := parseJSON(t, res.stdout)
 	for k, want := range map[string]any{
 		"ok": true, "action": "install", "channel": "pre", "version": "0.30.0-alpha.1",
-		"repo": repoPre, "signature": "none",
+		"repo": repoLegacyPre, "signature": "none",
 	} {
 		if doc[k] != want {
 			t.Errorf("%s = %v, want %v", k, doc[k], want)
@@ -117,7 +117,7 @@ func TestPreNewestAcrossRepos(t *testing.T) {
 		name, stable, pre, wantVersion, wantRepo string
 	}{
 		{"stable is newer", "0.31.0", "0.31.0-beta.1", "0.31.0", repoStable},
-		{"pre-release is newer", "0.30.0", "0.31.0-alpha.2", "0.31.0-alpha.2", repoPre},
+		{"pre-release is newer", "0.30.0", "0.31.0-alpha.2", "0.31.0-alpha.2", repoLegacyPre},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -130,6 +130,48 @@ func TestPreNewestAcrossRepos(t *testing.T) {
 			}
 			rc := r.receipt()
 			if rc.Channel != "pre" || rc.Repo != tc.wantRepo || rc.Version != tc.wantVersion {
+				t.Errorf("receipt = %+v", rc)
+			}
+		})
+	}
+}
+
+// TestPostCutoverRepos covers a pre-release landing on agent-config while the
+// archived binary repo still lists its old pre-releases.
+func TestPostCutoverRepos(t *testing.T) {
+	t.Parallel()
+	pre := func(v string) []repoRelease { return []repoRelease{{buildDist(t, v), false}} }
+	cases := []struct {
+		name        string
+		args        []string
+		agi, legacy []repoRelease
+		wantVersion string
+		wantRepo    string
+		wantChannel string
+	}{
+		{"pre on agent-config is newer", []string{"--pre"}, pre("0.31.0-alpha.2"), pre("0.31.0-alpha.1"), "0.31.0-alpha.2", repoStable, "pre"},
+		{"legacy pre is newer", []string{"--pre"}, pre("0.31.0-alpha.1"), pre("0.31.0-alpha.2"), "0.31.0-alpha.2", repoLegacyPre, "pre"},
+		{"tie goes to agent-config", []string{"--pre"}, pre("0.31.0-alpha.1"), pre("0.31.0-alpha.1"), "0.31.0-alpha.1", repoStable, "pre"},
+		{"pre only on agent-config", []string{"--pre"}, pre("0.31.0-alpha.1"), nil, "0.31.0-alpha.1", repoStable, "pre"},
+		{"stable beats an older pre on agent-config", []string{"--pre"},
+			append(pre("0.30.0-alpha.1"), repoRelease{buildDist(t, "0.30.0"), true}), nil, "0.30.0", repoStable, "pre"},
+		{"stable channel ignores a newer pre", nil,
+			append(pre("0.31.0-alpha.1"), repoRelease{buildDist(t, "0.30.0"), true}), pre("0.32.0-alpha.1"), "0.30.0", repoStable, "stable"},
+		{"pinned pre only on agent-config", []string{"--version", "0.31.0-alpha.1"}, pre("0.31.0-alpha.1"), pre("0.30.0-alpha.1"), "0.31.0-alpha.1", repoStable, "pre"},
+		{"pinned pre only on legacy", []string{"--version", "0.30.0-alpha.1"}, pre("0.31.0-alpha.1"), pre("0.30.0-alpha.1"), "0.30.0-alpha.1", repoLegacyPre, "pre"},
+		{"pinned pre on both goes to agent-config", []string{"--version", "0.31.0-alpha.1"}, pre("0.31.0-alpha.1"), pre("0.31.0-alpha.1"), "0.31.0-alpha.1", repoStable, "pre"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			url := serveRepos(t, map[string][]repoRelease{repoStable: tc.agi, repoLegacyPre: tc.legacy}, nil)
+			r := newRig(t, url)
+			r.assertOK(r.run(tc.args...))
+			if got := r.agiVersion(); got != tc.wantVersion {
+				t.Errorf("agi --version = %q, want %q", got, tc.wantVersion)
+			}
+			rc := r.receipt()
+			if rc.Channel != tc.wantChannel || rc.Repo != tc.wantRepo || rc.Version != tc.wantVersion {
 				t.Errorf("receipt = %+v", rc)
 			}
 		})
@@ -279,9 +321,9 @@ func TestPins(t *testing.T) {
 	t.Parallel()
 	t.Run("AGI_VERSION pre-release", func(t *testing.T) {
 		t.Parallel()
-		r := newRig(t, serve(t, buildDist(t, "0.30.0-alpha.1"), false).URL)
+		r := newRig(t, servePreCutover(t, buildDist(t, "0.30.0-alpha.1")))
 		r.assertOK(r.runEnv([]string{"AGI_VERSION=0.30.0-alpha.1"}))
-		if rc := r.receipt(); rc.Repo != repoPre || rc.Channel != "pre" {
+		if rc := r.receipt(); rc.Repo != repoLegacyPre || rc.Channel != "pre" {
 			t.Errorf("receipt = %+v", rc)
 		}
 	})
@@ -780,12 +822,12 @@ func TestShellMatrix(t *testing.T) {
 			})
 			t.Run("pre json", func(t *testing.T) {
 				t.Parallel()
-				r := newRig(t, serve(t, buildDist(t, "0.30.0-alpha.1"), false).URL)
+				r := newRig(t, servePreCutover(t, buildDist(t, "0.30.0-alpha.1")))
 				r.shell = argv
 				res := r.run("--pre", "--json")
 				r.assertOK(res)
 				doc := parseJSON(t, res.stdout)
-				if doc["ok"] != true || doc["version"] != "0.30.0-alpha.1" || doc["repo"] != repoPre {
+				if doc["ok"] != true || doc["version"] != "0.30.0-alpha.1" || doc["repo"] != repoLegacyPre {
 					t.Errorf("doc = %v", doc)
 				}
 			})

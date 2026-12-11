@@ -94,7 +94,7 @@ func TestPreChannel(t *testing.T) {
 	o := in.options(url)
 	o.Channel = ChannelPre
 	c := CheckForUpdate(context.Background(), o)
-	if !c.Updatable || !c.ChannelChanged || !c.Available || c.Latest != "0.31.0-alpha.1" || c.Repo != PreRepo {
+	if !c.Updatable || !c.ChannelChanged || !c.Available || c.Latest != "0.31.0-alpha.1" || c.Repo != LegacyPreRepo {
 		t.Fatalf("check = %+v", c)
 	}
 	res := Run(context.Background(), c, o)
@@ -105,7 +105,7 @@ func TestPreChannel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r.Channel != ChannelPre || r.Repo != PreRepo || r.Version != "0.31.0-alpha.1" {
+	if r.Channel != ChannelPre || r.Repo != LegacyPreRepo || r.Version != "0.31.0-alpha.1" {
 		t.Fatalf("receipt = %+v", r)
 	}
 	out, _ := exec.Command(in.exe, "--version").Output()
@@ -399,7 +399,7 @@ func TestNewSource(t *testing.T) {
 
 func TestReceiptRoundTrip(t *testing.T) {
 	want := Receipt{
-		Schema: 1, Method: "install.sh", Channel: ChannelPre, Version: "0.31.0-alpha.1", Repo: PreRepo,
+		Schema: 1, Method: "install.sh", Channel: ChannelPre, Version: "0.31.0-alpha.1", Repo: LegacyPreRepo,
 		Asset: "agent-config_0.31.0-alpha.1_linux_amd64.tar.gz", SHA256: strings.Repeat("cd", 32),
 		Signature: SignatureSigstore, InstalledAt: "2026-02-03T04:05:06Z",
 	}
@@ -509,7 +509,7 @@ func TestChannelSwitchToOlderChannel(t *testing.T) {
 }
 
 func TestIdentityFor(t *testing.T) {
-	for repo, want := range map[string]string{StableRepo: verify.IdentityStable, PreRepo: verify.IdentityBinary} {
+	for repo, want := range map[string]string{Repo: verify.IdentityStable, LegacyPreRepo: verify.IdentityBinary} {
 		if got, err := identityFor(repo); err != nil || got != want {
 			t.Errorf("identityFor(%s) = %q, %v", repo, got, err)
 		}
@@ -617,5 +617,123 @@ func TestUpdateWithoutManifestWritesNoMarker(t *testing.T) {
 	}
 	if _, err := os.Stat(startup.MarkerPath(*o.Env)); !os.IsNotExist(err) {
 		t.Fatalf("marker written: %v", err)
+	}
+}
+
+// oldStyleInstall is a pre-channel install as install.sh wrote it before the
+// cutover: receipt repo LegacyPreRepo, signature sigstore.
+func oldStyleInstall(t *testing.T) installed {
+	t.Helper()
+	in := newInstall(t, "0.31.0-alpha.1", ChannelPre)
+	in.rec.Repo, in.rec.Signature = LegacyPreRepo, SignatureSigstore
+	if err := os.WriteFile(in.receipt, in.rec.marshal(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return in
+}
+
+// updatePre runs a pre-channel check and update and returns the check and the
+// rewritten receipt.
+func updatePre(t *testing.T, in installed, url string) (Check, Receipt) {
+	t.Helper()
+	o := in.options(url)
+	o.Channel = ChannelPre
+	c := CheckForUpdate(context.Background(), o)
+	res := Run(context.Background(), c, o)
+	if res.Err != nil || !res.Updated {
+		t.Fatalf("check = %+v, run = %+v", c, res)
+	}
+	r, err := ReadReceipt(in.receipt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c, r
+}
+
+func TestPreChannelFollowsRepo(t *testing.T) {
+	skipWindows(t)
+	pairs := append(world(t, Repo, "0.31.0", "0.32.0-alpha.1"), world(t, LegacyPreRepo, "0.31.0-alpha.9")...)
+	url := serveWorld(t, pairs...)
+	in := newInstall(t, "0.30.0", ChannelStable)
+	c, r := updatePre(t, in, url)
+	if c.Latest != "0.32.0-alpha.1" || c.Repo != Repo {
+		t.Fatalf("check = %+v", c)
+	}
+	if r.Repo != Repo || r.Channel != ChannelPre || r.Version != "0.32.0-alpha.1" {
+		t.Fatalf("receipt = %+v", r)
+	}
+	out, _ := exec.Command(in.exe, "--version").Output()
+	if strings.TrimSpace(string(out)) != "0.32.0-alpha.1" {
+		t.Fatalf("agi prints %q", out)
+	}
+}
+
+func TestStableIgnoresPrereleaseAndLegacy(t *testing.T) {
+	pairs := append(world(t, Repo, "0.31.0", "0.32.0-alpha.1"), world(t, LegacyPreRepo, "0.33.0-alpha.1")...)
+	url := serveWorld(t, pairs...)
+	in := newInstall(t, "0.30.0", ChannelStable)
+	c := CheckForUpdate(context.Background(), in.options(url))
+	if !c.Updatable || !c.Available || c.Latest != "0.31.0" || c.Repo != Repo {
+		t.Fatalf("check = %+v", c)
+	}
+}
+
+func TestOldStyleReceiptMovesToRepo(t *testing.T) {
+	skipWindows(t)
+	url := serveWorld(t, world(t, Repo, "0.31.0-alpha.2")...)
+	in := oldStyleInstall(t)
+	c, r := updatePre(t, in, url)
+	if c.Latest != "0.31.0-alpha.2" || c.Repo != Repo {
+		t.Fatalf("check = %+v", c)
+	}
+	if r.Repo != Repo || r.Channel != ChannelPre || r.Version != "0.31.0-alpha.2" {
+		t.Fatalf("receipt = %+v", r)
+	}
+}
+
+func TestOldStyleReceiptStaysOnLegacyWhenNewer(t *testing.T) {
+	skipWindows(t)
+	pairs := append(world(t, Repo, "0.30.0"), world(t, LegacyPreRepo, "0.31.0-alpha.2")...)
+	url := serveWorld(t, pairs...)
+	in := oldStyleInstall(t)
+	c, r := updatePre(t, in, url)
+	if c.Latest != "0.31.0-alpha.2" || c.Repo != LegacyPreRepo {
+		t.Fatalf("check = %+v", c)
+	}
+	if r.Repo != LegacyPreRepo || r.Channel != ChannelPre || r.Version != "0.31.0-alpha.2" {
+		t.Fatalf("receipt = %+v", r)
+	}
+}
+
+func TestPreTieStaysOnRepo(t *testing.T) {
+	skipWindows(t)
+	pairs := append(world(t, Repo, "0.31.0-alpha.2"), world(t, LegacyPreRepo, "0.31.0-alpha.2")...)
+	url := serveWorld(t, pairs...)
+	in := oldStyleInstall(t)
+	c, r := updatePre(t, in, url)
+	if c.Repo != Repo || r.Repo != Repo {
+		t.Fatalf("check = %+v, receipt = %+v", c, r)
+	}
+}
+
+func TestRepoReleaseSignedByBinaryIdentityIsRejected(t *testing.T) {
+	skipWindows(t)
+	rel := writeRelease(t, relSpec{version: "0.31.0-alpha.2", tamper: tamperIdentity}, Repo)
+	url := serveWorld(t, served{Repo, rel})
+	in := oldStyleInstall(t)
+	before := snapshot(t, in.dir)
+	o := in.options(url)
+	o.Channel = ChannelPre
+	c := CheckForUpdate(context.Background(), o)
+	if c.Repo != Repo || c.Latest != "0.31.0-alpha.2" {
+		t.Fatalf("check = %+v", c)
+	}
+	res := Run(context.Background(), c, o)
+	if res.Err == nil || res.Updated {
+		t.Fatalf("run = %+v", res)
+	}
+	sameSnapshot(t, before, snapshot(t, in.dir))
+	if got := readFile(t, in.exe); got != oldBinary {
+		t.Fatalf("agi = %q", got)
 	}
 }
