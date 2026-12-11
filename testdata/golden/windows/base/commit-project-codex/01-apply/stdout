@@ -1,0 +1,6 @@
+Codex
+  create    commit skill commit <PROJECT>\.agents\skills\commit\SKILL.md
+  create    commit agent commit-writer (session model, low effort) <PROJECT>\.codex\agents\commit-writer.toml
+  create    commit instructions block <PROJECT>\AGENTS.md
+
+Applied 3 change(s). Restart running agent sessions to load them.

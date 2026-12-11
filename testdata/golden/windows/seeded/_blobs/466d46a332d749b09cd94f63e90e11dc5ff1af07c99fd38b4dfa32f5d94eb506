@@ -1,0 +1,5 @@
+# my codex config
+model = "gpt-x"
+
+[profiles.a]
+model = "gpt-y"

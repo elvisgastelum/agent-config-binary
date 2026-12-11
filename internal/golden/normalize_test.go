@@ -139,11 +139,13 @@ func TestWindowsPathForms(t *testing.T) {
 			`C:\\Users\\me\\Temp\\agi-replay-1\\home`,
 			`C/Users/me/Temp/agi-replay-1/home`,
 			`C\Users\me\Temp\agi-replay-1\home`,
+			`C\\Users\\me\\Temp\\agi-replay-1\\home`,
 		}},
 		{`C:/Users/me/home`, []string{
 			`C:\\Users\\me\\home`,
 			`C/Users/me/home`,
 			`C\Users\me\home`,
+			`C\\Users\\me\\home`,
 		}},
 		{`\\server\share\dir`, []string{
 			`//server/share/dir`,

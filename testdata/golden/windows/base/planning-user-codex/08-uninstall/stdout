@@ -1,0 +1,6 @@
+removed       planning instructions block  ~\.codex\AGENTS.md
+removed       planning agent planner-deep (session model, high effort)  ~\.codex\agents\planner-deep.toml
+removed       planning agent planner-balanced (session model, medium effort)  ~\.codex\agents\planner-balanced.toml
+removed       planning agent planner-fast (session model, low effort)  ~\.codex\agents\planner-fast.toml
+removed       planning action policy (explicit invocation only)  ~\.codex\skills\planning\agents\openai.yaml
+removed       planning action  ~\.codex\skills\planning\SKILL.md

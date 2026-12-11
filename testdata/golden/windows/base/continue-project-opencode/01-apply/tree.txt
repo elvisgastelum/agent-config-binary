@@ -1,0 +1,10 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	6fdfa96eee43beddc6ac2969d66d1ac4bcd9df502b120d063ef71ea6a1eaa852
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	30dc7a6e0349f02e8c1c704b809fe03ec6b31a9da0f85b91ac3b6f82524f8003
+PROJECT/.opencode/	dir
+PROJECT/.opencode/commands/	dir
+PROJECT/.opencode/commands/continue.md	0644	62b37a82f0152d03d63980bf7c70deab393913c0220a322113ee3fd9376a39a3

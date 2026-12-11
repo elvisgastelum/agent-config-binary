@@ -1,0 +1,15 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	fd61b19c155490242ab437bb8a524501e0724e2c1b412beb13b6b1a0b593bcca
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	14b2971b4ee95bde8286af12de579dfa01ac047a3da1dbc698f8b0c7dd1cae8b
+PROJECT/.claude/	dir
+PROJECT/.claude/agents/	dir
+PROJECT/.claude/agents/commit-writer.md	0644	1238df4ad9f762beb62ab1353ecd4986555137b815eb656d51078941c4bbb6b3
+PROJECT/.claude/settings.json	0644	2cf0d8d1238909c520f426ddf96c07a56de6bef4f5c3afd837232e4285b75a77
+PROJECT/.claude/skills/	dir
+PROJECT/.claude/skills/commit/	dir
+PROJECT/.claude/skills/commit/SKILL.md	0644	97d4b7ba1bc2a96ba428ee23aea339605a74ec280364ab10f200be234d4b59de
+PROJECT/CLAUDE.md	0644	b7e3cd6bf94a8e11c08262887a23f29862148f474704ccc47354d85b2f81d73a

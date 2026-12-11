@@ -1,0 +1,10 @@
+{
+  "name": "fix-claude-code-permissions-user-codex",
+  "item": "fix-claude-code-permissions",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

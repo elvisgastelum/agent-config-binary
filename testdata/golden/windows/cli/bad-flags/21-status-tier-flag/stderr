@@ -1,0 +1,2 @@
+error: --tier only applies to delegate
+Run agent-config --help for usage.

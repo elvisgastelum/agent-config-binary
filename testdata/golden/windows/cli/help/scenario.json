@@ -1,0 +1,25 @@
+{
+  "name": "help",
+  "group": "cli",
+  "seed": [],
+  "steps": [
+    "01-help-long",
+    "02-help-short",
+    "03-version-long",
+    "04-version-short",
+    "05-version-json",
+    "06-help-install",
+    "07-help-apply",
+    "08-help-i",
+    "09-help-uninstall",
+    "10-help-catalog",
+    "11-help-status",
+    "12-help-doctor",
+    "13-help-config",
+    "14-help-delegate",
+    "15-help-self-update",
+    "16-help-update",
+    "17-help-u",
+    "18-help-fix-claude-code"
+  ]
+}

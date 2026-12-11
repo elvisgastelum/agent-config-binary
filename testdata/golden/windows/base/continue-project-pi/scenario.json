@@ -1,0 +1,10 @@
+{
+  "name": "continue-project-pi",
+  "item": "continue",
+  "scope": "project",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [],
+  "seed": []
+}

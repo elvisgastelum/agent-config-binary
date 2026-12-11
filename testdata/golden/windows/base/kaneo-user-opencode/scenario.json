@@ -1,0 +1,13 @@
+{
+  "name": "kaneo-user-opencode",
+  "item": "kaneo",
+  "scope": "user",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [
+    "--url",
+    "https://kaneo.example.com"
+  ],
+  "seed": []
+}

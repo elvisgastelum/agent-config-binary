@@ -1,0 +1,2 @@
+error: --model expects <runtime>:<tier>=<id>, got "claude:huge=x"
+Run agent-config --help for usage.

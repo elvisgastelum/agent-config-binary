@@ -1,0 +1,6 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "<HOME>/.local/share/agent-config/bin/agi.exe statusline"
+  }
+}

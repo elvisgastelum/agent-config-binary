@@ -1,0 +1,21 @@
+{
+  "plan": [
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "t3-code-integration@<PROJECT>",
+      "label": "t3 code skill t3-code",
+      "path": "<PROJECT>\\.opencode\\skills\\t3-code\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "t3-code-integration@<PROJECT>",
+      "label": "t3 code instructions block",
+      "path": "<PROJECT>\\AGENTS.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

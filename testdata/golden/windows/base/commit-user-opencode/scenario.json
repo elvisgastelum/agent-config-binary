@@ -1,0 +1,10 @@
+{
+  "name": "commit-user-opencode",
+  "item": "commit",
+  "scope": "user",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [],
+  "seed": []
+}

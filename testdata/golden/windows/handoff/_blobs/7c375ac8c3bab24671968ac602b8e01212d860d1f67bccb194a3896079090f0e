@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "kaneo": {
+      "url": "https://kaneo.example.com/api/mcp"
+    }
+  }
+}

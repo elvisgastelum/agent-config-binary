@@ -1,0 +1,2 @@
+ok       codex     brief action  <PROJECT>\.agents\skills\brief\SKILL.md
+ok       codex     brief action policy (explicit invocation only)  <PROJECT>\.agents\skills\brief\agents\openai.yaml

@@ -61,6 +61,10 @@ type Options struct {
 	GoldenDir string
 	// DifferencesDir holds the *.yaml lists of known differences. Default <repo>/testdata/differences.
 	DifferencesDir string
+	// SeedDir, when non-empty, is the golden group whose <scenario>/00-seed/tree.txt and _blobs
+	// seed the sandbox instead of GoldenDir's. The seed is input: the Windows goldens record the
+	// seed as Windows sees it (backslash link targets), so they are seeded from the base group.
+	SeedDir string
 	// Differences, when non-nil, is used instead of loading DifferencesDir (an empty non-nil
 	// slice means no known differences).
 	Differences []Entry
@@ -252,9 +256,12 @@ type replayer struct {
 	opts  Options
 	scDir string
 	blobs string
-	env   Env
-	norm  *Normalizer
-	paths *strings.Replacer
+	// seedScDir and seedBlobs hold the seed tree and its blobs (Options.SeedDir, else GoldenDir).
+	seedScDir string
+	seedBlobs string
+	env       Env
+	norm      *Normalizer
+	paths     *strings.Replacer
 }
 
 // Replay runs one golden scenario through opts.Run and reports every difference.
@@ -304,12 +311,18 @@ func Replay(opts Options) (report *Report, err error) {
 		}
 	}
 	r := &replayer{
-		opts:  opts,
-		scDir: scDir,
-		blobs: filepath.Join(opts.GoldenDir, "_blobs"),
-		env:   env,
-		norm:  NewNormalizer(root, "", "", opts.Version, ""),
-		paths: denormalizer(env),
+		opts:      opts,
+		scDir:     scDir,
+		blobs:     filepath.Join(opts.GoldenDir, "_blobs"),
+		seedScDir: scDir,
+		seedBlobs: filepath.Join(opts.GoldenDir, "_blobs"),
+		env:       env,
+		norm:      NewNormalizer(root, "", "", opts.Version, ""),
+		paths:     denormalizer(env),
+	}
+	if opts.SeedDir != "" {
+		r.seedScDir = filepath.Join(opts.SeedDir, opts.Scenario)
+		r.seedBlobs = filepath.Join(opts.SeedDir, "_blobs")
 	}
 	if opts.Record != "" {
 		data, err := os.ReadFile(filepath.Join(scDir, "scenario.json"))
@@ -425,7 +438,7 @@ func (r *replayer) materialiseSeed(seed []string) error {
 	if len(seed) == 0 {
 		return nil
 	}
-	text, err := os.ReadFile(filepath.Join(r.scDir, "00-seed", "tree.txt"))
+	text, err := os.ReadFile(filepath.Join(r.seedScDir, "00-seed", "tree.txt"))
 	if err != nil {
 		return fmt.Errorf("seed: %w", err)
 	}
@@ -460,10 +473,11 @@ func (r *replayer) materialiseSeed(seed []string) error {
 		case "dir":
 			err = os.MkdirAll(p, 0o755)
 		default:
-			var content string
-			if content, err = r.blob(l.sha); err != nil {
-				return err
+			var data []byte
+			if data, err = os.ReadFile(filepath.Join(r.seedBlobs, l.sha)); err != nil {
+				return fmt.Errorf("seed blob %s: %w", l.sha, err)
 			}
+			content := string(data)
 			mode := fs.FileMode(0o644)
 			if l.mode == "0755" {
 				mode = 0o755

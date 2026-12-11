@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\continue\\SKILL.md",
+      "label": "continue action",
+      "item": "continue@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\continue",
+        "<PROJECT>\\.agents\\skills",
+        "<PROJECT>\\.agents"
+      ],
+      "sha": "71b6f6e174b55d0564d6f5d15671aaffa04015e3723643048cb554c95fffe065",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<PROJECT>\\.agents\\skills\\continue\\agents\\openai.yaml",
+      "label": "continue action policy (explicit invocation only)",
+      "item": "continue@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.agents\\skills\\continue\\agents"
+      ],
+      "sha": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+      "version": "<VERSION>"
+    }
+  ]
+}

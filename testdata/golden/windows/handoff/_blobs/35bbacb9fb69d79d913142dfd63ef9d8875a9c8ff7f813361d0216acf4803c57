@@ -1,0 +1,243 @@
+---
+description: "Continue the next Kaneo ticket, or a ticket ID from a .plans store, move it to in progress, then commit and open the merge request. With `parallel [n]`, work up to n independent tickets in separate worktrees and merge them one by one. With `parallel-wave`, build the next wave of an epic the way a brief works it and explain the result. Manual action only, run with /continue."
+---
+
+## Arguments
+
+Arguments passed to this run: `$ARGUMENTS` (empty means no arguments). Read them before doing anything else. Only their first line picks the mode; every line after it is this run's brief:
+
+| Invocation | Mode | Ticket limit |
+| --- | --- | --- |
+| `/continue` | Single | 1 (the single-ticket flow below) |
+| `/continue <ID>` | Single, that ticket | 1 |
+| `/continue parallel` | Parallel | 4 |
+| `/continue parallel <n>` | Parallel | `<n>` (a positive integer, e.g. `/continue parallel 10`) |
+| `/continue parallel-wave` | Parallel wave | The size of the epic's next wave |
+
+If the first line holds anything other than one ticket ID, `parallel` (optionally followed by a positive integer) or `parallel-wave`, stop and say the argument is invalid. With an empty first line, run only the single-ticket flow and ignore the parallel sections.
+
+A brief (such as the one the brief action copies) scopes the run: take tickets only from its queue, in its order, and follow its steps wherever they differ from the flows below. Keep working through its queue until it says to stop.
+
+## Save context: cheap agents do the reading and the clerical work
+
+This session keeps the decisions (which ticket, the design, conflict resolution, whether checks really pass). Everything bulky goes to an agent on a cheaper model, so its output never fills this session:
+
+- **Kaneo**: read the board and every ticket write (status moves, comments) through the task tool with the `kaneo-scribe` agent (anthropic/claude-haiku-5-5). Ask it for a short summary, never raw Kaneo JSON.
+- **Reads and edits**: follow the `model-ladder` skill. Map unfamiliar code with the task tool with the `ladder-explorer-fast` agent and look up outside facts with the task tool with the `ladder-researcher-fast` agent. Large or many files, logs, CI and test output go to the task tool with the `ladder-read-fast` agent; boilerplate, tests and mechanical edits to the task tool with the `ladder-edit-fast` agent (the task tool with the `ladder-edit-balanced` agent for new logic). Climb a rung only when a reply is partial or fails verification.
+- **Reviews**: every change gets a ladder reviewer on the rung its risk calls for (none and low risk: `ladder-reviewer-balanced`; medium and high: `ladder-reviewer-deep`) before it ships, and you still run the checks yourself.
+- **Commit titles**: the `commit` skill hands the staged diff to the task tool with the `commit-writer` agent, which replies with one title.
+- **Parallel workers** are `ladder-orchestrator` agents (anthropic/claude-opus-5-5), started with the task tool with the `ladder-orchestrator` agent: one deep lead per worktree that plans, hands every read and write to the ladder agents above (through `agent-config delegate` when it cannot start agents), and reviews the result. When it is not installed, use a sub-agent on the balanced rung (anthropic/claude-sonnet-5-5) and give it these delegation rules.
+
+When one of these agents is not installed, do the step yourself with bounded reads (line ranges, `--stat`, `tail`).
+
+## Single-ticket flow
+
+On Kaneo, before step 1: **Close merged epics.** Run it once per run: skip it when this run already did. Ask the task tool with the `kaneo-scribe` agent for the project's epics in the review column (In Review), or In Progress when the project has no review column, that carry an `Epic PR: <url>` comment, each with that URL. For each one, run `gh pr view <pr_url> --json state` on its URL: when its state is `MERGED`, have the scribe move the epic to Done; otherwise it stays in its column with the status `awaiting human merge`. Without `gh`, print that command for the user to run and leave the epic where it is. When the user approves an epic PR in the chat, merge it, then have the scribe move the epic to Done. The agent merges the epic PR only after the user approves it in the chat; until then its status is `awaiting human merge`. After the approved merge, the Kaneo epic moves to Done and a store epic is reported merged. An epic without that comment is left as it is.
+
+Continue the next Kaneo ticket's work, move it to in progress, then commit and create the merge request. When the ID, or the board without one, comes from a plan store (see "Plan store fallback"), follow the store flow there instead:
+
+1. Load the `kaneo-work-tracking` skill. Ask the task tool with the `kaneo-scribe` agent for the open tickets of the current project (To Do / Backlog) in priority order with their blocking relations, and pick the first one that is not blocked by an unfinished ticket.
+2. Have the scribe move it to In Progress.
+3. `git fetch origin` and create the branch `<IDENTIFIER>/<short-kebab-description>` (e.g. `FEX-2/some-feature-getting-done`) from the up-to-date default branch.
+4. Implement the ticket with tests and docs alongside the change, delegating reads and edits as above, and have a ladder reviewer check the diff on the rung its risk calls for.
+5. Run the project's checks and leave them passing; read long output through the ladder read agent.
+6. Commit with the `commit` skill, push the branch and open the PR (body starts with the Kaneo ticket link, no AI attribution).
+7. Have the scribe comment the PR URL on the ticket.
+8. Report the ticket, branch, PR URL and the checks run with their results.
+
+## Plan store fallback
+
+An ID that is not a Kaneo ticket can be a ticket or epic in a plan store that the planning action wrote.
+
+**Lookup order.**
+
+1. Kaneo first, when the `kaneo` item is installed and the task tool with the `kaneo-scribe` agent gets an answer from the Kaneo MCP `whoami`. When the ID resolves in Kaneo, Kaneo wins, even when a store has the same ID.
+2. Fall back to the stores only when Kaneo is not installed, `whoami` gets no answer, or Kaneo answers explicitly that no such identifier exists after `whoami` succeeded. Any other Kaneo error (timeouts, permissions, server errors) stops the run: report it, never fall back.
+3. A store plan whose `plan.tracker` is `kaneo` already lives in Kaneo: work its tickets in Kaneo through their `tracker_id`.
+
+**Discovery.** Resolve the main checkout's root to an absolute path (the first `worktree` line of `git worktree list --porcelain`); a worktree has no `.plans` of its own. Its stores are `.plans/*/*/plan.sqlite`. Use only stores whose plan row has `status = 'written'`, and look the ID up in their `tickets` and `epics`. One match is taken silently. Several matches ask the user which plan, newest first: order the `MM-yyyy` folders by year, then by month, newest first, never as plain text (01-2027, 10-2026, 02-2026). Hand every agent that works a store ticket this absolute store path.
+
+**Reads and writes.** Query with small selects (`sqlite3 -box <store> "SELECT …"`). Start every write with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`: a leading `5000` line from a write is the busy_timeout prefix echoing, not an error. When `sqlite3` is missing, pipe the same statements to `python3 -m sqlite3 <store>` on stdin, never two statements on one line: it runs one statement at a time, so each PRAGMA of the prefix goes on a line of its own. On Windows, Git for Windows is required: run store commands in Git Bash. When `python3` is missing too, pipe them the same way to `py -3 -m sqlite3 <store>`, and write the store path with forward slashes (`C:/repo/.plans/...`).
+
+**Migration.** Before the first write to a store, including the status update right after reading the ticket at pick, bring it up to date: when `SELECT 1 FROM pragma_table_info('tickets') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE tickets ADD COLUMN pr_url TEXT;`; independently, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'pr_url';` returns no row, run `ALTER TABLE epics ADD COLUMN pr_url TEXT;` (it adds `epics.pr_url`); independently, when `SELECT 1 FROM pragma_table_info('epics') WHERE name = 'merged_at';` returns no row, run `ALTER TABLE epics ADD COLUMN merged_at TEXT;` (it adds `epics.merged_at`). Each ALTER fails when run twice, so its check always comes first; then run `CREATE TABLE IF NOT EXISTS ticket_sessions` from the planning schema (`ticket_id` referencing `tickets(id)` with `ON DELETE CASCADE`, `session_id`, `started_at`, `last_seen_at`, `ended_at`, primary key `(ticket_id, session_id)`), which is safe to repeat.
+
+**Sessions.** A session's id is the runtime's session id when the runtime exposes one, otherwise a UUID generated at the start of the run and kept for the whole run. The session or orchestrator working a ticket writes the store itself, at the absolute path it was given, and owns its `ticket_sessions` row: it inserts the row (`started_at`, `last_seen_at`) when it takes the ticket, updates `last_seen_at` on each of its store writes, writes the PR URL to `tickets.pr_url` after opening the PR, and sets `ended_at` when the PR is opened, it stops or it fails. Ended sessions never count as active.
+
+### Single-ticket flow on a store
+
+1. **Find the store.** With an ID, follow the lookup order above. With none, use the stores only when Kaneo is not installed or `whoami` gets no answer: take the written stores that still have open tickets, and ask which plan when several do.
+2. **Bring it up to date** with the migration above, before anything else writes it.
+3. **Close merged tickets.** Run `SELECT id, pr_url FROM tickets WHERE status = 'in_progress' AND pr_url IS NOT NULL`, then for each in_progress ticket with a `pr_url`: run `gh pr view <pr_url> --json state`; when its state is `MERGED`, run `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON; UPDATE tickets SET status = 'done' WHERE id = '<ID>';` and set `ended_at` on its sessions that have none. Without `gh`, print that UPDATE line for the user to run instead. Then the store's epics: run `SELECT id, epics.pr_url FROM epics WHERE epics.pr_url IS NOT NULL AND epics.merged_at IS NULL`, and for each epic with a PR URL, run `gh pr view <pr_url> --json state` on that URL; when its state is `MERGED`, report the epic `merged`, whatever the status of its tickets, and run `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON; UPDATE epics SET merged_at = datetime('now') WHERE id = '<epic id>';` so no later run lists it again; otherwise report it `awaiting human merge`. Without `gh`, print that command for the user to run instead. An epic without a PR URL, or one already marked merged, is not reported. When the user approves an epic PR in the chat, merge it, report the epic merged and run that same UPDATE. The agent merges the epic PR only after the user approves it in the chat; until then its status is `awaiting human merge`. After the approved merge, the Kaneo epic moves to Done and a store epic is reported merged.
+4. **Offer the tickets.** With an ID, that ticket. Otherwise show the todo tickets, `SELECT w.wave, t.id, t.title FROM waves w JOIN tickets t ON t.id = w.ticket_id WHERE t.status = 'todo' ORDER BY w.wave, t.id` (wave 1 can start now), and every in_progress ticket with its non-ended sessions and their `last_seen_at`, `SELECT t.id, t.title, s.session_id, s.last_seen_at FROM tickets t LEFT JOIN ticket_sessions s ON s.ticket_id = t.id AND s.ended_at IS NULL WHERE t.status = 'in_progress' ORDER BY t.id`. No timer decides it: the user decides whether to take one over, since a session may still be working it.
+5. **Take the ticket.** Run `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON; UPDATE tickets SET status = 'in_progress' WHERE id = '<ID>';` and then `INSERT INTO ticket_sessions (ticket_id, session_id, started_at, last_seen_at) VALUES ('<ID>', '<session id>', datetime('now'), datetime('now'));` with this run's session id. Taking over an in_progress ticket appends a new row and leaves the earlier sessions' rows as they are.
+6. **Build it.** `git fetch origin`, branch `<ID>/<short-kebab-description>` from the up-to-date default branch, and build it as single-ticket flow steps 4 and 5 say.
+7. **Deliver.** Commit with the `commit` skill, push the branch and open the PR (no AI attribution).
+- For a Kaneo ticket, the PR body starts with `Kaneo: [<IDENTIFIER> — <ticket title>](<ticket URL>)`, and the scribe comments the PR URL on the ticket.
+- For a store ticket, the PR body starts with `Plan: <ID> — <title> (.plans/<MM-yyyy>/<slug>/plan.sqlite)` and has no Kaneo link line; `.plans` is untracked, so the path points into the main checkout. After opening the PR, the session or orchestrator that opened it writes the PR URL to `tickets.pr_url` and sets `ended_at` on its `ticket_sessions` row.
+8. Report the ticket, branch, PR URL and the checks run. A single run leaves the ticket in_progress; a later `/continue` marks it done once its PR merged.
+
+### Parallel modes on a store
+
+`parallel` and `parallel-wave` run as their sections below say, with these changes:
+
+- **The store path.** The parent resolves the main checkout's store to its absolute path and passes that path to every orchestrator, since a worktree has no `.plans` of its own. Before picking, it migrates the store and closes merged tickets (store flow steps 2 and 3).
+- **Pick.** The open tickets come from `SELECT * FROM waves ORDER BY wave`, keeping only tickets whose status is `todo`; the next wave is the lowest wave left. `parallel-wave` picks a store epic by `epics.id` (its stories are the tickets with that `epic_id`) instead of a Kaneo title. Two tickets whose `touches` overlap never share a wave: the later one waits for the next. The parent runs `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON; UPDATE tickets SET status = 'in_progress' WHERE id = '<ID>';` for each picked ticket.
+- **Orchestrators.** Each one writes that path directly, every write starting with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`: it inserts its own `ticket_sessions` row when it starts (`INSERT INTO ticket_sessions (ticket_id, session_id, started_at, last_seen_at) VALUES ('<ID>', '<session id>', datetime('now'), datetime('now'));`), updates its `last_seen_at` on each of its writes, writes the PR URL to `tickets.pr_url` after opening the PR, and sets its `ended_at` when the PR is opened, it stops or it fails. Its PR follows the store PR rules above instead of the Kaneo link and comment. The parent never writes `pr_url` or `ended_at`.
+- **Done.** In both parallel modes, after a PR merges, the parent runs `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON; UPDATE tickets SET status = 'done' WHERE id = '<ID>';` instead of moving a Kaneo ticket.
+
+## Parallel mode
+
+Goal: take up to N Kaneo tickets that can be worked at the same time, build each in its own worktree until it is ready to merge, then merge them one by one, bringing each next branch up to date with the latest default branch before it merges.
+
+### 1. Pick tickets that can run in parallel
+
+On Kaneo, before step 1: **Close merged epics.** Run it once per run: skip it when this run already did. Ask the task tool with the `kaneo-scribe` agent for the project's epics in the review column (In Review), or In Progress when the project has no review column, that carry an `Epic PR: <url>` comment, each with that URL. For each one, run `gh pr view <pr_url> --json state` on its URL: when its state is `MERGED`, have the scribe move the epic to Done; otherwise it stays in its column with the status `awaiting human merge`. Without `gh`, print that command for the user to run and leave the epic where it is. When the user approves an epic PR in the chat, merge it, then have the scribe move the epic to Done. The agent merges the epic PR only after the user approves it in the chat; until then its status is `awaiting human merge`. After the approved merge, the Kaneo epic moves to Done and a store epic is reported merged. An epic without that comment is left as it is.
+
+1. Load the `kaneo-work-tracking` skill.
+2. Ask the task tool with the `kaneo-scribe` agent for the open tickets of the current project (To Do / Backlog) in priority order, each with its relations.
+3. Drop any ticket that is blocked by an unfinished ticket, or that depends on another candidate.
+4. Drop tickets that would clearly change the same files or the same feature area as a ticket already picked; conflicts are allowed but should be rare.
+5. Pick up to N tickets. If fewer qualify, take what qualifies and say why the rest were skipped. If only one qualifies, run the single-ticket flow.
+6. Show the picked tickets (identifier, title) and the planned merge order before creating anything.
+
+### 2. Create one worktree per ticket
+
+For each picked ticket:
+
+1. `git fetch origin` and use the up-to-date default branch as the base.
+2. Branch name: `<IDENTIFIER>/<short-kebab-description>` (e.g. `FEX-2/some-feature-getting-done`).
+3. Worktree path: `<repo-parent>/<repo-name>-worktrees/<IDENTIFIER>-<short-kebab-description>`. Never under `/tmp`.
+4. `git worktree add -b <branch> <path> origin/<default-branch>`
+5. Have the scribe move the ticket to In Progress.
+
+### 3. Build every ticket until it is ready to merge
+
+Launch one `ladder-orchestrator` (anthropic/claude-opus-5-5) per worktree with the task tool with the `ladder-orchestrator` agent, all at once so they run concurrently. Each orchestrator:
+
+- works only inside its own worktree path, and never touches another worktree or the main checkout;
+- implements its ticket, with tests and docs alongside the change, without doing the I/O itself: explorers map the code, researchers answer outside questions, designers extract exact design rules, user-experience agents analyze flows and their edge cases, edit agents write on the cheapest rung that works, and a reviewer on the rung the risk calls for checks the diff;
+- reaches those agents through `agent-config delegate <explore|research|design|ux|read|edit|review> --runtime opencode --cwd <worktree path> "<handoff>"` when it cannot start agents, and the scribe and commit-writer through the same rules when it can;
+- reviews the final work itself (checks, `git diff --stat` against the criteria) before it reports;
+- runs the project's checks and leaves them passing;
+- commits with the `commit` skill, pushes its branch, and opens the PR (body starts with the Kaneo ticket link, no AI attribution);
+- comments the PR URL on its Kaneo ticket;
+- reports back in at most ten lines: ticket, branch, worktree path, PR URL, checks run and their results, or why it is blocked.
+
+Wait for all of them. A ticket that comes back blocked or with failing checks is left out of the merge loop and listed in the final report.
+
+### 4. Merge loop, one PR at a time
+
+Merge the ready PRs in the planned order. For each PR:
+
+1. `git fetch origin`.
+2. In that ticket's worktree, merge the latest default branch into its branch: `git merge origin/<default-branch>`.
+3. If there are conflicts, resolve them locally (load the `resolving-merge-conflicts` skill when it is available), keeping the intent of both sides.
+4. Re-run the project's checks. Do not continue if they fail; fix them first.
+5. Commit the merge if needed and push the branch.
+6. Wait for the PR's CI checks to pass; read failing logs through the ladder read agent.
+7. Merge the PR.
+8. Have the scribe move the Kaneo ticket to Done.
+9. Go to the next PR. Its step 2 now picks up the PR that was just merged.
+
+Stop the loop and report when a conflict cannot be resolved with confidence, checks keep failing after a fix attempt, or a PR cannot be merged (review required, branch protection). Leave the remaining PRs open and untouched.
+
+### 5. Clean up and report
+
+1. After a PR is merged, remove its worktree: `git worktree remove <path>`. Keep the worktree of any ticket that was not merged.
+2. Update the main checkout: `git checkout <default-branch> && git pull`.
+3. Report a table: ticket, PR URL, status (merged / open / blocked), and what is left for anything not merged.
+
+## Parallel-wave mode
+
+Goal: build the next wave of one epic, every story that can start now, all at once and the way the brief action works an epic; merge them one by one; then explain what changed at the user's level. One wave per run.
+
+### 1. Pick the epic
+
+On Kaneo, before step 1: **Close merged epics.** Run it once per run: skip it when this run already did. Ask the task tool with the `kaneo-scribe` agent for the project's epics in the review column (In Review), or In Progress when the project has no review column, that carry an `Epic PR: <url>` comment, each with that URL. For each one, run `gh pr view <pr_url> --json state` on its URL: when its state is `MERGED`, have the scribe move the epic to Done; otherwise it stays in its column with the status `awaiting human merge`. Without `gh`, print that command for the user to run and leave the epic where it is. When the user approves an epic PR in the chat, merge it, then have the scribe move the epic to Done. The agent merges the epic PR only after the user approves it in the chat; until then its status is `awaiting human merge`. After the approved merge, the Kaneo epic moves to Done and a store epic is reported merged. An epic without that comment is left as it is.
+
+1. Load the `kaneo-work-tracking` skill: its "Plan an epic" section says how epics and their stories are marked. Ask the task tool with the `kaneo-scribe` agent for the project's open epics (tasks titled `Epic: …`), each with its "Done when" list and its open stories, and every story with its `blocks` relations, including those to stories of other epics.
+2. Hand that summary to `ladder-read-deep` (anthropic/claude-opus-5-5) (`Phase: plan`): order the epics (an epic waits while one of its stories is blocked by an open story of another epic) and recommend the one to work first, with a one-line reason: what it unblocks, its risk, its priority.
+3. One epic can start: take it. Several can start in any order: ask the user which one, the recommendation first. When the user skips the question, says to choose, or the run cannot ask, take the recommendation and say so. None can start: report what blocks each and stop.
+
+### 2. Find the waves
+
+1. Ask the scribe for every open story of the epic with its status, priority, `blocks` relations and `Touches:` line.
+2. Hand that to `ladder-read-deep` (anthropic/claude-opus-5-5) (`Phase: plan`): The next wave is every open story with no unfinished blocker; when two of them share an area in their `Touches:` lines, the later one in priority order moves to the following wave. Return the waves in order; for each story, the context a fresh worker needs and the paths it touches; list dependency cycles and stale blockers as gaps.
+3. The first wave is this run's work, and its size is the parallel limit. A wave of one story runs the single-ticket flow, built through the phases in step 3. With no story ready, report the blockers and stop.
+4. Show the waves, the integration branch and the merge order before creating anything.
+
+### 3. Build the wave the way a brief works it
+
+When the epic has a brief, `${XDG_STATE_HOME:-~/.local/state}/agent-config/briefs/<EPIC-ID>.md`, its integration branch, review routing and gaps apply. Without one, the integration branch is `dev` when `origin/dev` exists and the default branch otherwise, and reviews are routed by risk (none and low risk: `ladder-reviewer-balanced`; medium and high: `ladder-reviewer-deep`).
+
+Run parallel mode steps 2 to 5 with the wave as the picked tickets, and these changes:
+
+- Worktrees branch from `origin/<integration branch>`, and every PR merges into it.
+- Each worker builds its ticket through these phases, every handoff starting with its phase line, then runs the checks, commits, pushes and opens the PR as parallel mode step 3 says:
+   1. **Explore** (`Phase: explore`, `ladder-explorer-fast`; `ladder-explorer-balanced` when the map crosses several modules). Map what the ticket touches: entry points, the flow, where each change goes, the tests that cover it. When the ticket needs facts from outside the repository (library docs, API behavior, versions), ask `ladder-researcher-fast` one exact question. Plan from these answers instead of reading the files yourself.
+   2. **Plan** (`Phase: plan`, deep: a `ladder-orchestrator` plans itself; anyone else hands the map to `ladder-read-deep`). Diagnose every change the ticket needs. Return a task list; each task has a spec, its allowed paths, a reference file, a verify command and its edit rung: fast for pattern work (tests, boilerplate, config, mechanical edits), balanced for new logic. Prefer fast.
+   3. **Edit** (`Phase: edit`). Run each task on its rung, `ladder-edit-fast` or `ladder-edit-balanced`. Climb one rung on a partial or escalate reply or a failed verify; `ladder-edit-deep` only after balanced failed. Run every verify command yourself.
+   4. **Risk** (`Phase: risk`, deep: a `ladder-orchestrator` classifies itself; anyone else asks `ladder-read-deep`). Classify the diff (`git diff origin/<integration branch>...HEAD`) as none, low, medium or high per area, one reason each: none for docs and comments; low for tests and isolated internals; medium for behavior other code calls; high for auth, permissions, data, money, migrations, concurrency, public contracts and deletions. The ticket takes the highest.
+   5. **Review** (`Phase: review`): the review routing above. Give the reviewer the diff range, the ticket's criteria and the risk notes; it returns findings (path:line, severity, fix, and the fix's edit rung) or none. A review never runs on a fast agent unless the review routing allows it.
+   6. **Fix** (`Phase: fix`). Hand each finding to an edit agent on its rung and verify it. Go back to Risk when a fix changed what the diff touches, otherwise to Review. Repeat until the review has no findings.
+   7. **Final check**. You are the top-level reviewer: run every verify command and the project's checks, compare `git diff --stat` with the ticket's criteria and allowed paths, and read the exact lines any finding or failure pointed at. The reviewer's approval informs this check; it does not replace it.
+- A worker reports itself blocked when the review still has findings after 3 rounds or CI fails twice after fixes.
+- When the brief has a `Epic branch:` line that is not `none`, the integration branch (`<integration branch>` above) is the epic branch it names, `<epic-branch>`, and `<base>` is read from the line the same way /brief's loop reads it:
+  - The parent resolves `<base>` from the line's base rule once per run (after `git fetch origin`: `dev` when `origin/dev` exists, else the default branch) when it creates the epic branch, or on its first use in a run when the branch already exists, says which base it took, and uses that result for every later step of the run.
+  - The parent creates and pushes `origin/<epic-branch>` from `origin/<base>` once, before the first worktree, when it is missing, and reuses it otherwise.
+  - In place of `origin/<default-branch>`: parallel mode step 2.1 takes `origin/<epic-branch>` as the base, step 2.4 runs `git worktree add -b <branch> <path> origin/<epic-branch>`, and merge loop step 4.2 runs `git merge origin/<epic-branch>`.
+  - A wave of one story runs the single-ticket flow with its branch cut from `origin/<epic-branch>` instead of the default branch and its PR opened into `<epic-branch>`.
+  - Cleanup step 5.2 runs `git checkout <epic-branch> && git pull`, so the epic branch stays checked out.
+  - After the wave's cleanup, in the main checkout on `<epic-branch>`, the parent merges the base with a plain `git merge origin/<base>` (no rebase, no force-push) and pushes it; a conflict it cannot resolve with confidence stops the run and is reported, as the merge loop's stop rule says.
+
+| Phase | Agent |
+| --- | --- |
+| Kaneo reads and writes | `kaneo-scribe` (anthropic/claude-haiku-5-5) |
+| Store reads and writes | the session or orchestrator working the ticket, at the absolute store path it was given; every write starts with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;` |
+| parallel workers, one per ticket | `ladder-orchestrator` (anthropic/claude-opus-5-5) |
+| explore | `ladder-explorer-fast` (anthropic/claude-haiku-5-5), `ladder-explorer-balanced` (anthropic/claude-sonnet-5-5) across several modules |
+| research | `ladder-researcher-fast` (anthropic/claude-haiku-5-5), climbing when sources disagree |
+| design rules from Figma | `ladder-designer-balanced` (anthropic/claude-sonnet-5-5) |
+| user flows, edge cases and recovery | `ladder-user-experience-balanced` (anthropic/claude-sonnet-5-5), `ladder-user-experience-deep` for money, data or auth |
+| plan, risk | a `ladder-orchestrator` itself, otherwise `ladder-read-deep` (anthropic/claude-opus-5-5) |
+| edit, fix | `ladder-edit-fast` (anthropic/claude-haiku-5-5) for pattern work, `ladder-edit-balanced` (anthropic/claude-sonnet-5-5) for new logic, `ladder-edit-deep` only after balanced failed |
+| review | the review routing above |
+| final check | the worker or session that owns the ticket |
+| commit titles | `commit-writer` |
+
+A worker that cannot start agents runs each phase on its rung from its worktree with `agent-config delegate explore|research|design|ux|read|edit|review --runtime opencode --tier <rung> --cwd <worktree> "<handoff>"`; it climbs by itself on a partial reply (`--no-climb` stays on the rung).
+
+### 4. Explain the wave
+
+After the cleanup, explain the wave at the user's level: plain words with each technical term explained in a few words, unless the user speaks technically.
+
+- **What changed**: per ticket, what someone can now do or what works differently, and why it matters for the epic.
+- **How it was checked**: risk level, review rounds, checks and CI.
+- **What to watch**: open findings, risks, and anything not merged with the reason.
+- **What is next**: the epic's progress (done / total) and the next wave's tickets; `/continue parallel-wave` builds it. When this was the epic's last wave, have `ladder-read-deep` (anthropic/claude-opus-5-5) check the merged code against the epic's "Done when" list (`Phase: review`), and have the scribe move the epic to Done only when every criterion is met. With an epic branch (a `Epic branch:` line that is not `none`), no wave moves the epic to Done, the last one included: the epic still has to merge its epic branch into the base. After the last wave of an epic-branch brief, run its closing step instead of that check: Merge `origin/<base>` into the epic branch as after every wave, then have `ladder-reviewer-deep` (anthropic/claude-opus-5-5) check the epic's "Done when" list over `origin/<base>...origin/<epic-branch>` (`Phase: review`); when a criterion is not met, add what is missing to the queue and continue. When it passes, open one PR `<epic-branch>` -> `<base>` whose body links every ticket, and do not merge it on its own. The agent merges the epic PR only after the user approves it in the chat; until then its status is `awaiting human merge`. After the approved merge, the Kaneo epic moves to Done and a store epic is reported merged. A store epic: write the PR URL to `epics.pr_url`. A Kaneo epic: have the scribe comment `Epic PR: <epic-pr-url>` on the epic and move it to the project's review column (In Review) when one exists; otherwise it stays In Progress and the report says so. The report gives the epic the status `awaiting human merge` and leaves deleting the epic branch to the human. In this mode, the missing work is added to the epic as open stories (through the scribe on Kaneo, as todo tickets with that `epic_id` in a store) and the run stops; the next `/continue parallel-wave` builds them.
+
+## Figma source of truth
+
+Load the `figma-source-of-truth` skill before working a ticket: it holds the gates (F1 to F6), the store tables and the rules. Modes here: design-led `required`, frontend `suggested`, backend `suggested`, other `off`; human design review (F6): design-led. Tracks whose mode is `off` skip every gate.
+
+A brief's `## Design` section and its loop steps apply as written. Without a brief, the same gates run on every ticket from its track (`figma_tracks` in the store, otherwise classify it by the skill's rules):
+
+- **Before Explore**: a ticket in a required track with no designs and no waiver stops here: ask for its Figma frame or node URLs (F1), or for the user's waiver. Then F4 Freshness on its designs.
+- **Explore and Plan**: read its requirements and elements from the store (or its `Figma:` line); each task names the requirements it covers.
+- **After Review**: **Design check** (F5) from the skill. Fix gaps go to Fix like review findings; ask gaps go to the user and block a required-track ticket. The Final check needs no open fix or ask gap.
+- **Parallel workers**: every worker's task carries these steps, the ticket's track and the store path.
+- **Epic close**: F5 over the whole epic, F4 again, then F6 Human design review for design-led before the epic PR or Done.
+- **Read only**: Figma is never changed; every agent only reads it, and what it should fix goes to the design follow-ups.
+
+## In T3 Code
+
+Only when the `t3-code` MCP tools are available (T3 Code also sets `T3CODE_THREAD_ID`) does this apply; otherwise skip it and work exactly as the rest of these instructions say. Load the `t3-code` skill first.
+
+- **Sessions**: `INSERT INTO ticket_sessions (ticket_id, session_id, started_at, last_seen_at) VALUES ('<ID>', '<session id>', datetime('now'), datetime('now'));` and the orchestrators' session rows use `T3CODE_THREAD_ID` as the session id. Before taking over an in_progress ticket, `t3_thread_read` the thread its last session names; while that thread's run is still going, `t3_thread_wait` for it (end the turn when it returns `next`) instead of starting a second writer on the ticket.
+- **Questions**: Ask every question with the `question` tool: selectable options, the recommended one first and labelled so, multi-select when the choices combine, and a short description per option. Never ask in plain text when a question tool exists.
+- **Show the plan**: the picked tickets, waves and merge order (parallel step 1.6, parallel-wave step 2.4) are shown as a diagram. When coordination has several parts (waves, dependencies, parallel tickets, merge order, a status board), show it as a diagram or table: check the page with `html_preview`, then show it with `html_render`, and keep a one-line text summary beside it.
+- **Parallel step 2**: T3 Code manages the worktrees, so skip `git worktree add`. Have the scribe move each ticket to In Progress.
+- **Parallel step 3**: launch one child per ticket with `delegate_task`, all in the same turn: `isolation:"worktree"`, `role:"implementation"`, `target.model` `anthropic/claude-opus-5-5`, `title` `<IDENTIFIER> <ticket title>`. Its `task` holds the orchestrator duties listed in step 3 and says: create the branch with `git fetch origin && git checkout -b <branch> origin/<base>`, act as the ladder orchestrator (load the `model-ladder` skill and hand reads, edits and reviews to ladder agents), and report the checkout path. Keep each `taskId` and follow `next` instead of waiting inline. A child that asks a question waits for an answer: read it with `t3_pending_request` (`list`, then `read`), ask the user with the question tool, and answer it with `respond`.
+- **Merge loop**: step 2 runs in the checkout path each child reported. While a PR waits for CI, `watch_pull_request` it instead of polling.
+- **PRs**: after a PR opens, `link_pull_request` it with its full URL.
+- **Clean up**: T3 Code owns the children's checkouts, so skip `git worktree remove`. The report table adds each ticket's thread link.

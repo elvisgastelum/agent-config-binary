@@ -1,0 +1,10 @@
+{
+  "name": "bypass-permissions-user-claude",
+  "item": "bypass-permissions",
+  "scope": "user",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

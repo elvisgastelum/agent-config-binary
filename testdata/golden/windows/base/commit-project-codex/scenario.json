@@ -1,0 +1,10 @@
+{
+  "name": "commit-project-codex",
+  "item": "commit",
+  "scope": "project",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

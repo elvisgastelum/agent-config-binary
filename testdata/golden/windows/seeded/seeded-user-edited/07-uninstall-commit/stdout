@@ -1,0 +1,7 @@
+removed       includeCoAuthoredBy = false  ~\.claude\settings.json
+removed       attribution.pr = ""  ~\.claude\settings.json
+removed       attribution.commit = ""  ~\.claude\settings.json
+removed       PreToolUse hook (Bash) commit guard  ~\.claude\settings.json
+removed       commit instructions block  ~\.claude\CLAUDE.md
+removed       commit agent commit-writer (claude-haiku-5-5)  ~\.claude\agents\commit-writer.md
+kept-modified commit skill commit  ~\.claude\skills\commit\SKILL.md  (changed since install; re-run with --force to remove)

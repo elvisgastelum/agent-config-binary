@@ -90,11 +90,11 @@ func pageIn(t *testing.T, view string, height int) (rows []string, pos string) {
 }
 
 // skipWindowsGoldens skips a test that replays goldens recorded on Linux: on Windows the
-// paths differ (~\.codex, C:\...\Temp homes) until RIG-64 reviews Windows goldens.
+// paths differ (~\.codex, C:\...\Temp homes) until RIG-109 covers them.
 func skipWindowsGoldens(t *testing.T) {
 	t.Helper()
 	if runtime.GOOS == "windows" {
-		t.Skip("Windows golden replay belongs to RIG-64: goldens are recorded on Linux and Windows paths differ (~\\.codex, C:\\...\\Temp homes)")
+		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences (~\\.codex, C:\\...\\Temp homes)")
 	}
 }
 

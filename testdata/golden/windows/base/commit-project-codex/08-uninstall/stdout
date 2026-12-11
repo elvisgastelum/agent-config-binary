@@ -1,0 +1,3 @@
+removed       commit instructions block  <PROJECT>\AGENTS.md
+removed       commit agent commit-writer (session model, low effort)  <PROJECT>\.codex\agents\commit-writer.toml
+removed       commit skill commit  <PROJECT>\.agents\skills\commit\SKILL.md

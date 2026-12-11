@@ -1,0 +1,53 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning action",
+      "path": "<PROJECT>\\.claude\\skills\\planning\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-fast (claude-haiku-5-5)",
+      "path": "<PROJECT>\\.claude\\agents\\planner-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-balanced (claude-sonnet-5-5)",
+      "path": "<PROJECT>\\.claude\\agents\\planner-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-deep (claude-opus-5-5)",
+      "path": "<PROJECT>\\.claude\\agents\\planner-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning instructions block",
+      "path": "<PROJECT>\\CLAUDE.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard",
+      "path": "<PROJECT>\\.claude\\settings.json",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

@@ -1,0 +1,21 @@
+{
+  "name": "figma-source-of-truth-user-claude-custom",
+  "item": "figma-source-of-truth",
+  "scope": "user",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [
+    "--figma-design-led",
+    "suggested",
+    "--figma-frontend",
+    "required",
+    "--figma-backend",
+    "off",
+    "--figma-other",
+    "off",
+    "--figma-human-review",
+    "design-led,frontend"
+  ],
+  "seed": []
+}

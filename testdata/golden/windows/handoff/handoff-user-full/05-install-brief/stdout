@@ -1,0 +1,12 @@
+Claude Code
+  create    brief action ~\.claude\skills\brief\SKILL.md
+  update    PreToolUse hook (^(?:Agent|Task|Bash|PowerShell|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard ~\.claude\settings.json
+OpenCode
+  create    brief action ~\.config\opencode\commands\brief.md
+Codex
+  create    brief action ~\.codex\skills\brief\SKILL.md
+  create    brief action policy (explicit invocation only) ~\.codex\skills\brief\agents\openai.yaml
+Pi
+  create    brief action ~\.pi\agent\prompts\brief.md
+
+Applied 6 change(s). Restart running agent sessions to load them.

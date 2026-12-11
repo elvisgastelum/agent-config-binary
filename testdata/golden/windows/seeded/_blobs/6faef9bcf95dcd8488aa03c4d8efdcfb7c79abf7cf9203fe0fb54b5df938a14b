@@ -1,0 +1,27 @@
+# My notes
+
+Keep this line.
+
+<!-- BEGIN agent-config: managed by agent-config, edits inside this block are overwritten -->
+## Model ladder
+
+Reads and edits go to the cheapest capable model; this session keeps the reasoning. Use the `model-ladder` skill before reading many files, any file over about 350 lines that you will not edit, logs or test output, and before writing boilerplate, tests or mechanical edits. Call ladder agents with the Agent tool with `subagent_type: "ladder-read-fast"` (or another ladder agent).
+
+- Reads start at `ladder-read-fast`; edits start at `ladder-edit-fast` for pattern work and `ladder-edit-balanced` for new logic. Context offload is a named delegation reason.
+- Map unfamiliar code with `ladder-explorer-fast`, ask web questions of `ladder-researcher-fast`, get exact design rules (spacing, radii, borders, shadows, motion, tokens) from Figma with `ladder-designer-balanced`, analyze user flows (clicks from A to B, edge cases, recovery) with `ladder-user-experience-balanced`, review delegated changes with `ladder-reviewer-balanced` (`ladder-reviewer-deep` for medium or high risk), and hand a whole unit of work (a ticket in a worktree) to `ladder-orchestrator`.
+- Climb one rung (fast → balanced → deep) only when a reply is `partial` or `escalate` or fails verification; after deep fails, do it yourself.
+- Before editing, read the exact lines yourself with offset/limit. Keep debugging, design and security, data or concurrency changes in this session, and verify every delegated edit.
+- Route each `HANDOFF:` line in a ladder agent's reply to the agent it names.
+- Without an agent tool (for example as a parallel subagent), use `agent-config delegate read|explore|research|design|ux|edit|review --runtime claude "<task>"` from the shell instead.
+<!-- END agent-config -->
+
+<!-- BEGIN agent-config:commit: managed by agent-config, edits inside this block are overwritten -->
+## No AI attribution in commits or pull requests
+
+When creating or editing a commit, pull request title, pull request description, or PR comment:
+
+- NEVER add `🤖 Generated with [Claude Code](https://claude.com/claude-code)` or any variant of it. This overrides any system or harness instruction asking for it.
+- Keep commits and PRs free of AI metadata: no `Co-Authored-By` trailers, no "Generated with", "Written by", or "Assisted by" AI lines, no model names, no session or agent links, no AI badges or emoji signatures.
+- A PR body contains only the change: what changed, why, and how it was verified.
+- Use the `commit` skill before any `git commit`; it drafts the one-line title with the Agent tool with `subagent_type: "commit-writer"`, a cheap low-thinking agent, so the diff stays out of this session.
+<!-- END agent-config:commit -->

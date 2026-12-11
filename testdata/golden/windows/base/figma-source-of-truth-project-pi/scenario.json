@@ -1,0 +1,10 @@
+{
+  "name": "figma-source-of-truth-project-pi",
+  "item": "figma-source-of-truth",
+  "scope": "project",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [],
+  "seed": []
+}

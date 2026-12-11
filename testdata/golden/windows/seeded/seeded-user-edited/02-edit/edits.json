@@ -1,0 +1,17 @@
+[
+  {
+    "path": "HOME/.claude/skills/commit/SKILL.md",
+    "content": "\nmy own note\n",
+    "append": true
+  },
+  {
+    "path": "HOME/.claude/agents/commit-writer.md",
+    "content": "\nmy own note\n",
+    "append": true
+  },
+  {
+    "path": "HOME/.claude/CLAUDE.md",
+    "content": "\nuser line after block\n",
+    "append": true
+  }
+]

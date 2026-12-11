@@ -1,0 +1,36 @@
+# Windows paths (RIG-61, docs/windows.md "Home and config folders" and "Backup paths for drive letters"). On Windows
+# agi joins paths with a backslash, so every path it prints or records is native: `~\.claude\...`
+# and `<HOME>\...` in text output, `<HOME>\\...` (JSON-escaped) in --json output and in the
+# manifest. A file it backs up is mirrored as <backups>\<stamp>\<volume>\<rest> (C\Users\...),
+# where Linux and macOS append the absolute path to the stamp, so the backup tree and the
+# "saved to" / "restored from" paths differ. Seeded symlinks read back with backslash targets.
+# Each stdout, stderr and manifest entry below was reviewed by hand against Go's Linux output
+# (RIG-64): with separators, the hook-shim lines (hooks-windows.yaml) and the PowerShell matcher
+# (content-windows.yaml) set aside, the text is the same.
+# TestWindowsGoldensJustified (RIG-64) checks these entries against testdata/golden/windows.
+goos: [windows]
+differences:
+  - path: "*/*/stdout"
+    reason: "Printed paths are native Windows paths (backslashes; JSON-escaped in --json output); backup paths use the <stamp>\\<volume>\\<rest> layout. The hook-shim lines and count are absent and the guard matcher adds PowerShell, as listed in hooks-windows.yaml and content-windows.yaml."
+    decision: "docs/windows.md (RIG-60): Home and config folders; Backup paths for drive letters"
+  - path: "bad-flags/*/stderr"
+    reason: "Error and plan lines print native Windows paths (--project <PROJECT>\\missing, ~\\.claude\\...) and no hook-shim line."
+    decision: "docs/windows.md (RIG-60): Home and config folders"
+  - path: "*/*/manifest.json"
+    reason: "Manifest record paths and createdDirs are native Windows paths (JSON-escaped backslashes); user-scope records carry no shim record (hooks-windows.yaml)."
+    decision: "docs/windows.md (RIG-60): Home and config folders"
+  - path: "*/*/HOME/.local/state/agent-config/manifest.json"
+    reason: "The manifest file in the tree: its record paths are native Windows paths and it lists no shim record, as in manifest.json."
+    decision: "docs/windows.md (RIG-60): Home and config folders"
+  - path: "*/*/HOME/.local/state/agent-config/backups/**"
+    reason: "Backups mirror the original's absolute path as <stamp>\\<volume>\\<rest> (C\\Users\\...\\home\\...), which normalises to <STAMP>/<HOME>/...; Linux and macOS append the absolute path to the stamp (<STAMP><HOME>/...)."
+    decision: "docs/windows.md (RIG-60): Backup paths for drive letters"
+  - path: "seeded-broken-links/*/HOME/.claude/**"
+    reason: "The seeded symlinks read back with backslash targets (..\\nowhere): Go's os.Symlink writes Windows separators."
+    decision: "docs/windows.md (RIG-60): Symlink privileges and the restore fallback"
+  - path: "seeded-symlinked-dotfiles/*/HOME/.claude/*"
+    reason: "The seeded symlinks read back with backslash targets (..\\dotfiles\\claude\\skills, <HOME>\\dotfiles\\claude\\CLAUDE.md): Go's os.Symlink writes Windows separators."
+    decision: "docs/windows.md (RIG-60): Symlink privileges and the restore fallback"
+  - path: "seeded-symlinked-dotfiles/*/HOME/dotfiles/claude/settings.json"
+    reason: "The settings.json written through the ~/.claude/settings.json symlink: its user-scope hook commands name the agi.exe launcher, as in hooks-windows.yaml."
+    decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"

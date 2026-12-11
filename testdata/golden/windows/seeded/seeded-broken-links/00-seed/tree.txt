@@ -1,0 +1,5 @@
+HOME/.claude/	dir
+HOME/.claude/CLAUDE.md	symlink	missing-CLAUDE.md
+HOME/.claude/agents	symlink	..\nowhere
+HOME/.claude/skills/	dir
+HOME/.claude/skills/commit	symlink	..\..\missing\commit

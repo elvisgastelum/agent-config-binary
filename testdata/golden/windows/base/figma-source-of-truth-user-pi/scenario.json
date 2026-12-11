@@ -1,0 +1,10 @@
+{
+  "name": "figma-source-of-truth-user-pi",
+  "item": "figma-source-of-truth",
+  "scope": "user",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [],
+  "seed": []
+}

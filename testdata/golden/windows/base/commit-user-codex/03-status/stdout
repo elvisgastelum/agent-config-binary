@@ -1,0 +1,3 @@
+ok       codex     commit skill commit  ~\.codex\skills\commit\SKILL.md
+ok       codex     commit agent commit-writer (session model, low effort)  ~\.codex\agents\commit-writer.toml
+ok       codex     commit instructions block  ~\.codex\AGENTS.md

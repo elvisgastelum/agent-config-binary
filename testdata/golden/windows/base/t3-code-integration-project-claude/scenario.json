@@ -1,0 +1,10 @@
+{
+  "name": "t3-code-integration-project-claude",
+  "item": "t3-code-integration",
+  "scope": "project",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

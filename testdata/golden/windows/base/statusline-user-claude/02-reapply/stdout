@@ -1,0 +1,13 @@
+{
+  "plan": [
+    {
+      "runtime": "claude",
+      "component": "catalog",
+      "item": "statusline@user",
+      "label": "statusLine command",
+      "path": "<HOME>\\.claude\\settings.json",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

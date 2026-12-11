@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -200,6 +201,7 @@ func TestReplayRealAgi(t *testing.T) {
 				}
 				if winGoldens {
 					opts.Differences = []Entry{}
+					opts.SeedDir = filepath.Join(repo, "testdata", "golden", group)
 				}
 				rep, err := Replay(opts)
 				reason, skipped := replaySkips[key]
@@ -241,7 +243,9 @@ func TestReplayRealAgi(t *testing.T) {
 }
 
 // TestWindowsGoldensJustified proves every place the hand-reviewed Windows goldens differ from
-// what Go produces on Linux and macOS is listed with a reason in a *-windows.yaml file.
+// what Go produces on Linux and macOS is listed with a reason in a *-windows.yaml file. An
+// unlisted difference fails its scenario; an entry is stale only when it matches no difference
+// in any scenario, so one entry can cover a cause shared by many scenarios.
 func TestWindowsGoldensJustified(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the Windows goldens are replayed with no differences by TestReplayRealAgi")
@@ -262,36 +266,62 @@ func TestWindowsGoldensJustified(t *testing.T) {
 		entries = []Entry{}
 	}
 	repo, bin := buildReplayAgi(t)
-	for _, group := range windowsGoldenGroups {
-		goldenDir := filepath.Join(root, group)
-		dirs, err := os.ReadDir(goldenDir)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, d := range dirs {
-			if !d.IsDir() || d.Name() == "_blobs" {
-				continue
+	var mu sync.Mutex
+	used := map[string]bool{}
+	entryKey := func(e Entry) string { return e.File + "\x00" + e.Path }
+	t.Run("scenarios", func(t *testing.T) {
+		for _, group := range windowsGoldenGroups {
+			goldenDir := filepath.Join(root, group)
+			dirs, err := os.ReadDir(goldenDir)
+			if err != nil {
+				t.Fatal(err)
 			}
-			scenario := d.Name()
-			t.Run(group+"/"+scenario, func(t *testing.T) {
-				t.Parallel()
-				rep, err := Replay(Options{
-					GoldenDir:   goldenDir,
-					Differences: entries,
-					Scenario:    scenario,
-					Run:         agiRunner(bin),
-					Version:     replayVersion,
+			for _, d := range dirs {
+				if !d.IsDir() || d.Name() == "_blobs" {
+					continue
+				}
+				scenario := d.Name()
+				t.Run(group+"/"+scenario, func(t *testing.T) {
+					t.Parallel()
+					rep, err := Replay(Options{
+						GoldenDir:   goldenDir,
+						SeedDir:     filepath.Join(repo, "testdata", "golden", group),
+						Differences: entries,
+						Scenario:    scenario,
+						Run:         agiRunner(bin),
+						Version:     replayVersion,
+					})
+					if err != nil {
+						t.Fatal(err)
+					}
+					// An entry is used when it matches any listed difference, not only the ones it
+					// explains first: one file can differ for two listed causes (the launcher path
+					// and the PowerShell matcher in settings.json).
+					mu.Lock()
+					for _, dd := range rep.Differences {
+						for _, e := range entries {
+							if e.inScope(rep.Scenario) && MatchPath(e.Path, dd.Key) {
+								used[entryKey(e)] = true
+							}
+						}
+					}
+					mu.Unlock()
+					if unlisted := rep.Unlisted(); len(unlisted) > 0 {
+						t.Fatal((&Report{Scenario: rep.Scenario, Differences: unlisted}).String())
+					}
+					for _, dd := range rep.Differences {
+						t.Logf("listed difference %s (%s): %s [decision: %s]", dd.Key, dd.Kind, dd.Entry.Reason, dd.Entry.Decision)
+					}
 				})
-				if err != nil {
-					t.Fatal(err)
-				}
-				if err := rep.Err(); err != nil {
-					t.Fatal(rep.String())
-				}
-				for _, dd := range rep.Differences {
-					t.Logf("listed difference %s (%s): %s [decision: %s]", dd.Key, dd.Kind, dd.Entry.Reason, dd.Entry.Decision)
-				}
-			})
+			}
+		}
+	})
+	if t.Failed() {
+		return
+	}
+	for _, e := range entries {
+		if !used[entryKey(e)] {
+			t.Errorf("stale entry %s: path %q matches no difference between the Windows goldens and Go's output here; delete it", e.File, e.Path)
 		}
 	}
 }

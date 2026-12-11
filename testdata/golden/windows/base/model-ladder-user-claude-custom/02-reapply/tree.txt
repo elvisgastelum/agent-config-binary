@@ -1,0 +1,36 @@
+HOME/.claude/	dir
+HOME/.claude/CLAUDE.md	0644	7e7afa334a8ffd31537f21c9299d22015ea3cd747c5d6497c5aadd982d352a6c
+HOME/.claude/agents/	dir
+HOME/.claude/agents/ladder-designer-balanced.md	0644	114be48a93e85b91aacaa8ab9523ff048a71694684803c315bb208b536ac3a67
+HOME/.claude/agents/ladder-designer-deep.md	0644	4f99b454cb5e5a9e191bcc648aa4aa4a27b48dc75633347e5a61c64acc72634a
+HOME/.claude/agents/ladder-designer-fast.md	0644	8ee047233c584afe486b0042ea79ddf24e886d31594af1b0de752c002fe19f01
+HOME/.claude/agents/ladder-edit-balanced.md	0644	4ffeb286d9a7e7ecb502a273607a0fee2c8536c6cefde84992fb7b6695503007
+HOME/.claude/agents/ladder-edit-deep.md	0644	04e01745d1e818fc927cc530733103d68d0b9c09d4d8aa22fa19fd58bd450516
+HOME/.claude/agents/ladder-edit-fast.md	0644	69ecc53071fee2dd989c12f513e2851bc4ef42a44411de16e7c336b9440d0222
+HOME/.claude/agents/ladder-explorer-balanced.md	0644	9510d4a8fc7154fdbeefb645af3e4e4efa5c68aa3f81ad1827a0ad7b35af725a
+HOME/.claude/agents/ladder-explorer-deep.md	0644	875387e69ac3cc371769d3616c5d600941d9fdd1920f36c4e3b9c4408b0f2b1a
+HOME/.claude/agents/ladder-explorer-fast.md	0644	f15ebd8a192779c10e389570877cc90d20f52f812b028cdbe9908c16d57e7180
+HOME/.claude/agents/ladder-orchestrator.md	0644	bcc02d1c33114a2b550b2d55ebe3b14f26614647614e519b4aef86c516cc9097
+HOME/.claude/agents/ladder-read-balanced.md	0644	05718b074b867a781b85e06d099e39202513da12573af58c9db2260bddb75893
+HOME/.claude/agents/ladder-read-deep.md	0644	015c94d8379b3f4e29d34caba870d0d087d4caf49b866f66e01a5000f80b8ed6
+HOME/.claude/agents/ladder-read-fast.md	0644	4519e69d9f5a3d57070336202f8fd88c9b5bf5aac3ff62f24f4bd8bda509eea7
+HOME/.claude/agents/ladder-researcher-balanced.md	0644	621cd903f834ce36b79b8e88754c359c59d3d781685742caf826c3e28b1b2a07
+HOME/.claude/agents/ladder-researcher-deep.md	0644	6863c9855a527f04e0660865bc8fb2cf1d7388e4ccdfa284867fc552efa8cd11
+HOME/.claude/agents/ladder-researcher-fast.md	0644	02a387088e632dd3d5aef4f331cb0df1ceaee2fd25225f3928e511bb2c5eb01a
+HOME/.claude/agents/ladder-reviewer-balanced.md	0644	cff4b1e6f026e7233803d3c2d3ba1430d0d1694694dbcdb37afded5ea3839b2d
+HOME/.claude/agents/ladder-reviewer-deep.md	0644	94df531db6dc895b151204257e7b15feb595618392b986c30e1b0a243396fbb1
+HOME/.claude/agents/ladder-reviewer-fast.md	0644	c04cfaabcf82f0130b0d430684346bed72df578cfe74eec4905ef81620276005
+HOME/.claude/agents/ladder-user-experience-balanced.md	0644	0e304ff075a732178b794c3b46ea34b92c5db5add1da407dfc40c0f120c25eb4
+HOME/.claude/agents/ladder-user-experience-deep.md	0644	61b9483eac6e032f6672d8b4d07d0bd82270b35c8692e2d754d9d8414000ea74
+HOME/.claude/agents/ladder-user-experience-fast.md	0644	53036a93974fd270723ba1dda2113271954e952e2e02e798b203a07cdc5c8bd1
+HOME/.claude/settings.json	0644	b44e86ea2a67ab6183c1b288e07507d8a9d366ac2b2cce4bd6850ec60d2ec130
+HOME/.claude/skills/	dir
+HOME/.claude/skills/model-ladder/	dir
+HOME/.claude/skills/model-ladder/SKILL.md	0644	00c137713f52361eec6edc4102006492bd987a61e3f281ff027d805c6f269377
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	9f1cf13642ca8054cde9f2531a509bb21125a9caf097882a4a6b137105ef5128
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	87727db85aea48fdbd0ca85ab83f44966bc4460b18490fc24801d40c947b156d

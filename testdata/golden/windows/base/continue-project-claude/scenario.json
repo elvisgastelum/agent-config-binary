@@ -1,0 +1,10 @@
+{
+  "name": "continue-project-claude",
+  "item": "continue",
+  "scope": "project",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

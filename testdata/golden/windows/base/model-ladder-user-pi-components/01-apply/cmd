@@ -1,0 +1,1 @@
+agent-config install model-ladder --runtime pi --component agents --component skill --yes

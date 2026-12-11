@@ -1,0 +1,14 @@
+removed       commit agent commit-writer (anthropic/claude-haiku-5-5)  <PROJECT>\.pi\agents\commit-writer.md
+removed       commit skill commit  <PROJECT>\.pi\skills\commit\SKILL.md
+removed       commit agent commit-writer (session model, low effort)  <PROJECT>\.codex\agents\commit-writer.toml
+removed       commit skill commit  <PROJECT>\.agents\skills\commit\SKILL.md
+removed       commit instructions block  <PROJECT>\AGENTS.md
+removed       commit agent commit-writer (anthropic/claude-haiku-5-5)  <PROJECT>\.opencode\agents\commit-writer.md
+removed       commit skill commit  <PROJECT>\.opencode\skills\commit\SKILL.md
+removed       includeCoAuthoredBy = false  <PROJECT>\.claude\settings.json
+removed       attribution.pr = ""  <PROJECT>\.claude\settings.json
+removed       attribution.commit = ""  <PROJECT>\.claude\settings.json
+removed       PreToolUse hook (Bash) commit guard  <PROJECT>\.claude\settings.json
+removed       commit instructions block  <PROJECT>\CLAUDE.md
+removed       commit agent commit-writer (claude-haiku-5-5)  <PROJECT>\.claude\agents\commit-writer.md
+removed       commit skill commit  <PROJECT>\.claude\skills\commit\SKILL.md

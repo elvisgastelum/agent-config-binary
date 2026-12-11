@@ -1,0 +1,1 @@
+agent-config install model-ladder --runtime pi --model pi:fast=custom-fast --model pi:deep=custom-deep --effort pi:balanced=high --review review-risk=deep --min-lines 200 --yes

@@ -1,0 +1,10 @@
+{
+  "name": "model-ladder-project-claude",
+  "item": "model-ladder",
+  "scope": "project",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

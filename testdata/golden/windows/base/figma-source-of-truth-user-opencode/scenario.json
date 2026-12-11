@@ -1,0 +1,10 @@
+{
+  "name": "figma-source-of-truth-user-opencode",
+  "item": "figma-source-of-truth",
+  "scope": "user",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [],
+  "seed": []
+}

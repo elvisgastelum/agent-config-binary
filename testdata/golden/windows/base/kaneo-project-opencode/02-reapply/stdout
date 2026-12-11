@@ -1,0 +1,37 @@
+{
+  "plan": [
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo skill kaneo-work-tracking",
+      "path": "<PROJECT>\\.opencode\\skills\\kaneo-work-tracking\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo agent kaneo-scribe (anthropic/claude-haiku-5-5)",
+      "path": "<PROJECT>\\.opencode\\agents\\kaneo-scribe.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo instructions block",
+      "path": "<PROJECT>\\AGENTS.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "kaneo@<PROJECT>",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "path": "<PROJECT>\\opencode.json",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

@@ -1,0 +1,21 @@
+{
+  "name": "model-ladder-user-pi-custom",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [
+    "--model",
+    "pi:fast=custom-fast",
+    "--model",
+    "pi:deep=custom-deep",
+    "--effort",
+    "pi:balanced=high",
+    "--review",
+    "review-risk=deep",
+    "--min-lines",
+    "200"
+  ],
+  "seed": []
+}

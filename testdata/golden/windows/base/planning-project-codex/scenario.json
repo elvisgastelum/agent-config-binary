@@ -1,0 +1,10 @@
+{
+  "name": "planning-project-codex",
+  "item": "planning",
+  "scope": "project",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

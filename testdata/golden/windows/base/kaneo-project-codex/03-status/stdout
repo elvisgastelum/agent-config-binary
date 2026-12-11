@@ -1,0 +1,4 @@
+ok       codex     kaneo skill kaneo-work-tracking  <PROJECT>\.agents\skills\kaneo-work-tracking\SKILL.md
+ok       codex     kaneo agent kaneo-scribe (session model, low effort)  <PROJECT>\.codex\agents\kaneo-scribe.toml
+ok       codex     kaneo instructions block  <PROJECT>\AGENTS.md
+ok       codex     kaneo MCP server https://kaneo.example.com/api/mcp  <PROJECT>\.codex\config.toml

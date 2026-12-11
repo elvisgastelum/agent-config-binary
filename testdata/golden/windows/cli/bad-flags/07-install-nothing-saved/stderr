@@ -1,0 +1,2 @@
+error: nothing to install yet; add a catalog item, e.g. `agent-config install model-ladder` (see `agent-config catalog`)
+Run agent-config --help for usage.

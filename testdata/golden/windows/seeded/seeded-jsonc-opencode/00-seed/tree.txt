@@ -1,0 +1,3 @@
+HOME/.config/	dir
+HOME/.config/opencode/	dir
+HOME/.config/opencode/opencode.jsonc	0644	f01eec3f15193b86e2d12d438a0b56d1c3029f1937ecfae085119e3c4172d89f

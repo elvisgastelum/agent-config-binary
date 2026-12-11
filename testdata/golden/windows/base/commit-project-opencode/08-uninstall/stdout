@@ -1,0 +1,3 @@
+removed       commit instructions block  <PROJECT>\AGENTS.md
+removed       commit agent commit-writer (anthropic/claude-haiku-5-5)  <PROJECT>\.opencode\agents\commit-writer.md
+removed       commit skill commit  <PROJECT>\.opencode\skills\commit\SKILL.md

@@ -1,0 +1,6 @@
+removed       PreToolUse hook (^(?:Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads|mcp__t3-code__t3_thread_send|mcp__t3-code__t3_worktree_handoff|mcp__t3-code__schedule_task|mcp__t3-code__run_scheduled_task_now)$) planning guard  ~\.claude\settings.json
+removed       planning instructions block  ~\.claude\CLAUDE.md
+removed       planning agent planner-deep (claude-opus-5-5)  ~\.claude\agents\planner-deep.md
+removed       planning agent planner-balanced (claude-sonnet-5-5)  ~\.claude\agents\planner-balanced.md
+removed       planning agent planner-fast (claude-haiku-5-5)  ~\.claude\agents\planner-fast.md
+removed       planning action  ~\.claude\skills\planning\SKILL.md

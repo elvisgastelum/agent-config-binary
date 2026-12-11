@@ -1,0 +1,26 @@
+OpenCode
+  create    ladder-read-fast (anthropic/claude-haiku-5-5) ~\.config\opencode\agents\ladder-read-fast.md
+  create    ladder-read-balanced (anthropic/claude-sonnet-5-5) ~\.config\opencode\agents\ladder-read-balanced.md
+  create    ladder-read-deep (anthropic/claude-opus-5-5) ~\.config\opencode\agents\ladder-read-deep.md
+  create    ladder-explorer-fast (anthropic/claude-haiku-5-5) ~\.config\opencode\agents\ladder-explorer-fast.md
+  create    ladder-explorer-balanced (anthropic/claude-sonnet-5-5) ~\.config\opencode\agents\ladder-explorer-balanced.md
+  create    ladder-explorer-deep (anthropic/claude-opus-5-5) ~\.config\opencode\agents\ladder-explorer-deep.md
+  create    ladder-researcher-fast (anthropic/claude-haiku-5-5) ~\.config\opencode\agents\ladder-researcher-fast.md
+  create    ladder-researcher-balanced (anthropic/claude-sonnet-5-5) ~\.config\opencode\agents\ladder-researcher-balanced.md
+  create    ladder-researcher-deep (anthropic/claude-opus-5-5) ~\.config\opencode\agents\ladder-researcher-deep.md
+  create    ladder-designer-fast (anthropic/claude-haiku-5-5) ~\.config\opencode\agents\ladder-designer-fast.md
+  create    ladder-designer-balanced (anthropic/claude-sonnet-5-5) ~\.config\opencode\agents\ladder-designer-balanced.md
+  create    ladder-designer-deep (anthropic/claude-opus-5-5) ~\.config\opencode\agents\ladder-designer-deep.md
+  create    ladder-user-experience-fast (anthropic/claude-haiku-5-5) ~\.config\opencode\agents\ladder-user-experience-fast.md
+  create    ladder-user-experience-balanced (anthropic/claude-sonnet-5-5) ~\.config\opencode\agents\ladder-user-experience-balanced.md
+  create    ladder-user-experience-deep (anthropic/claude-opus-5-5) ~\.config\opencode\agents\ladder-user-experience-deep.md
+  create    ladder-edit-fast (anthropic/claude-haiku-5-5) ~\.config\opencode\agents\ladder-edit-fast.md
+  create    ladder-edit-balanced (anthropic/claude-sonnet-5-5) ~\.config\opencode\agents\ladder-edit-balanced.md
+  create    ladder-edit-deep (anthropic/claude-opus-5-5) ~\.config\opencode\agents\ladder-edit-deep.md
+  create    ladder-reviewer-fast (anthropic/claude-haiku-5-5) ~\.config\opencode\agents\ladder-reviewer-fast.md
+  create    ladder-reviewer-balanced (anthropic/claude-sonnet-5-5) ~\.config\opencode\agents\ladder-reviewer-balanced.md
+  create    ladder-reviewer-deep (anthropic/claude-opus-5-5) ~\.config\opencode\agents\ladder-reviewer-deep.md
+  create    ladder-orchestrator (anthropic/claude-opus-5-5) ~\.config\opencode\agents\ladder-orchestrator.md
+  create    skill model-ladder ~\.config\opencode\skills\model-ladder\SKILL.md
+
+Applied 23 change(s). Restart running agent sessions to load them.

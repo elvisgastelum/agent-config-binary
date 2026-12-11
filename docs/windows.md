@@ -240,7 +240,7 @@ Detection is `tuiapp.Terminal.Mintty` in `internal/tui/app/terminal.go`. The con
 
 **Windows test (RIG-66)**
 
-- `.github/workflows/windows-tui.yml` runs `go vet` and `go test` on `internal/tui/app` on `windows-latest` on every pull request.
+- The `windows` job in `.github/workflows/ci.yml` runs `go vet` and `go test` on `internal/tui/app` on `windows-latest` on every pull request.
 - A real console session in Windows Terminal or conhost is a manual check.
 
 ## Sources
@@ -289,4 +289,4 @@ Detection is `tuiapp.Terminal.Mintty` in `internal/tui/app/terminal.go`. The con
 | Quoting or forward slashes fix issue 21878 | RIG-62 | Not needed by exec form; run the path-with-space test |
 | Git for Windows ships `sqlite3` | RIG-63 | List the tools on a `windows-latest` runner |
 | Store commands as Bash tool input are allowed under `.plans\`; PowerShell tool input with no Git Bash is denied with the Git for Windows message | RIG-63 | Send the three store commands both ways in the Windows test |
-| TUI renders and navigates in Windows Terminal and conhost; mintty prints what to run instead (unverified until the first windows-tui.yml run passes) | RIG-66 | windows-tui.yml on windows-latest; manual console run |
+| TUI renders and navigates in Windows Terminal and conhost; mintty prints what to run instead (unverified until the first ci.yml windows job run passes) | RIG-66 | ci.yml windows job on windows-latest; manual console run |

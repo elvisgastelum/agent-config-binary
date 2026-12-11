@@ -1,0 +1,21 @@
+{
+  "plan": [
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "t3-code-integration@<PROJECT>",
+      "label": "t3 code skill t3-code",
+      "path": "<PROJECT>\\.agents\\skills\\t3-code\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "t3-code-integration@<PROJECT>",
+      "label": "t3 code instructions block",
+      "path": "<PROJECT>\\AGENTS.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

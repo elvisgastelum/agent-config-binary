@@ -1,0 +1,13 @@
+{
+  "plan": [
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "continue@user",
+      "label": "continue action",
+      "path": "<HOME>\\.pi\\agent\\prompts\\continue.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

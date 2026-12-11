@@ -1,0 +1,10 @@
+{
+  "name": "t3-code-integration-project-pi",
+  "item": "t3-code-integration",
+  "scope": "project",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [],
+  "seed": []
+}

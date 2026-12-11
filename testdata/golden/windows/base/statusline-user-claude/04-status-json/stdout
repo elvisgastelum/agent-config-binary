@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\settings.json",
+      "label": "statusLine command",
+      "item": "statusline@user",
+      "createdDirs": [
+        "<HOME>\\.claude"
+      ],
+      "pointer": [
+        "statusLine"
+      ],
+      "value": {
+        "type": "command",
+        "command": "<HOME>/.local/share/agent-config/bin/agi.exe statusline"
+      },
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

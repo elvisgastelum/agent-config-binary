@@ -1,0 +1,29 @@
+{
+  "plan": [
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit skill commit",
+      "path": "<HOME>\\.codex\\skills\\commit\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit agent commit-writer (session model, low effort)",
+      "path": "<HOME>\\.codex\\agents\\commit-writer.toml",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "codex",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit instructions block",
+      "path": "<HOME>\\.codex\\AGENTS.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

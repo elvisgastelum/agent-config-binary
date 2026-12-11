@@ -1,0 +1,30 @@
+{
+  "name": "bad-flags",
+  "group": "cli",
+  "seed": [],
+  "steps": [
+    "01-install-no-yes",
+    "02-install-unknown-runtime",
+    "03-install-bad-model-no-runtime",
+    "04-install-bad-model-tier",
+    "05-unknown-command",
+    "06-no-args-no-tty",
+    "07-install-nothing-saved",
+    "08-ladder-refuses-project",
+    "09-ladder-refuses-url",
+    "10-kaneo-needs-url",
+    "11-install-unknown-item",
+    "12-url-without-item",
+    "13-uninstall-with-url",
+    "14-kaneo-bad-url-scheme",
+    "15-kaneo-ladder-flag",
+    "16-kaneo-missing-project",
+    "17-bypass-refuses-project",
+    "18-statusline-refuses-codex",
+    "19-statusline-refuses-project",
+    "20-install-unknown-flag",
+    "21-status-tier-flag",
+    "22-install-binary-flag",
+    "23-delegate-yes-flag"
+  ]
+}

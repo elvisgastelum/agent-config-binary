@@ -57,7 +57,7 @@ type Normalizer struct {
 // WindowsPathForms returns the extra spellings a Windows program may print for the
 // absolute path p, in order and without duplicates or p itself: the forward-slash form,
 // the JSON-escaped form (every backslash doubled), and the backup volume forms (drive
-// letter without the colon, then the rest, with slashes and with backslashes). A path
+// letter without the colon, then the rest, with slashes, with backslashes and JSON-escaped). A path
 // without an "X:" drive prefix gets only the slash and JSON forms. Both \ and / are
 // separators whatever the host OS, so this is testable anywhere.
 func WindowsPathForms(p string) []string {
@@ -71,7 +71,10 @@ func WindowsPathForms(p string) []string {
 		rest := strings.TrimLeft(fwd[2:], "/")
 		vol := string(p[0])
 		if rest != "" {
-			cands = append(cands, vol+"/"+rest, vol+`\`+strings.ReplaceAll(rest, "/", `\`))
+			back := strings.ReplaceAll(rest, "/", `\`)
+			// The backslash volume form also appears JSON-escaped, in the manifest and in
+			// --json output (backups\\<stamp>\\C\\Users\\...).
+			cands = append(cands, vol+"/"+rest, vol+`\`+back, vol+`\\`+strings.ReplaceAll(back, `\`, `\\`))
 		} else {
 			cands = append(cands, vol)
 		}

@@ -1,0 +1,17 @@
+{
+  "name": "seeded-existing-backups",
+  "group": "seeded",
+  "seed": [
+    "HOME/.claude/agents/commit-writer.md",
+    "HOME/.claude/skills/commit/SKILL.md",
+    "HOME/.local/state/agent-config/backups/\u003cSTAMP\u003e/old/file.txt"
+  ],
+  "steps": [
+    "00-seed",
+    "01-install-commit",
+    "02-reapply-commit",
+    "03-uninstall-commit",
+    "04-install-commit-again",
+    "05-uninstall-commit-again"
+  ]
+}

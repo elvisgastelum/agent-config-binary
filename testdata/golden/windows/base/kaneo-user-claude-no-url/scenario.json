@@ -1,0 +1,10 @@
+{
+  "name": "kaneo-user-claude-no-url",
+  "item": "kaneo",
+  "scope": "user",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

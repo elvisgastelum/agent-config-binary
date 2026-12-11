@@ -1,0 +1,2 @@
+error: --url only applies to install (or apply) <item>
+Run agent-config --help for usage.
