@@ -437,6 +437,7 @@ Confirm-Equal 'resolve: legacy repo constant' $legacyRepoName $script:AgiLegacyP
 $script:FakeTags = @{}
 function Get-AgiReleaseTag {
     param([string]$ApiBase, [string]$Repo, [string]$Token)
+    $null = $ApiBase, $Token # same signature as the real function; the mock only keys on $Repo
     return (, @($script:FakeTags[$Repo]))
 }
 function Resolve-Fake {
