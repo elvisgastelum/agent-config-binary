@@ -21,7 +21,7 @@ import (
 // backup must not exist (see stashBackup).
 func swap(exe, newBin, backup, target string) error {
 	if runtime.GOOS == "windows" {
-		return windowsSwap(osFS{}, exe, newBin, backup, target)
+		return windowsSwap(osFS{retryRemove: true}, exe, newBin, backup, target)
 	}
 	if err := os.Link(exe, backup); err != nil {
 		if cerr := copyFile(exe, backup); cerr != nil {
@@ -39,7 +39,7 @@ func swap(exe, newBin, backup, target string) error {
 // so it is gone afterwards.
 func restore(exe, backup, target string) error {
 	if runtime.GOOS == "windows" {
-		return windowsRestore(osFS{}, exe, backup, target)
+		return windowsRestore(osFS{retryRemove: true}, exe, backup, target)
 	}
 	return os.Rename(backup, exe)
 }

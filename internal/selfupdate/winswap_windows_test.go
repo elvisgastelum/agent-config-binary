@@ -3,10 +3,12 @@
 package selfupdate
 
 import (
+	"bufio"
 	"flag"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -20,6 +22,8 @@ func TestWinSwapHelperProcess(t *testing.T) {
 	if args := flag.Args(); len(args) == 0 || args[0] != helperArg {
 		return
 	}
+	// Tell the test the copy is running before it renames it.
+	_, _ = os.Stdout.WriteString(helperReady + "\n")
 	buf := make([]byte, 1)
 	for {
 		if _, err := os.Stdin.Read(buf); err != nil {
@@ -31,6 +35,9 @@ func TestWinSwapHelperProcess(t *testing.T) {
 
 // helperArg makes a copy of the test binary run TestWinSwapHelperProcess as the helper.
 const helperArg = "agi-winswap-helper"
+
+// helperReady is the line the helper prints once it runs.
+const helperReady = "agi-winswap-helper-ready"
 
 func TestWindowsSwapRunningExe(t *testing.T) {
 	self, err := os.Executable()
@@ -60,6 +67,10 @@ func TestWindowsSwapRunningExe(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := cmd.Start(); err != nil {
 		t.Skipf("cannot start the copy: %v", err)
 	}
@@ -70,6 +81,11 @@ func TestWindowsSwapRunningExe(t *testing.T) {
 			_ = cmd.Wait()
 		}
 	}()
+
+	line, err := bufio.NewReader(stdout).ReadString('\n')
+	if err != nil || strings.TrimSpace(line) != helperReady {
+		t.Fatalf("helper did not start: %q, %v", line, err)
+	}
 
 	backup := exe + ".old"
 	if err := windowsSwap(osFS{}, exe, newBin, backup, target); err != nil {

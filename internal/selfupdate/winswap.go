@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/elvisgastelum/agent-config/internal/hookcmd"
@@ -35,10 +36,55 @@ type swapFS interface {
 }
 
 // osFS is swapFS on the real file system.
-type osFS struct{}
+type osFS struct {
+	// retryRemove retries Remove on a transient sharing error. Only install sets it: start-up
+	// cleanup and the lock code must not wait, because a still-running old agi.exe makes a
+	// removal fail and the next start retries it, so a hook start never waits on it.
+	retryRemove bool
+}
 
-func (osFS) Rename(oldpath, newpath string) error { return os.Rename(oldpath, newpath) }
-func (osFS) Remove(name string) error             { return os.Remove(name) }
+func (o osFS) Remove(name string) error {
+	if o.retryRemove {
+		return retryTransient(func() error { return os.Remove(name) }, time.Now, time.Sleep)
+	}
+	return os.Remove(name)
+}
+
+// Rename retries a transient Windows sharing error (see retryTransient).
+func (osFS) Rename(oldpath, newpath string) error {
+	return retryTransient(func() error { return os.Rename(oldpath, newpath) }, time.Now, time.Sleep)
+}
+
+// transientRetry bounds how long retryTransient retries one operation.
+const transientRetry = 3 * time.Second
+
+// retryTransient runs op and, while it fails with a transient Windows sharing error, runs it
+// again with a backoff from 10 to 50 ms until transientRetry has passed. A virus scanner,
+// the image loader or the launcher reading the target can hold a file open for a moment.
+// Any other error returns at once. op must leave nothing changed when it fails.
+func retryTransient(op func() error, now func() time.Time, sleep func(time.Duration)) error {
+	deadline := now().Add(transientRetry)
+	delay := 10 * time.Millisecond
+	for {
+		err := op()
+		if err == nil || !transientWindowsError(err) {
+			return err
+		}
+		if !now().Add(delay).Before(deadline) {
+			return fmt.Errorf("%w (still in use after %s: a security scanner or another process may be holding the file)", err, transientRetry)
+		}
+		sleep(delay)
+		delay = min(2*delay, 50*time.Millisecond)
+	}
+}
+
+// transientWindowsError reports ERROR_ACCESS_DENIED (5), ERROR_SHARING_VIOLATION (32) and
+// ERROR_LOCK_VIOLATION (33).
+func transientWindowsError(err error) bool {
+	var errno syscall.Errno
+	return errors.As(err, &errno) && (errno == 5 || errno == 32 || errno == 33)
+}
+
 func (osFS) Lstat(name string) (fs.FileInfo, error) {
 	return os.Lstat(name)
 }
@@ -46,8 +92,14 @@ func (osFS) ReadFile(name string) ([]byte, error)  { return os.ReadFile(name) }
 func (osFS) Glob(pattern string) ([]string, error) { return filepath.Glob(pattern) }
 
 // CopyFile is copyFile plus a flush, so a power loss after the rename that follows never
-// leaves a named but unwritten exe. osFS runs only on Windows, so copyFile stays as it is.
+// leaves a named but unwritten exe, retried like Rename. osFS runs only on Windows, so
+// copyFile stays as it is.
 func (osFS) CopyFile(src, dst string) error {
+	return retryTransient(func() error { return syncedCopy(src, dst) }, time.Now, time.Sleep)
+}
+
+// syncedCopy copies src to a new dst and flushes it; on failure dst does not exist.
+func syncedCopy(src, dst string) error {
 	in, err := os.Open(src)
 	if err != nil {
 		return err
@@ -306,7 +358,19 @@ func cleanupAfterUpdate(f swapFS, exe, target string, now time.Time) error {
 			hasStaged = false
 		}
 	}
-	if t := resolveTarget(f, target, exe, staged, backup); t != "" && exists(f, exe) && !targetNames(f, t, exe) {
+	t := resolveTarget(f, target, exe, staged, backup)
+	if t != "" && hasBackup && exists(f, exe) && targetNames(f, t, backup) {
+		// A windowsRestore was interrupted after it pointed the target at backup: finish it.
+		// While exe is in use the removal fails, and the next start retries.
+		if err := f.Remove(exe); err != nil {
+			return nil
+		}
+		if err := f.Rename(backup, exe); err != nil {
+			return err
+		}
+		hasBackup = false
+	}
+	if t != "" && exists(f, exe) && !targetNames(f, t, exe) {
 		if err := writeTarget(f, t, exe); err != nil {
 			return err
 		}

@@ -4,10 +4,12 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"runtime"
 	"sort"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -692,5 +694,116 @@ func TestCleanupAfterCrashDuringCopy(t *testing.T) {
 		if _, ok := f.data(gone); ok {
 			t.Fatalf("%s left behind", gone)
 		}
+	}
+}
+
+func TestTransientWindowsError(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		want bool
+	}{
+		{&os.LinkError{Op: "rename", Err: syscall.Errno(32)}, true},
+		{&os.LinkError{Op: "rename", Err: syscall.Errno(33)}, true},
+		{&os.LinkError{Op: "rename", Err: syscall.Errno(5)}, true},
+		{&os.LinkError{Op: "rename", Err: syscall.Errno(2)}, false},
+		{errors.New("other"), false},
+	} {
+		if got := transientWindowsError(tc.err); got != tc.want {
+			t.Errorf("transientWindowsError(%v) = %v, want %v", tc.err, got, tc.want)
+		}
+	}
+}
+
+func TestRetryTransient(t *testing.T) {
+	sharing := &os.LinkError{Op: "rename", Err: syscall.Errno(32)}
+	other := &os.LinkError{Op: "rename", Err: syscall.Errno(2)}
+	for _, tc := range []struct {
+		name      string
+		errs      []error // the result of each attempt; past the end, the last one repeats
+		wantCalls int     // 0: until the bound
+		wantErr   error
+		wantGive  bool
+	}{
+		{name: "first try", errs: []error{nil}, wantCalls: 1},
+		{name: "succeeds on the third", errs: []error{sharing, sharing, nil}, wantCalls: 3},
+		{name: "other error at once", errs: []error{other}, wantCalls: 1, wantErr: other},
+		{name: "other error after a sharing one", errs: []error{sharing, other}, wantCalls: 2, wantErr: other},
+		{name: "gives up after the bound", errs: []error{sharing}, wantErr: sharing, wantGive: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clock := time.Unix(0, 0)
+			var slept time.Duration
+			calls := 0
+			err := retryTransient(func() error {
+				calls++
+				return tc.errs[min(calls, len(tc.errs))-1]
+			}, func() time.Time { return clock }, func(d time.Duration) {
+				if d < 10*time.Millisecond || d > 50*time.Millisecond {
+					t.Errorf("sleep %s outside 10-50ms", d)
+				}
+				slept += d
+				clock = clock.Add(d)
+			})
+			if tc.wantErr == nil && err != nil {
+				t.Fatalf("err = %v", err)
+			}
+			if tc.wantErr != nil && !errors.Is(err, tc.wantErr) {
+				t.Fatalf("err = %v, want %v", err, tc.wantErr)
+			}
+			if tc.wantCalls != 0 && calls != tc.wantCalls {
+				t.Errorf("calls = %d, want %d", calls, tc.wantCalls)
+			}
+			if tc.wantGive {
+				if slept > transientRetry || slept < transientRetry-50*time.Millisecond {
+					t.Errorf("slept %s, want about %s", slept, transientRetry)
+				}
+				if !strings.Contains(err.Error(), "security scanner or another process") {
+					t.Errorf("err = %v, want the scanner hint", err)
+				}
+			} else if tc.wantErr != nil && strings.Contains(err.Error(), "security scanner") {
+				t.Errorf("err = %v carries the scanner hint without giving up", err)
+			}
+		})
+	}
+}
+
+func interruptedRestore() *fakeFS {
+	f := newFakeFS()
+	f.put(tExe, "new", false)
+	f.put(tExe+".old", "old", false)
+	f.put(tTarget, hookcmd.ShimTargetContent(tExe+".old"), false)
+	return f
+}
+
+func TestCleanupFinishesInterruptedRestore(t *testing.T) {
+	f := interruptedRestore()
+	if err := cleanupAfterUpdate(f, tExe, tTarget, f.now); err != nil {
+		t.Fatal(err)
+	}
+	if d, _ := f.data(tExe); d != "old" {
+		t.Fatalf("exe = %q", d)
+	}
+	if got := f.targetNames(); got != tExe {
+		t.Fatalf("target names %q", got)
+	}
+	if _, ok := f.data(tExe + ".old"); ok {
+		t.Fatal("backup left behind")
+	}
+}
+
+func TestCleanupInterruptedRestoreExeInUse(t *testing.T) {
+	f := interruptedRestore()
+	f.files[tExe].inUse = true
+	if err := cleanupAfterUpdate(f, tExe, tTarget, f.now); err != nil {
+		t.Fatal(err)
+	}
+	if d, _ := f.data(tExe); d != "new" {
+		t.Fatalf("exe = %q", d)
+	}
+	if d, ok := f.data(tExe + ".old"); !ok || d != "old" {
+		t.Fatal("backup changed")
+	}
+	if got := f.targetNames(); got != tExe+".old" {
+		t.Fatalf("target names %q", got)
 	}
 }
