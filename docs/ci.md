@@ -136,7 +136,16 @@ every OS can install from a git clone with `make install`, which needs Go and gi
 | Runner | actions/runner 2.338.2 (linux-x64) in `/home/runner/actions-runner`, user `runner` | actions/runner 2.338.2 (linux-x64) in `/home/runner/actions-runner`, user `runner` |
 | Packages | `git`, `make`, `build-essential`, `curl`, `jq`, `gettext-base` and the runner's own dependencies | `git`, `curl`, `tar`, `jq`, `make`, `gettext-base`, `ca-certificates` and the runner's own dependencies |
 | sudo | `runner` has passwordless sudo | none: `sudo` is not installed |
-| Service | `actions.runner.elvisgastelum-agent-config-binary.gh-runner-agent-config.service` | `actions.runner.elvisgastelum-agent-config-binary.gh-runner-agent-config-release.service` |
+| Service | `actions.runner.elvisgastelum-agent-config-binary.gh-runner-agent-config.service` and `actions.runner.elvisgastelum-agent-config.gh-runner-agent-config.service` | `actions.runner.elvisgastelum-agent-config-binary.gh-runner-agent-config-release.service` and `actions.runner.elvisgastelum-agent-config.gh-runner-agent-config-release.service` |
+
+A repository-level self-hosted runner belongs to exactly one repository, so each
+runner is registered on both repositories: `agent-config-binary` now, and
+`agent-config`, the target for stable releases. The `agent-config` registration
+is a second actions/runner copy in `/home/runner/actions-runner-agent-config` in
+the same container, with the same name and labels and its own service
+(`actions.runner.elvisgastelum-agent-config.gh-runner-agent-config.service` and
+`actions.runner.elvisgastelum-agent-config.gh-runner-agent-config-release.service`).
+The `agent-config-binary` registrations stay until that repository is retired.
 
 Go is not installed system-wide on either runner: jobs install the version in
 `go.mod` with `actions/setup-go`, and its tool cache persists between runs.
@@ -162,17 +171,25 @@ pct exec 101 -- systemctl restart 'actions.runner.*'
 pct exec 116 -- systemctl restart 'actions.runner.*'
 ```
 
-`gh api repos/elvisgastelum/agent-config-binary/actions/runners` shows whether
-each runner is `online` and its labels.
+`gh api repos/elvisgastelum/agent-config-binary/actions/runners` and
+`gh api repos/elvisgastelum/agent-config/actions/runners` show whether each
+runner is `online` and its labels on each repository.
 
 To rebuild the PR runner, create a Debian LXC with the resources above, install
 the packages, then install the latest
 [actions/runner](https://github.com/actions/runner/releases) release as the
-`runner` user, register it with a short-lived token, and install the service:
+`runner` user, register it with a short-lived token, and install the service.
+For `agent-config`, the owner first unpacks the same release into
+`/home/runner/actions-runner-agent-config`, owned by `runner` (its dependencies
+are already installed in the container). Set `repo` and `dir` once per
+repository, with `repo=agent-config-binary` or `repo=agent-config`, then run:
 
 ```sh
-token=$(gh api -X POST repos/elvisgastelum/agent-config-binary/actions/runners/registration-token -q .token)
-./config.sh --unattended --url https://github.com/elvisgastelum/agent-config-binary \
+repo=agent-config-binary   # or agent-config
+dir=actions-runner         # or actions-runner-agent-config for agent-config
+cd ~/$dir
+token=$(gh api -X POST repos/elvisgastelum/$repo/actions/runners/registration-token -q .token)
+./config.sh --unattended --url https://github.com/elvisgastelum/$repo \
   --token "$token" --name gh-runner-agent-config --labels homelab-lxc --work _work --replace
 sudo ./svc.sh install runner && sudo ./svc.sh start
 ```
@@ -180,28 +197,36 @@ sudo ./svc.sh install runner && sudo ./svc.sh start
 To rebuild the release runner, create a Debian LXC with the resources above and
 install the packages, but not `sudo`. As root (from `pve-3`), unpack the latest
 actions/runner release into `/home/runner/actions-runner`, owned by `runner`,
-and install its dependencies:
+and install its dependencies. For `agent-config`, unpack the same release into
+`/home/runner/actions-runner-agent-config` as well, owned by `runner` (its
+dependencies are already installed in the container):
 
 ```sh
 pct exec 116 -- bash -c 'cd /home/runner/actions-runner && ./bin/installdependencies.sh'
 ```
 
 Get a short-lived registration token on an admin machine with `gh`, then
-register the runner as `runner` with only the release label:
+register the runner as `runner` with only the release label. Set `repo` and
+`dir` once per repository (`repo=agent-config-binary` or `repo=agent-config`,
+and `dir=actions-runner` or `dir=actions-runner-agent-config` for
+`agent-config`), then run the block:
 
 ```sh
-token=$(gh api -X POST repos/elvisgastelum/agent-config-binary/actions/runners/registration-token -q .token)
-# on pve-3, with the token pasted in:
-pct exec 116 -- su - runner -c "cd ~/actions-runner && ./config.sh --unattended \
-  --url https://github.com/elvisgastelum/agent-config-binary --token $token \
+repo=agent-config-binary   # or agent-config
+dir=actions-runner         # or actions-runner-agent-config for agent-config
+token=$(gh api -X POST repos/elvisgastelum/$repo/actions/runners/registration-token -q .token)
+# on pve-3, with repo, dir and token set to the same values:
+pct exec 116 -- su - runner -c "cd ~/$dir && ./config.sh --unattended \
+  --url https://github.com/elvisgastelum/$repo --token $token \
   --name gh-runner-agent-config-release \
   --labels homelab-release --no-default-labels --work _work --replace"
 ```
 
-`runner` has no sudo, so install and start the service as root:
+`runner` has no sudo, so install and start the service as root, from the same
+`dir`:
 
 ```sh
-pct exec 116 -- bash -c 'cd /home/runner/actions-runner && ./svc.sh install runner && ./svc.sh start'
+pct exec 116 -- bash -c "cd /home/runner/$dir && ./svc.sh install runner && ./svc.sh start"
 ```
 
 ## Public repository risk
@@ -220,4 +245,5 @@ has run. The remaining control is Settings > Actions > General > "Approval for
 running fork pull request workflows from contributors" set to "Require approval
 for all external contributors" (already set): read a fork's changes before
 approving its run, and never approve a fork run whose diff touches
-`.github/workflows`.
+`.github/workflows`. `agent-config` is public too, so the same setting, "Require
+approval for all external contributors", must also be set on it.

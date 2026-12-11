@@ -489,9 +489,11 @@ The Scoop manifest is `agent-config.json` in the bucket repo
 [`.goreleaser.yaml`](../.goreleaser.yaml) with `skip_upload: auto`. Only stable
 tags publish it; for a pre-release the manifest is rendered to
 `dist/scoop/agent-config.json` but nothing is pushed. Before the first stable
-release publishes it, the user creates the bucket repo as a public repository
-(`scoop bucket add` clones it without credentials) with a default branch, and the
-owner sets the `SCOOP_BUCKET_TOKEN` secret ([Tokens and secrets](#tokens-and-secrets)). The
+release publishes it, the owner creates `elvisgastelum/scoop-bucket` as a public
+repository (`scoop bucket add` clones it without credentials) with a default
+branch (an initial commit, such as a README), and only then creates the
+`SCOOP_BUCKET_TOKEN` secret ([Tokens and secrets](#tokens-and-secrets)), since a
+fine-grained token can only be scoped to an existing repository. The
 manifest points at the `windows_amd64` (`64bit`) and `windows_arm64` zips on the
 GitHub release with their sha256 hashes, and shims `agi.exe` and
 `agi-hook-shim.exe` (GoReleaser lists every binary in the zip). GoReleaser cannot
@@ -535,9 +537,22 @@ No token or key is stored in the repository.
 | --- | --- | --- |
 | `GITHUB_TOKEN` | GitHub, automatically per run | Creating the release and uploading assets on the workflow's own repository (the workflow grants `contents: write`), and `gh release upload` of the attestation bundle. |
 | `GitHub OIDC token` | GitHub, per run (`id-token: write`) | Keyless cosign signing and the attestation; nothing stored. |
-| `HOMEBREW_TAP_TOKEN` | Owner, as a repository secret; empty is fine until the first stable release | Goreleaser step in `release.yml` pushing the cask to `elvisgastelum/homebrew-tap`. A fine-grained token with Contents read/write on `elvisgastelum/homebrew-tap` only; used only by stable releases. |
-| `AUR_KEY` | User, as a repository secret; empty is fine until the first stable release. The user registers the matching public key on the AUR account; an agent never creates or reads it | Goreleaser step in `release.yml` pushing `agent-config-bin` to the AUR over SSH. The SSH private key; read only when GoReleaser pushes a stable release. |
-| `SCOOP_BUCKET_TOKEN` | Owner, as a repository secret; empty is fine until the first stable release | Goreleaser step in `release.yml` pushing the manifest to `elvisgastelum/scoop-bucket`. A fine-grained token with Contents read/write on `elvisgastelum/scoop-bucket` only; read only when a stable release publishes. |
+| `HOMEBREW_TAP_TOKEN` | Owner, as a repository secret on `elvisgastelum/agent-config`; may be empty until the first stable release, since pre-releases never read it | Goreleaser step in `release.yml` pushing the cask to `elvisgastelum/homebrew-tap`. A fine-grained token with Contents read/write on `elvisgastelum/homebrew-tap` only; used only by stable releases. |
+| `AUR_KEY` | Owner, as a repository secret on `elvisgastelum/agent-config`; may be empty until the first stable release, since pre-releases never read it. The owner registers the matching public key on the AUR account; an agent never creates or reads it | Goreleaser step in `release.yml` pushing `agent-config-bin` to the AUR over SSH. The SSH private key; read only when GoReleaser pushes a stable release. |
+| `SCOOP_BUCKET_TOKEN` | Owner, as a repository secret on `elvisgastelum/agent-config`; may be empty until the first stable release, since pre-releases never read it | Goreleaser step in `release.yml` pushing the manifest to `elvisgastelum/scoop-bucket`. A fine-grained token with Contents read/write on `elvisgastelum/scoop-bucket` only; read only when a stable release publishes. |
 
-After the cutover the same secrets (`HOMEBREW_TAP_TOKEN`, `AUR_KEY` and `SCOOP_BUCKET_TOKEN`) must be
-re-created on elvisgastelum/agent-config, since stable releases run there.
+### Stable release prerequisites on agent-config
+
+| Requirement | Why | Check (read-only) |
+| --- | --- | --- |
+| Repository is public | `release.yml` step "Require a public repository" fails otherwise | `gh api repos/elvisgastelum/agent-config --jq .visibility` |
+| Runner `gh-runner-agent-config` with label `homelab-lxc` online | `ci.yml`, `snapshot.yml` and `install.yml` job `snapshot-linux` | `gh api repos/elvisgastelum/agent-config/actions/runners` |
+| Runner `gh-runner-agent-config-release` with only the label `homelab-release` online | `release.yml` | `gh api repos/elvisgastelum/agent-config/actions/runners` |
+| Secrets `HOMEBREW_TAP_TOKEN`, `AUR_KEY` and `SCOOP_BUCKET_TOKEN` set | The GoReleaser step in `release.yml`; needed for stable releases only (pre-releases skip every publisher) | `gh secret list -R elvisgastelum/agent-config` (names only) |
+| `elvisgastelum/homebrew-tap` is public | The cask is pushed there and users tap it without credentials | `gh repo view elvisgastelum/homebrew-tap` |
+| `elvisgastelum/scoop-bucket` is public with a default branch | The manifest is pushed there and `scoop bucket add` clones it without credentials | `gh repo view elvisgastelum/scoop-bucket` |
+| Fork PR approval set to "Require approval for all external contributors" | A fork's pull request must not run on the self-hosted runners unreviewed ([CI](ci.md#public-repository-risk)) | Settings > Actions > General |
+
+These are owner-only steps (runners in [CI](ci.md#operating-them)); none of them
+are done by an agent, and secret values are never written to the repository or a
+ticket.
