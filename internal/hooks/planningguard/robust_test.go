@@ -179,7 +179,7 @@ func TestRepoRootIgnoresGitEnv(t *testing.T) {
 	} {
 		h := testHost(root, nil)
 		h.Environ = func() []string { return environ }
-		if got := New(h).RepoRoot(filepath.Join(root, ".plans", "x", "new")); got != root {
+		if got := New(h).RepoRoot(filepath.Join(root, ".plans", "x", "new")); filepath.FromSlash(got) != root {
 			t.Errorf("RepoRoot with %q = %q, want %q", environ, got, root)
 		}
 	}
@@ -289,7 +289,7 @@ func TestDeepNesting(t *testing.T) {
 	if !PlanningActive(strings.NewReader(`{"type":"user","x":` + deep + `,"message":{"content":"<command-name>/planning</command-name>"}}`)) {
 		t.Error("deeply nested /planning line not read")
 	}
-	stdin := `{"tool_name":"Write","cwd":"` + root + `","transcript_path":"` + transcript + `","tool_input":{"file_path":"/etc/x","x":` + deep + `}}`
+	stdin := `{"tool_name":"Write","cwd":` + quote(root) + `,"transcript_path":` + quote(transcript) + `,"tool_input":{"file_path":"/etc/x","x":` + deep + `}}`
 	var out bytes.Buffer
 	Run(strings.NewReader(stdin), &out, testHost(root, nil))
 	if !strings.Contains(out.String(), `"permissionDecision":"deny"`) {

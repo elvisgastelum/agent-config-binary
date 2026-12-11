@@ -62,8 +62,8 @@ func TestWindowsStoreCommands(t *testing.T) {
 	inside := filepath.Join(root, ".plans", "12-2026", "plan.sqlite")
 	outside := filepath.Join(t.TempDir(), "outside.sqlite")
 	for _, form := range []string{
-		`sqlite3.exe %s "SELECT 1"`, `SQLITE3 %s "SELECT 1"`, `python3.EXE -m sqlite3 %s`,
-		`py -3 -m sqlite3 %s`, `py -3.12 -m sqlite3 %s`,
+		`sqlite3.exe '%s' "SELECT 1"`, `SQLITE3 '%s' "SELECT 1"`, `python3.EXE -m sqlite3 '%s'`,
+		`py -3 -m sqlite3 '%s'`, `py -3.12 -m sqlite3 '%s'`,
 	} {
 		if got := ShellWriteRule(g, bashInput(root, strings.Replace(form, "%s", inside, 1))); got != "" {
 			t.Errorf("%q inside: got %q", form, got)
