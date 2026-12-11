@@ -135,6 +135,7 @@ func TestRenderedPKGBUILD(t *testing.T) {
 	pkgbuild := readPKGBUILD(t)
 	for _, want := range []string{
 		`pkgname='agent-config-bin'`,
+		`install=agent-config.install`,
 		`provides=('agent-config')`,
 		`install -Dm755 "./agi" "${pkgdir}/usr/bin/agi"`,
 		`ln -s agi "${pkgdir}/usr/bin/agent-config"`,
@@ -204,6 +205,7 @@ func containerRuntime() (string, bool) {
 const installScript = `
 useradd -m builder
 install -o builder -g builder /pkg/PKGBUILD /home/builder/PKGBUILD
+install -o builder -g builder /pkg/agent-config.install /home/builder/agent-config.install
 su builder -c 'cd ~ && makepkg -f --nodeps --noconfirm'
 pacman -U --noconfirm /home/builder/agent-config-bin-*.pkg.tar.*
 echo "AGI_VERSION=$(agi --version)"
@@ -232,6 +234,14 @@ func TestArchContainerInstallsSnapshotPackage(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "PKGBUILD"), []byte(rewritten), 0o644); err != nil {
 		t.Fatalf("write PKGBUILD: %v", err)
 	}
+	// The PKGBUILD names install=agent-config.install, which makepkg reads beside it.
+	installFile, err := os.ReadFile(filepath.Join("..", "..", "..", "packaging", "aur", "agent-config.install"))
+	if err != nil {
+		t.Fatalf("read agent-config.install: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "agent-config.install"), installFile, 0o644); err != nil {
+		t.Fatalf("write agent-config.install: %v", err)
+	}
 
 	image := *containerImage
 
@@ -244,7 +254,7 @@ func TestArchContainerInstallsSnapshotPackage(t *testing.T) {
 		"-v", dir+":/pkg:ro", image, "bash", "-ec", installScript)
 	var buf bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &buf, &buf
-	err := cmd.Run()
+	err = cmd.Run()
 	out := buf.String()
 	if err != nil {
 		t.Fatalf("%s run %s: %v\n%s", rt, image, err, out)
