@@ -259,8 +259,12 @@ func hashOf(data []byte) string {
 	return hex.EncodeToString(h[:])
 }
 
-// Expand replaces Placeholder with the sandbox root.
-func Expand(s, sandbox string) string { return strings.ReplaceAll(s, Placeholder, sandbox) }
+// Expand replaces Placeholder with the sandbox root, written with forward slashes: the
+// recorded strings join it with "/" and many are JSON text, where a Windows "C:\Users"
+// would be an invalid escape. Windows accepts "C:/Users/..." as the same path.
+func Expand(s, sandbox string) string {
+	return strings.ReplaceAll(s, Placeholder, filepath.ToSlash(sandbox))
+}
 
 // ExpandEnv returns env as sorted KEY=VALUE pairs with Placeholder expanded.
 func ExpandEnv(env map[string]string, sandbox string) []string {

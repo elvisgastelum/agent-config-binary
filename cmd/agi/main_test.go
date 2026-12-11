@@ -4,8 +4,17 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
+
+// exe is the executable suffix of this OS: go build -o and exec need it on Windows.
+func exe() string {
+	if runtime.GOOS == "windows" {
+		return ".exe"
+	}
+	return ""
+}
 
 const versionVar = "github.com/elvisgastelum/agent-config/internal/version.Version"
 
@@ -32,10 +41,10 @@ func TestVersionBinaries(t *testing.T) {
 		t.Skip("builds binaries")
 	}
 	dir := t.TempDir()
-	agi := filepath.Join(dir, "agi")
+	agi := filepath.Join(dir, "agi"+exe())
 	build(t, agi, "-ldflags", "-X "+versionVar+"=1.2.3")
 	for _, name := range []string{"agi", "agent-config", "model-ladder"} {
-		bin := filepath.Join(dir, name)
+		bin := filepath.Join(dir, name+exe())
 		if name != "agi" {
 			if err := os.Symlink(agi, bin); err != nil {
 				t.Fatal(err)
@@ -51,7 +60,7 @@ func TestDevVersion(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds binaries")
 	}
-	bin := filepath.Join(t.TempDir(), "agi")
+	bin := filepath.Join(t.TempDir(), "agi"+exe())
 	build(t, bin)
 	if got := versionOf(t, bin); got != "0.30.0-dev\n" {
 		t.Errorf("dev --version = %q", got)

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -33,6 +34,14 @@ func finishSeed(t testing.TB, a *app.App) {
 	group := filepath.Join(repo, "testdata", "golden", "handoff")
 	handofftest.Materialise(t, a.Paths().Home(), a.Cwd,
 		filepath.Join(group, "handoff-project-full", "09-reapply-commit"), filepath.Join(group, "_blobs"))
+}
+
+// skipWindowsFinish skips the tests that seed the recorded TypeScript install.
+func skipWindowsFinish(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the seeded handoff-project-full tree (sh wrappers, POSIX records) is not detected as a TypeScript install on Windows: FinishBanner returns nil and the finish banner never shows; the TS-era layout detection has no Windows form (RIG-113)")
+	}
 }
 
 var finishNow = func() time.Time { return time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC) }
@@ -65,6 +74,7 @@ func finishTypeScriptCheck(t testing.TB, a *app.App) (found, failing bool) {
 }
 
 func TestFinishBannerDecline(t *testing.T) {
+	skipWindowsFinish(t)
 	for _, key := range []string{"n", "N", "esc"} {
 		t.Run(key, func(t *testing.T) {
 			finishOptions(t, "")
@@ -92,6 +102,7 @@ func TestFinishBannerDecline(t *testing.T) {
 }
 
 func TestFinishPlanDecline(t *testing.T) {
+	skipWindowsFinish(t)
 	finishOptions(t, "")
 	h := apptest.Start(t, apptest.Options{Setup: finishSeed})
 	h.WaitFor("Finish upgrade")
@@ -128,6 +139,7 @@ func finishNormalise(m map[string]string, root string) map[string]string {
 }
 
 func TestFinishAccept(t *testing.T) {
+	skipWindowsFinish(t)
 	o := finishOptions(t, "")
 	h := apptest.Start(t, apptest.Options{Setup: finishSeed})
 	h.WaitFor("Finish upgrade")
@@ -236,6 +248,7 @@ func finishCustomCheckout(t testing.TB, a *app.App) (checkout, wrapper string) {
 }
 
 func TestFinishCustomCheckout(t *testing.T) {
+	skipWindowsFinish(t)
 	exists := func(p string) bool { _, err := os.Lstat(p); return err == nil }
 
 	t.Run("clean working tree is deleted whole", func(t *testing.T) {
@@ -289,6 +302,7 @@ func TestFinishCustomCheckout(t *testing.T) {
 }
 
 func TestFinishAccessible(t *testing.T) {
+	skipWindowsFinish(t)
 	finishOptions(t, "")
 	h := apptest.Start(t, apptest.Options{Setup: finishSeed, Accessible: true})
 	h.WaitFor("Finish upgrade", "Press Enter or y to finish the upgrade now; n or Esc to skip")
@@ -317,6 +331,7 @@ func finishArm(f tuiapp.Flow, k tea.KeyMsg) tuiapp.Flow {
 }
 
 func TestFinishPlanScrolls(t *testing.T) {
+	skipWindowsFinish(t)
 	finishOptions(t, "")
 	_, a := apptest.NewApp(t)
 	finishSeed(t, a)
@@ -368,6 +383,7 @@ func TestFinishPlanScrolls(t *testing.T) {
 }
 
 func TestFinishTypedAheadNeverConfirmsPlan(t *testing.T) {
+	skipWindowsFinish(t)
 	for _, name := range []string{"yy", "enter enter"} {
 		t.Run(name, func(t *testing.T) {
 			useArmDelay(t, time.Second)
@@ -397,6 +413,7 @@ func TestFinishTypedAheadNeverConfirmsPlan(t *testing.T) {
 }
 
 func TestFinishCustomCheckoutWraps(t *testing.T) {
+	skipWindowsFinish(t)
 	finishOptions(t, "")
 	_, a := apptest.NewApp(t)
 	finishSeed(t, a)

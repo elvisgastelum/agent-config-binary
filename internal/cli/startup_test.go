@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -60,7 +61,7 @@ func TestOlderLayoutRefusedBeforeMigration(t *testing.T) {
 	if code != ExitFailure || out != "" {
 		t.Errorf("code=%d out=%q", code, out)
 	}
-	if !strings.Contains(errs, "older than 0.26") || !strings.Contains(errs, "found: ~/.config/model-ladder") {
+	if !strings.Contains(errs, "older than 0.26") || !strings.Contains(errs, "found: "+filepath.FromSlash("~/.config/model-ladder")) {
 		t.Errorf("stderr = %q", errs)
 	}
 	if _, err := os.Stat(legacy); err != nil {
@@ -220,6 +221,9 @@ func TestStartupReapplyOnStatus(t *testing.T) {
 func TestStartupReapplyFailureWarnsAndRetries(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("permissions do not apply to root")
+	}
+	if runtime.GOOS == "windows" {
+		t.Skip("chmod 0555 does not make a Windows directory read-only for file creation, so the re-apply never fails")
 	}
 	home, deleted := seedGoInstall(t)
 	dir := filepath.Dir(deleted)

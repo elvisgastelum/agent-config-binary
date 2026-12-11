@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -16,6 +17,7 @@ func sandbox(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home) // the home directory on Windows (paths.Windows)
 	t.Setenv("NO_COLOR", "1")
 	t.Setenv("PATH", t.TempDir())
 	for _, k := range []string{
@@ -393,7 +395,7 @@ func TestInstallReplacesExistingFileAndReports(t *testing.T) {
 	if !strings.Contains(out, "\nApplied ") || !strings.Contains(out, " change(s). Restart running agent sessions to load them.\n") {
 		t.Errorf("stdout tail: %q", out[len(out)-120:])
 	}
-	if !strings.Contains(out, "  update    commit skill commit ~/.claude/skills/commit/SKILL.md\n") {
+	if !strings.Contains(out, "  update    commit skill commit "+filepath.FromSlash("~/.claude/skills/commit/SKILL.md")+"\n") {
 		t.Errorf("no update line in:\n%s", out)
 	}
 }
@@ -433,6 +435,9 @@ func TestUnchangedHookShimIsHidden(t *testing.T) {
 	out, _ = runWant(t, 0, "install", "kaneo", "--dry-run", "--json")
 	if strings.Contains(out, "agi-hook-shim") || strings.Contains(out, "hook shim") {
 		t.Errorf("json shows the shim:\n%s", out)
+	}
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no unchanged sh hook shim line in the model-ladder re-plan (an .exe launcher replaces the shim)")
 	}
 	// The ladder has a hook entry, so its unchanged shim stays.
 	out, _ = runWant(t, 0, "install", "model-ladder", "--dry-run")

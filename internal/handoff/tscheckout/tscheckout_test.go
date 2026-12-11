@@ -64,7 +64,7 @@ func makeWrappers(t *testing.T, home, bin string) {
 func lookPath(p paths.Paths, name string) string {
 	for _, d := range filepath.SplitList(p.Var("PATH")) {
 		path := filepath.Join(d, name)
-		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && info.Mode()&0o111 != 0 {
+		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && (runtime.GOOS == "windows" || info.Mode()&0o111 != 0) {
 			return path
 		}
 	}
@@ -141,7 +141,7 @@ func TestDryRunChangesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := pl.Lines(detect.Tildify(p))
-	if len(lines) == 0 || !strings.HasPrefix(lines[0], "remove ~/.local/bin/agi") {
+	if len(lines) == 0 || !strings.HasPrefix(lines[0], filepath.FromSlash("remove ~/.local/bin/agi")) {
 		t.Errorf("lines = %v", lines)
 	}
 	for _, f := range []string{
@@ -163,7 +163,7 @@ func TestPackageManagerShadow(t *testing.T) {
 	makeCheckout(t, co)
 	makeWrappers(t, co, bin)
 	write(t, filepath.Join(brew, "agi"), "#!/bin/sh\necho go\n", 0o755)
-	p := newPaths(home, map[string]string{"PATH": bin + ":" + brew})
+	p := newPaths(home, map[string]string{"PATH": bin + string(os.PathListSeparator) + brew})
 	if got := lookPath(p, "agi"); got != filepath.Join(bin, "agi") {
 		t.Fatalf("before: agi = %q", got)
 	}

@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -14,6 +15,7 @@ import (
 	"github.com/elvisgastelum/agent-config/internal/app"
 	"github.com/elvisgastelum/agent-config/internal/catalog"
 	"github.com/elvisgastelum/agent-config/internal/config"
+	"github.com/elvisgastelum/agent-config/internal/content"
 	"github.com/elvisgastelum/agent-config/internal/golden"
 	"github.com/elvisgastelum/agent-config/internal/hookcmd"
 	"github.com/elvisgastelum/agent-config/internal/items/planning"
@@ -193,7 +195,12 @@ func blob(t *testing.T, root, sha string) string {
 }
 
 func normalise(e *env, text string) string {
-	return strings.ReplaceAll(strings.ReplaceAll(text, e.proj, "<PROJECT>"), e.home, "<HOME>")
+	text = strings.ReplaceAll(strings.ReplaceAll(text, e.proj, "<PROJECT>"), e.home, "<HOME>")
+	if runtime.GOOS == "windows" {
+		// The Git for Windows paragraph is an intended Windows difference from the TypeScript text.
+		text = strings.ReplaceAll(text, content.PythonFallbackWindows, content.PythonFallback)
+	}
+	return text
 }
 
 // ignored is state the app may or may not write; no scenario compares it.
@@ -249,7 +256,7 @@ func compareTree(t *testing.T, e *env, root, name, step string, want, got tree, 
 			}
 			continue
 		}
-		if g.line != mode {
+		if g.line != mode && runtime.GOOS != "windows" { // Windows reports 0666 for writable files; contents are compared below
 			t.Errorf("mode differs: %s: want %s, got %s", label(k), mode, g.line)
 		}
 		b, err := os.ReadFile(g.file)

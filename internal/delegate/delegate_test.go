@@ -104,7 +104,7 @@ func TestBuildInvocationCodex(t *testing.T) {
 	if got := after(research.Args, "-c")[0]; got != `model_reasoning_effort="low"` {
 		t.Errorf("effort = %s", got)
 	}
-	if research.OutFile != "/scratch/last-message.txt" || research.Args[len(research.Args)-1] != "-" || slices.Contains(research.Args, "-m") {
+	if research.OutFile != filepath.FromSlash("/scratch/last-message.txt") || research.Args[len(research.Args)-1] != "-" || slices.Contains(research.Args, "-m") {
 		t.Errorf("research = %+v", research)
 	}
 	if !strings.HasSuffix(research.Stdin, "\n\nq") {

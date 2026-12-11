@@ -471,6 +471,6 @@ func TestReplayRecord(t *testing.T) {
 func skipFakeOnWindows(t *testing.T) {
 	t.Helper()
 	if runtime.GOOS == "windows" {
-		t.Skip("RIG-109: the fake scenarios record a 0755 script and POSIX paths; Windows reports no exec bit")
+		t.Skip("the fake scenario records bin/run.sh as 0755 and POSIX stdout paths; Windows reports the file as 0644 and prints backslash paths, so the Linux golden cannot be compared")
 	}
 }

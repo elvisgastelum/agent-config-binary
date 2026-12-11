@@ -96,10 +96,10 @@ func TestLayoutFor(t *testing.T) {
 		tiers.Pi:       {"/r/.pi/skills", "/r/.pi/agents", "/r/AGENTS.md"},
 	}
 	for _, r := range tiers.Runtimes {
-		if got := LayoutFor(p, r, ""); got != (Layout{user[r][0], user[r][1], user[r][2]}) {
+		if got := LayoutFor(p, r, ""); got != (Layout{filepath.FromSlash(user[r][0]), filepath.FromSlash(user[r][1]), filepath.FromSlash(user[r][2])}) {
 			t.Errorf("user %s: %+v", r, got)
 		}
-		if got := LayoutFor(p, r, "/r"); got != (Layout{project[r][0], project[r][1], project[r][2]}) {
+		if got := LayoutFor(p, r, "/r"); got != (Layout{filepath.FromSlash(project[r][0]), filepath.FromSlash(project[r][1]), filepath.FromSlash(project[r][2])}) {
 			t.Errorf("project %s: %+v", r, got)
 		}
 	}
@@ -260,7 +260,7 @@ func TestRenderAgentTierAndEffort(t *testing.T) {
 	for _, c := range cases {
 		t.Run(string(c.runtime), func(t *testing.T) {
 			path, got := RenderAgent(c.runtime, "/a", tiers.DefaultTierMap(c.runtime), a)
-			if path != c.path {
+			if path != filepath.FromSlash(c.path) {
 				t.Error(path)
 			}
 			if got != c.want {

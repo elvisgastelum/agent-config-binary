@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -47,6 +48,7 @@ func contentEnv(t *testing.T) string {
 		t.Setenv(name, "")
 	}
 	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home) // the home directory on Windows (paths.Windows)
 	t.Setenv("PATH", t.TempDir())
 	t.Chdir(t.TempDir())
 	return home
@@ -149,7 +151,7 @@ func installKaneoState(t *testing.T, home string) {
 		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(dst, []byte(strings.ReplaceAll(readGolden(t, dir+src), "<HOME>", home)), 0o644); err != nil {
+		if err := os.WriteFile(dst, []byte(strings.ReplaceAll(readGolden(t, dir+src), "<HOME>", strings.ReplaceAll(home, `\`, `\\`))), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -261,6 +263,9 @@ func TestStatusAgainstTypeScriptManifest(t *testing.T) {
 	installKaneoState(t, home)
 
 	out := runOKWithTSNotice(t, "status")
+	if runtime.GOOS == "windows" {
+		out = filepath.ToSlash(out) // the golden shows ~/.claude/..., Windows prints ~\.claude\...
+	}
 	golden := strings.ReplaceAll(readGolden(t, "content-installed/05-status/stdout"), "<HOME>", home)
 	var wantLines []string
 	for _, l := range strings.Split(golden, "\n") {
@@ -273,7 +278,7 @@ func TestStatusAgainstTypeScriptManifest(t *testing.T) {
 
 	jout := runOKWithTSNotice(t, "status", "--json")
 	got := parseJSON(t, jout)
-	want := parseJSON(t, strings.ReplaceAll(readGolden(t, "content-installed/06-status-json/stdout"), "<HOME>", home))
+	want := parseJSON(t, strings.ReplaceAll(readGolden(t, "content-installed/06-status-json/stdout"), "<HOME>", strings.ReplaceAll(home, `\`, `\\`)))
 	wantEntries, _ := want["entries"].([]any)
 	for _, e := range wantEntries {
 		if m, ok := e.(map[string]any); ok {
@@ -296,6 +301,9 @@ func TestStatusEmpty(t *testing.T) {
 }
 
 func TestDoctorMatchesGoldenWithoutNodeCheck(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("doctor adds Windows-only git bash and sqlite check lines that the Linux golden does not have")
+	}
 	home := contentEnv(t)
 	out := runOK(t, "doctor")
 	golden := expand(readGolden(t, "content-empty/05-doctor/stdout"), home)
@@ -327,6 +335,9 @@ func TestDoctorExitsZeroWithWarnings(t *testing.T) {
 }
 
 func TestConfigMatchesGolden(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("config prints the native C:\\... path (backslashes JSON-escaped in --json) where the Linux golden has <HOME>/.config/... forward slashes")
+	}
 	home := contentEnv(t)
 	if out, want := runOK(t, "config"), expand(readGolden(t, "content-empty/07-config/stdout"), home); out != want {
 		t.Errorf("config = %q, want %q", out, want)

@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -64,6 +65,7 @@ func checkTree(t *testing.T, step, treeFile_ string, home, project string) {
 	t.Helper()
 	want := readTree(t, treeFile_)
 	swap := strings.NewReplacer("<HOME>", home, "<PROJECT>", project)
+	jswap := strings.NewReplacer("<HOME>", jsonPath(home), "<PROJECT>", jsonPath(project))
 	for rel, f := range want {
 		if isState(rel) {
 			continue
@@ -81,12 +83,19 @@ func checkTree(t *testing.T, step, treeFile_ string, home, project string) {
 			t.Errorf("%s: %s: %v", step, rel, err)
 			continue
 		}
-		if string(got) != swap.Replace(string(blob)) {
-			t.Errorf("%s: %s differs from the golden: %s", step, rel, firstDiff(string(got), swap.Replace(string(blob))))
+		sw := swap
+		if strings.HasSuffix(rel, ".json") {
+			sw = jswap
+		}
+		if string(got) != sw.Replace(string(blob)) {
+			t.Errorf("%s: %s differs from the golden: %s", step, rel, firstDiff(string(got), sw.Replace(string(blob))))
 		}
 		info, err := os.Stat(path)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if runtime.GOOS == "windows" {
+			continue // Windows reports 0666 for writable files; contents are compared above
 		}
 		if mode := fmt.Sprintf("%04o", info.Mode().Perm()); mode != f.mode {
 			t.Errorf("%s: %s has mode %s, want %s", step, rel, mode, f.mode)
@@ -115,6 +124,10 @@ func checkTree(t *testing.T, step, treeFile_ string, home, project string) {
 		}
 	}
 }
+
+// jsonPath escapes the backslashes of a Windows path for a JSON string; it is the identity for
+// the forward-slash paths of Linux and macOS.
+func jsonPath(p string) string { return strings.ReplaceAll(p, `\`, `\\`) }
 
 func firstDiff(got, want string) string {
 	i := 0
@@ -148,7 +161,7 @@ func TestGolden(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			raw = []byte(strings.ReplaceAll(string(raw), "<PROJECT>", project))
+			raw = []byte(strings.ReplaceAll(string(raw), "<PROJECT>", jsonPath(project)))
 			cfg, err := config.Parse(raw, catalog.ConfigOptions())
 			if err != nil {
 				t.Fatal(err)

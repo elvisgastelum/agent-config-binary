@@ -48,7 +48,8 @@ func main() {
 			model = args[i+1]
 		}
 	}
-	bin := filepath.Base(os.Args[0])
+	// Windows needs an .exe name to run the program; behaviour keys on the bare runtime name.
+	bin := strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe")
 	line, _ := json.Marshal(map[string]any{"bin": bin, "args": args, "stdin": stdin, "delegated": os.Getenv("AGENT_CONFIG_DELEGATED")})
 	if f, err := os.OpenFile(os.Getenv("FAKE_LOG"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
 		_, _ = f.Write(append(line, '\n'))

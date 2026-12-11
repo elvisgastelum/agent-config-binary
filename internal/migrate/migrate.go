@@ -377,7 +377,9 @@ func readJournal(path string) ([]move, error) {
 	return moves, nil
 }
 
-// relocate maps an old backup path to where its stamp moved; falsy values pass through.
+// relocate maps an old backup path to where its stamp moved; falsy values pass through. The
+// stamp folder is matched with the OS separator, as manifest.ResolveBackup does; migrate.ts
+// matches `${from}/`, the same on Linux and macOS, and never matches a Windows backup path.
 func relocate(moves []move, backup *jsonc.Value) (*jsonc.Value, error) {
 	// startsWith is only called inside the loop, so without moves anything is kept as it is.
 	if !truthy(backup) || len(moves) == 0 {
@@ -387,7 +389,7 @@ func relocate(moves []move, backup *jsonc.Value) (*jsonc.Value, error) {
 		return nil, errors.New("backup.startsWith is not a function")
 	}
 	for _, m := range moves {
-		if strings.HasPrefix(backup.Str, m.from+"/") {
+		if strings.HasPrefix(backup.Str, m.from+string(filepath.Separator)) {
 			return jsonc.NewString(m.to + backup.Str[len(m.from):]), nil
 		}
 	}

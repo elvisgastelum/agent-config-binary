@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/elvisgastelum/agent-config/internal/content"
@@ -99,6 +101,19 @@ func TestGoldenConstants(t *testing.T) {
 	eq(t, "epicPrQuery", EpicPRQuery(), g.EpicPRQuery)
 }
 
+// tsText turns the Windows-only Git for Windows paragraph back into the TypeScript text, so
+// the rest of the produced text is still compared with the golden on Windows.
+func tsText(t *testing.T, s string) string {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		if strings.Contains(s, content.PythonFallback) && !strings.Contains(s, content.PythonFallbackWindows) {
+			t.Errorf("text has the store fallback paragraph without the Windows one (content.PythonFallbackWindows)")
+		}
+		return strings.ReplaceAll(s, content.PythonFallbackWindows, content.PythonFallback)
+	}
+	return s
+}
+
 func TestGoldenTexts(t *testing.T) {
 	g := loadGolden(t)
 	if len(g.ActionCommand) != 4 || len(g.ContinueCommand) != 4 {
@@ -129,7 +144,7 @@ func TestGoldenTexts(t *testing.T) {
 	for _, c := range g.ContinueMarkdown {
 		ms := content.Models{Fast: c.Models.Fast, Balanced: c.Models.Balanced, Deep: c.Models.Deep}
 		eq(t, fmt.Sprintf("continueMarkdown(%s, %s)", c.Runtime, c.Models.Fast),
-			Markdown(c.Runtime, ms, c.BriefDir), c.Text)
+			tsText(t, Markdown(c.Runtime, ms, c.BriefDir)), c.Text)
 	}
 }
 

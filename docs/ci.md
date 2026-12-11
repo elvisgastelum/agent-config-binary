@@ -54,11 +54,11 @@ jobs above:
   `TestCIWorkflowSelfHosted` pins that it is the only job off the homelab
   runner). It runs:
   - `go vet ./...`;
-  - `go test` over the packages that pass on Windows, including the golden replay
-    of `testdata/golden/windows` (`internal/golden`), the platform-mapping,
-    backup and symlink-fallback tests (RIG-61), the hook, launcher and splitter
-    tests (RIG-62, RIG-105), the planning guard (RIG-63) and the TUI app (RIG-66).
-    Widening this list to `./...` is follow-up work;
+  - `go test ./...` (RIG-109) except the hook timing test `TestHookMedianRunTime`
+    (Linux runs it in a step of its own; it does not run on Windows), including
+    the golden replay of `testdata/golden/windows` (`internal/golden`). A test that
+    compares against Linux-recorded goldens normalizes path separators and file
+    modes on Windows, or skips there with the remaining Windows gap as its reason;
   - the self-update swap test `TestWindowsSwapRunningExe` 20 times (RIG-65);
   - `TestStoreCommands`, which runs the skills' `sqlite3`, `python -m sqlite3` and
     `py -3 -m sqlite3` store commands against the plan schema (RIG-63);

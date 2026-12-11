@@ -835,7 +835,7 @@ func TestCIWorkflowWindowsJob(t *testing.T) {
 	if !hasRun("go vet ./...") {
 		t.Errorf("ci.yml job windows must run go vet ./...")
 	}
-	pkgs := []string{"./internal/golden/", "./internal/paths/", "./internal/manifest/", "./internal/ops/", "./internal/selfupdate/...", "./internal/hookcmd/", "./internal/shellsplit/", "./cmd/agi-hook-shim/", "./internal/hooks/planningguard/", "./internal/tui/app/"}
+	pkgs := []string{"./..."}
 	if !hasRun(append([]string{"go test"}, pkgs...)...) {
 		t.Errorf("ci.yml job windows must run go test on %v", pkgs)
 	}

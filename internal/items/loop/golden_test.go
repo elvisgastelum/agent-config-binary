@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -192,6 +193,15 @@ func TestGoldenTexts(t *testing.T) {
 	}
 }
 
+// tsText turns the Windows-only Git for Windows paragraph back into the TypeScript text, so
+// the rest of the produced text is still compared with the golden on Windows.
+func tsText(s string) string {
+	if runtime.GOOS == "windows" {
+		return strings.ReplaceAll(s, content.PythonFallbackWindows, content.PythonFallback)
+	}
+	return s
+}
+
 func TestGoldenStoreAccess(t *testing.T) {
 	g := loadGolden(t)
 	if len(g.StoreAccess) != 5 {
@@ -200,7 +210,7 @@ func TestGoldenStoreAccess(t *testing.T) {
 	seen := map[tiers.Runtime]bool{}
 	for _, c := range g.StoreAccess {
 		name := "storeAccess(" + c.Scribe + ")"
-		eq(t, name, StoreAccess(c.Scribe), c.Text)
+		eq(t, name, tsText(StoreAccess(c.Scribe)), c.Text)
 		if c.Runtime != nil {
 			seen[*c.Runtime] = true
 			eq(t, name+" scribe", c.Scribe, content.Call(*c.Runtime, content.Scribe))

@@ -3,6 +3,7 @@ package cli
 import (
 	"io/fs"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/elvisgastelum/agent-config/internal/hookfixtures"
@@ -56,6 +57,13 @@ func treeOf(t *testing.T, root string) map[string]int64 {
 	return tree
 }
 
+func skipBriefGuardGap(t *testing.T, name string) {
+	t.Helper()
+	if runtime.GOOS == "windows" && hookfixtures.BriefGuardWindowsGaps[name] {
+		t.Skip(hookfixtures.BriefGuardWindowsGapReason)
+	}
+}
+
 // TestHookReplaysBriefGuard runs every recorded brief-guard hook run through `agi hook
 // brief-guard` in process (the cobra command) and checks stdout, stderr and the exit code, and
 // that the run changed nothing in the sandbox: no preflight, notice or config write.
@@ -63,6 +71,7 @@ func TestHookReplaysBriefGuard(t *testing.T) {
 	dir, cases := briefGuardFixtures(t)
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {
+			skipBriefGuardGap(t, c.Name)
 			sandbox := hookfixtures.Sandbox(t, dir, c.Tree)
 			h := c.Hook
 			for _, k := range briefGuardEnvVars {
@@ -100,6 +109,7 @@ func TestHookBinaryReplaysBriefGuard(t *testing.T) {
 	dir, cases := briefGuardFixtures(t)
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {
+			skipBriefGuardGap(t, c.Name)
 			sandbox := hookfixtures.Sandbox(t, dir, c.Tree)
 			h := c.Hook
 			code, out, errs := runAgiHook(t, bin, "brief-guard", hookfixtures.Expand(h.Stdin, sandbox),

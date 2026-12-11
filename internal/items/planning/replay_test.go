@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"github.com/elvisgastelum/agent-config/internal/app"
 	"github.com/elvisgastelum/agent-config/internal/catalog"
 	"github.com/elvisgastelum/agent-config/internal/config"
+	"github.com/elvisgastelum/agent-config/internal/content"
 	"github.com/elvisgastelum/agent-config/internal/golden"
 	"github.com/elvisgastelum/agent-config/internal/hookcmd"
 	"github.com/elvisgastelum/agent-config/internal/items/planning"
@@ -215,7 +217,7 @@ func (s *sandbox) compareTree(t *testing.T, base, step string, rts []tiers.Runti
 		if key == settingsKey && claude {
 			continue
 		}
-		if mode.Perm() != want.mode {
+		if mode.Perm() != want.mode && runtime.GOOS != "windows" { // Windows reports 0666 for writable files; contents are compared below
 			t.Errorf("%s: %s has mode %04o, want %04o", step, key, mode.Perm(), want.mode)
 		}
 		got, err := os.ReadFile(filepath.Join(s.rootOf(key), strings.SplitN(key, "/", 2)[1]))
@@ -226,7 +228,12 @@ func (s *sandbox) compareTree(t *testing.T, base, step string, rts []tiers.Runti
 		if err != nil {
 			t.Fatal(err)
 		}
-		if text := s.norm.Text(string(got)); text != string(blob) {
+		text := s.norm.Text(string(got))
+		if runtime.GOOS == "windows" {
+			// The Git for Windows paragraph is an intended Windows difference from the TypeScript text.
+			text = strings.ReplaceAll(text, content.PythonFallbackWindows, content.PythonFallback)
+		}
+		if text != string(blob) {
 			t.Errorf("%s: %s differs from blob %s:\n%s", step, key, want.sha[:12], firstDiff(text, string(blob)))
 		}
 	}

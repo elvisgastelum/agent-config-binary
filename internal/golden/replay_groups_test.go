@@ -193,12 +193,35 @@ func (p *playback) run(env Env, args []string) (Result, error) {
 	return res, nil
 }
 
+// windowsBackupTreeScenarios are the scenarios whose golden tree holds a backup of an absolute
+// path under the stamp directory.
+var windowsBackupTreeScenarios = map[string]bool{
+	"seeded-user-edited":                true,
+	"model-ladder-user-claude-existing": true,
+	"seeded-existing-backups":           true,
+}
+
+var (
+	noteFileModesRe = regexp.MustCompile(`^golden file (\d+), go file (\d+)$`)
+	noteSymlinksRe  = regexp.MustCompile(`^golden symlink -> (.*), go symlink -> (.*)$`)
+)
+
+// windowsOnlyDifference reports a difference that is only the exec bit Windows does not have
+// (the write bit, mode&0o200, must still agree) or a symlink target that differs only in its
+// path separators.
+func windowsOnlyDifference(d Difference) bool {
+	if m := noteFileModesRe.FindStringSubmatch(d.Note); m != nil {
+		g, gerr := strconv.ParseUint(m[1], 8, 32)
+		w, werr := strconv.ParseUint(m[2], 8, 32)
+		return gerr == nil && werr == nil && g&0o200 == w&0o200
+	}
+	m := noteSymlinksRe.FindStringSubmatch(d.Note)
+	return m != nil && filepath.ToSlash(m[1]) == filepath.ToSlash(m[2])
+}
+
 // TestReplayRecordedGroups replays every recorded scenario against a playback fake that
 // reproduces the recorded outputs and trees, so the replayer itself must show no difference.
 func TestReplayRecordedGroups(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("RIG-109: the playback replays the TypeScript goldens, whose hook scripts are 0755; Windows reports no exec bit (TestReplayRealAgi replays testdata/golden/windows)")
-	}
 	repo, err := RepoRoot()
 	if err != nil {
 		t.Fatal(err)
@@ -216,6 +239,9 @@ func TestReplayRecordedGroups(t *testing.T) {
 			scenario := d.Name()
 			t.Run(group+"/"+scenario, func(t *testing.T) {
 				t.Parallel()
+				if runtime.GOOS == "windows" && windowsBackupTreeScenarios[scenario] {
+					t.Skip("the golden tree stores backups under <STAMP>/<absolute home path>; denormalised on Windows that is <STAMP>/C:\\Users\\..., and the playback cannot mkdir a directory named C: inside the stamp dir")
+				}
 				pb := newPlayback(t, goldenDir, scenario)
 				rep, err := Replay(Options{
 					GoldenDir:      goldenDir,
@@ -225,6 +251,17 @@ func TestReplayRecordedGroups(t *testing.T) {
 				})
 				if err != nil {
 					t.Fatal(err)
+				}
+				if runtime.GOOS == "windows" {
+					// Windows reports no exec bit and writes symlink targets with backslashes;
+					// drop those two kinds of difference and keep every other one.
+					kept := rep.Differences[:0]
+					for _, d := range rep.Differences {
+						if !windowsOnlyDifference(d) {
+							kept = append(kept, d)
+						}
+					}
+					rep.Differences = kept
 				}
 				if rep.Err() != nil || len(rep.Differences) != 0 || len(rep.Stale) != 0 {
 					t.Error(rep.String())

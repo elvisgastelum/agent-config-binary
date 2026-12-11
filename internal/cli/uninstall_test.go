@@ -13,10 +13,10 @@ func TestUninstallExitsThreeOnEditedFile(t *testing.T) {
 	agent := filepath.Join(home, ".claude/agents/ladder-read-fast.md")
 	writeFile(t, agent, "edited\n")
 	out, _ := runWant(t, 3, "uninstall", "--yes")
-	if !strings.Contains(out, "kept-modified ladder-read-fast (claude-haiku-5-5)  ~/.claude/agents/ladder-read-fast.md  (changed since install") {
+	if !strings.Contains(out, "kept-modified ladder-read-fast (claude-haiku-5-5)  "+filepath.FromSlash("~/.claude/agents/ladder-read-fast.md")+"  (changed since install") {
 		t.Errorf("stdout = %s", out)
 	}
-	if !strings.Contains(out, "removed       env AGENT_CONFIG_MIN_LINES=350  ~/.claude/settings.json\n") {
+	if !strings.Contains(out, "removed       env AGENT_CONFIG_MIN_LINES=350  "+filepath.FromSlash("~/.claude/settings.json")+"\n") {
 		t.Errorf("stdout lacks removal lines: %s", out)
 	}
 	if readFile(t, agent) != "edited\n" {
@@ -56,7 +56,7 @@ func TestUninstallDryRunKeepsSavedEntry(t *testing.T) {
 	home := sandbox(t)
 	runWant(t, 0, "install", "kaneo", "--runtime", "claude", "--url", "https://k.example.com", "--yes")
 	out, _ := runWant(t, 0, "uninstall", "kaneo", "--dry-run")
-	if !strings.HasPrefix(out, "remove  kaneo skill kaneo-work-tracking  ~/.claude/skills/") {
+	if !strings.HasPrefix(out, "remove  kaneo skill kaneo-work-tracking  "+filepath.FromSlash("~/.claude/skills/")) {
 		t.Errorf("stdout = %s", out)
 	}
 	if !exists(filepath.Join(home, ".claude/skills/kaneo-work-tracking/SKILL.md")) || len(savedCatalog(t, home)) != 1 {

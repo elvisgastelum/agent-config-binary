@@ -18,6 +18,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -357,18 +358,30 @@ func (w *limitWriter) Write(b []byte) (int, error) {
 	return w.buf.Write(b)
 }
 
-// lookPath finds bin on the PATH of the child's environment, like Node's spawn does.
+// lookPath finds bin on the PATH of the child's environment, like Node's spawn does. On
+// Windows, as libuv's search_path, it tries the name as given only when it has an extension,
+// then with .com and .exe, and needs no exec bit (Windows reports none). Unlike libuv it does
+// not look in the child's working directory first: a runtime is only ever found on PATH.
 func lookPath(p paths.Paths, bin string) (string, bool) {
 	if strings.ContainsRune(bin, filepath.Separator) {
 		return bin, true
+	}
+	names := []string{bin}
+	if runtime.GOOS == "windows" {
+		names = []string{bin + ".com", bin + ".exe"}
+		if filepath.Ext(bin) != "" {
+			names = append([]string{bin}, names...)
+		}
 	}
 	for _, dir := range filepath.SplitList(p.Var("PATH")) {
 		if dir == "" {
 			dir = "."
 		}
-		full := filepath.Join(dir, bin)
-		if st, err := os.Stat(full); err == nil && !st.IsDir() && st.Mode()&0o111 != 0 {
-			return full, true
+		for _, name := range names {
+			full := filepath.Join(dir, name)
+			if st, err := os.Stat(full); err == nil && !st.IsDir() && (runtime.GOOS == "windows" || st.Mode()&0o111 != 0) {
+				return full, true
+			}
 		}
 	}
 	return "", false

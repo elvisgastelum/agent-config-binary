@@ -51,6 +51,9 @@ func shimRel(e *env) string {
 }
 
 func TestGoldenApplyReapplyUninstall(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the golden statusline command (`bash \"<home>/.claude/statusline.sh\"`) cannot be matched against a Windows home with backslashes and the shim launcher is an .exe")
+	}
 	e := newEnv(t)
 	cfg := cfgFor(statusline.ID, tiers.Claude)
 	shim := hookcmd.ShimPath(e.a.Paths())

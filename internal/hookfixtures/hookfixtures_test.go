@@ -276,7 +276,7 @@ func TestSandboxWritesTrees(t *testing.T) {
 			}
 			links++
 			target, err := os.Readlink(filepath.Join(root, filepath.FromSlash(e.Path)))
-			if err != nil || target != Expand(e.Link, root) || strings.Contains(target, Placeholder) {
+			if err != nil || filepath.ToSlash(target) != Expand(e.Link, root) || strings.Contains(target, Placeholder) {
 				t.Errorf("%s: link %s -> %q, %v", c.Name, e.Path, target, err)
 			}
 		}

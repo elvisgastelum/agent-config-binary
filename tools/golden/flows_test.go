@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -171,10 +172,11 @@ func TestWriteFlowSeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info, err := os.Stat(filepath.Join(sb.home, "a", "b.txt")); err != nil || info.Mode().Perm() != 0o644 {
+	// Windows reports 0666 and no exec bit, so the modes are compared elsewhere only.
+	if info, err := os.Stat(filepath.Join(sb.home, "a", "b.txt")); err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o644) {
 		t.Errorf("plain file: %v %v", info, err)
 	}
-	if info, err := os.Stat(filepath.Join(sb.home, "bin", "run.sh")); err != nil || info.Mode().Perm() != 0o755 {
+	if info, err := os.Stat(filepath.Join(sb.home, "bin", "run.sh")); err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o755) {
 		t.Errorf("exec file: %v %v", info, err)
 	}
 	if info, err := os.Stat(filepath.Join(sb.project, "d")); err != nil || !info.IsDir() {
@@ -183,7 +185,7 @@ func TestWriteFlowSeed(t *testing.T) {
 	for name, want := range map[string]string{
 		"rel": "../a/b.txt", "abs": filepath.Join(sb.home, "a", "b.txt"), "dangling": "missing",
 	} {
-		if got, err := os.Readlink(filepath.Join(sb.home, name)); err != nil || got != want {
+		if got, err := os.Readlink(filepath.Join(sb.home, name)); err != nil || filepath.ToSlash(got) != filepath.ToSlash(want) {
 			t.Errorf("link %s = %q, %v; want %q", name, got, err, want)
 		}
 	}
@@ -281,7 +283,7 @@ func TestWriteFlowJSONAndEdits(t *testing.T) {
 	if err := os.Mkdir(step, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	edits := []FlowEdit{{Path: "HOME/f", Content: "see " + root + "/home\n", Append: true}, {Path: "PROJECT/g", Content: "x"}}
+	edits := []FlowEdit{{Path: "HOME/f", Content: "see " + filepath.ToSlash(root) + "/home\n", Append: true}, {Path: "PROJECT/g", Content: "x"}}
 	if err := writeEdits(step, edits, n); err != nil {
 		t.Fatal(err)
 	}

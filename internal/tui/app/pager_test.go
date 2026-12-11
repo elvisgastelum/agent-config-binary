@@ -89,17 +89,21 @@ func pageIn(t *testing.T, view string, height int) (rows []string, pos string) {
 	return rows, ""
 }
 
-// skipWindowsGoldens skips a test that replays goldens recorded on Linux: on Windows the
-// paths differ (~\.codex, C:\...\Temp homes) until RIG-109 covers them.
-func skipWindowsGoldens(t *testing.T) {
-	t.Helper()
-	if runtime.GOOS == "windows" {
-		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences (~\\.codex, C:\\...\\Temp homes)")
+// windowsOnlyDoctorLines matches the git bash and sqlite checks the doctor adds on Windows only,
+// up to the managed files check every golden carries.
+var windowsOnlyDoctorLines = regexp.MustCompile(`(?s)(?:ok|warn)\s+git bash.*?((?:ok|warn)\s+managed files)`)
+
+// windowsGolden maps the Windows screen text to the Linux-recorded golden: the ~\.codex
+// separators become ~/.codex and the Windows-only doctor lines are dropped. It is the identity
+// on other systems.
+func windowsGolden(s string) string {
+	if runtime.GOOS != "windows" {
+		return s
 	}
+	return strings.ReplaceAll(windowsOnlyDoctorLines.ReplaceAllString(s, "$1"), `\`, "/")
 }
 
 func TestStatusAndDoctorMatchGoldens(t *testing.T) {
-	skipWindowsGoldens(t)
 	const scenario = "continue-user-codex"
 	tests := []struct {
 		name, step, title string
@@ -124,11 +128,11 @@ func TestStatusAndDoctorMatchGoldens(t *testing.T) {
 			if pos != "" {
 				t.Errorf("short text scrolls: %s", pos)
 			}
-			if got, w := apptest.Normalize(t, h.Env, strings.Join(rows, "")), strings.ReplaceAll(want, "\n", ""); got != w {
+			if got, w := windowsGolden(apptest.Normalize(t, h.Env, strings.Join(rows, ""))), strings.ReplaceAll(want, "\n", ""); got != w {
 				t.Errorf("screen text differs from golden %s:\n%s", tt.step, diff(w, got))
 			}
 			h.Press("esc", "end", "enter")
-			if got := apptest.Normalize(t, h.Env, afterQuitText(t, h)); got != want {
+			if got := windowsGolden(apptest.Normalize(t, h.Env, afterQuitText(t, h))); got != want {
 				t.Errorf("after quit differs from golden %s:\n%s", tt.step, diff(want, got))
 			}
 		})

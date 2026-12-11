@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -43,8 +44,16 @@ func (g goldenEnv) denorm(s string) string {
 }
 
 func (g goldenEnv) norm(s string) string {
-	return strings.NewReplacer(g.home, "<HOME>", g.project, "<PROJECT>").Replace(s)
+	s = strings.NewReplacer(g.home, "<HOME>", g.project, "<PROJECT>").Replace(s)
+	if runtime.GOOS == "windows" {
+		// the golden records POSIX paths: write the separators below <HOME> and <PROJECT> as slashes.
+		s = windowsTokenPathRE.ReplaceAllStringFunc(s, filepath.ToSlash)
+	}
+	return s
 }
+
+// windowsTokenPathRE matches a <HOME> or <PROJECT> token with the path that follows it.
+var windowsTokenPathRE = regexp.MustCompile(`<(?:HOME|PROJECT)>[^"\s]*`)
 
 func (g goldenEnv) host(key string) string {
 	switch {
@@ -87,8 +96,14 @@ func (g goldenEnv) blob(t *testing.T, sha string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if runtime.GOOS == "windows" {
+		// a blob is JSON text, where a Windows path needs its backslashes escaped.
+		return strings.NewReplacer("<HOME>", jsonEscape(g.home), "<PROJECT>", jsonEscape(g.project)).Replace(string(b))
+	}
 	return g.denorm(string(b))
 }
+
+func jsonEscape(s string) string { return strings.ReplaceAll(s, `\`, `\\`) }
 
 func goldenRecords(t *testing.T, dir string) (records []map[string]json.RawMessage, ok bool) {
 	t.Helper()
@@ -192,9 +207,6 @@ func lineDiff(want, got string) string {
 }
 
 func TestGoldenJSONC(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences")
-	}
 	root, err := golden.RepoRoot()
 	if err != nil {
 		t.Fatal(err)
@@ -419,11 +431,13 @@ func compactRaw(t *testing.T, raw json.RawMessage) string {
 
 // pathKey turns a host path back into its HOME/ or PROJECT/ tree key.
 func pathKey(g goldenEnv, p string) string {
+	// ToSlash is the identity off Windows, where the denormalised path mixes both separators.
+	p, home, project := filepath.ToSlash(p), filepath.ToSlash(g.home), filepath.ToSlash(g.project)
 	switch {
-	case strings.HasPrefix(p, g.home+string(filepath.Separator)):
-		return "HOME/" + filepath.ToSlash(p[len(g.home)+1:])
-	case strings.HasPrefix(p, g.project+string(filepath.Separator)):
-		return "PROJECT/" + filepath.ToSlash(p[len(g.project)+1:])
+	case strings.HasPrefix(p, home+"/"):
+		return "HOME/" + p[len(home)+1:]
+	case strings.HasPrefix(p, project+"/"):
+		return "PROJECT/" + p[len(project)+1:]
 	}
 	return p
 }

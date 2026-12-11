@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -55,6 +56,26 @@ func normalizeAll(list []string) []string {
 	return list
 }
 
+// homePath matches {{HOME}} and the /seg/seg path after it.
+var homePath = regexp.MustCompile(`\{\{HOME\}\}((?:/[^/"\\\s,:;]+)*)`)
+
+// expandHome replaces {{HOME}} in fixture text with home. On Windows the /seg/seg path after it
+// becomes a native path (backslash-joined, JSON-escaped in a .json file), so a seeded or expected
+// manifest holds the paths a real Windows manifest does. Off Windows it is a plain replacement.
+func expandHome(rel, text, home string) string {
+	if runtime.GOOS != "windows" {
+		return strings.ReplaceAll(text, "{{HOME}}", home)
+	}
+	sep := `\`
+	if strings.HasSuffix(rel, ".json") {
+		sep = `\\`
+		home = strings.ReplaceAll(home, `\`, `\\`)
+	}
+	return homePath.ReplaceAllStringFunc(text, func(m string) string {
+		return home + strings.ReplaceAll(strings.TrimPrefix(m, "{{HOME}}"), "/", sep)
+	})
+}
+
 func readJSON(t *testing.T, name string, v any) {
 	t.Helper()
 	b, err := os.ReadFile(filepath.Join("testdata", name))
@@ -68,13 +89,12 @@ func readJSON(t *testing.T, name string, v any) {
 
 func build(t *testing.T, home string, sc scenario) {
 	t.Helper()
-	sub := func(s string) string { return strings.ReplaceAll(s, "{{HOME}}", home) }
 	for rel, content := range sc.Files {
 		p := filepath.Join(home, rel)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(p, []byte(sub(content)), 0o644); err != nil {
+		if err := os.WriteFile(p, []byte(expandHome(rel, content, home)), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -99,6 +119,7 @@ func snapshot(t *testing.T, home string) (map[string]string, []string) {
 			return err
 		}
 		rel, _ := filepath.Rel(home, p)
+		rel = filepath.ToSlash(rel)
 		if d.IsDir() {
 			entries, err := os.ReadDir(p)
 			if err != nil {
@@ -136,7 +157,7 @@ func TestMatchesTypeScript(t *testing.T) {
 		t.Run(sc.Name, func(t *testing.T) {
 			t.Parallel()
 			home := t.TempDir()
-			sub := func(s string) string { return strings.ReplaceAll(s, "{{HOME}}", home) }
+			subPlain := func(s string) string { return expandHome("", s, home) }
 			build(t, home, sc)
 			p := homePaths(home)
 			for i := 0; i < sc.Runs; i++ {
@@ -144,11 +165,11 @@ func TestMatchesTypeScript(t *testing.T) {
 				w := exp.Results[i]
 				wantMoved := make([]string, 0, len(w.Moved))
 				for _, m := range w.Moved {
-					wantMoved = append(wantMoved, sub(m))
+					wantMoved = append(wantMoved, subPlain(m))
 				}
 				wantWarn := make([]string, 0, len(w.Warnings))
 				for _, m := range w.Warnings {
-					wantWarn = append(wantWarn, sub(m))
+					wantWarn = append(wantWarn, subPlain(m))
 				}
 				if !reflect.DeepEqual(normalizeAll(got.Moved), wantMoved) {
 					t.Errorf("run %d moved = %v, want %v", i+1, got.Moved, wantMoved)
@@ -160,7 +181,7 @@ func TestMatchesTypeScript(t *testing.T) {
 			files, empty := snapshot(t, home)
 			wantFiles := map[string]string{}
 			for k, v := range exp.Files {
-				wantFiles[k] = sub(v)
+				wantFiles[k] = expandHome(k, v, home)
 			}
 			if len(files) != len(wantFiles) {
 				t.Errorf("tree has %d files, want %d", len(files), len(wantFiles))
@@ -192,6 +213,9 @@ func TestMatchesTypeScript(t *testing.T) {
 func TestUnwritableStateRootWarns(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("root ignores directory permissions")
+	}
+	if runtime.GOOS == "windows" {
+		t.Skip("os.Chmod(0o500) on a directory does not stop Windows from renaming into it, so the move that must fail succeeds and no warning is produced")
 	}
 	home := t.TempDir()
 	legacy := filepath.Join(home, ".local", "state", "model-ladder")

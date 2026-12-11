@@ -6,8 +6,8 @@
 # The windows job is the one exception: it runs on GitHub-hosted windows-latest,
 # on pull requests only (the repository is public, so hosted runners are free;
 # a push to main never waits on hosted capacity). It replays the Windows goldens
-# (testdata/golden/windows, RIG-64) and runs every package that passes on
-# Windows, plus the Windows self-update, store-command and make install checks
+# (testdata/golden/windows, RIG-64) and runs go test ./... (RIG-109), plus the
+# Windows self-update, store-command and make install checks
 # that windows.yml, windows-hooks.yml and windows-tui.yml ran before RIG-64.
 #
 # macOS is covered by GitHub-hosted jobs in parity.yml, install.yml and
@@ -69,8 +69,8 @@ jobs:
           rm -rf "$prefix"
 
   # GitHub-hosted, pull requests only (tools/release/config_test.go,
-  # TestCIWorkflowWindowsJob). The packages listed under "Test" are the ones that
-  # pass on Windows; widening it to ./... is a follow-up (docs/ci.md).
+  # TestCIWorkflowWindowsJob). "Test" runs ./... (RIG-109); a test that cannot
+  # compare on Windows skips there with the remaining gap as its reason.
   windows:
     if: github.event_name == 'pull_request'
     runs-on: windows-latest
@@ -104,16 +104,7 @@ jobs:
       # differences list; TestWindowsGoldensComplete checks they cover every scenario.
       - name: Test
         run: |
-          go test -count=1 \
-            ./cmd/agi-hook-shim/ ./internal/app/ ./internal/content/ ./internal/golden/ \
-            ./internal/handoff/upgrade/ ./internal/hookcmd/ ./internal/hooks/commitguard/ \
-            ./internal/hooks/planningguard/ ./internal/items/all/ ./internal/items/bypass/ \
-            ./internal/items/commit/ ./internal/items/macfixskill/ ./internal/jsonc/ \
-            ./internal/macfix/ ./internal/manifest/ ./internal/ops/ ./internal/paths/ \
-            ./internal/runtimes/ ./internal/selfupdate/... ./internal/shellsplit/ \
-            ./internal/textedit/ ./internal/tiers/ ./internal/tui/app/ ./internal/tui/apptest/ \
-            ./internal/tui/macfix/ ./internal/verify/ ./internal/version/ \
-            ./tests/install/... ./tests/packages/... ./tools/releaseserver/
+          go test -count=1 -skip '^TestHookMedianRunTime$' ./...
 
       # Verbose, so the log shows whether the real running-exe rename ran or
       # skipped, and 20 times, so a flaky rename shows up (RIG-65).

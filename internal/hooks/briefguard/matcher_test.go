@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/elvisgastelum/agent-config/internal/hooks/briefguard"
@@ -15,8 +17,13 @@ import (
 // BRIEF_GUARD_MATCHER of src/brief.ts, and checks that value is the one a recorded TS
 // settings.json carries.
 func TestMatcherEqualsTS(t *testing.T) {
-	if brief.GuardMatcher != briefguard.RecordedMatcher {
-		t.Errorf("brief.GuardMatcher = %s\nwant %s", brief.GuardMatcher, briefguard.RecordedMatcher)
+	wantMatcher := briefguard.RecordedMatcher
+	if runtime.GOOS == "windows" {
+		// The Windows matcher adds PowerShell after Bash and is otherwise the recorded one.
+		wantMatcher = strings.Replace(wantMatcher, "|Bash|", "|Bash|PowerShell|", 1)
+	}
+	if brief.GuardMatcher != wantMatcher {
+		t.Errorf("brief.GuardMatcher = %s\nwant %s", brief.GuardMatcher, wantMatcher)
 	}
 	if brief.GuardHook != briefguard.Name {
 		t.Errorf("brief.GuardHook = %q, want %q", brief.GuardHook, briefguard.Name)

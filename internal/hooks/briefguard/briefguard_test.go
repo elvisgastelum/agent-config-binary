@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -26,6 +27,13 @@ func expandJSON(t *testing.T, raw json.RawMessage, sandbox string, v any) {
 	dec.UseNumber()
 	if err := dec.Decode(v); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func skipWindowsGap(t *testing.T, name string) {
+	t.Helper()
+	if runtime.GOOS == "windows" && hookfixtures.BriefGuardWindowsGaps[name] {
+		t.Skip(hookfixtures.BriefGuardWindowsGapReason)
 	}
 }
 
@@ -50,6 +58,7 @@ func TestRecordedCases(t *testing.T) {
 	}
 	for _, c := range suite.Cases {
 		t.Run(c.Name, func(t *testing.T) {
+			skipWindowsGap(t, c.Name)
 			sandbox := hookfixtures.Sandbox(t, dir, c.Tree)
 			if c.Kind == hookfixtures.KindCall {
 				checkCall(t, c, sandbox)
@@ -205,6 +214,9 @@ func TestHandoffCoercion(t *testing.T) {
 
 // TestCopyReadsOnlyTheBrief checks the copy check's file outcomes beyond the recorded cases.
 func TestCopyReadsOnlyTheBrief(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the brief guard does not resolve ~/ and $HOME/ brief paths in bash commands on Windows (decide returns no deny for a missing brief); same brief-guard Windows path gap as the recorded cases (RIG-111)")
+	}
 	home := t.TempDir()
 	briefs := filepath.Join(home, ".local", "state", "agent-config", "briefs")
 	if err := os.MkdirAll(filepath.Join(briefs, "dir.md"), 0o755); err != nil {

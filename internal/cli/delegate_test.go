@@ -28,7 +28,7 @@ var (
 func builtFakeRuntime(t testing.TB) []byte {
 	t.Helper()
 	fakeOnce.Do(func() {
-		bin := filepath.Join(t.TempDir(), "fakeruntime")
+		bin := filepath.Join(t.TempDir(), "fakeruntime"+exeSuffix())
 		out, err := exec.Command("go", "build", "-o", bin, "../delegate/testdata/fakeruntime").CombinedOutput()
 		if err != nil {
 			fakeErr = fmt.Errorf("%w\n%s", err, out)
@@ -40,6 +40,15 @@ func builtFakeRuntime(t testing.TB) []byte {
 		t.Fatalf("build fakeruntime: %v", fakeErr)
 	}
 	return fakeData
+}
+
+// exeSuffix is the extension Windows needs to run the fake runtimes; exec.LookPath finds
+// claude.exe through PATHEXT.
+func exeSuffix() string {
+	if runtime.GOOS == "windows" {
+		return ".exe"
+	}
+	return ""
 }
 
 type fakeCall struct {
@@ -66,12 +75,12 @@ func newDelegateEnv(t *testing.T) *delegateEnv {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"claude", "codex", "opencode", "pi"} {
-		if err := os.WriteFile(filepath.Join(bin, name), data, 0o755); err != nil {
+		if err := os.WriteFile(filepath.Join(bin, name+exeSuffix()), data, 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
 	e := &delegateEnv{t: t, home: home, log: filepath.Join(home, "calls.jsonl")}
-	e.setPath(bin + ":" + origPath)
+	e.setPath(bin + string(os.PathListSeparator) + origPath)
 	t.Setenv("FAKE_LOG", e.log)
 	t.Setenv("FAKE_PLAN", "")
 	t.Setenv("NO_COLOR", "1")

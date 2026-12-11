@@ -43,11 +43,18 @@ func readTree(t *testing.T, scenario, step string) map[string]treeFile {
 	return files
 }
 
-func blob(t *testing.T, sha, home, project string) string {
+// jsonPath escapes the backslashes of a Windows path for a JSON string; it is the identity for
+// the forward-slash paths of Linux and macOS.
+func jsonPath(p string) string { return strings.ReplaceAll(p, `\`, `\\`) }
+
+func blob(t *testing.T, sha, home, project string, asJSON bool) string {
 	t.Helper()
 	b, err := os.ReadFile(filepath.Join(goldenBase, "_blobs", sha))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if asJSON {
+		home, project = jsonPath(home), jsonPath(project)
 	}
 	return strings.NewReplacer("<HOME>", home, "<PROJECT>", project).Replace(string(b))
 }
@@ -84,7 +91,7 @@ func compareTree(t *testing.T, step string, tree map[string]treeFile, home, proj
 			t.Errorf("%s %s: %v", step, p, err)
 			continue
 		}
-		want := blob(t, f.sha, home, project)
+		want := blob(t, f.sha, home, project, strings.HasSuffix(p, ".json"))
 		if p == settings {
 			checkSettings(want, string(got))
 			continue
@@ -95,6 +102,9 @@ func compareTree(t *testing.T, step string, tree map[string]treeFile, home, proj
 		info, err := os.Stat(realPath(p))
 		if err != nil {
 			t.Fatal(err)
+		}
+		if runtime.GOOS == "windows" {
+			continue // Windows reports 0666 for writable files and has no exec bit; contents are still compared
 		}
 		if mode := "0" + strconv.FormatUint(uint64(info.Mode().Perm()), 8); mode != f.mode {
 			t.Errorf("%s %s: mode %s, golden %s", step, p, mode, f.mode)
@@ -159,9 +169,6 @@ func settingsChecker(t *testing.T, wantCommand string) func(want, got string) {
 }
 
 func TestGoldenParity(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences (posix paths)")
-	}
 	for _, scope := range []string{"user", "project"} {
 		for _, rt := range tiers.Runtimes {
 			scenario := "commit-" + scope + "-" + string(rt)
@@ -171,7 +178,7 @@ func TestGoldenParity(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				cfg, err := config.Parse([]byte(strings.ReplaceAll(string(raw), "<PROJECT>", project)), catalog.ConfigOptions())
+				cfg, err := config.Parse([]byte(strings.ReplaceAll(string(raw), "<PROJECT>", jsonPath(project))), catalog.ConfigOptions())
 				if err != nil {
 					t.Fatal(err)
 				}

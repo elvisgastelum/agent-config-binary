@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -35,6 +36,11 @@ func tree(t *testing.T, root string) map[string]fileState {
 			return err
 		}
 		info, err := d.Info()
+		if runtime.GOOS == "windows" {
+			// On Windows the FileInfo cached in the directory entry can carry stale times, so take a fresh
+			// one from Lstat; mtime is kept so that a rewrite is still seen.
+			info, err = os.Lstat(path)
+		}
 		if err != nil {
 			return err
 		}

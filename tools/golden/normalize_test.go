@@ -32,6 +32,9 @@ func newTestNormalizer(t *testing.T) (*Normalizer, string) {
 
 func TestNormalizerPaths(t *testing.T) {
 	n, root := newTestNormalizer(t)
+	// On Windows the paths are fed with slashes, one of the forms the normalizer knows; the
+	// mixed form root + "/home" is not a path the tools produce. ToSlash is the identity elsewhere.
+	root = filepath.ToSlash(root)
 	cases := map[string]string{
 		root + "/home/.claude/x":                       "<HOME>/.claude/x",
 		root + "/project/a":                            "<PROJECT>/a",
@@ -43,10 +46,10 @@ func TestNormalizerPaths(t *testing.T) {
 			t.Errorf("Text(%q) = %q, want %q", in, got, want)
 		}
 	}
-	if got := n.Text("run " + filepath.Join(filepath.Dir(root), "ts", "dist", "cli.mjs")); got != "run <TS>/dist/cli.mjs" {
+	if got := n.Text("run " + filepath.ToSlash(filepath.Join(filepath.Dir(root), "ts", "dist", "cli.mjs"))); got != "run <TS>/dist/cli.mjs" {
 		t.Errorf("ts dir: %q", got)
 	}
-	if got := n.Text(filepath.Join(filepath.Dir(root), "nodebin", "node")); got != "<NODE>" {
+	if got := n.Text(filepath.ToSlash(filepath.Join(filepath.Dir(root), "nodebin", "node"))); got != "<NODE>" {
 		t.Errorf("node: %q", got)
 	}
 }
@@ -63,10 +66,10 @@ func TestNormalizerSymlinkForm(t *testing.T) {
 	}
 	n := NewNormalizer(link, "", "", "0.26.0", "")
 	realResolved, _ := filepath.EvalSymlinks(real)
-	if got := n.Text(filepath.Join(realResolved, "home", "f")); got != "<HOME>/f" {
+	if got := n.Text(filepath.ToSlash(filepath.Join(realResolved, "home", "f"))); got != "<HOME>/f" {
 		t.Errorf("resolved form: %q", got)
 	}
-	if got := n.Text(filepath.Join(link, "home", "f")); got != "<HOME>/f" {
+	if got := n.Text(filepath.ToSlash(filepath.Join(link, "home", "f"))); got != "<HOME>/f" {
 		t.Errorf("given form: %q", got)
 	}
 }
@@ -102,6 +105,7 @@ func TestNormalizerVersionOnlyTargeted(t *testing.T) {
 
 func TestNormalizerSHAMap(t *testing.T) {
 	n, root := newTestNormalizer(t)
+	root = filepath.ToSlash(root)
 	raw := []byte("path " + root + "/home/x\n")
 	rawSum := sha256Hex(raw)
 	normSum := sha256Hex([]byte("path <HOME>/x\n"))

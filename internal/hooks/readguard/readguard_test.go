@@ -186,7 +186,12 @@ func TestJSONParseParity(t *testing.T) {
 	}
 	getwd := func() (string, error) { return dir, nil }
 	env := func(string) string { return "" }
-	read := `"tool_name":"Read","tool_input":{"file_path":"` + big + `"}`
+	// json.Marshal escapes the backslashes of a Windows temp path; on Linux it only adds quotes.
+	bigJSON, err := json.Marshal(big)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := `"tool_name":"Read","tool_input":{"file_path":` + string(bigJSON) + `}`
 	for in, deny := range map[string]bool{
 		"{" + read + `,"x":1e999}`:         true,  // JSON.parse makes it Infinity and decides
 		"{" + read + `,"agent_id":1e999}`:  false, // Infinity is truthy: a subagent

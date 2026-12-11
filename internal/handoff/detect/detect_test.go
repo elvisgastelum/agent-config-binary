@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -145,7 +146,7 @@ func TestCheckout(t *testing.T) {
 		write(t, filepath.Join(bin, "agent-config"), wrapperText(tsHome, bin), 0o755)
 		write(t, filepath.Join(bin, "agi"), wrapperText(tsHome, bin), 0o755)
 		write(t, filepath.Join(other, "agi"), "\x7fELF binary", 0o755)
-		got := FindTSInstall(newPaths(t.TempDir(), map[string]string{"PATH": bin + ":" + other}))
+		got := FindTSInstall(newPaths(t.TempDir(), map[string]string{"PATH": bin + string(os.PathListSeparator) + other}))
 		want := []string{filepath.Join(bin, "agent-config"), filepath.Join(bin, "agi")}
 		if got.Checkout != tsHome || !reflect.DeepEqual(got.Wrappers, want) {
 			t.Errorf("got %+v, want wrappers %v", got, want)
@@ -230,6 +231,10 @@ func TestMessage(t *testing.T) {
 	write(t, filepath.Join(home, ".local", "share", "model-ladder", "x"), "", 0o644)
 	p := newPaths(home, map[string]string{"MODEL_LADDER_HOME": "/x"})
 	got := FindOlderLayout(p).Message(Tildify(p))
+	if runtime.GOOS == "windows" {
+		// Tildify keeps the native separator after the ~; the golden text uses forward slashes.
+		got = strings.ReplaceAll(got, `\`, "/")
+	}
 	want := "error: this is an agent-config layout older than 0.26, which agi does not migrate; nothing was changed.\n" +
 		"  found: ~/.config/model-ladder, ~/.local/state/model-ladder, MODEL_LADDER_HOME, ~/.local/share/model-ladder\n" +
 		"  fix: unset MODEL_LADDER_HOME\n" +
@@ -258,11 +263,17 @@ func TestSummaryAndNotice(t *testing.T) {
 		t.Fatal("not found")
 	}
 	sum := "2 records from the TypeScript CLI, 1 node hook command, checkout ~/.local/share/agent-config, wrappers ~/.local/bin/agent-config ~/.local/bin/agi"
-	if got := ts.Summary(Tildify(p)); got != sum {
+	norm := func(s string) string {
+		if runtime.GOOS == "windows" {
+			return strings.ReplaceAll(s, `\`, "/")
+		}
+		return s
+	}
+	if got := norm(ts.Summary(Tildify(p))); got != sum {
 		t.Errorf("Summary = %q", got)
 	}
 	want := "agent-config: notice: a TypeScript agent-config install is not taken over yet (" + sum + "); run `agi finish-upgrade` to finish the upgrade\n"
-	if got := ts.Notice(Tildify(p)); got != want {
+	if got := norm(ts.Notice(Tildify(p))); got != want {
 		t.Errorf("Notice = %q", got)
 	}
 	if (TSInstall{}).Found() {

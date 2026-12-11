@@ -155,13 +155,62 @@ var stampHomeRE = regexp.MustCompile("(" + manifest.StampPattern + ")\x01")
 // normalizer turns a path-bearing string into the oracle's form: ~/x, $HOME and <stamp>. A
 // backup path holds the whole original path after its stamp, so that part reads <stamp>/~/x.
 func normalizer(home string) func(string) string {
+	win := windowsNormalizer(home)
 	return func(s string) string {
+		if win != nil {
+			s = win.beforeHome(s)
+		}
 		s = strings.ReplaceAll(s, home, "\x01")
+		if win != nil {
+			s = win.afterHome(s)
+		}
 		s = stampHomeRE.ReplaceAllString(s, "$1/\x01")
 		s = strings.ReplaceAll(s, "\x01/", "~/")
 		s = strings.ReplaceAll(s, "\x01", "$HOME")
 		return stampRE.ReplaceAllString(s, "<stamp>")
 	}
+}
+
+// winNormalizer maps what a Windows run produces onto the POSIX form the oracle recorded: the
+// home directory as a JSON-escaped string, the backup layout <stamp>\C\Users\... and the
+// backslashes of the paths below the home directory.
+type winNormalizer struct {
+	home                   string
+	escHome                string
+	backupPlain, backupEsc *regexp.Regexp
+}
+
+var winSegmentsRE = regexp.MustCompile("\x01((?:[\\\\/]{1,2}[^\\\\/\\s\"'\x01]+)*)")
+
+// windowsNormalizer is nil off Windows, so Linux and macOS compare exactly as before.
+func windowsNormalizer(home string) *winNormalizer {
+	if runtime.GOOS != "windows" {
+		return nil
+	}
+	rel, err := manifest.BackupRel(home)
+	if err != nil {
+		return nil
+	}
+	stamp := "(" + manifest.StampPattern + ")"
+	return &winNormalizer{
+		home:        home,
+		escHome:     strings.ReplaceAll(home, `\`, `\\`),
+		backupPlain: regexp.MustCompile(stamp + `(?:\\|/)` + regexp.QuoteMeta(rel)),
+		backupEsc:   regexp.MustCompile(stamp + `(?:\\\\|/)` + regexp.QuoteMeta(strings.ReplaceAll(rel, `\`, `\\`))),
+	}
+}
+
+func (w *winNormalizer) beforeHome(s string) string {
+	s = w.backupPlain.ReplaceAllStringFunc(s, func(m string) string { return stampRE.FindString(m) + w.home })
+	s = w.backupEsc.ReplaceAllStringFunc(s, func(m string) string { return stampRE.FindString(m) + w.escHome })
+	return strings.ReplaceAll(s, w.escHome, w.home)
+}
+
+// afterHome turns the separators of every path that continues after the home marker into slashes.
+func (w *winNormalizer) afterHome(s string) string {
+	return winSegmentsRE.ReplaceAllStringFunc(s, func(m string) string {
+		return "\x01" + strings.NewReplacer(`\\`, "/", `\`, "/").Replace(m[1:])
+	})
 }
 
 func readTestdata(t *testing.T, name string, v any) {
@@ -221,7 +270,12 @@ func writeFixture(t *testing.T, home, rel, content, mode string) {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(p, []byte(strings.ReplaceAll(content, "$HOME", home)), 0o644); err != nil {
+	fixtureHome := home
+	if runtime.GOOS == "windows" && strings.HasSuffix(rel, ".json") {
+		// a Windows path inside a JSON string needs its backslashes escaped.
+		fixtureHome = strings.ReplaceAll(home, `\`, `\\`)
+	}
+	if err := os.WriteFile(p, []byte(strings.ReplaceAll(content, "$HOME", fixtureHome)), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if mode != "" {
@@ -244,6 +298,9 @@ func snapshotTree(t *testing.T, home, manifestPath string, norm func(string) str
 		}
 		rel, _ := filepath.Rel(home, p)
 		key := norm(rel)
+		if runtime.GOOS == "windows" {
+			key = filepath.ToSlash(key)
+		}
 		switch {
 		case d.Type()&fs.ModeSymlink != 0:
 			target, err := os.Readlink(p)
@@ -370,9 +427,6 @@ func (f *filterSpec) match(home string) func(*manifest.Record) bool {
 }
 
 func TestMatchesTypeScript(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences")
-	}
 	var scenarios []scenarioSpec
 	var want map[string][]any
 	readTestdata(t, "scenarios.json", &scenarios)
@@ -601,7 +655,7 @@ func compareTree(prefix string, got, want any) []mismatch {
 		gm, _ := g[section].(map[string]any)
 		wm, _ := w[section].(map[string]any)
 		for rel, gv := range gm {
-			if wv, ok := wm[rel]; !ok || !reflect.DeepEqual(gv, wv) {
+			if wv, ok := wm[rel]; !ok || !(reflect.DeepEqual(gv, wv) || sameContentOnWindows(gv, wv)) {
 				wtext := "(absent)"
 				if ok {
 					wtext = pretty(wv)
@@ -648,6 +702,30 @@ func compareTree(prefix string, got, want any) []mismatch {
 	return out
 }
 
+// sameContentOnWindows reports two tree files whose content is equal and whose modes differ:
+// Windows has no exec bit and reports 0666 or 0444, so there only the write bit (mode&0o200) is
+// compared and the exec, group and other bits are ignored.
+func sameContentOnWindows(got, want any) bool {
+	if runtime.GOOS != "windows" {
+		return false
+	}
+	g, gok := got.(map[string]any)
+	w, wok := want.(map[string]any)
+	if !gok || !wok {
+		return false
+	}
+	gc, gcok := g["content"].(string)
+	wc, wcok := w["content"].(string)
+	if !gcok || !wcok || gc != wc {
+		return false
+	}
+	gm, _ := g["mode"].(string)
+	wm, _ := w["mode"].(string)
+	gb, gerr := strconv.ParseUint(gm, 8, 32)
+	wb, werr := strconv.ParseUint(wm, 8, 32)
+	return gerr == nil && werr == nil && gb&0o200 == wb&0o200
+}
+
 // checkExpect asserts the extra expectations of a step against the Go result.
 func checkExpect(t *testing.T, home, manifestPath string, ex *expectSpec) {
 	t.Helper()
@@ -658,12 +736,12 @@ func checkExpect(t *testing.T, home, manifestPath string, ex *expectSpec) {
 		}
 		text := string(b)
 		for _, c := range ex.Contains {
-			if !strings.Contains(text, strings.ReplaceAll(c, "$HOME", home)) {
+			if !containsHome(text, c, home) {
 				t.Errorf("%s should contain %q:\n%s", ex.Path, c, text)
 			}
 		}
 		for _, a := range ex.Absent {
-			if strings.Contains(text, strings.ReplaceAll(a, "$HOME", home)) {
+			if containsHome(text, a, home) {
 				t.Errorf("%s should not contain %q:\n%s", ex.Path, a, text)
 			}
 		}
@@ -683,4 +761,13 @@ func checkExpect(t *testing.T, home, manifestPath string, ex *expectSpec) {
 			}
 		}
 	}
+}
+
+// containsHome reports whether text holds want with $HOME replaced by home. On Windows the file
+// may also hold home as a JSON string, with its backslashes escaped.
+func containsHome(text, want, home string) bool {
+	if strings.Contains(text, strings.ReplaceAll(want, "$HOME", home)) {
+		return true
+	}
+	return runtime.GOOS == "windows" && strings.Contains(text, strings.ReplaceAll(want, "$HOME", strings.ReplaceAll(home, `\`, `\\`)))
 }

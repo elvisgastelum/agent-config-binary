@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -62,6 +63,7 @@ func TestHookReplaysReadGuard(t *testing.T) {
 				home = hookfixtures.Expand(v, sandbox)
 			}
 			t.Setenv("HOME", home)
+			t.Setenv("USERPROFILE", home) // the home directory on Windows (paths.Windows)
 			for _, k := range []string{"XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "CLAUDE_CONFIG_DIR"} {
 				t.Setenv(k, "")
 			}
@@ -106,6 +108,9 @@ func builtAgi(t testing.TB) string {
 			return
 		}
 		agiBin = filepath.Join(dir, "agi")
+		if runtime.GOOS == "windows" {
+			agiBin += ".exe"
+		}
 		out, err := exec.Command("go", "build", "-o", agiBin, "../../cmd/agi").CombinedOutput()
 		if err != nil {
 			agiErr = fmt.Errorf("%w\n%s", err, out)

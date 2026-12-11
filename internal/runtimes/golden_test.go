@@ -369,6 +369,13 @@ func (s *sandbox) checkClaudeHook(p paths.Paths, cfg config.Config) {
 	} else if lines != strconv.Itoa(cfg.MinLines) {
 		s.t.Errorf("env.AGENT_CONFIG_MIN_LINES = %q, want %q", lines, strconv.Itoa(cfg.MinLines))
 	}
+	if runtime.GOOS == "windows" {
+		// hookcmd.ShimOp returns ErrWindowsShim on Windows: apply never writes the launcher at
+		// hookcmd.ShimPath (<data dir>/bin/agi.exe). It is the .exe from the release zip, installed by the
+		// Windows install channels, so nothing exists there in this test and the existence check is skipped.
+		s.t.Logf("shim existence not checked on Windows: apply does not write the launcher %s (shipped in the release zip)", shim)
+		return
+	}
 	info, err := os.Stat(shim)
 	if err != nil {
 		s.t.Errorf("shim: %v", err)
@@ -404,9 +411,6 @@ func (s *sandbox) checkClaudeUninstall(p paths.Paths, treeFile string) {
 }
 
 func TestLadderGoldens(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences (the goldens record POSIX paths)")
-	}
 	repo, err := golden.RepoRoot()
 	must(t, err)
 	base := filepath.Join(repo, "testdata", "golden", "base")
@@ -420,6 +424,9 @@ func TestLadderGoldens(t *testing.T) {
 	for _, dir := range dirs {
 		name := filepath.Base(dir)
 		t.Run(name, func(t *testing.T) {
+			if runtime.GOOS == "windows" && name == "model-ladder-user-claude-existing" {
+				t.Skip("Windows backs a file up under <STAMP>/C/Users/... (manifest.BackupRel puts the drive letter first), while the golden holds <STAMP>/<HOME>/...; the Linux golden tree cannot be compared")
+			}
 			root := t.TempDir()
 			s := &sandbox{
 				t: t, root: root, home: filepath.Join(root, "home"), project: filepath.Join(root, "project"),

@@ -2,11 +2,19 @@ package hookrun
 
 import (
 	"bytes"
+	"runtime"
 	"strings"
 	"testing"
 
 	"github.com/elvisgastelum/agent-config/internal/hookfixtures"
 )
+
+func skipWindowsGap(t *testing.T, name string) {
+	t.Helper()
+	if runtime.GOOS == "windows" && hookfixtures.BriefGuardWindowsGaps[name] {
+		t.Skip(hookfixtures.BriefGuardWindowsGapReason)
+	}
+}
 
 // TestRunReplaysBriefGuard runs every recorded brief-guard hook run through the dispatcher.
 func TestRunReplaysBriefGuard(t *testing.T) {
@@ -25,6 +33,7 @@ func TestRunReplaysBriefGuard(t *testing.T) {
 		}
 		runs++
 		t.Run(c.Name, func(t *testing.T) {
+			skipWindowsGap(t, c.Name)
 			sandbox := hookfixtures.Sandbox(t, dir, c.Tree)
 			h := c.Hook
 			var out, errb bytes.Buffer

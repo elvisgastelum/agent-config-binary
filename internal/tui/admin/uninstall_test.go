@@ -93,7 +93,7 @@ func TestUninstallGolden(t *testing.T) {
 	h.Press("esc")
 	exitApp(h)
 	out := h.AfterQuit()
-	for _, want := range []string{"Undid ", "Kept ~/.codex/agents/ladder-read-fast.toml", "Removed 1 more."} {
+	for _, want := range []string{"Undid ", filepath.FromSlash("Kept ~/.codex/agents/ladder-read-fast.toml"), "Removed 1 more."} {
 		if !strings.Contains(out, want) {
 			t.Errorf("after quit lacks %q:\n%s", want, out)
 		}
@@ -140,7 +140,7 @@ func TestUninstallDeclineForce(t *testing.T) {
 	h.Press("enter")
 	exitApp(h)
 	out := h.AfterQuit()
-	if !strings.Contains(out, "Kept ~/.codex/agents/ladder-read-fast.toml") || strings.Contains(out, "Removed") {
+	if !strings.Contains(out, filepath.FromSlash("Kept ~/.codex/agents/ladder-read-fast.toml")) || strings.Contains(out, "Removed") {
 		t.Errorf("after quit:\n%s", out)
 	}
 	b, err := os.ReadFile(filepath.Join(h.Env.Home, ".codex", "agents", "ladder-read-fast.toml"))

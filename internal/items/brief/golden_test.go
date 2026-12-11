@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -78,6 +79,9 @@ func eq(t *testing.T, name, got, want string) {
 }
 
 func TestGoldenConstants(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip(`hook matcher gains PowerShell on Windows (intended Windows difference from the TypeScript golden)`)
+	}
 	g := loadGolden(t)
 	want := map[string]string{
 		"BRIEF_HINT":           Hint,
@@ -107,13 +111,26 @@ func TestGoldenMarkdown(t *testing.T) {
 	for _, c := range g.Markdown {
 		perRuntime[c.Runtime]++
 		ms := content.Models{Fast: c.Models.Fast, Balanced: c.Models.Balanced, Deep: c.Models.Deep}
-		eq(t, fmt.Sprintf("Markdown(%s, %s, %s)", c.Runtime, c.Models.Fast, c.BriefDir), Markdown(c.Runtime, ms, c.BriefDir), c.Text)
+		eq(t, fmt.Sprintf("Markdown(%s, %s, %s)", c.Runtime, c.Models.Fast, c.BriefDir), tsText(t, Markdown(c.Runtime, ms, c.BriefDir)), c.Text)
 	}
 	for _, r := range tiers.Runtimes {
 		if perRuntime[r] != 4 {
 			t.Errorf("fixture has %d entries for runtime %s, want 4", perRuntime[r], r)
 		}
 	}
+}
+
+// tsText turns the Windows-only Git for Windows paragraph back into the TypeScript text, so
+// the rest of the produced text is still compared with the golden on Windows.
+func tsText(t *testing.T, s string) string {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		if strings.Contains(s, content.PythonFallback) && !strings.Contains(s, content.PythonFallbackWindows) {
+			t.Errorf("text has the store fallback paragraph without the Windows one (content.PythonFallbackWindows)")
+		}
+		return strings.ReplaceAll(s, content.PythonFallbackWindows, content.PythonFallback)
+	}
+	return s
 }
 
 func str(p *string) string {
@@ -124,6 +141,9 @@ func str(p *string) string {
 }
 
 func TestGoldenOps(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip(`hook matcher gains PowerShell and skill text gains the Git for Windows paragraph (intended Windows differences from the TypeScript golden)`)
+	}
 	g := loadGolden(t)
 	if len(g.Ops) != 8 {
 		t.Fatalf("fixture has %d op groups, want 8", len(g.Ops))
