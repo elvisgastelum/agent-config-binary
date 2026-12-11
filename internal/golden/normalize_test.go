@@ -130,6 +130,22 @@ func TestRulesTokens(t *testing.T) {
 	}
 }
 
+func TestDoctorWindowsPlaceholders(t *testing.T) {
+	n := NewNormalizer(t.TempDir(), "", "", "", "")
+	cases := map[string]string{
+		"ok   git bash           found, C:\\Program Files\\Git\\usr\\bin\\bash.exe\n": "ok   git bash           found, <GIT_BASH_PATH>\n",
+		`"detail": "found, C:\\Program Files\\Git\\bin\\bash.exe",`:                   `"detail": "found, <GIT_BASH_PATH>",`,
+		"ok   sqlite             `python3 -m sqlite3` runs SELECT 1\n":                "ok   sqlite             `<SQLITE_RUNNER>` runs SELECT 1\n",
+		`"detail": "` + "`py -3 -m sqlite3`" + ` runs SELECT 1"`:                      `"detail": "` + "`<SQLITE_RUNNER>`" + ` runs SELECT 1"`,
+		"warn git bash           not found (looked for bash.exe)\n":                   "warn git bash           not found (looked for bash.exe)\n",
+	}
+	for in, want := range cases {
+		if got := n.Text(in); got != want {
+			t.Errorf("Text(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestWindowsPathForms(t *testing.T) {
 	cases := []struct {
 		in   string

@@ -32,6 +32,8 @@ func Rules() []Rule {
 		{"<TIMESTAMP>", "ISO 8601 timestamp"},
 		{"<VERSION>", "TypeScript package version in version fields and 'at <version>' text"},
 		{"<NODE_VERSION>", "node --version string"},
+		{"<GIT_BASH_PATH>", "the Git Bash path the Windows doctor check found (RIG-107)"},
+		{"<SQLITE_RUNNER>", "the sqlite runner the Windows doctor check ran (RIG-107)"},
 		{"<sha256>", "raw file digests replaced by digests of normalised content"},
 	}
 }
@@ -39,6 +41,10 @@ func Rules() []Rule {
 var (
 	stampRe     = regexp.MustCompile(`\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z`)
 	timestampRe = regexp.MustCompile(`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})`)
+	// The Windows doctor checks (RIG-107) print the machine's Git Bash path and sqlite runner:
+	// "found, C:\Program Files\Git\usr\bin\bash.exe" and "`python3 -m sqlite3` runs SELECT 1".
+	gitBashPathRe  = regexp.MustCompile(`found, (?:[A-Za-z]:|/)[^\n"]*`)
+	sqliteRunnerRe = regexp.MustCompile("`(?:sqlite3|python3 -m sqlite3|python -m sqlite3|py -3 -m sqlite3)` runs SELECT 1")
 )
 
 // Normalizer rewrites recorded text into environment-independent form.
@@ -151,6 +157,8 @@ func (n *Normalizer) base(s string) string {
 	s = n.paths.Replace(s)
 	s = stampRe.ReplaceAllStringFunc(s, n.stampToken)
 	s = timestampRe.ReplaceAllString(s, "<TIMESTAMP>")
+	s = gitBashPathRe.ReplaceAllString(s, "found, <GIT_BASH_PATH>")
+	s = sqliteRunnerRe.ReplaceAllString(s, "`<SQLITE_RUNNER>` runs SELECT 1")
 	if n.versionJSON != nil {
 		s = n.versionJSON.ReplaceAllString(s, `"version": "<VERSION>"`)
 		s = n.versionAt.ReplaceAllString(s, "at <VERSION>")
