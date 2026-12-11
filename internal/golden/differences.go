@@ -38,6 +38,22 @@ var knownGOOS = []string{"linux", "darwin", "windows"}
 // A file with a non-empty top-level goos list is validated on every OS but
 // contributes entries only when the running OS is in the list.
 func LoadDifferences(dir string) ([]Entry, error) {
+	return loadDifferences(dir, func(list []string) bool {
+		return len(list) == 0 || slices.Contains(list, goos)
+	})
+}
+
+// WindowsDifferences reads dir like LoadDifferences but returns only the entries of files whose
+// goos list is exactly [windows], whatever the running OS.
+func WindowsDifferences(dir string) ([]Entry, error) {
+	return loadDifferences(dir, func(list []string) bool {
+		return slices.Equal(list, []string{"windows"})
+	})
+}
+
+// loadDifferences validates every *.yaml file in dir and returns the entries of the files whose
+// goos list keep accepts.
+func loadDifferences(dir string, keep func(goosList []string) bool) ([]Entry, error) {
 	files, err := os.ReadDir(dir)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -69,13 +85,12 @@ func LoadDifferences(dir string) ([]Entry, error) {
 				return nil, fmt.Errorf("%s: goos %q must be one of %s", file, name, strings.Join(knownGOOS, ", "))
 			}
 		}
-		skip := len(doc.GOOS) > 0 && !slices.Contains(doc.GOOS, goos)
 		for i, e := range doc.Differences {
 			e.File = file
 			if err := e.validate(); err != nil {
 				return nil, fmt.Errorf("%s: entry %d: %w", file, i+1, err)
 			}
-			if !skip {
+			if keep(doc.GOOS) {
 				entries = append(entries, e)
 			}
 		}

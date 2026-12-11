@@ -238,6 +238,24 @@ func TestLoadDifferencesGOOS(t *testing.T) {
 	}
 }
 
+func TestWindowsDifferences(t *testing.T) {
+	const body = "differences:\n  - path: %s\n    reason: r\n    decision: d\n"
+	dir := t.TempDir()
+	for name, head := range map[string]string{"plain": "", "win": "goos: [windows]\n", "both": "goos: [linux, windows]\n"} {
+		content := head + fmt.Sprintf(body, name+"/x")
+		if err := os.WriteFile(filepath.Join(dir, name+".yaml"), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	entries, err := WindowsDifferences(dir)
+	if err != nil || len(entries) != 1 || entries[0].Path != "win/x" {
+		t.Errorf("entries = %+v, err = %v", entries, err)
+	}
+	if entries, err := WindowsDifferences(filepath.Join(dir, "missing")); err != nil || entries != nil {
+		t.Errorf("missing dir: %+v, %v", entries, err)
+	}
+}
+
 func TestMatchPath(t *testing.T) {
 	cases := []struct {
 		pattern, key string

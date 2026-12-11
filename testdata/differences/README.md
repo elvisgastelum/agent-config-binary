@@ -57,6 +57,11 @@ the tests is not in it, the file's entries are validated but not loaded, so they
 neither match differences nor count as stale. A file without `goos` applies on
 every OS.
 
+Files with `goos: [windows]` (named `*-windows.yaml`) list how the Windows
+goldens (`testdata/golden/windows`) differ from Go's output on Linux and macOS.
+`TestWindowsGoldensJustified` loads them on Linux and macOS; on Windows
+`TestReplayRealAgi` replays the Windows goldens with no differences list.
+
 ```yaml
 goos: [windows]
 differences:

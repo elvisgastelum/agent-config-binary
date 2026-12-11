@@ -16,6 +16,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/elvisgastelum/agent-config/internal/paths"
 )
 
 // Env is the isolated environment of one replayed CLI session.
@@ -37,7 +39,7 @@ func (e Env) Vars() []string {
 	vars := []string{"PATH=" + e.Bin, "HOME=" + e.Home, "NO_COLOR=1", "TZ=UTC", "LC_ALL=C"}
 	if runtime.GOOS == "windows" {
 		vars = append(vars, "USERPROFILE="+e.Home)
-		if sr := os.Getenv("SystemRoot"); sr != "" {
+		if sr := paths.FromOS().Var("SystemRoot"); sr != "" {
 			vars = append(vars, "SystemRoot="+sr)
 		}
 	}
@@ -59,6 +61,9 @@ type Options struct {
 	GoldenDir string
 	// DifferencesDir holds the *.yaml lists of known differences. Default <repo>/testdata/differences.
 	DifferencesDir string
+	// Differences, when non-nil, is used instead of loading DifferencesDir (an empty non-nil
+	// slice means no known differences).
+	Differences []Entry
 	// Scenario is the scenario directory name to replay.
 	Scenario string
 	// Run executes the CLI under test.
@@ -271,9 +276,12 @@ func Replay(opts Options) (report *Report, err error) {
 			opts.DifferencesDir = filepath.Join(repo, "testdata", "differences")
 		}
 	}
-	entries, err := LoadDifferences(opts.DifferencesDir)
-	if err != nil {
-		return nil, err
+	entries := opts.Differences
+	if entries == nil {
+		var err error
+		if entries, err = LoadDifferences(opts.DifferencesDir); err != nil {
+			return nil, err
+		}
 	}
 	scDir := filepath.Join(opts.GoldenDir, opts.Scenario)
 	sc, err := loadScenario(scDir)
@@ -429,10 +437,17 @@ func (r *replayer) materialiseSeed(seed []string) error {
 	for _, l := range lines {
 		byPath[l.path] = l
 	}
+	// Symlinks are created in a second pass: on Windows os.Symlink makes a file symlink when
+	// the target does not exist yet, so a link to a directory must follow its target.
+	var links []treeLine
 	for _, key := range seed {
 		l, ok := byPath[key]
 		if !ok {
 			return fmt.Errorf("seed key %q is missing from 00-seed/tree.txt", key)
+		}
+		if l.kind == "symlink" {
+			links = append(links, l)
+			continue
 		}
 		p, err := r.hostPath(r.denormalise(key))
 		if err != nil {
@@ -444,8 +459,6 @@ func (r *replayer) materialiseSeed(seed []string) error {
 		switch l.kind {
 		case "dir":
 			err = os.MkdirAll(p, 0o755)
-		case "symlink":
-			err = os.Symlink(r.denormalise(l.target), p)
 		default:
 			var content string
 			if content, err = r.blob(l.sha); err != nil {
@@ -460,6 +473,18 @@ func (r *replayer) materialiseSeed(seed []string) error {
 			}
 		}
 		if err != nil {
+			return err
+		}
+	}
+	for _, l := range links {
+		p, err := r.hostPath(r.denormalise(l.path))
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return err
+		}
+		if err := os.Symlink(r.denormalise(l.target), p); err != nil {
 			return err
 		}
 	}

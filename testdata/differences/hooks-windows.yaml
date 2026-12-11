@@ -2,7 +2,7 @@
 # On Windows the user-scope shim is the launcher agi.exe from the release zip, at
 # %USERPROFILE%\.local\share\agent-config\bin\agi.exe, not a sh script that agi writes.
 # Project-scope entries take one form on every OS, so no project-scope scenario is listed.
-# The Windows replay (RIG-64) is the first to load this file.
+# TestWindowsGoldensJustified (RIG-64) checks these entries against testdata/golden/windows.
 goos: [windows]
 differences:
   - path: "commit-user-claude/*/HOME/.local/share/**"
