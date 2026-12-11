@@ -135,6 +135,11 @@ homebrew_casks:
           on_macos do
             run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/agi"]
           end
+    # The caveats name the absolute agi path (docs/upgrading.md): TypeScript
+    # wrappers earlier on PATH can shadow a bare `agi`.
+    caveats: |
+      If this machine has a TypeScript agent-config install, finish the upgrade once with:
+        #{HOMEBREW_PREFIX}/bin/agi finish-upgrade
 
 # The AUR package agent-config-bin installs the release archive for stable
 # releases only. GoReleaser renders PKGBUILD and .SRCINFO into dist/aur/ on
@@ -152,6 +157,10 @@ aurs:
     private_key: "{{ .Env.AUR_KEY }}"
     git_url: ssh://aur@aur.archlinux.org/agent-config-bin.git
     skip_upload: auto
+    # install is a file path: GoReleaser pushes the file to the AUR repo as
+    # agent-config.install and the PKGBUILD names it (install=agent-config.install).
+    # Its post_install prints the finish-upgrade line (docs/upgrading.md).
+    install: ./packaging/aur/agent-config.install
     # The archive holds agi, LICENSE and README.md at its root. agent-config and
     # model-ladder are symlinks to agi, as in the Makefile and install.sh.
     package: |-
@@ -203,3 +212,7 @@ scoops:
       - "  Remove-Item -LiteralPath \"$agiLauncher.old\" -Force -ErrorAction SilentlyContinue"
       - "}"
       - "[System.IO.File]::WriteAllText((Join-Path $agiBin 'agi.target'), (Join-Path $dir 'agi.exe') + \"`n\")"
+      # Scoop manifests from GoReleaser have no notes field, so post_install prints
+      # the finish-upgrade line (docs/upgrading.md) with the absolute agi.exe path.
+      - "Write-Host 'If this machine has a TypeScript agent-config install, finish the upgrade once with:'"
+      - "Write-Host ('  ' + (Join-Path $dir 'agi.exe') + ' finish-upgrade')"
