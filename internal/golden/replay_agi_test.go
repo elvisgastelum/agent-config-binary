@@ -286,6 +286,7 @@ func TestWindowsGoldensJustified(t *testing.T) {
 					rep, err := Replay(Options{
 						GoldenDir:   goldenDir,
 						SeedDir:     filepath.Join(repo, "testdata", "golden", group),
+						Canonical:   windowsCanonical,
 						Differences: entries,
 						Scenario:    scenario,
 						Run:         agiRunner(bin),

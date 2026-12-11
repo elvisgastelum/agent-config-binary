@@ -77,6 +77,11 @@ type Options struct {
 	// Record, when non-empty, makes Replay also write what the CLI under test produced into
 	// Record in the golden layout, for review; it never changes the comparison.
 	Record string
+	// Canonical, when non-nil, rewrites the text of both the golden and the produced item named
+	// key (stdout, manifest.json, HOME/<rel>, ...) before they are compared, after Record. The
+	// Windows cross-check uses it to set path separators aside, so its differences list holds
+	// only what is left.
+	Canonical func(key, text string) string
 }
 
 // Difference is one place where Go output deviates from the golden.
@@ -680,6 +685,16 @@ func (r *replayer) replayStep(step string) ([]Difference, error) {
 	if r.opts.Record != "" {
 		if err := r.record(step, stepDir, hasCmd, res, hasTree, snap, produced); err != nil {
 			return nil, fmt.Errorf("record: %w", err)
+		}
+	}
+	if r.opts.Canonical != nil {
+		for _, m := range []map[string]item{golden, produced} {
+			for k, it := range m {
+				if it.hasText() {
+					it.text = r.opts.Canonical(k, it.text)
+					m[k] = it
+				}
+			}
 		}
 	}
 	return compareItems(prefix, golden, produced), nil

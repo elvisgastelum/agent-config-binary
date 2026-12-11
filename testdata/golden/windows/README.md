@@ -24,17 +24,21 @@ sqlite runner normalised to placeholders. `windowsPendingSteps` in
 
 ## Review: how Windows differs from Linux and macOS
 
-Every difference below was read by hand against Go's Linux output. Each is listed in a
-`*-windows.yaml` file.
+Every difference below was read by hand against Go's Linux output. Each is listed in
+`testdata/differences/*-windows.yaml` or `testdata/differences/windows/` (the last column).
+The cross-check sets the first row aside mechanically (`windowsCanonical`). Everything else in
+those files has to be listed scenario by scenario.
 
 | Where | Difference | Why | Listed in |
 | --- | --- | --- | --- |
-| `stdout`, `stderr`, `manifest.json`, `HOME/.local/state/agent-config/manifest.json` | Paths are native: `~\.claude\...`, `<HOME>\...`, and `\\` in JSON | agi joins paths with `\` on Windows | `paths-windows.yaml` |
-| `HOME/.local/state/agent-config/backups/**`, "saved to" and "restored from" lines | `<STAMP>/<HOME>/...` instead of `<STAMP><HOME>/...` | backups mirror `C:\x` as `<stamp>\C\x` | `paths-windows.yaml` |
-| seeded symlinks (`seeded-broken-links`, `seeded-symlinked-dotfiles`) | targets read back as `..\nowhere` | `os.Symlink` writes Windows separators | `paths-windows.yaml` |
-| user scope `HOME/.local/share/**`, the hook-shim plan lines, the shim manifest record | absent | the shim is the `agi.exe` launcher from the release zip; agi does not write it (RIG-62, RIG-105) | `hooks-windows.yaml` |
-| user scope `HOME/.claude/settings.json` (and the `dotfiles` file behind a symlink) | the hook command is the `agi.exe` launcher path | RIG-62 | `hooks-windows.yaml`, `paths-windows.yaml` |
+| `stdout`, `stderr`, `manifest.json`, `HOME/.local/state/agent-config/manifest.json` | Paths are native: `~\.claude\...`, `<HOME>\...`, and `\\` in JSON | agi joins paths with `\` on Windows | set aside by `windowsCanonical` (`windows/paths-windows.yaml`) |
+| `HOME/.local/state/agent-config/backups/**`, "saved to" and "restored from" lines | `<STAMP>/<HOME>/...` instead of `<STAMP><HOME>/...` | backups mirror `C:\x` as `<stamp>\C\x` | `windows/paths-windows.yaml` (text lines set aside by `windowsCanonical`) |
+| seeded symlinks (`seeded-broken-links`, `seeded-symlinked-dotfiles`) | targets read back as `..\nowhere` | `os.Symlink` writes Windows separators | `windows/paths-windows.yaml` |
+| user scope `HOME/.local/share/**`, the shim manifest record | absent | the shim is the `agi.exe` launcher from the release zip; agi does not write it (RIG-62, RIG-105) | `hooks-windows.yaml` |
+| user-scope Claude plan and status output (15 scenarios) | no hook-shim line; `Applied N change(s)` one lower | same | `windows/shim-windows.yaml` |
+| user scope `HOME/.claude/settings.json` (and the `dotfiles` file behind a symlink) | the hook command is the `agi.exe` launcher path | RIG-62 | `hooks-windows.yaml`, `windows/paths-windows.yaml` |
 | brief, continue and planning skill, command and prompt texts (both scopes) | the store fallback sentence ends with the Windows commands | RIG-63 | `content-windows.yaml` |
+| `status --json` of the brief, continue and planning scenarios | the `sha` of those texts | same | `windows/content-sha-windows.yaml` |
 | planning-guard and brief-guard matchers in `settings.json` and plan lines (both scopes) | `PowerShell` is added | RIG-63 | `content-windows.yaml` |
 | file modes | none | Windows reports no exec bit, but the only `0755` file Go writes on Linux is the shim, which Windows does not have | |
 

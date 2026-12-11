@@ -240,6 +240,7 @@ func TestReplayRecordedGroups(t *testing.T) {
 // TestReplayStampGroups replays a step that writes two backups at distinct stamps, which the
 // golden shows under one shared token.
 func TestReplayStampGroups(t *testing.T) {
+	skipFakeOnWindows(t)
 	const backups = ".local/state/agent-config/backups"
 	writeBackup := func(env Env, stamp, name string) {
 		dir := filepath.Join(env.Home, backups, stamp)

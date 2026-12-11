@@ -43,12 +43,22 @@ func LoadDifferences(dir string) ([]Entry, error) {
 	})
 }
 
-// WindowsDifferences reads dir like LoadDifferences but returns only the entries of files whose
-// goos list is exactly [windows], whatever the running OS.
+// WindowsDifferences reads dir and dir/windows like LoadDifferences but returns only the entries
+// of files whose goos list is exactly [windows], whatever the running OS. They list how the
+// Windows goldens differ from Go's output on Linux and macOS (TestWindowsGoldensJustified).
 func WindowsDifferences(dir string) ([]Entry, error) {
-	return loadDifferences(dir, func(list []string) bool {
-		return slices.Equal(list, []string{"windows"})
-	})
+	windowsOnly := func(list []string) bool { return slices.Equal(list, []string{"windows"}) }
+	entries, err := loadDifferences(dir, windowsOnly)
+	if err != nil {
+		return nil, err
+	}
+	// dir/windows holds the entries only the Windows cross-check reads: LoadDifferences skips
+	// subdirectories, so they never explain a difference against the TypeScript goldens.
+	more, err := loadDifferences(filepath.Join(dir, "windows"), windowsOnly)
+	if err != nil {
+		return nil, err
+	}
+	return append(entries, more...), nil
 }
 
 // loadDifferences validates every *.yaml file in dir and returns the entries of the files whose

@@ -77,6 +77,7 @@ func replay(t *testing.T, o Options) *Report {
 }
 
 func TestReplayPass(t *testing.T) {
+	skipFakeOnWindows(t)
 	rep := replay(t, opts(t, fakeCLI{}, "none"))
 	if err := rep.Err(); err != nil {
 		t.Fatal(err)
@@ -88,6 +89,7 @@ func TestReplayPass(t *testing.T) {
 }
 
 func TestReplayListed(t *testing.T) {
+	skipFakeOnWindows(t)
 	rep := replay(t, opts(t, fakeCLI{stdout: "hello\n"}, "listed"))
 	if err := rep.Err(); err != nil {
 		t.Fatal(err)
@@ -134,6 +136,7 @@ func TestReplayMissingAndExtra(t *testing.T) {
 }
 
 func TestReplayStale(t *testing.T) {
+	skipFakeOnWindows(t)
 	rep := replay(t, opts(t, fakeCLI{}, "stale"))
 	if len(rep.Stale) != 1 || rep.Stale[0].Path != "fake-user-claude/01-apply/stdout" {
 		t.Fatalf("stale: %+v", rep.Stale)
@@ -361,6 +364,9 @@ func TestRealGoldensLoad(t *testing.T) {
 }
 
 func TestRemoveSandboxReadOnlyDirs(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no POSIX directory permissions: a read-only directory does not stop writes")
+	}
 	base := t.TempDir()
 	outside := filepath.Join(base, "outside")
 	if err := os.Mkdir(outside, 0o500); err != nil {
@@ -401,6 +407,7 @@ func TestRemoveSandboxReadOnlyDirs(t *testing.T) {
 }
 
 func TestReplayRecord(t *testing.T) {
+	skipFakeOnWindows(t)
 	rec := t.TempDir()
 	o := opts(t, fakeCLI{}, "none")
 	o.Record = rec
@@ -432,5 +439,15 @@ func TestReplayRecord(t *testing.T) {
 	}
 	if err := rep.Err(); err != nil {
 		t.Error(err)
+	}
+}
+
+// skipFakeOnWindows skips a test that replays the fake scenarios in testdata/golden: they record
+// a 0755 script and POSIX paths, and Windows reports no exec bit. TestReplayRealAgi covers the
+// replay on Windows against testdata/golden/windows.
+func skipFakeOnWindows(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("RIG-109: the fake scenarios record a 0755 script and POSIX paths; Windows reports no exec bit")
 	}
 }

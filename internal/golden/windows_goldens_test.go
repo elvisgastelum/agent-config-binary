@@ -5,6 +5,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -168,6 +169,42 @@ func TestWindowsGoldensComplete(t *testing.T) {
 					}
 				}
 			}
+		}
+	}
+}
+
+// windowsCanonicalKeys are the items whose text TestWindowsGoldensJustified compares with path
+// separators set aside: what agi prints and the manifest it records.
+var windowsCanonicalKeys = []string{"stdout", "stderr", "manifest.json", "HOME/.local/state/agent-config/manifest.json"}
+
+// backupMirrorRe matches a backup stamp followed by a mirrored sandbox path, after separators
+// are set to /: Windows mirrors C:\x as <stamp>\C\x, which normalises to <STAMP>/<HOME>.
+var backupMirrorRe = regexp.MustCompile(`(<STAMP(?:-\d+)?>)/(<HOME>|<PROJECT>|<TMP>|<BIN>)`)
+
+// windowsCanonical sets aside the two path differences every Windows scenario has, in the text
+// of windowsCanonicalKeys only: backslash separators (JSON-escaped or not) become /, and the
+// Windows backup layout <STAMP>/<HOME> becomes the POSIX <STAMP><HOME>. Both the Windows golden
+// and Go's Linux output go through it, so any other difference stays visible and must be listed.
+// testdata/differences/windows/paths-windows.yaml documents the two rules.
+func windowsCanonical(key, text string) string {
+	if !slices.Contains(windowsCanonicalKeys, key) {
+		return text
+	}
+	text = strings.ReplaceAll(text, `\\`, "/")
+	text = strings.ReplaceAll(text, `\`, "/")
+	return backupMirrorRe.ReplaceAllString(text, "$1$2")
+}
+
+func TestWindowsCanonical(t *testing.T) {
+	cases := []struct{ key, in, want string }{
+		{"stdout", `create ~\.claude\settings.json`, "create ~/.claude/settings.json"},
+		{"manifest.json", `"path": "<HOME>\\.claude\\x"`, `"path": "<HOME>/.claude/x"`},
+		{"stdout", `saved to <HOME>\.local\state\agent-config\backups\<STAMP-2>\<HOME>\.claude\x`, "saved to <HOME>/.local/state/agent-config/backups/<STAMP-2><HOME>/.claude/x"},
+		{"HOME/.claude/settings.json", `a\b`, `a\b`},
+	}
+	for _, c := range cases {
+		if got := windowsCanonical(c.key, c.in); got != c.want {
+			t.Errorf("windowsCanonical(%q, %q) = %q, want %q", c.key, c.in, got, c.want)
 		}
 	}
 }
