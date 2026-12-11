@@ -27,8 +27,9 @@ test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml`,
 `install.yml`, `packages.yml` and `parity.yml` trigger on `pull_request` and
 `workflow_dispatch`, and nothing else. Jobs in those workflows run on the
 homelab runner or on the GitHub-hosted labels `ubuntu-latest` or `macos-latest`.
-The one exception is the `ci.yml` job `windows`, which runs on `windows-latest`;
-no other job may (`TestCIWorkflowWindowsJob`).
+The exceptions are the `ci.yml` job `windows`, the `install.yml` job
+`snapshot-windows` and the `packages.yml` job `scoop`, which run on
+`windows-latest`; no other job may (`TestCIWorkflowWindowsJob`).
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
 (`TestReleaseWorkflowSelfHosted`); no job in any other workflow may name that
@@ -71,6 +72,12 @@ jobs above:
 - `install.yml`, job `snapshot-macos`, installs the pull request snapshot served
   by the local release server through `install.sh --pre` and the stable channel,
   the same checks `snapshot-linux` runs on Linux.
+- `install.yml`, job `snapshot-windows`, on `windows-latest` with `pwsh` as the
+  default shell. It builds the snapshot and the stable rebuild, builds the release
+  server, lints `install.ps1` and `tests/install-windows/` with PSScriptAnalyzer
+  1.25.0, and runs `tests/install-windows/unit.ps1` and `e2e.ps1` under `pwsh` and
+  under Windows PowerShell 5.1 (RIG-67). `e2e.ps1` starts the release servers
+  itself and installs through both channels.
 - `packages.yml`, job `homebrew`, the Homebrew cask install test. It builds an
   unsigned snapshot, serves it from the local release server, points the rendered
   cask at it, runs `brew install --cask` from a throwaway tap, then checks that
@@ -85,13 +92,25 @@ jobs above:
   and that `agent-config --version`, `model-ladder --version` and
   `pacman -Qi agent-config-bin` work. A plain `go test ./...` skips this test.
 
-Neither `packages.yml` job needs the homelab runner or a secret. A new push to a
+- `packages.yml`, job `scoop`, on `windows-latest` (pull requests and
+  `workflow_dispatch` only), the Scoop install test. It builds an unsigned
+  snapshot, installs Scoop with the official installer (`get.scoop.sh`,
+  `-RunAsAdmin`), then runs `go test ./tests/packages/scoop/ -v -count=1
+  -scoop-install`, which serves `dist/` from the local release server, installs
+  the rendered manifest file, runs `agi --version`, checks the launcher and
+  `agi.target` (the `current` path), and checks that the launcher exits 2 without
+  a target.
+
+No `packages.yml` job needs the homelab runner or a secret. A new push to a
 pull request cancels the superseded run.
 
 The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
-`gh workflow run install.yml -f source=published-pre`. The only Windows job in
-CI is `ci.yml` `windows` (pull requests only). Windows builds from a clone ([windows.md](windows.md)), and
+`gh workflow run install.yml -f source=published-pre`. The only Windows jobs in
+CI are `ci.yml` `windows` (pull requests only), `install.yml` `snapshot-windows`
+(pull requests and manual snapshot runs, `install.ps1` lint, unit and install
+tests) and `packages.yml` `scoop` (pull requests and by hand, the Scoop install
+test). Windows builds from a clone, or installs with Scoop once a stable release is published ([windows.md](windows.md)), and
 every OS can install from a git clone with `make install`, which needs Go and git
 ([Build](build.md#make)).
 
@@ -99,7 +118,7 @@ every OS can install from a git clone with `make install`, which needs Go and gi
 
 | | PR runner | Release runner |
 | --- | --- | --- |
-| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` (the macOS jobs run on GitHub-hosted `macos-latest` and the `packages.yml` `aur` job on `ubuntu-latest`, not here) | `release.yml` only |
+| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` (the macOS jobs run on GitHub-hosted `macos-latest` the `packages.yml` `aur` job on `ubuntu-latest` and the `scoop` job on `windows-latest`, not here) | `release.yml` only |
 | Runner name | `gh-runner-agent-config` | `gh-runner-agent-config-release` |
 | Labels | `self-hosted`, `Linux`, `X64`, `homelab-lxc` | `homelab-release` only (registered with `--no-default-labels`) |
 | Host | Unprivileged LXC container `101` on the Proxmox node `pve-3` | Unprivileged LXC container `116` on the Proxmox node `pve-3` (`192.168.1.53`) |

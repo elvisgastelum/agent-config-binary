@@ -441,9 +441,11 @@ func assertMatrixBothOS(t *testing.T, file, name string, job map[string]any) {
 // runs the ./tests/install/handoff/ test with -handoff on both hosted labels,
 // the cutover rehearsal job runs scripts/cutover/merge-rehearsal.sh on both
 // hosted labels, the parity go-test job runs go test ./... on both hosted
-// labels, and every job of the six runs on the homelab runner or a
-// GitHub-hosted one. The ci.yml windows job, the only one on windows-latest, is
-// pinned by TestCIWorkflowWindowsJob.
+// labels, the packages.yml scoop job runs the ./tests/packages/scoop/ test with
+// -scoop-install over a snapshot build on exactly windows-latest, and every
+// other job runs on the homelab runner or a GitHub-hosted one. windows-latest is
+// allowed only for that scoop job, the install.yml snapshot-windows job and the
+// ci.yml windows job (TestCIWorkflowWindowsJob).
 func TestPRWorkflowRunners(t *testing.T) {
 	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml"} {
 		triggers := workflowTriggers(t, file)
@@ -509,6 +511,37 @@ func TestPRWorkflowRunners(t *testing.T) {
 		}
 	}
 
+	scoop, ok := packagesJobs["scoop"].(map[string]any)
+	if !ok {
+		t.Errorf("packages.yml must have a scoop job")
+	} else {
+		if !onLabel(scoop, "windows-latest") {
+			t.Errorf("packages.yml job scoop runs-on must be exactly windows-latest, got %v", scoop["runs-on"])
+		}
+		var test, snapshot bool
+		steps, _ := scoop["steps"].([]any)
+		for _, s := range steps {
+			step, _ := s.(map[string]any)
+			run, _ := step["run"].(string)
+			uses, _ := step["uses"].(string)
+			if strings.Contains(run, "./tests/packages/scoop/") && strings.Contains(run, "-scoop-install") {
+				test = true
+			}
+			if strings.HasPrefix(uses, "goreleaser/goreleaser-action@") {
+				with, _ := step["with"].(map[string]any)
+				if args, _ := with["args"].(string); strings.Contains(args, "--snapshot") {
+					snapshot = true
+				}
+			}
+		}
+		if !test {
+			t.Errorf("packages.yml job scoop must run ./tests/packages/scoop/ with -scoop-install")
+		}
+		if !snapshot {
+			t.Errorf("packages.yml job scoop must build with a goreleaser-action step whose args contain --snapshot")
+		}
+	}
+
 	macos, ok := install["snapshot-macos"].(map[string]any)
 	if !ok {
 		t.Errorf("install.yml must have a snapshot-macos job")
@@ -522,6 +555,52 @@ func TestPRWorkflowRunners(t *testing.T) {
 		for name, job := range map[string]map[string]any{"snapshot-linux": linux, "snapshot-macos": macos} {
 			if cond, _ := job["if"].(string); strings.TrimSpace(cond) != snapshotIf {
 				t.Errorf("install.yml job %s if must be %q so it runs on pull requests, got %q", name, snapshotIf, cond)
+			}
+		}
+	}
+
+	// snapshot-windows is the one install.yml job allowed on windows-latest: it
+	// tests install.ps1 with unit.ps1 and e2e.ps1 under both PowerShell editions.
+	winSnap, ok := install["snapshot-windows"].(map[string]any)
+	if !ok {
+		t.Errorf("install.yml must have a snapshot-windows job")
+	} else {
+		if !onLabel(winSnap, windowsLabel) {
+			t.Errorf("install.yml job snapshot-windows runs-on must be exactly %s, got %v", windowsLabel, winSnap["runs-on"])
+		}
+		const snapshotIf = "github.event_name == 'pull_request' || inputs.source == 'snapshot'"
+		if cond, _ := winSnap["if"].(string); strings.TrimSpace(cond) != snapshotIf {
+			t.Errorf("install.yml job snapshot-windows if must be %q so it runs on pull requests, got %q", snapshotIf, cond)
+		}
+		defaults, _ := winSnap["defaults"].(map[string]any)
+		defRun, _ := defaults["run"].(map[string]any)
+		defShell, _ := defRun["shell"].(string)
+		if defShell != "pwsh" {
+			t.Errorf("install.yml job snapshot-windows defaults.run.shell must be pwsh, got %q", defShell)
+		}
+		steps, _ := winSnap["steps"].([]any)
+		for _, script := range []string{"tests/install-windows/unit.ps1", "tests/install-windows/e2e.ps1"} {
+			var underPwsh, underPowershell bool
+			for _, s := range steps {
+				step, _ := s.(map[string]any)
+				run, _ := step["run"].(string)
+				if !strings.Contains(run, script) {
+					continue
+				}
+				switch stepShell, _ := step["shell"].(string); stepShell {
+				case "powershell":
+					if strings.Contains(run, "powershell -NoProfile") {
+						underPowershell = true
+					}
+				case "", "pwsh":
+					underPwsh = true
+				}
+			}
+			if !underPwsh {
+				t.Errorf("install.yml job snapshot-windows must run %s under pwsh", script)
+			}
+			if !underPowershell {
+				t.Errorf("install.yml job snapshot-windows must run %s under powershell (shell: powershell)", script)
 			}
 		}
 	}
@@ -634,7 +713,15 @@ func TestPRWorkflowRunners(t *testing.T) {
 		"parity.yml":   parityJobs,
 	} {
 		for name, j := range jobs {
+			// The packages.yml scoop job is pinned to windows-latest above.
+			if file == "packages.yml" && name == "scoop" {
+				continue
+			}
 			job, _ := j.(map[string]any)
+			if file == "install.yml" && name == "snapshot-windows" {
+				// Pinned above: windows-latest, for this one job only.
+				continue
+			}
 			if !onAllowedRunner(job) {
 				t.Errorf("%s job %s runs-on must be the homelab labels %v or one of the hosted labels %v, got %v", file, name, homelabLabels, hostedLabels, job["runs-on"])
 			}
@@ -642,8 +729,9 @@ func TestPRWorkflowRunners(t *testing.T) {
 	}
 }
 
-// windowsLabel is the GitHub-hosted Windows label. Only the ci.yml windows job
-// may use it (docs/ci.md); every other job stays on homelab, Ubuntu or macOS.
+// windowsLabel is the GitHub-hosted Windows label. Only the ci.yml windows job,
+// install.yml job snapshot-windows and packages.yml job scoop may use it
+// (docs/ci.md); every other job stays on homelab, Ubuntu or macOS.
 const windowsLabel = "windows-latest"
 
 // workflowUses returns the uses value of every step of every job of a workflow,
@@ -673,7 +761,8 @@ func workflowUses(t *testing.T, file string) map[string]string {
 // TestCIWorkflowWindowsJob pins the ci.yml windows job: it runs on
 // windows-latest on pull requests only, pins the same action SHAs as
 // parity.yml, and runs vet, the Windows package list, the self-update swap, the
-// store commands and the make install check. No other job may use that label.
+// store commands, the doctor Windows checks and the make install check. Only
+// install.yml job snapshot-windows and packages.yml job scoop share that label.
 func TestCIWorkflowWindowsJob(t *testing.T) {
 	jobs := workflowJobs(t, "ci.yml")
 	win, ok := jobs["windows"].(map[string]any)
@@ -745,8 +834,8 @@ func TestCIWorkflowWindowsJob(t *testing.T) {
 			continue
 		}
 		for name, j := range workflowJobs(t, e.Name()) {
-			if e.Name() == "ci.yml" && name == "windows" {
-				continue
+			if (e.Name() == "ci.yml" && name == "windows") || (e.Name() == "install.yml" && name == "snapshot-windows") || (e.Name() == "packages.yml" && name == "scoop") {
+				continue // the allowed jobs: this test and TestPRWorkflowRunners pin them
 			}
 			job, _ := j.(map[string]any)
 			labels := runsOnLabels(job)
@@ -758,7 +847,7 @@ func TestCIWorkflowWindowsJob(t *testing.T) {
 				}
 			}
 			if slices.Contains(labels, windowsLabel) {
-				t.Errorf("%s job %s must not run on %s; only the ci.yml windows job may", e.Name(), name, windowsLabel)
+				t.Errorf("%s job %s must not run on %s; only the ci.yml windows job, install.yml job snapshot-windows and packages.yml job scoop may", e.Name(), name, windowsLabel)
 			}
 		}
 	}
@@ -1061,6 +1150,70 @@ func TestGoreleaserAUR(t *testing.T) {
 	}
 }
 
+func TestGoreleaserScoop(t *testing.T) {
+	doc := loadYAML(t, repoPath(".goreleaser.yaml"))
+
+	scoop := onlyEntry(t, doc, "scoops")
+	// The name must match scoopApp in internal/selfupdate/channel.go, which
+	// builds the `scoop update agent-config` command.
+	if scoop["name"] != "agent-config" {
+		t.Errorf("scoops name must be agent-config, got %v", scoop["name"])
+	}
+	if scoop["skip_upload"] != "auto" {
+		t.Errorf("scoops skip_upload must be auto so pre-releases never reach the bucket, got %v", scoop["skip_upload"])
+	}
+
+	// The manifest must come from the archive the archives entry produces.
+	archive := onlyEntry(t, doc, "archives")
+	archiveID, _ := archive["id"].(string)
+	sameSet(t, scoop["ids"], "scoops ids", archiveID)
+
+	repo := asMap(t, scoop["repository"], "scoops repository")
+	if repo["owner"] != "elvisgastelum" || repo["name"] != "scoop-bucket" {
+		t.Errorf("scoops repository must be elvisgastelum/scoop-bucket, got %v/%v", repo["owner"], repo["name"])
+	}
+	// The token is read from the environment at release time, never written into the file.
+	token, _ := repo["token"].(string)
+	if token != "{{ .Env.SCOOP_BUCKET_TOKEN }}" {
+		t.Errorf("scoops repository token must be exactly {{ .Env.SCOOP_BUCKET_TOKEN }}, got %v", repo["token"])
+	}
+	if strings.Contains(token, "ghp_") || strings.Contains(token, "github_pat_") {
+		t.Errorf("scoops repository token must not hold a literal secret")
+	}
+
+	// The manifest url is the GitHub release download of the archive.
+	for _, key := range []string{"url_template", "use"} {
+		if _, ok := scoop[key]; ok {
+			t.Errorf("scoops must not set %s: the manifest url is the GitHub release download of the archive", key)
+		}
+	}
+
+	// GoReleaser scoops picks the windows archives only, so they must be zips
+	// and must carry the hook launcher.
+	var windowsZip bool
+	overrides, _ := archive["format_overrides"].([]any)
+	for _, o := range overrides {
+		m, _ := o.(map[string]any)
+		if m["goos"] == "windows" && slices.Equal(strList(t, m["formats"], "archives format_overrides formats"), []string{"zip"}) {
+			windowsZip = true
+		}
+	}
+	if !windowsZip {
+		t.Errorf("archives must have a format_overrides entry for goos windows with formats [zip], got %v", archive["format_overrides"])
+	}
+	if !slices.Contains(strList(t, archive["ids"], "archives ids"), "agi-hook-shim") {
+		t.Errorf("archives ids must include agi-hook-shim so the windows zip carries the launcher, got %v", archive["ids"])
+	}
+
+	lines := strList(t, scoop["post_install"], "scoops post_install")
+	script := strings.Join(lines, "\n")
+	for _, want := range []string{"agi-hook-shim.exe", "agi.target", "XDG_DATA_HOME", "USERPROFILE", "$dir", `agent-config\bin`, "WriteAllText"} {
+		if !strings.Contains(script, want) {
+			t.Errorf("scoops post_install must contain %q, got %q", want, script)
+		}
+	}
+}
+
 func TestReleaseWorkflowSigning(t *testing.T) {
 	doc := loadYAML(t, repoPath(".github", "workflows", "release.yml"))
 
@@ -1091,9 +1244,12 @@ func TestReleaseWorkflowSigning(t *testing.T) {
 			}
 			if strings.HasPrefix(uses, "goreleaser/goreleaser-action@") {
 				env := asMap(t, step["env"], "goreleaser env")
-				// The AUR key is always a secrets reference, never a literal.
-				if env["AUR_KEY"] != "${{ secrets.AUR_KEY }}" {
-					t.Errorf("goreleaser env AUR_KEY must be ${{ secrets.AUR_KEY }}, got %v", env["AUR_KEY"])
+				// Every publisher credential is a secrets reference, never a literal, and
+				// is passed to the step: GoReleaser fails a stable release on a missing one.
+				for _, name := range []string{"HOMEBREW_TAP_TOKEN", "AUR_KEY", "SCOOP_BUCKET_TOKEN"} {
+					if want := "${{ secrets." + name + " }}"; env[name] != want {
+						t.Errorf("goreleaser env %s must be %s, got %v", name, want, env[name])
+					}
 				}
 			}
 			if strings.HasPrefix(uses, "actions/attest@") {

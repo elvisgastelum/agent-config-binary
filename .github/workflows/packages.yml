@@ -1,4 +1,4 @@
-# This workflow runs two package install tests on every pull request, and when
+# This workflow runs three package install tests on every pull request, and when
 # started by hand (workflow_dispatch: Actions tab, "Run workflow", or `gh
 # workflow run packages.yml`). It has no push, schedule or tag triggers.
 #
@@ -10,6 +10,10 @@
 # aur: on a GitHub-hosted Linux runner, builds the same snapshot and builds and
 # installs the rendered AUR package inside an archlinux container
 # (tests/packages/aur).
+#
+# scoop: on a GitHub-hosted Windows runner, builds the same snapshot, installs
+# Scoop, points the rendered Scoop manifest at the local release server and runs
+# `scoop install` from the manifest file (tests/packages/scoop).
 name: packages
 
 on:
@@ -80,3 +84,39 @@ jobs:
       # flag opts in to the container run.
       - name: Test AUR package
         run: go test ./tests/packages/aur/ -v -count=1 -aur-container
+
+  scoop:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # Unsigned snapshot build: no tag, no publishing, no cosign.
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign
+
+      # The official installer; the runner is an administrator, so it needs
+      # -RunAsAdmin. The shims directory goes on PATH for the later steps.
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          Invoke-RestMethod -Uri https://get.scoop.sh -OutFile "$env:RUNNER_TEMP\install-scoop.ps1"
+          & "$env:RUNNER_TEMP\install-scoop.ps1" -RunAsAdmin
+          Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\scoop\shims"
+
+      # The test starts the release server itself (tools/releaseserver) on
+      # dist/, points the rendered dist/scoop/agent-config.json at it, runs
+      # scoop install from the manifest file, then runs agi --version and checks
+      # the hook launcher and agi.target. The -scoop-install flag opts in to the
+      # install.
+      - name: Test Scoop manifest
+        run: go test ./tests/packages/scoop/ -v -count=1 -scoop-install
