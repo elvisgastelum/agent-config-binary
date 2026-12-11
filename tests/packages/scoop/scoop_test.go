@@ -267,19 +267,11 @@ func TestRenderedManifest(t *testing.T) {
 }
 
 // ps runs one command in Windows PowerShell 5.1, the shell every Windows has and
-// Scoop's baseline, and returns its combined output. PSModulePath is dropped from
-// its environment: a test started from pwsh 7 (as the CI step is) inherits pwsh's
-// module path, which hides Windows PowerShell's own Get-FileHash, and Scoop's
-// hash check then fails.
+// Scoop's baseline, and returns its combined output.
 func ps(command string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command)
-	for _, kv := range os.Environ() {
-		if name, _, _ := strings.Cut(kv, "="); !strings.EqualFold(name, "PSModulePath") {
-			cmd.Env = append(cmd.Env, kv)
-		}
-	}
 	var buf bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &buf, &buf
 	err := cmd.Run()
@@ -330,6 +322,13 @@ func TestScoopInstallsSnapshotManifest(t *testing.T) {
 	// fresh directory keeps the test off the real data directory.
 	dataHome := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", dataHome)
+	// A test started from pwsh 7 (as the CI step is) inherits pwsh's PSModulePath,
+	// which hides Windows PowerShell's own Get-FileHash, and Scoop's hash check
+	// then fails. Unset it for the child processes; t.Setenv restores it afterwards.
+	t.Setenv("PSModulePath", "")
+	if err := os.Unsetenv("PSModulePath"); err != nil {
+		t.Fatalf("unset PSModulePath: %v", err)
+	}
 
 	t.Cleanup(func() { _, _ = ps("scoop uninstall agent-config") })
 	if out, err := ps("scoop install '" + file + "'"); err != nil {
