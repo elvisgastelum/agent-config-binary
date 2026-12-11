@@ -250,7 +250,7 @@ func TestWindowsDifferences(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// dir/windows holds entries only the Windows cross-check reads.
+	// dir/windows holds entries only the Windows cross-check reads; they come first.
 	if err := os.Mkdir(filepath.Join(dir, "windows"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -258,7 +258,7 @@ func TestWindowsDifferences(t *testing.T) {
 		t.Fatal(err)
 	}
 	entries, err := WindowsDifferences(dir)
-	if err != nil || len(entries) != 2 || entries[0].Path != "win/x" || entries[1].Path != "sub/x" {
+	if err != nil || len(entries) != 2 || entries[0].Path != "sub/x" || entries[1].Path != "win/x" {
 		t.Errorf("entries = %+v, err = %v", entries, err)
 	}
 	// LoadDifferences on Windows loads the goos files here but never dir/windows.

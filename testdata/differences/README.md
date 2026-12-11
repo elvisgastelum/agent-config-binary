@@ -76,7 +76,9 @@ the Windows goldens differ from Go's output there to be listed. It reads the
 - The `*-windows.yaml` files here are also loaded by every other replay on Windows,
   against the TypeScript goldens, so their entries stay specific.
 - `windows/` holds the entries only the Windows cross-check reads. Subdirectories
-  are not loaded by other replays.
+  are not loaded by other replays. The cross-check loads `windows/` first, so its
+  step-specific entries (doctor, `status --json`) win over the broad
+  `<scenario>/*/stdout` entries here (first match wins).
 - Before it compares stdout, stderr and the manifests, the cross-check turns `\\`
   and `\` into `/` and `<STAMP>/<HOME>` into `<STAMP><HOME>`, so no entry covers
   those files for path separators (`windows/paths-windows.yaml`).

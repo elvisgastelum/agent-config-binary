@@ -53,12 +53,14 @@ func WindowsDifferences(dir string) ([]Entry, error) {
 		return nil, err
 	}
 	// dir/windows holds the entries only the Windows cross-check reads: LoadDifferences skips
-	// subdirectories, so they never explain a difference against the TypeScript goldens.
-	more, err := loadDifferences(filepath.Join(dir, "windows"), windowsOnly)
+	// subdirectories, so they never explain a difference against the TypeScript goldens. They
+	// come first, so their step-specific paths (doctor, status --json) win over the broad
+	// <scenario>/*/stdout entries of dir (first match wins).
+	first, err := loadDifferences(filepath.Join(dir, "windows"), windowsOnly)
 	if err != nil {
 		return nil, err
 	}
-	return append(entries, more...), nil
+	return append(first, entries...), nil
 }
 
 // loadDifferences validates every *.yaml file in dir and returns the entries of the files whose

@@ -1,0 +1,15 @@
+# The Windows doctor checks (RIG-107) as TestWindowsGoldensJustified sees it. On Windows
+# `agi doctor` adds a `git bash` and a `sqlite` check between `gentle-ai` and `managed files`, in
+# text and --json. The replay sandbox has PATH=<BIN> and no ProgramFiles or LocalAppData, so on
+# every runner both checks warn with fixed text; where a check does find Git Bash or a runner, the
+# normaliser writes <GIT_BASH_PATH> and <SQLITE_RUNNER> (docs/golden.md). Checked mechanically and
+# by hand: in all 168 doctor steps only these two lines (or JSON records) differ; stderr and exit
+# codes are identical. Only TestWindowsGoldensJustified reads this directory.
+goos: [windows]
+differences:
+  - path: "*/*-doctor/stdout"
+    reason: "Two Windows-only lines between `gentle-ai` and `managed files`: `git bash` (found, <GIT_BASH_PATH>, or the Git for Windows warning) and `sqlite` (`<SQLITE_RUNNER>` runs SELECT 1, or the Python/sqlite3 warning)."
+    decision: "docs/windows.md (RIG-60): The shell splitter and PowerShell / cmd syntax; Skills calling sqlite3 or python3 (RIG-107)"
+  - path: "*/*-doctor-json/stdout"
+    reason: "Two Windows-only check records between `gentle-ai` and `managed files`: `git bash` and `sqlite`, as in the text doctor."
+    decision: "docs/windows.md (RIG-60): The shell splitter and PowerShell / cmd syntax; Skills calling sqlite3 or python3 (RIG-107)"

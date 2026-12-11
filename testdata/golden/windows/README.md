@@ -14,13 +14,15 @@ Windows reference (docs/windows.md), so these goldens are Go's own output, revie
   `scenario.json`, `cmd` and `edits.json`. The sandbox is always seeded from the base group's
   `00-seed`.
 
-## Pending steps
+## Doctor steps
 
-The `doctor` steps (`05-doctor`, `06-doctor-json`, `07-doctor`, `08-doctor-json` and
-`12-help-doctor`) are not recorded yet. On Windows, RIG-107 adds the git bash and sqlite checks
-to `agi doctor`. They are recorded after it merges, with the machine-specific git bash path and
-sqlite runner normalised to placeholders. `windowsPendingSteps` in
-`internal/golden/windows_goldens_test.go` lists them.
+The `doctor` steps were recorded after RIG-107 (PR #94) merged. On Windows `agi doctor` adds a
+`git bash` and a `sqlite` check between `gentle-ai` and `managed files`, in text and `--json`.
+The replay sandbox has `PATH=<BIN>` and no `ProgramFiles` or `LocalAppData`, so on every runner
+both checks warn with fixed text (the Git for Windows and Python/sqlite3 install hints), and
+the goldens hold no machine-specific value. When a check does find Git Bash or a sqlite runner,
+the normaliser writes `found, <GIT_BASH_PATH>` and `` `<SQLITE_RUNNER>` runs SELECT 1``
+(`docs/golden.md`).
 
 ## Review: how Windows differs from Linux and macOS
 
@@ -40,6 +42,7 @@ those files has to be listed scenario by scenario.
 | brief, continue and planning skill, command and prompt texts (both scopes) | the store fallback sentence ends with the Windows commands | RIG-63 | `content-windows.yaml` |
 | `status --json` of the brief, continue and planning scenarios | the `sha` of those texts | same | `windows/content-sha-windows.yaml` |
 | planning-guard and brief-guard matchers in `settings.json` and plan lines (both scopes) | `PowerShell` is added | RIG-63 | `content-windows.yaml` |
+| `*-doctor` and `*-doctor-json` stdout (84 scenarios each) | a `git bash` and a `sqlite` line (or JSON record) between `gentle-ai` and `managed files`; nothing else, and stderr and exit codes match | RIG-107 | `windows/doctor-windows.yaml` |
 | file modes | none | Windows reports no exec bit, but the only `0755` file Go writes on Linux is the shim, which Windows does not have | |
 
 The rest of the project-scope tree (`PROJECT/**`) is byte-identical to Linux and macOS: no
@@ -48,12 +51,11 @@ The rest of the project-scope tree (`PROJECT/**`) is byte-identical to Linux and
 ## Recording again
 
 The ci.yml `windows` job uploads a `golden-windows` artifact on every pull request. It holds
-what agi produced on that runner, replayed from the base goldens, so it includes the pending
-steps. To refresh these goldens:
+what agi produced on that runner, replayed from the base goldens. To refresh these goldens:
 
 1. `gh run download <run> -n golden-windows -D <dir>`.
 2. Diff each group against this directory and review every change by hand.
-3. Copy the reviewed files here, leaving out the pending steps.
+3. Copy the reviewed files here.
 4. Make `go test ./internal/golden/` pass on Linux. It names each difference that is not listed
    in a `*-windows.yaml` file, and each entry that has gone stale.
 

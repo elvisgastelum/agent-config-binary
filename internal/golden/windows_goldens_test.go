@@ -3,7 +3,6 @@ package golden
 import (
 	"bytes"
 	"os"
-	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -17,47 +16,6 @@ var windowsGoldenGroups = []string{"base", "seeded", "cli", "handoff"}
 // windowsGoldenRoot is the directory holding the Windows goldens, one dir per group.
 func windowsGoldenRoot(repo string) string {
 	return filepath.Join(repo, "testdata", "golden", "windows")
-}
-
-// windowsPendingSteps maps a step dir name pattern (path.Match) to why the step has no Windows
-// golden yet. Only steps that run `agent-config doctor` are pending.
-var windowsPendingSteps = map[string]string{
-	"*-doctor*": "Windows doctor output changes in RIG-107 (PR #94); the Windows doctor steps are recorded after it merges",
-}
-
-// pendingStep reports whether step is pending: its name matches a windowsPendingSteps key and
-// its cmd runs the doctor subcommand.
-func pendingStep(stepName, cmd string) (reason string, ok bool) {
-	fields := strings.Fields(cmd)
-	if len(fields) < 2 || fields[0] != "agent-config" || fields[1] != "doctor" {
-		return "", false
-	}
-	for pattern, reason := range windowsPendingSteps {
-		if m, err := path.Match(pattern, stepName); err == nil && m {
-			return reason, true
-		}
-	}
-	return "", false
-}
-
-func TestPendingStep(t *testing.T) {
-	cases := []struct {
-		step, cmd string
-		want      bool
-	}{
-		{"07-doctor", "agent-config doctor\n", true},
-		{"07-doctor-json", "agent-config doctor --json", true},
-		{"12-help-doctor", "agent-config help doctor", false},
-		{"03-doctor", "agent-config apply", false},
-		{"03-apply", "agent-config doctor", false},
-		{"03-doctor", "", false},
-	}
-	for _, c := range cases {
-		reason, ok := pendingStep(c.step, c.cmd)
-		if ok != c.want || (ok && reason == "") {
-			t.Errorf("pendingStep(%q, %q) = %q, %v; want %v", c.step, c.cmd, reason, ok, c.want)
-		}
-	}
 }
 
 // subDirs lists the directory names under dir, without _blobs.
@@ -131,13 +89,8 @@ func TestWindowsGoldensComplete(t *testing.T) {
 			}
 			for _, st := range baseSteps {
 				stKey := key + "/" + st
-				baseCmd, _ := readFileIfExists(t, filepath.Join(baseSc, st, "cmd"))
-				_, pending := pendingStep(st, string(baseCmd))
 				has := slices.Contains(winSteps, st)
 				switch {
-				case pending && has:
-					t.Errorf("%s: step is listed in windowsPendingSteps but is recorded; remove the pending entry", stKey)
-				case pending:
 				case !has:
 					t.Errorf("%s: missing from the Windows goldens", stKey)
 				default:

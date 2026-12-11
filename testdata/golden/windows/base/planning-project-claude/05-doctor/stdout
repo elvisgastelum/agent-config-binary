@@ -1,0 +1,10 @@
+warn claude             not installed
+warn opencode           not installed
+warn codex              not installed
+warn pi                 not installed
+ok   gentle-ai          not installed (review-models skips)
+warn git bash           not found (looked for bash.exe in Git for Windows' usual locations and on PATH); planning-guard denies .plans store commands sent through PowerShell or cmd, so install Git for Windows: `winget install --id Git.Git -e` or https://git-scm.com/download/win
+warn sqlite             none of sqlite3, python3, python or py -3 runs SELECT 1 (python3 may be the Microsoft Store stub); the planning store commands need one: install Python 3.12 or later (`winget install --id Python.Python.3.12 -e` or https://www.python.org/downloads/windows/) or sqlite3 (`winget install --id SQLite.SQLite -e`)
+ok   managed files      all as installed
+ok   installed version  all at <VERSION>
+warn project hooks      <PROJECT>\.claude\settings.json runs agi hooks but agi is not on PATH, so guarded tool calls are blocked. Install it with: curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh | sh (https://github.com/elvisgastelum/agent-config#install)
