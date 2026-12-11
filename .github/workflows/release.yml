@@ -139,6 +139,10 @@ jobs:
           # The AUR SSH private key, read only when GoReleaser pushes agent-config-bin
           # for a stable release (skip_upload: auto skips it for pre-releases).
           AUR_KEY: ${{ secrets.AUR_KEY }}
+          # Contents read/write on elvisgastelum/scoop-bucket, read only when GoReleaser
+          # pushes agent-config.json for a stable release (skip_upload: auto skips it
+          # for pre-releases).
+          SCOOP_BUCKET_TOKEN: ${{ secrets.SCOOP_BUCKET_TOKEN }}
 
       # One SLSA build provenance attestation whose subjects are every archive
       # listed in checksums.txt, stored in GitHub's attestation store.

@@ -29,7 +29,8 @@ and `windows-tui.yml` trigger on `pull_request` and `workflow_dispatch`, and
 nothing else. Jobs in those workflows run on the homelab runner or on the
 GitHub-hosted labels `ubuntu-latest` or `macos-latest`; the exceptions are the
 `windows.yml` job `go-test`, the `windows-hooks.yml` job `go-test` and the
-`windows-tui.yml` job `tui`, which run on `windows-latest`, and no other job may
+`windows-tui.yml` job `tui`, which run on `windows-latest`, and the `packages.yml`
+job `scoop`, the only other job allowed there; no other job may
 (`TestWindowsHooksWorkflow`).
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
@@ -80,7 +81,16 @@ jobs above:
   and that `agent-config --version`, `model-ladder --version` and
   `pacman -Qi agent-config-bin` work. A plain `go test ./...` skips this test.
 
-Neither `packages.yml` job needs the homelab runner or a secret. A new push to a
+- `packages.yml`, job `scoop`, on `windows-latest` (pull requests and
+  `workflow_dispatch` only), the Scoop install test. It builds an unsigned
+  snapshot, installs Scoop with the official installer (`get.scoop.sh`,
+  `-RunAsAdmin`), then runs `go test ./tests/packages/scoop/ -v -count=1
+  -scoop-install`, which serves `dist/` from the local release server, installs
+  the rendered manifest file, runs `agi --version`, checks the launcher and
+  `agi.target` (the `current` path), and checks that the launcher exits 2 without
+  a target.
+
+No `packages.yml` job needs the homelab runner or a secret. A new push to a
 pull request cancels the superseded run.
 
 The `published-pre` job of `install.yml` (the newest published pre-release, on
@@ -88,8 +98,8 @@ The `published-pre` job of `install.yml` (the newest published pre-release, on
 `gh workflow run install.yml -f source=published-pre`. The only Windows jobs in
 CI are `windows.yml` `go-test` (pull requests only, four packages),
 `windows-hooks.yml` `go-test` (pull requests only, hook, launcher, splitter and make-install
-checks) and `windows-tui.yml` `tui` (pull requests only, `internal/tui/app`);
-the full Windows CI is RIG-64. Windows builds from a clone ([windows.md](windows.md)), and
+checks) and `windows-tui.yml` `tui` (pull requests only, `internal/tui/app`), plus `packages.yml`
+`scoop` (pull requests and by hand, the Scoop install test); the full Windows CI is RIG-64. Windows builds from a clone, or installs with Scoop once a stable release is published ([windows.md](windows.md)), and
 every OS can install from a git clone with `make install`, which needs Go and git
 ([Build](build.md#make)).
 
@@ -97,7 +107,7 @@ every OS can install from a git clone with `make install`, which needs Go and gi
 
 | | PR runner | Release runner |
 | --- | --- | --- |
-| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` (the macOS jobs run on GitHub-hosted `macos-latest` and the `packages.yml` `aur` job on `ubuntu-latest`, not here) | `release.yml` only |
+| Runs | `ci.yml`, `snapshot.yml`, `install.yml` job `snapshot-linux` (the macOS jobs run on GitHub-hosted `macos-latest` the `packages.yml` `aur` job on `ubuntu-latest` and the `scoop` job on `windows-latest`, not here) | `release.yml` only |
 | Runner name | `gh-runner-agent-config` | `gh-runner-agent-config-release` |
 | Labels | `self-hosted`, `Linux`, `X64`, `homelab-lxc` | `homelab-release` only (registered with `--no-default-labels`) |
 | Host | Unprivileged LXC container `101` on the Proxmox node `pve-3` | Unprivileged LXC container `116` on the Proxmox node `pve-3` (`192.168.1.53`) |

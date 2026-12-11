@@ -113,9 +113,9 @@ release:
   draft: false
   mode: replace
 
-# Package publishers: the Homebrew cask and the AUR package. Every publisher must
-# set `skip_upload: auto` so pre-releases never reach Homebrew or AUR;
-# tools/release/config_test.go enforces it.
+# Package publishers: the Homebrew cask, the AUR package and the Scoop manifest.
+# Every publisher must set `skip_upload: auto` so pre-releases never reach
+# Homebrew, the AUR or the Scoop bucket; tools/release/config_test.go enforces it.
 homebrew_casks:
   - name: agent-config
     ids: [agi]
@@ -159,3 +159,47 @@ aurs:
       ln -s agi "${pkgdir}/usr/bin/agent-config"
       ln -s agi "${pkgdir}/usr/bin/model-ladder"
       install -Dm644 "./LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+# The Scoop manifest agent-config.json goes to the bucket elvisgastelum/scoop-bucket
+# for stable releases only. GoReleaser renders it into dist/scoop/ on every run,
+# including snapshots, from the windows zips (amd64 and arm64), with each zip's
+# url and sha256 hash, and lists every binary in the zip as a bin shim (agi.exe
+# and agi-hook-shim.exe). The token is read only when it pushes (a bare
+# {{ .Env.NAME }}, as for the Homebrew token above): the repository secret
+# SCOOP_BUCKET_TOKEN holds it.
+#
+# post_install installs the hook launcher (docs/windows.md, "Scoop"): it copies
+# agi-hook-shim.exe to <data dir>/bin/agi.exe and writes agi.target beside it.
+# Scoop runs post_install after it links apps\agent-config\current to the new
+# version directory, and there $dir is that current junction, so agi.target names
+# ...\scoop\apps\agent-config\current\agi.exe: the path stays valid when
+# `scoop update` swaps the version directory, and post_install rewrites it on
+# every install and update anyway. The data dir follows internal/paths:
+# $XDG_DATA_HOME\agent-config, default %USERPROFILE%\.local\share\agent-config.
+# A launcher a running hook holds open cannot be overwritten, so the old one is
+# renamed aside first. agi.target is plain UTF-8 without a BOM, ending in "\n"
+# (hookcmd.ShimTargetContent).
+scoops:
+  - name: agent-config
+    ids: [agi]
+    homepage: https://github.com/elvisgastelum/agent-config
+    description: Install and manage agent configuration for Claude Code, Codex and other runtimes
+    license: MIT
+    repository:
+      owner: elvisgastelum
+      name: scoop-bucket
+      token: "{{ .Env.SCOOP_BUCKET_TOKEN }}"
+    skip_upload: auto
+    post_install:
+      - "$agiDataRoot = if ($env:XDG_DATA_HOME) { $env:XDG_DATA_HOME } else { Join-Path $env:USERPROFILE '.local\\share' }"
+      - "$agiBin = Join-Path $agiDataRoot 'agent-config\\bin'"
+      - "New-Item -ItemType Directory -Force -Path $agiBin | Out-Null"
+      - "$agiLauncher = Join-Path $agiBin 'agi.exe'"
+      - "$agiShim = Join-Path $dir 'agi-hook-shim.exe'"
+      - "if (-not (Test-Path -LiteralPath $agiLauncher) -or (Get-FileHash -LiteralPath $agiLauncher).Hash -ne (Get-FileHash -LiteralPath $agiShim).Hash) {"
+      - "  Remove-Item -LiteralPath \"$agiLauncher.old\" -Force -ErrorAction SilentlyContinue"
+      - "  if (Test-Path -LiteralPath $agiLauncher) { Move-Item -LiteralPath $agiLauncher -Destination \"$agiLauncher.old\" -Force }"
+      - "  Copy-Item -LiteralPath $agiShim -Destination $agiLauncher -Force"
+      - "  Remove-Item -LiteralPath \"$agiLauncher.old\" -Force -ErrorAction SilentlyContinue"
+      - "}"
+      - "[System.IO.File]::WriteAllText((Join-Path $agiBin 'agi.target'), (Join-Path $dir 'agi.exe') + \"`n\")"

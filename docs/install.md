@@ -2,14 +2,14 @@
 
 `install.sh` installs `agi` from GitHub releases on Linux and macOS. The same
 script is the path `agi` uses to self-update (RIG-51). `install.sh` does not
-support Windows; Windows builds from a clone (see the matrix and
-[windows.md](windows.md)).
+support Windows; Windows builds from a clone, or installs with Scoop once a
+stable release is published (see the matrix and [windows.md](windows.md)).
 
-| Platform | `git clone` + `make install` | Homebrew cask | AUR | `install.sh` |
-| --- | --- | --- | --- | --- |
-| Linux | yes | no | yes on Arch Linux, once a stable release is published (`yay -S agent-config-bin`) | yes, once releases are published |
-| macOS | yes | yes, once a stable release is published | no | yes, once releases are published |
-| Windows | yes, from Git Bash; `.exe` naming and PATH unverified (RIG-62) | no | no | no |
+| Platform | `git clone` + `make install` | Homebrew cask | AUR | Scoop | `install.sh` |
+| --- | --- | --- | --- | --- | --- |
+| Linux | yes | no | yes on Arch Linux, once a stable release is published (`yay -S agent-config-bin`) | no | yes, once releases are published |
+| macOS | yes | yes, once a stable release is published | no | no | yes, once releases are published |
+| Windows | yes, from Git Bash; `.exe` naming and PATH unverified (RIG-62) | no | no | yes, once a stable release is published | no |
 
 Building from source needs Go (1.27+, from `go.mod`), `git` and `make`.
 
@@ -54,6 +54,21 @@ version is derived, are in [build.md](build.md#make).
 install for self-update, unless an earlier `install.sh` install left a receipt in the
 same directory: `make install` and `make uninstall` leave that receipt as it is. To update, run `git pull && make install`. Once releases
 publish again, `install.sh` stays the path for installing from releases.
+
+## Scoop (Windows)
+
+Once a stable release is published, Scoop installs the Windows zip from the
+`elvisgastelum/scoop-bucket` bucket:
+
+```powershell
+scoop bucket add elvisgastelum https://github.com/elvisgastelum/scoop-bucket
+scoop install elvisgastelum/agent-config
+```
+
+It shims `agi.exe` and `agi-hook-shim.exe` and sets up the hook launcher
+([windows.md](windows.md#scoop)). Update with `scoop update agent-config`;
+`agi self-update` detects Scoop and prints that command. The `agent-config` and
+`model-ladder` aliases are not shimmed. See [release.md](release.md#scoop).
 
 ## Options
 

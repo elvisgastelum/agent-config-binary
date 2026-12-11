@@ -14,7 +14,7 @@ CI runs on the self-hosted homelab runner, and `release.yml` runs on its own
 dedicated release runner. Pre-releases are published on
 agent-config-binary (the first, `v0.30.0-alpha.1`, is under
 [Release runs](#release-runs)); there is no stable release yet, so no Homebrew
-cask or AUR package. Without a release, install a clone of a tag, built and
+cask, AUR package or Scoop manifest. Without a release, install a clone of a tag, built and
 installed with `make`:
 
 ```sh
@@ -56,6 +56,7 @@ release is always a deliberate dispatch.
 | `release.yml` | no, by hand only | homelab release runner (`homelab-release`) |
 | `packages.yml`, job `homebrew` | yes | GitHub-hosted (`macos-latest`) |
 | `packages.yml`, job `aur` | yes | GitHub-hosted (`ubuntu-latest`) |
+| `packages.yml`, job `scoop` | yes | GitHub-hosted (`windows-latest`) |
 | `parity.yml`, job `go-test` | yes | GitHub-hosted (`ubuntu-latest`, `macos-latest`) |
 | `handoff.yml`, job `takeover` | yes | GitHub-hosted (`ubuntu-latest`, `macos-latest`) |
 | `cutover.yml`, job `rehearsal` | yes | GitHub-hosted (`ubuntu-latest`, `macos-latest`) |
@@ -74,7 +75,7 @@ the same way. `published-pre`, which installs the newest published pre-release o
 `ubuntu-latest` and `macos-latest` with `--require-signature`, stays
 `workflow_dispatch` only (`gh workflow run install.yml -f source=published-pre`);
 `-f source=snapshot` by hand still runs both snapshot jobs. `packages.yml` has
-two jobs. `homebrew` runs on GitHub-hosted `macos-latest`: it builds an unsigned
+three jobs. `homebrew` runs on GitHub-hosted `macos-latest`: it builds an unsigned
 snapshot, serves it from [`tools/releaseserver`](../tools/releaseserver), points
 the rendered Homebrew cask at it, installs it with `brew install --cask` from a
 throwaway local tap, then checks that `agi --version` works and that no
@@ -82,8 +83,10 @@ throwaway local tap, then checks that `agi --version` works and that no
 runs on GitHub-hosted `ubuntu-latest` (x86_64, with Docker preinstalled): it
 builds an unsigned snapshot, then runs the opt-in Arch container install test
 ([AUR](#aur)), which builds and installs the rendered package in an
-`archlinux:base-devel` container. Neither job needs the homelab runner or a
-secret. Nothing runs on Windows in CI.
+`archlinux:base-devel` container. `scoop` runs on GitHub-hosted `windows-latest`: it builds an unsigned snapshot,
+installs Scoop with the official installer, then runs the opt-in Scoop install
+test ([Scoop](#scoop)), which installs the rendered manifest from the local
+release server. No job needs the homelab runner or a secret.
 
 [`ci.yml`](../.github/workflows/ci.yml) is Linux CI
 on the self-hosted homelab runner. It runs
@@ -95,7 +98,10 @@ other workflow, on any trigger but `workflow_dispatch` in `release.yml`, on any
 trigger but `pull_request` and `workflow_dispatch` in `snapshot.yml`,
 `install.yml` and `packages.yml`, on a `packages.yml` `homebrew` job that does
 not run on `macos-latest`, on a `packages.yml` `aur` job that does not run on
-`ubuntu-latest` or does not run the AUR test with `-aur-container`, on an
+`ubuntu-latest` or does not run the AUR test with `-aur-container`, on a
+`packages.yml` `scoop` job that does not run on `windows-latest` (the only
+`windows-latest` job outside `windows.yml`, `windows-hooks.yml` and
+`windows-tui.yml`), on an
 `install.yml` `snapshot-macos` job that does not run on `macos-latest` or whose `if` does not allow `pull_request`, on a
 `published-pre` job that runs on pull requests, on a `ci.yml` or `snapshot.yml`
 job or the `install.yml` `snapshot-linux` job that does not run on the homelab
@@ -422,6 +428,43 @@ request, and by hand (`gh workflow run packages.yml`), on GitHub-hosted
 install test of the published package from the stable channel waits for the
 retire gate.
 
+### Scoop
+
+The Scoop manifest is `agent-config.json` in the bucket repo
+`elvisgastelum/scoop-bucket` (at the repo root), configured under `scoops:` in
+[`.goreleaser.yaml`](../.goreleaser.yaml) with `skip_upload: auto`. Only stable
+tags publish it; for a pre-release the manifest is rendered to
+`dist/scoop/agent-config.json` but nothing is pushed. The bucket repo must exist,
+with a default branch, before the first stable release; the user creates it. The
+manifest points at the `windows_amd64` (`64bit`) and `windows_arm64` zips on the
+GitHub release with their sha256 hashes, and shims `agi.exe` and
+`agi-hook-shim.exe` (GoReleaser lists every binary in the zip). GoReleaser cannot
+emit Scoop `bin` aliases, so `agent-config` and `model-ladder` are not shimmed.
+Its `post_install` installs the hook launcher ([windows.md](windows.md#scoop)).
+Users run, once a stable release is published:
+
+```powershell
+scoop bucket add elvisgastelum https://github.com/elvisgastelum/scoop-bucket
+scoop install elvisgastelum/agent-config
+scoop update agent-config
+```
+
+`agi self-update` detects Scoop from the `scoop\apps` path and prints the
+update command (`internal/selfupdate/channel.go`).
+
+What is tested where: GoReleaser renders `dist/scoop/agent-config.json` on every
+run, including `--snapshot --skip=sign`. `TestGoreleaserContract` and
+`TestGoreleaserScoop` in `tools/release/config_test.go` check the config. The
+`scoop` job of `packages.yml` runs on every pull request and by hand on
+GitHub-hosted `windows-latest`: it installs Scoop (`get.scoop.sh`, `-RunAsAdmin`)
+and runs `go test ./tests/packages/scoop/ -v -count=1 -scoop-install`, which
+serves `dist/` from the local release server, installs the rendered manifest
+file, runs `agi --version`, checks the launcher and `agi.target` (the `current`
+path), and checks that the launcher exits 2 without a target. Installing from the
+published bucket on stable 0.30.0 (`scoop bucket add`, `scoop install
+elvisgastelum/agent-config`, `agi --version`, the launcher and target check) is
+left for the retire gate (RIG-76).
+
 ### Publishers
 
 Every publisher must set `skip_upload: auto`, so GoReleaser skips them for
@@ -438,6 +481,7 @@ No token or key is stored in the repository.
 | `GitHub OIDC token` | GitHub, per run (`id-token: write`) | Keyless cosign signing and the attestation; nothing stored. |
 | `HOMEBREW_TAP_TOKEN` | Owner, as a repository secret; empty is fine until the first stable release | Goreleaser step in `release.yml` pushing the cask to `elvisgastelum/homebrew-tap`. A fine-grained token with Contents read/write on `elvisgastelum/homebrew-tap` only; used only by stable releases. |
 | `AUR_KEY` | User, as a repository secret; empty is fine until the first stable release. The user registers the matching public key on the AUR account; an agent never creates or reads it | Goreleaser step in `release.yml` pushing `agent-config-bin` to the AUR over SSH. The SSH private key; read only when GoReleaser pushes a stable release. |
+| `SCOOP_BUCKET_TOKEN` | Owner, as a repository secret; empty is fine until the first stable release | Goreleaser step in `release.yml` pushing the manifest to `elvisgastelum/scoop-bucket`. A fine-grained token with Contents read/write on `elvisgastelum/scoop-bucket` only; read only when a stable release publishes. |
 
-After the cutover the same secrets (`HOMEBREW_TAP_TOKEN` and `AUR_KEY`) must be
+After the cutover the same secrets (`HOMEBREW_TAP_TOKEN`, `AUR_KEY` and `SCOOP_BUCKET_TOKEN`) must be
 re-created on elvisgastelum/agent-config, since stable releases run there.

@@ -83,6 +83,30 @@ Hook entries use exec form at both scopes on all OSes, never shell form. No entr
 - Run the same on Linux and macOS.
 - Verify `args` is honoured at the minimum version, and run exec form on a Claude Code version below 2.1.295 too, to find where `args` arrived. Raise the minimum if needed.
 
+## Scoop
+
+The Scoop manifest ([release.md](release.md#scoop)) shims `agi.exe` and
+`agi-hook-shim.exe`. Its `post_install` installs the launcher:
+
+- It copies `agi-hook-shim.exe` to `<data dir>\bin\agi.exe` (data dir =
+  `$XDG_DATA_HOME\agent-config`, default `%USERPROFILE%\.local\share\agent-config`)
+  and writes `agi.target` beside it. The launcher is replaced only when its hash
+  differs; a held-open one is renamed aside first.
+- `agi.target` names the `current` junction path,
+  `...\scoop\apps\agent-config\current\agi.exe`, not the version directory. Scoop
+  runs `post_install` after linking `current`, so `$dir` is that path, and
+  `scoop update` repoints the junction, so the target stays valid across updates.
+  `post_install` rewrites it on every install and update anyway, which also covers
+  Scoop's `no_junction` mode, where `$dir` is the version directory.
+- `agi self-update` never rewrites the target: it refuses package-managed installs
+  and prints `scoop update agent-config`.
+- Uninstall leaves the launcher and a target naming a removed path (GoReleaser's
+  `scoops` has no `pre_uninstall`). Hooks then fail closed with exit 2 and the
+  install line.
+- `scoop install -g` writes the launcher for the installing user only.
+- If `install.ps1` and Scoop are both used, the last channel to install wins
+  `agi.target`.
+
 ## Exec-form .exe requirement
 
 **Facts**
