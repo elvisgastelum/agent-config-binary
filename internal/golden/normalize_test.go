@@ -128,3 +128,41 @@ func TestRulesTokens(t *testing.T) {
 		}
 	}
 }
+
+func TestWindowsPathForms(t *testing.T) {
+	cases := []struct {
+		in   string
+		want []string
+	}{
+		{`C:\Users\me\Temp\agi-replay-1\home`, []string{
+			`C:/Users/me/Temp/agi-replay-1/home`,
+			`C:\\Users\\me\\Temp\\agi-replay-1\\home`,
+			`C/Users/me/Temp/agi-replay-1/home`,
+			`C\Users\me\Temp\agi-replay-1\home`,
+		}},
+		{`C:/Users/me/home`, []string{
+			`C:\\Users\\me\\home`,
+			`C/Users/me/home`,
+			`C\Users\me\home`,
+		}},
+		{`\\server\share\dir`, []string{
+			`//server/share/dir`,
+			`\\\\server\\share\\dir`,
+		}},
+		{`/tmp/x`, []string{`\\tmp\\x`}},
+		{`tmp`, nil},
+		{``, nil},
+	}
+	for _, c := range cases {
+		got := WindowsPathForms(c.in)
+		if len(got) != len(c.want) {
+			t.Errorf("WindowsPathForms(%q) = %q, want %q", c.in, got, c.want)
+			continue
+		}
+		for i := range got {
+			if got[i] != c.want[i] {
+				t.Errorf("WindowsPathForms(%q)[%d] = %q, want %q", c.in, i, got[i], c.want[i])
+			}
+		}
+	}
+}

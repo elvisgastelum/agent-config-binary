@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -52,6 +54,37 @@ type Normalizer struct {
 	stampGroups int
 }
 
+// WindowsPathForms returns the extra spellings a Windows program may print for the
+// absolute path p, in order and without duplicates or p itself: the forward-slash form,
+// the JSON-escaped form (every backslash doubled), and the backup volume forms (drive
+// letter without the colon, then the rest, with slashes and with backslashes). A path
+// without an "X:" drive prefix gets only the slash and JSON forms. Both \ and / are
+// separators whatever the host OS, so this is testable anywhere.
+func WindowsPathForms(p string) []string {
+	if p == "" {
+		return nil
+	}
+	back := strings.ReplaceAll(p, "/", `\`)
+	fwd := strings.ReplaceAll(p, `\`, "/")
+	cands := []string{fwd, strings.ReplaceAll(back, `\`, `\\`)}
+	if len(p) >= 2 && p[1] == ':' && (p[0] >= 'a' && p[0] <= 'z' || p[0] >= 'A' && p[0] <= 'Z') {
+		rest := strings.TrimLeft(fwd[2:], "/")
+		vol := string(p[0])
+		if rest != "" {
+			cands = append(cands, vol+"/"+rest, vol+`\`+strings.ReplaceAll(rest, "/", `\`))
+		} else {
+			cands = append(cands, vol)
+		}
+	}
+	var out []string
+	for _, c := range cands {
+		if c != p && !slices.Contains(out, c) {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
 // NewNormalizer builds a normaliser for one sandbox root. An empty tsVersion
 // disables the <VERSION> rules.
 func NewNormalizer(root, tsDir, nodeBin, tsVersion, nodeVersion string) *Normalizer {
@@ -65,6 +98,11 @@ func NewNormalizer(root, tsDir, nodeBin, tsVersion, nodeVersion string) *Normali
 		forms := []string{p}
 		if real, err := filepath.EvalSymlinks(p); err == nil {
 			forms = append(forms, real)
+		}
+		if runtime.GOOS == "windows" {
+			for _, f := range forms {
+				forms = append(forms, WindowsPathForms(f)...)
+			}
 		}
 		for _, f := range forms {
 			for _, n := range []string{f, strings.TrimPrefix(f, "/")} {

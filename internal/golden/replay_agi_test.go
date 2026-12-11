@@ -170,7 +170,14 @@ func TestReplayRealAgi(t *testing.T) {
 			seen[key] = true
 			t.Run(key, func(t *testing.T) {
 				t.Parallel()
+				// A recording job (the CI windows record job) sets AGI_GOLDEN_RECORD to
+				// dump what Go produced, for hand review.
+				record := ""
+				if dir := os.Getenv("AGI_GOLDEN_RECORD"); dir != "" {
+					record = filepath.Join(dir, group)
+				}
 				rep, err := Replay(Options{
+					Record:         record,
 					GoldenDir:      goldenDir,
 					DifferencesDir: filepath.Join(repo, "testdata", "differences"),
 					Scenario:       scenario,

@@ -381,3 +381,38 @@ func TestRemoveSandboxReadOnlyDirs(t *testing.T) {
 		t.Fatalf("outside dir mode changed to %o", info.Mode().Perm())
 	}
 }
+
+func TestReplayRecord(t *testing.T) {
+	rec := t.TempDir()
+	o := opts(t, fakeCLI{}, "none")
+	o.Record = rec
+	if err := replay(t, o).Err(); err != nil {
+		t.Fatal(err)
+	}
+	step := filepath.Join(rec, fakeScenario, "01-apply")
+	for _, name := range []string{"cmd", "stdout", "stderr", "exit_code", "tree.txt"} {
+		if _, err := os.Stat(filepath.Join(step, name)); err != nil {
+			t.Errorf("recorded %s: %v", name, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(rec, fakeScenario, "scenario.json")); err != nil {
+		t.Error(err)
+	}
+	blobs, err := os.ReadDir(filepath.Join(rec, "_blobs"))
+	if err != nil || len(blobs) == 0 {
+		t.Fatalf("_blobs: %v, %d entries", err, len(blobs))
+	}
+	got, err := os.ReadFile(filepath.Join(step, "stdout"))
+	if err != nil || string(got) != "wrote <HOME>/.claude/x.md\n" {
+		t.Errorf("stdout = %q, %v", got, err)
+	}
+	back := opts(t, fakeCLI{}, "none")
+	back.GoldenDir = rec
+	rep := replay(t, back)
+	if len(rep.Differences) != 0 {
+		t.Errorf("replaying the recording differs: %+v", rep.Differences)
+	}
+	if err := rep.Err(); err != nil {
+		t.Error(err)
+	}
+}
