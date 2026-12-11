@@ -291,6 +291,8 @@ Skills keep `sqlite3` first and `python3 -m sqlite3` second. On Windows the text
 
 The Windows text also renders at project scope. A project-scope skill applied on Windows therefore differs from one applied on Linux or macOS, and a repo that commits it sees the text change with the OS of whoever applied last. This is an accepted difference, listed in `testdata/differences/content-windows.yaml`.
 
+A second project-scope difference: the planning-guard and brief-guard hook matchers read `Bash|PowerShell` on Windows only (`content.WindowsShellTools`), so a project-scope `.claude/settings.json` applied on Windows differs from one applied on Linux or macOS in the same way. It is listed in the same file.
+
 planning-guard on Windows accepts `sqlite3` and `sqlite3.exe`, `python`, `python3` and `python3.x` (with `.exe`), and `py -3[.x]`, as Bash tool input (Git Bash; see the shell splitter topic). It treats `.plans\` and drive-letter paths under the repo's `.plans` as inside (RIG-63). The same commands sent through the PowerShell tool are denied, not accepted.
 
 `agi doctor` on Windows checks that one of these runs `SELECT 1`. It reports the Store stub as missing Python. The `sqlite` line tries `sqlite3`, `python3 -m sqlite3`, `python -m sqlite3` and `py -3 -m sqlite3` in that order, each with `:memory:` and `SELECT 1;`, and stops at the first that prints a `1` (RIG-107).
@@ -322,6 +324,34 @@ Detection is `tuiapp.Terminal.Mintty` in `internal/tui/app/terminal.go`. The con
 
 - The `windows` job in `.github/workflows/ci.yml` runs `go vet` and `go test` on `internal/tui/app` on `windows-latest` on every pull request.
 - A real console session in Windows Terminal or conhost is a manual check.
+
+## Known limits
+
+These Windows gaps are accepted and open. Each is recorded as a skipped test that names its story.
+
+**Brief guard paths in Bash commands (RIG-111)**
+
+The brief guard's Bash check holds a clipboard copy that names a brief to the copy alone, then checks that the brief on disk exists and is complete. On Windows that on-disk check fails open for a brief path written as `C:/...`, `~/...` or `$HOME/...`: in the Windows tests the guard returns no deny for a missing or incomplete brief at those paths. By the code, it reads only a path starting with `/` as absolute and joins anything else to the working folder, and `~/` and `$HOME/` expand to `HOME`, a drive path there; a missing file also denies only on `ENOENT`, which a Windows not-found error is suspected not to match. A deny reason that names a resolved brief path prints it with backslashes. The 28 recorded cases in `internal/hookfixtures/briefguard_gaps.go` and `TestCopyReadsOnlyTheBrief` in `internal/hooks/briefguard/briefguard_test.go` are skipped on Windows for this.
+
+The guard recognises a brief only by a `/`-separated `agent-config/briefs/<ID>.md` path. A Bash command that writes the brief path with backslashes is not treated as naming a brief, and a Write whose `file_path` uses backslashes is not checked; no Windows test records which form Claude Code sends. By the code, the copy-alone rule (one brief, `pbcopy < <brief>` or `cat <brief> | pbcopy`, nothing beside it) reads no file, so it should still deny on `C:/`, `~/` and `$HOME/` paths, but no Windows test covers it. The handoff rung checks involve no paths.
+
+**Take-over and rollback (RIG-113)**
+
+- Take-over compares the TypeScript manifest's entries with agi's by path. Entries recorded with `/` paths (as in the Linux-recorded TypeScript manifests the tests use) do not match native `C:\...` entries, so take-over re-plans every one as a create.
+- A rooted path without a drive letter, such as a project entry `/repo`, is not absolute on Windows, so `config.Parse` drops that project.
+- Rolling back an upgrade that restores a symlinked directory fails in the Windows test with `mkdir ...\.claude\skills: Cannot create a file when that file already exists`.
+- A TypeScript-era install laid out with sh wrappers and POSIX records is not detected as a TypeScript install on Windows, so the TUI's finish banner does not show.
+
+The supported layout is tested: the `takeover-windows` job in `.github/workflows/handoff.yml` installs TypeScript agent-config under Git Bash and takes it over with `install.ps1` (RIG-69), under pwsh and Windows PowerShell 5.1, on every pull request.
+
+**Cosmetic follow-ups**
+
+- RIG-110: the user-scope brief and continue skills name the briefs folder as the absolute `C:\...` path instead of `~/.local/state/agent-config/briefs`, because `briefDirText` abbreviates only a path under the home folder plus `/`.
+- RIG-112: the status line takes the folder name by splitting only on `/`, so it shows the whole `C:\...` working directory.
+
+**Stable release**
+
+Installing the stable 0.30.0 release on Windows, from the published Scoop bucket, is tested at the cutover's retire gate (RIG-76). Until then CI tests snapshot builds.
 
 ## Sources
 

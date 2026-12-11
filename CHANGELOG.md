@@ -30,6 +30,11 @@ decision and its limits.
   skills add `py -3 -m sqlite3` as a store fallback. `agi doctor` adds the
   `git bash` and `sqlite` lines.
 - Under mintty, bare `agi` says what to run instead of opening the TUI.
+- Known limits, accepted and open: brief-guard's brief-on-disk check fails open
+  on `C:/`, `~/` and `$HOME/` brief paths in Bash commands (RIG-111);
+  take-over and rollback have gaps on Windows paths (RIG-113); the brief skills
+  show the absolute briefs path (RIG-110) and the status line the full `C:\...` path (RIG-112). See
+  docs/windows.md, "Known limits".
 
 ## v0.30.0-beta.1 (2026-12-10)
 
