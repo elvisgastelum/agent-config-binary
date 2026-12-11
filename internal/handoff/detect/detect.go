@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -35,6 +37,24 @@ const delegationMarker = "MODEL_LADDER_DELEGATED"
 
 // maxWrapperSize bounds how much of a candidate wrapper is read.
 const maxWrapperSize = 64 << 10
+
+// goos is runtime.GOOS; tests set it to read wrappers as another OS would.
+var goos = runtime.GOOS
+
+// gitBashDrive is a Git Bash drive path: /c or /c/rest.
+var gitBashDrive = regexp.MustCompile(`^/([A-Za-z])(?:/(.*))?$`)
+
+// wrapperPath turns a path exported by a wrapper into a native one. On Windows a TypeScript
+// install made under Git Bash exports /c/rest, which is C:\rest; other paths are kept.
+func wrapperPath(s string) string {
+	if goos != "windows" {
+		return s
+	}
+	if m := gitBashDrive.FindStringSubmatch(s); m != nil {
+		return strings.ToUpper(m[1]) + `:\` + strings.ReplaceAll(m[2], "/", `\`)
+	}
+	return s
+}
 
 // OlderLayout is what an agent-config layout older than 0.26 leaves (decision legacy).
 type OlderLayout struct {
@@ -310,9 +330,9 @@ func readWrapper(path string) (home, binDir string, ok bool) {
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.TrimSpace(line)
 		if v, found := strings.CutPrefix(line, "export AGENT_CONFIG_HOME="); found {
-			home = unquote(v)
+			home = wrapperPath(unquote(v))
 		} else if v, found := strings.CutPrefix(line, "export AGENT_CONFIG_BIN_DIR="); found {
-			binDir = unquote(v)
+			binDir = wrapperPath(unquote(v))
 		}
 	}
 	if !filepath.IsAbs(home) {

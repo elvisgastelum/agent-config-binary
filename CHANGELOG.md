@@ -13,7 +13,8 @@ decision and its limits.
 - Install with `install.ps1` (Windows PowerShell 5.1 and PowerShell 7+, native
   architecture, user `PATH`, safe reinstall over a running `agi.exe`) or, from
   the first stable release on, with Scoop from `elvisgastelum/scoop-bucket`.
-  `make install` from Git Bash builds from a clone. `install.ps1` and Scoop
+  `install.ps1` takes over a TypeScript install made under Git Bash with
+  `agi finish-upgrade --yes`. `make install` from Git Bash builds from a clone. `install.ps1` and Scoop
   install no `agent-config` or `model-ladder` aliases; run `agi uninstall`
   before `scoop uninstall agent-config`.
 - The Windows zips ship `agi-hook-shim.exe`, which `install.ps1` and Scoop

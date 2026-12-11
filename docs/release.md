@@ -59,6 +59,7 @@ release is always a deliberate dispatch.
 | `packages.yml`, job `scoop` | yes | GitHub-hosted (`windows-latest`) |
 | `parity.yml`, job `go-test` | yes | GitHub-hosted (`ubuntu-latest`, `macos-latest`) |
 | `handoff.yml`, job `takeover` | yes | GitHub-hosted (`ubuntu-latest`, `macos-latest`) |
+| `handoff.yml`, job `takeover-windows` | yes | GitHub-hosted (`windows-latest`) |
 | `cutover.yml`, job `rehearsal` | yes | GitHub-hosted (`ubuntu-latest`, `macos-latest`) |
 
 `release.yml` is manual-only: it has a single trigger, `workflow_dispatch`, with
@@ -99,9 +100,11 @@ trigger but `pull_request` and `workflow_dispatch` in `snapshot.yml`,
 `install.yml` and `packages.yml`, on a `packages.yml` `homebrew` job that does
 not run on `macos-latest`, on a `packages.yml` `aur` job that does not run on
 `ubuntu-latest` or does not run the AUR test with `-aur-container`, on a
-`packages.yml` `scoop` job that does not run on `windows-latest` (the only
-`windows-latest` job besides the `ci.yml` `windows` job and the `install.yml`
-`snapshot-windows` job), on an
+`packages.yml` `scoop` job that does not run on `windows-latest`, on a
+`handoff.yml` `takeover-windows` job that does not run on `windows-latest` or
+does not run `tests/install-windows/handoff.ps1` (with the `ci.yml` `windows`
+job and the `install.yml` `snapshot-windows` job, the only `windows-latest`
+jobs), on an
 `install.yml` `snapshot-macos` job that does not run on `macos-latest` or whose `if` does not allow `pull_request`, on a
 `published-pre` job that runs on pull requests, on a `ci.yml` or `snapshot.yml`
 job or the `install.yml` `snapshot-linux` job that does not run on the homelab

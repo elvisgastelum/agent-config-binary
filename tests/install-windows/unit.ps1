@@ -323,6 +323,86 @@ finally {
     Remove-Item -LiteralPath $wtDir -Recurse -Force
 }
 
+# ---- TypeScript hand-off helpers
+Confirm-Equal 'shell path: git bash drive path' 'C:\Users\me\.local\share\agent-config' (ConvertFrom-AgiShellPath '/c/Users/me/.local/share/agent-config')
+Confirm-Equal 'shell path: bare drive' 'D:\' (ConvertFrom-AgiShellPath '/d')
+Confirm-Equal 'shell path: drive path kept' 'C:\x\y' (ConvertFrom-AgiShellPath 'C:/x/y')
+Confirm-Equal 'shell path: unc kept' '\\srv\share\x' (ConvertFrom-AgiShellPath '\\srv\share\x')
+Confirm-Equal 'shell path: posix path' $null (ConvertFrom-AgiShellPath '/tmp/x')
+Confirm-Equal 'shell path: relative' $null (ConvertFrom-AgiShellPath 'x/y')
+Confirm-Equal 'shell path: empty' $null (ConvertFrom-AgiShellPath '')
+
+$wrapperText = "#!/bin/sh`nexport AGENT_CONFIG_HOME='/c/Users/me/.local/share/agent-config'`nexport AGENT_CONFIG_BIN_DIR='/c/Users/me/.local/bin'`nexec node '/c/Users/me/.local/share/agent-config/dist/cli.mjs' `"`$@`"`n"
+$w = Read-AgiTsWrapper $wrapperText 'D:\elsewhere'
+Confirm-Equal 'wrapper: home' 'C:\Users\me\.local\share\agent-config' $w.Home
+Confirm-Equal 'wrapper: bin' 'C:\Users\me\.local\bin' $w.Bin
+$w = Read-AgiTsWrapper ($wrapperText.Replace("export AGENT_CONFIG_BIN_DIR='/c/Users/me/.local/bin'`n", '').Replace("`n", "`r`n")) 'D:\elsewhere'
+Confirm-Equal 'wrapper: CRLF, bin defaults to its directory' 'D:\elsewhere' $w.Bin
+Confirm-Equal 'wrapper: no shebang' $null (Read-AgiTsWrapper ('#!/bin/bash' + $wrapperText.Substring(9)) 'D:\x')
+Confirm-Equal 'wrapper: no cli.mjs' $null (Read-AgiTsWrapper $wrapperText.Replace('dist/cli.mjs', 'x.js') 'D:\x')
+Confirm-Equal 'wrapper: relative home' $null (Read-AgiTsWrapper $wrapperText.Replace("HOME='/c/Users/me/.local/share/agent-config'", "HOME='rel'") 'D:\x')
+Confirm-Equal 'wrapper: empty' $null (Read-AgiTsWrapper '' 'D:\x')
+
+Confirm-Equal 'partial: checkout left' $true (Test-AgiHandoffPartial "x`nerror: the TypeScript checkout and wrappers were left: dirty`n")
+Confirm-Equal 'partial: could not remove' $true (Test-AgiHandoffPartial "error: could not remove C:\x`n")
+Confirm-Equal 'partial: finish-upgrade failed wins' $false (Test-AgiHandoffPartial "error: finish-upgrade failed: x`nerror: could not remove C:\x`n")
+Confirm-Equal 'partial: other error' $false (Test-AgiHandoffPartial "error: something`n")
+
+# Wrapper backup and restore (plain files; works on any OS).
+$wrapDir = Join-Path ([IO.Path]::GetTempPath()) ('agi-unit.' + [IO.Path]::GetRandomFileName().Replace('.', ''))
+[void](New-Item -ItemType Directory -Path (Join-Path $wrapDir 'bin') -Force)
+[void](New-Item -ItemType Directory -Path (Join-Path $wrapDir 'tmp') -Force)
+try {
+    $wbin = Join-Path $wrapDir 'bin'
+    [IO.File]::WriteAllText((Join-Path $wbin 'agent-config'), 'wrapper-a')
+    [IO.File]::WriteAllText((Join-Path $wbin 'agi'), 'wrapper-agi')
+    $saved = Backup-AgiWrapperSet @($wbin, $wbin) (Join-Path $wrapDir 'tmp')
+    Confirm-Equal 'wrappers: two saved, the directory once' 2 @($saved).Count
+    Remove-Item -LiteralPath (Join-Path $wbin 'agent-config')
+    [IO.File]::WriteAllText((Join-Path $wbin 'agi'), 'changed')
+    Restore-AgiWrapperSet $saved
+    Confirm-Equal 'wrappers: a removed one comes back' 'wrapper-a' ([IO.File]::ReadAllText((Join-Path $wbin 'agent-config')))
+    Confirm-Equal 'wrappers: an existing one is not overwritten' 'changed' ([IO.File]::ReadAllText((Join-Path $wbin 'agi')))
+}
+finally {
+    Remove-Item -LiteralPath $wrapDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+# Find-AgiTsInstall needs drive paths, so it runs on Windows only.
+if ($env:OS -eq 'Windows_NT') {
+    $findDir = Join-Path ([IO.Path]::GetTempPath()) ('agi-unit.' + [IO.Path]::GetRandomFileName().Replace('.', ''))
+    try {
+        $fakeProfile = Join-Path $findDir 'profile'
+        $findEnv = @{ USERPROFILE = $fakeProfile }
+        $t = Find-AgiTsInstall '' $findEnv
+        Confirm-Equal 'find: nothing' $false $t.Found
+        Confirm-Equal 'find: default bin' ($fakeProfile + '\.local\bin') $t.Bin
+        $defHome = $fakeProfile + '\.local\share\agent-config'
+        [void](New-Item -ItemType Directory -Path ($defHome + '\dist') -Force)
+        [IO.File]::WriteAllText($defHome + '\dist\cli.mjs', '')
+        $t = Find-AgiTsInstall '' $findEnv
+        Confirm-Equal 'find: default checkout' $true $t.Found
+        Confirm-Equal 'find: default checkout home' $defHome $t.Home
+
+        # A wrapper on PATH with a Git Bash path to a custom checkout wins.
+        $custom = Join-Path $findDir 'ts home'
+        $customBin = Join-Path $findDir 'tsbin'
+        [void](New-Item -ItemType Directory -Path ($custom + '\dist') -Force)
+        [void](New-Item -ItemType Directory -Path $customBin -Force)
+        [IO.File]::WriteAllText($custom + '\dist\cli.mjs', '')
+        $posix = '/' + $custom.Substring(0, 1).ToLowerInvariant() + $custom.Substring(2).Replace('\', '/')
+        $text = "#!/bin/sh`nexport AGENT_CONFIG_HOME='$posix'`nexec node '$posix/dist/cli.mjs' `"`$@`"`n"
+        [IO.File]::WriteAllText((Join-Path $customBin 'model-ladder'), $text)
+        $t = Find-AgiTsInstall ('C:\nowhere;' + $customBin) $findEnv
+        Confirm-Equal 'find: wrapper on PATH' $true $t.Found
+        Confirm-Equal 'find: wrapper home' (Get-AgiNormalPath $custom) (Get-AgiNormalPath $t.Home)
+        Confirm-Equal 'find: wrapper bin' $customBin $t.Bin
+    }
+    finally {
+        Remove-Item -LiteralPath $findDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # ---- static checks on install.ps1
 $bytes = [IO.File]::ReadAllBytes($installer)
 $badBytes = 0

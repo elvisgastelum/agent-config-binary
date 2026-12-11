@@ -103,6 +103,9 @@ has the full `install.ps1` reference. In short:
   start. A locked binary that cannot be renamed rolls the install back.
 - It writes the launcher `<data dir>\bin\agi.exe` and `agi.target`, naming
   `<bin dir>\agi.exe`.
+- It takes over a TypeScript install made under Git Bash: it runs the downloaded
+  `agi.exe finish-upgrade --yes` before the swap
+  ([install.md](install.md#installps1-on-windows)).
 - The last channel to install (`install.ps1` or Scoop) owns `agi.target`; each
   install or update rewrites it to name its own `agi.exe`.
 

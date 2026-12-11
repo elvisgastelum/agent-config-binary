@@ -8,6 +8,12 @@
 # and checks the result, the uninstall and a forced finish-upgrade failure
 # (tests/install/handoff). The -handoff flag opts in to the run.
 #
+# takeover-windows: on a GitHub-hosted Windows runner, builds an unsigned
+# snapshot, installs TypeScript agent-config with the TypeScript install.sh at
+# TS_REF under Git Bash, then takes it over with install.ps1 from the snapshot,
+# after first checking that a failed finish-upgrade leaves it working
+# (tests/install-windows/handoff.ps1), under pwsh and Windows PowerShell 5.1.
+#
 # tools/release/config_test.go (TestPRWorkflowRunners) pins these triggers and
 # runners. docs/install.md, "Tests", describes what this workflow checks.
 name: handoff
@@ -63,3 +69,51 @@ jobs:
       # dist/, so no server step is needed here.
       - name: Test the hand-off
         run: go test ./tests/install/handoff/ -v -count=1 -handoff -ts-ref "$TS_REF"
+
+  takeover-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # The TypeScript CLI (prebuilt dist/cli.mjs) needs node 22.13 or later.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Unsigned snapshot build: no tag, no publishing, no cosign.
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --snapshot --clean --skip=sign
+
+      # The test starts the release server itself; this step only builds it.
+      - name: Build release server
+        run: go build -o "$env:RUNNER_TEMP\releaseserver.exe" ./tools/releaseserver/cmd/releaseserver
+
+      - name: Test the hand-off (pwsh)
+        run: |
+          $short = git rev-parse --short HEAD
+          pwsh -NoProfile -File tests/install-windows/handoff.ps1 `
+            -Dist "$PWD\dist" -ReleaseServer "$env:RUNNER_TEMP\releaseserver.exe" `
+            -WantPre "0.30.0-0.snapshot+$short" -TsRef "$env:TS_REF"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Test the hand-off (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $short = git rev-parse --short HEAD
+          powershell -NoProfile -ExecutionPolicy Bypass -File tests/install-windows/handoff.ps1 `
+            -Dist "$PWD\dist" -ReleaseServer "$env:RUNNER_TEMP\releaseserver.exe" `
+            -WantPre "0.30.0-0.snapshot+$short" -TsRef "$env:TS_REF"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

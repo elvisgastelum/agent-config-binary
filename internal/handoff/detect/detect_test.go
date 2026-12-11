@@ -301,3 +301,28 @@ func TestIsWrapper(t *testing.T) {
 		}
 	}
 }
+
+func TestWrapperPathGitBash(t *testing.T) {
+	saved := goos
+	t.Cleanup(func() { goos = saved })
+	cases := map[string]string{
+		"/c/Users/me/.local/share/agent-config": `C:\Users\me\.local\share\agent-config`,
+		"/d":                                    `D:\`,
+		"/d/":                                   `D:\`,
+		`C:\Users\me`:                           `C:\Users\me`,
+		"/tmp/x":                                "/tmp/x",
+		"rel/x":                                 "rel/x",
+	}
+	goos = "windows"
+	for in, want := range cases {
+		if got := wrapperPath(in); got != want {
+			t.Errorf("windows: wrapperPath(%q) = %q, want %q", in, got, want)
+		}
+	}
+	goos = "linux"
+	for in := range cases {
+		if got := wrapperPath(in); got != in {
+			t.Errorf("linux: wrapperPath(%q) = %q, want it unchanged", in, got)
+		}
+	}
+}

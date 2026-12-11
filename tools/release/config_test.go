@@ -442,9 +442,11 @@ func assertMatrixBothOS(t *testing.T, file, name string, job map[string]any) {
 // the cutover rehearsal job runs scripts/cutover/merge-rehearsal.sh on both
 // hosted labels, the parity go-test job runs go test ./... on both hosted
 // labels, the packages.yml scoop job runs the ./tests/packages/scoop/ test with
-// -scoop-install over a snapshot build on exactly windows-latest, and every
-// other job runs on the homelab runner or a GitHub-hosted one. windows-latest is
-// allowed only for that scoop job, the install.yml snapshot-windows job and the
+// -scoop-install over a snapshot build on exactly windows-latest, the handoff.yml
+// takeover-windows job runs tests/install-windows/handoff.ps1 on exactly
+// windows-latest, and every other job runs on the homelab runner or a
+// GitHub-hosted one. windows-latest is allowed only for that scoop job, the
+// install.yml snapshot-windows job, the handoff.yml takeover-windows job and the
 // ci.yml windows job (TestCIWorkflowWindowsJob).
 func TestPRWorkflowRunners(t *testing.T) {
 	for _, file := range []string{"snapshot.yml", "install.yml", "packages.yml", "handoff.yml", "cutover.yml", "parity.yml"} {
@@ -664,6 +666,29 @@ func TestPRWorkflowRunners(t *testing.T) {
 		}
 	}
 
+	// takeover-windows is the one handoff.yml job allowed on windows-latest: it
+	// runs tests/install-windows/handoff.ps1, the install.ps1 hand-off.
+	takeoverWin, ok := handoffJobs["takeover-windows"].(map[string]any)
+	if !ok {
+		t.Errorf("handoff.yml must have a takeover-windows job")
+	} else {
+		if !onLabel(takeoverWin, windowsLabel) {
+			t.Errorf("handoff.yml job takeover-windows runs-on must be exactly %s, got %v", windowsLabel, takeoverWin["runs-on"])
+		}
+		var test bool
+		steps, _ := takeoverWin["steps"].([]any)
+		for _, s := range steps {
+			step, _ := s.(map[string]any)
+			run, _ := step["run"].(string)
+			if strings.Contains(run, "tests/install-windows/handoff.ps1") {
+				test = true
+			}
+		}
+		if !test {
+			t.Errorf("handoff.yml job takeover-windows must run tests/install-windows/handoff.ps1")
+		}
+	}
+
 	cutoverJobs := workflowJobs(t, "cutover.yml")
 	rehearsal, ok := cutoverJobs["rehearsal"].(map[string]any)
 	if !ok {
@@ -718,8 +743,8 @@ func TestPRWorkflowRunners(t *testing.T) {
 				continue
 			}
 			job, _ := j.(map[string]any)
-			if file == "install.yml" && name == "snapshot-windows" {
-				// Pinned above: windows-latest, for this one job only.
+			if (file == "install.yml" && name == "snapshot-windows") || (file == "handoff.yml" && name == "takeover-windows") {
+				// Pinned above: windows-latest, for these two jobs only.
 				continue
 			}
 			if !onAllowedRunner(job) {
@@ -730,8 +755,9 @@ func TestPRWorkflowRunners(t *testing.T) {
 }
 
 // windowsLabel is the GitHub-hosted Windows label. Only the ci.yml windows job,
-// install.yml job snapshot-windows and packages.yml job scoop may use it
-// (docs/ci.md); every other job stays on homelab, Ubuntu or macOS.
+// install.yml job snapshot-windows, handoff.yml job takeover-windows and
+// packages.yml job scoop may use it (docs/ci.md); every other job stays on
+// homelab, Ubuntu or macOS.
 const windowsLabel = "windows-latest"
 
 // workflowUses returns the uses value of every step of every job of a workflow,
@@ -762,7 +788,8 @@ func workflowUses(t *testing.T, file string) map[string]string {
 // windows-latest on pull requests only, pins the same action SHAs as
 // parity.yml, and runs vet, the Windows package list, the self-update swap, the
 // store commands, the doctor Windows checks and the make install check. Only
-// install.yml job snapshot-windows and packages.yml job scoop share that label.
+// install.yml job snapshot-windows, handoff.yml job takeover-windows and
+// packages.yml job scoop share that label.
 func TestCIWorkflowWindowsJob(t *testing.T) {
 	jobs := workflowJobs(t, "ci.yml")
 	win, ok := jobs["windows"].(map[string]any)
@@ -834,7 +861,8 @@ func TestCIWorkflowWindowsJob(t *testing.T) {
 			continue
 		}
 		for name, j := range workflowJobs(t, e.Name()) {
-			if (e.Name() == "ci.yml" && name == "windows") || (e.Name() == "install.yml" && name == "snapshot-windows") || (e.Name() == "packages.yml" && name == "scoop") {
+			if (e.Name() == "ci.yml" && name == "windows") || (e.Name() == "install.yml" && name == "snapshot-windows") || (e.Name() == "packages.yml" && name == "scoop") ||
+				(e.Name() == "handoff.yml" && name == "takeover-windows") {
 				continue // the allowed jobs: this test and TestPRWorkflowRunners pin them
 			}
 			job, _ := j.(map[string]any)
@@ -847,7 +875,7 @@ func TestCIWorkflowWindowsJob(t *testing.T) {
 				}
 			}
 			if slices.Contains(labels, windowsLabel) {
-				t.Errorf("%s job %s must not run on %s; only the ci.yml windows job, install.yml job snapshot-windows and packages.yml job scoop may", e.Name(), name, windowsLabel)
+				t.Errorf("%s job %s must not run on %s; only the ci.yml windows job, install.yml job snapshot-windows, handoff.yml job takeover-windows and packages.yml job scoop may", e.Name(), name, windowsLabel)
 			}
 		}
 	}

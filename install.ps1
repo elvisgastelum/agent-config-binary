@@ -32,6 +32,9 @@ $script:AgiIdentitySuffix = '/.github/workflows/release.yml@refs/heads/main'
 $script:AgiMinVersion = '0.30.0-0'
 $script:AgiReceiptName = 'agi.receipt.json'
 $script:AgiAllowHttp = $false
+# Set by the hand-off: it ran, and it left part of the TypeScript install.
+$script:AgiHandedOff = $false
+$script:AgiHandoffPartial = $false
 
 # ---- messages (install.sh log, warn, die) ----------------------------------
 
@@ -851,8 +854,10 @@ function Remove-AgiFileQuietly {
 # the old one moves to <target>.old and the new one takes its place. Any
 # failure rolls the swapped targets back. The .old files are deleted at the
 # end; a running one stays (agi removes agi.exe.old at its next start).
+# $BeforeSwap runs after every target is staged and before the first swap (the
+# TypeScript hand-off); if it throws, the staged files are removed.
 function Install-AgiFileSet {
-    param([object[]]$Pairs)
+    param([object[]]$Pairs, [scriptblock]$BeforeSwap = $null)
     foreach ($pair in $Pairs) {
         $t = [string]$pair[1]
         if (Test-Path -LiteralPath $t -PathType Container) {
@@ -870,6 +875,14 @@ function Install-AgiFileSet {
             foreach ($s in $staged) { Remove-AgiFileQuietly $s }
             Remove-AgiFileQuietly $new
             Stop-AgiInstall ('could not write to ' + (Split-Path -Parent $new))
+        }
+    }
+    if ($null -ne $BeforeSwap) {
+        try {
+            $null = & $BeforeSwap
+        } catch {
+            foreach ($s in $staged) { Remove-AgiFileQuietly $s }
+            throw
         }
     }
     $swapped = @()
@@ -1060,6 +1073,198 @@ function Update-AgiUserPath {
     return $true
 }
 
+# ---- TypeScript hand-off (install.sh find_ts_install, handoff) --------------
+
+# ConvertFrom-AgiShellPath turns a path from a TypeScript wrapper written under
+# Git Bash into a Windows path: /c/rest is C:\rest, a drive or UNC path keeps
+# its form with backslashes, anything else (relative, /tmp) is $null.
+function ConvertFrom-AgiShellPath {
+    param([string]$p)
+    if ([string]::IsNullOrEmpty($p)) { return $null }
+    $m = [regex]::Match($p, '^/([A-Za-z])(?:/(.*))?\z')
+    if ($m.Success) {
+        return $m.Groups[1].Value.ToUpperInvariant() + ':\' + $m.Groups[2].Value.Replace('/', '\')
+    }
+    if (Test-AgiAbsolutePath $p) { return $p.Replace('/', '\') }
+    return $null
+}
+
+# Read-AgiTsWrapper parses the text of a TypeScript agent-config wrapper (the
+# sh script TypeScript install.sh writes) like install.sh ts_wrapper: it
+# returns Home and Bin (Bin defaults to $Dir), or $null when the text is not a
+# wrapper or its AGENT_CONFIG_HOME is not an absolute path. The text is only
+# read, never evaluated.
+function Read-AgiTsWrapper {
+    param([string]$Text, [string]$Dir)
+    if ([string]::IsNullOrEmpty($Text)) { return $null }
+    $t = $Text.Replace("`r`n", "`n")
+    $first = $t.Split("`n")[0]
+    if ($first -cne '#!/bin/sh') { return $null }
+    if (-not ($t -cmatch '(?m)^export AGENT_CONFIG_HOME=')) { return $null }
+    if (-not $t.Contains('dist/cli.mjs')) { return $null }
+    $values = @{}
+    foreach ($name in @('AGENT_CONFIG_HOME', 'AGENT_CONFIG_BIN_DIR')) {
+        $m = [regex]::Match($t, '(?m)^export ' + $name + "='([^'`n]*)'$")
+        $values[$name] = $null
+        if ($m.Success) { $values[$name] = ConvertFrom-AgiShellPath $m.Groups[1].Value }
+    }
+    if ($null -eq $values['AGENT_CONFIG_HOME']) { return $null }
+    $bin = $values['AGENT_CONFIG_BIN_DIR']
+    if ($null -eq $bin) { $bin = $Dir }
+    return [pscustomobject]@{ Home = $values['AGENT_CONFIG_HOME']; Bin = $bin }
+}
+
+# Read-AgiTsWrapperFile reads $Dir\$Name as a wrapper whose checkout has
+# dist\cli.mjs; a link, a directory or a file over 64 KiB is not one.
+function Read-AgiTsWrapperFile {
+    param([string]$Dir, [string]$Name)
+    $path = $Dir.TrimEnd('\', '/') + '\' + $Name
+    try {
+        $info = New-Object System.IO.FileInfo($path)
+        if ((-not $info.Exists) -or ($info.Length -gt 65536)) { return $null }
+        if (($info.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) { return $null }
+        $w = Read-AgiTsWrapper ([System.IO.File]::ReadAllText($path)) $Dir
+    } catch {
+        return $null
+    }
+    if ($null -eq $w) { return $null }
+    if (-not (Test-Path -LiteralPath ($w.Home + '\dist\cli.mjs') -PathType Leaf)) { return $null }
+    return $w
+}
+
+# Find-AgiTsInstall looks for a TypeScript agent-config install like install.sh
+# find_ts_install and agi's detect.FindTSInstall: an agent-config or
+# model-ladder wrapper in a PATH directory or in %USERPROFILE%\.local\bin,
+# else the default checkout %USERPROFILE%\.local\share\agent-config. Found is
+# true when the checkout has dist\cli.mjs.
+function Find-AgiTsInstall {
+    param([string]$PathValue, [hashtable]$Env)
+    $dirs = @()
+    if (-not [string]::IsNullOrEmpty($PathValue)) {
+        foreach ($entry in $PathValue.Split(';')) {
+            $d = [Environment]::ExpandEnvironmentVariables($entry).Trim().Trim('"').Trim()
+            if (Test-AgiAbsolutePath $d) { $dirs += $d }
+        }
+    }
+    $profileDir = $Env['USERPROFILE']
+    if (-not [string]::IsNullOrEmpty($profileDir)) { $dirs += ($profileDir + '\.local\bin') }
+    foreach ($d in $dirs) {
+        foreach ($name in @('agent-config', 'model-ladder')) {
+            $w = Read-AgiTsWrapperFile $d $name
+            if ($null -ne $w) { return [pscustomobject]@{ Found = $true; Home = $w.Home; Bin = $w.Bin } }
+        }
+    }
+    if ([string]::IsNullOrEmpty($profileDir)) { return [pscustomobject]@{ Found = $false; Home = ''; Bin = '' } }
+    $tsHome = $profileDir + '\.local\share\agent-config'
+    $found = Test-Path -LiteralPath ($tsHome + '\dist\cli.mjs') -PathType Leaf
+    return [pscustomobject]@{ Found = [bool]$found; Home = $tsHome; Bin = ($profileDir + '\.local\bin') }
+}
+
+# Backup-AgiWrapperSet saves the agi, agent-config and model-ladder entries of
+# each of $Dirs (files and links) under $Tmp\wrappers, so a failed hand-off can
+# put back what finish-upgrade removed.
+function Backup-AgiWrapperSet {
+    param([string[]]$Dirs, [string]$Tmp)
+    $store = Join-Path $Tmp 'wrappers'
+    try {
+        [void](New-Item -ItemType Directory -Path $store -Force)
+    } catch {
+        Stop-AgiInstall 'could not back up the wrappers; nothing was changed'
+    }
+    $saved = @()
+    $seen = @{}
+    foreach ($d in $Dirs) {
+        if ([string]::IsNullOrEmpty($d)) { continue }
+        $key = Get-AgiNormalPath $d
+        if ($seen.ContainsKey($key)) { continue }
+        $seen[$key] = $true
+        foreach ($name in @('agi', 'agent-config', 'model-ladder')) {
+            $p = Join-Path $d $name
+            $item = Get-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue
+            if (($null -eq $item) -or $item.PSIsContainer) { continue }
+            $copy = Join-Path $store ([string]$saved.Count)
+            try {
+                if (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+                    $saved += , [pscustomobject]@{ Path = $p; Link = [string](@($item.Target)[0]); Data = '' }
+                } else {
+                    [System.IO.File]::Copy($p, $copy, $true)
+                    $saved += , [pscustomobject]@{ Path = $p; Link = ''; Data = $copy }
+                }
+            } catch {
+                Stop-AgiInstall "could not back up $p; nothing was changed"
+            }
+        }
+    }
+    return , $saved
+}
+
+# Restore-AgiWrapperSet recreates each saved entry that is now missing; it never
+# overwrites a path that exists. Files come back before links, and a link is
+# made from its own directory, so a relative target (agi -> agent-config)
+# resolves as it did.
+function Restore-AgiWrapperSet {
+    param([object[]]$Saved)
+    $entries = @(@($Saved) | Where-Object { ($null -ne $_) -and ($_.Link -eq '') }) +
+        @(@($Saved) | Where-Object { ($null -ne $_) -and ($_.Link -ne '') })
+    foreach ($s in $entries) {
+        if (Test-Path -LiteralPath $s.Path) { continue }
+        try {
+            if ($s.Link -ne '') {
+                Push-Location -LiteralPath (Split-Path -Parent $s.Path)
+                try {
+                    [void](New-Item -ItemType SymbolicLink -Path $s.Path -Target $s.Link)
+                } finally {
+                    Pop-Location
+                }
+            } else {
+                [System.IO.File]::Copy($s.Data, $s.Path, $false)
+            }
+        } catch {
+            Write-AgiWarning "could not restore $($s.Path)"
+        }
+    }
+}
+
+# Test-AgiHandoffPartial is true when finish-upgrade output shows the take-over
+# finished and only removing the TypeScript checkout or wrappers failed.
+function Test-AgiHandoffPartial {
+    param([string]$Output)
+    if ($Output -cmatch '(?m)^error: finish-upgrade failed:') { return $false }
+    return [bool]($Output -cmatch '(?m)^error: (the TypeScript checkout and wrappers were left:|could not remove )')
+}
+
+# Invoke-AgiHandoff runs the downloaded agi's finish-upgrade --yes to take over
+# the TypeScript install (install.sh handoff), with the wrapper directory first
+# on PATH. It returns $true when only removing the checkout or wrappers failed;
+# on any other failure it puts the wrappers back and stops.
+function Invoke-AgiHandoff {
+    param([string]$Agi, $Ts, [string]$BinPath, [string]$Tmp)
+    $saved = Backup-AgiWrapperSet @($Ts.Bin, $BinPath) $Tmp
+    $oldPath = $env:Path
+    $env:Path = $Ts.Bin + ';' + (Remove-AgiPathEntry $env:Path $Ts.Bin)
+    Write-AgiLog "taking over the TypeScript install at $($Ts.Home) with agi finish-upgrade"
+    $r = $null
+    try {
+        $r = Invoke-AgiNative $Agi @('finish-upgrade', '--yes')
+    } finally {
+        $env:Path = $oldPath
+        # Interrupted (Ctrl+C): put the wrappers back. finish-upgrade may have
+        # been stopped part way; running install.ps1 again finishes the job.
+        if ($null -eq $r) { Restore-AgiWrapperSet $saved }
+    }
+    if ($r.Output -ne '') { [Console]::Error.WriteLine($r.Output) }
+    if ($r.ExitCode -eq 0) {
+        Write-AgiLog 'finish-upgrade took over the TypeScript install'
+        return $false
+    }
+    if (Test-AgiHandoffPartial $r.Output) {
+        Write-AgiWarning 'agi finish-upgrade took over the hooks but left part of the TypeScript checkout or wrappers; installing agi so the hooks keep working'
+        return $true
+    }
+    Restore-AgiWrapperSet $saved
+    Stop-AgiInstall "agi finish-upgrade failed (exit $($r.ExitCode)); agi was not installed and the TypeScript install at $($Ts.Home) was left in place"
+}
+
 # ---- main --------------------------------------------------------------------
 
 # Invoke-AgiUninstall removes what install.ps1 installed (install.sh uninstall).
@@ -1138,6 +1343,15 @@ function Invoke-AgiRun {
     $envMap = Get-AgiEnvMap
     if ([string]::IsNullOrEmpty($VersionPin)) { $VersionPin = $envMap['AGI_VERSION'] }
     if ([string]::IsNullOrEmpty($BinDirArg)) { $BinDirArg = $envMap['AGENT_CONFIG_BIN_DIR'] }
+    $ts = [pscustomobject]@{ Found = $false; Home = ''; Bin = '' }
+    if ((-not $Uninstall) -and (Test-AgiWindows)) {
+        $ts = Find-AgiTsInstall $env:Path $envMap
+        if ($ts.Found) {
+            Write-AgiLog "found a TypeScript agent-config install at $($ts.Home) (wrappers in $($ts.Bin))"
+            # Its wrapper directory is the default install directory, as in install.sh.
+            if ([string]::IsNullOrEmpty($BinDirArg)) { $BinDirArg = $ts.Bin }
+        }
+    }
     $binPath = Resolve-AgiBinDir $BinDirArg $envMap
     $dataDir = Resolve-AgiDataDir $envMap
     $launcherDir = $dataDir + '\bin'
@@ -1177,6 +1391,9 @@ function Invoke-AgiRun {
     $agiPath = $binPath + '\agi.exe'
     if ($DryRun) {
         Write-AgiLog "dry run: would download $dirUrl$asset, verify it and install $agiPath"
+        if ($ts.Found) {
+            Write-AgiLog "dry run: would run agi finish-upgrade to take over the TypeScript install at $($ts.Home) before installing agi"
+        }
         return
     }
     if (-not (Test-AgiWindows)) { Stop-AgiInstall $windowsOnly }
@@ -1243,16 +1460,33 @@ function Invoke-AgiRun {
         $launcherPath = $launcherDir + '\agi.exe'
         $targetPath = $launcherDir + '\agi.target'
         $updateLock = $agiPath + '.updating'
+        # The hand-off runs once both binaries are staged, so after it only the
+        # renames and the two small files can fail.
+        $handoff = $null
+        if ($ts.Found) {
+            $handoff = {
+                $script:AgiHandoffPartial = Invoke-AgiHandoff $newAgi $ts $binPath $tmp
+                $script:AgiHandedOff = $true
+            }
+        }
         Enter-AgiUpdateLock $updateLock
         try {
-            Install-AgiFileSet @(@($newAgi, $agiPath), @($newShim, $launcherPath))
-            Write-AgiLog "installed $agiPath ($ver)"
+            try {
+                Install-AgiFileSet @(@($newAgi, $agiPath), @($newShim, $launcherPath)) $handoff
+                Write-AgiLog "installed $agiPath ($ver)"
 
-            $receiptText = Format-AgiReceipt $channel $ver $repo $asset $got $signature ([datetime]::UtcNow)
-            Write-AgiTextFile $receiptPath $receiptText "could not write the install receipt $receiptPath"
+                $receiptText = Format-AgiReceipt $channel $ver $repo $asset $got $signature ([datetime]::UtcNow)
+                Write-AgiTextFile $receiptPath $receiptText "could not write the install receipt $receiptPath"
 
-            Write-AgiTextFile $targetPath (Format-AgiTarget $agiPath) "could not write the hook launcher target $targetPath"
-            Write-AgiLog "installed the hook launcher $launcherPath"
+                Write-AgiTextFile $targetPath (Format-AgiTarget $agiPath) "could not write the hook launcher target $targetPath"
+                Write-AgiLog "installed the hook launcher $launcherPath"
+            } catch {
+                # After the take-over the hooks run the launcher, so say how to finish.
+                if ($script:AgiHandedOff) {
+                    Stop-AgiInstall ($_.Exception.Message + '; the TypeScript install was already taken over and the agi hooks need agi: run install.ps1 again')
+                }
+                throw
+            }
         } finally {
             Exit-AgiUpdateLock $updateLock
         }
@@ -1263,6 +1497,9 @@ function Invoke-AgiRun {
             Write-AgiLog "$binPath is already on your user PATH"
         }
         if (-not (Test-AgiPathEntry $env:Path $binPath)) { $env:Path = Add-AgiPathEntry $env:Path $binPath }
+        if ($script:AgiHandoffPartial) {
+            Stop-AgiInstall "the TypeScript checkout or wrappers at $($ts.Home) / $($ts.Bin) were not fully removed; run the commands printed above, then run install.ps1 again"
+        }
         Write-AgiLog "done: run 'agi --version' to check"
     } finally {
         if (Test-Path -LiteralPath $tmp) {

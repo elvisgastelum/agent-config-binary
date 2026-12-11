@@ -76,9 +76,10 @@ What gets installed:
 
 - `<bin dir>\agi.exe` and `<bin dir>\agi.receipt.json`. `install.ps1` and
   Scoop install no `agent-config` or `model-ladder` aliases (only `make install`
-  from Git Bash does, as hard links), and there is no TypeScript
-  take-over: a symlink needs Developer Mode or an administrator, and a copy
-  would go stale when `agi self-update` replaces `agi.exe`.
+  from Git Bash does, as hard links): a symlink needs Developer Mode or an
+  administrator, and a copy would go stale when `agi self-update` replaces
+  `agi.exe`. `install.ps1` takes over a TypeScript install made under Git Bash
+  first, see [Taking over a TypeScript install](#installps1-on-windows).
 - The hook launcher `<data dir>\bin\agi.exe`, a copy of `agi-hook-shim.exe` from
   the zip, and `<data dir>\bin\agi.target`, one line with the full path of
   `<bin dir>\agi.exe`. The data dir is `%XDG_DATA_HOME%\agent-config` when
@@ -299,6 +300,49 @@ temporary directory, with stdin from `/dev/null`. It links `agi`,
 `--json` adds `"handoff": <TypeScript home>` to the install document. See
 [handoff.md](handoff.md) for what `finish-upgrade` does.
 
+### install.ps1 on Windows
+
+`install.ps1` takes over a TypeScript install made with the TypeScript
+`install.sh` under Git Bash. It skips the detection for `-Uninstall` and runs it
+on Windows only. It finds the install in this order:
+
+1. an `agent-config` or `model-ladder` wrapper (the `#!/bin/sh` script the
+   TypeScript `install.sh` writes: it exports `AGENT_CONFIG_HOME`, mentions
+   `dist/cli.mjs`, is not a link and is at most 64 KiB) in a `PATH` directory,
+   else in `%USERPROFILE%\.local\bin`. The Git Bash paths the wrapper exports
+   (`/c/Users/...`) are read as Windows paths (`C:\Users\...`). Its
+   `AGENT_CONFIG_BIN_DIR`, else the wrapper's directory, is the TypeScript bin
+   directory,
+2. else the default checkout `%USERPROFILE%\.local\share\agent-config` with bin
+   directory `%USERPROFILE%\.local\bin`.
+
+The install is found when the checkout has `dist\cli.mjs`. Unlike `install.sh`,
+the script does not read `AGENT_CONFIG_HOME` or `AGENT_CONFIG_BIN_DIR` from the
+environment, and `agi`'s own detection does not either. Without `-BinDir` or
+`AGENT_CONFIG_BIN_DIR`, it installs into the TypeScript bin directory.
+
+There is no `PATH` check like the one in `install.sh`: the Windows hooks run
+the launcher, which reads `agi.target`, not `PATH`. `-DryRun` logs that it would
+run `agi finish-upgrade`.
+
+The script stages `agi.exe` and the launcher as `.new` files, backs up the
+`agi`, `agent-config` and `model-ladder` entries of the TypeScript bin directory
+and of the install directory, and runs the downloaded `agi.exe`'s
+`finish-upgrade --yes` from its temporary directory, with the TypeScript bin
+directory moved to the front of `PATH`. Then it swaps the binaries and writes the receipt and
+`agi.target`.
+
+- If `finish-upgrade` fails, the script removes the staged files, puts back any
+  wrapper that went missing and exits 1. The TypeScript install keeps working.
+- If `finish-upgrade` took over the hooks but could not remove the checkout or
+  the wrappers, the script installs `agi` anyway, because the hooks need it,
+  and exits 1. It asks you to run the printed commands and `install.ps1` again.
+- If the swap or the write of the receipt or `agi.target` fails after the
+  hand-off, the error says the TypeScript install was already taken over and
+  asks you to run `install.ps1` again.
+
+There are still no `agent-config` or `model-ladder` aliases on Windows.
+
 ## Receipt
 
 The install writes `agi.receipt.json` next to `agi`, after `agi` and before
@@ -445,7 +489,34 @@ checksums, receipt, PATH helpers) and `tests/install-windows/e2e.ps1`, each unde
 PowerShell 7 and Windows PowerShell 5.1. `e2e.ps1` starts the release servers and
 installs the snapshot through both channels, checks the receipt, the hook
 launcher, the user `PATH`, the checksum and `-RequireSignature` failures, the
-one-line `[scriptblock]::Create` form and the uninstall cases.
+one-line `[scriptblock]::Create` form and the uninstall cases. `unit.ps1` also
+covers the take-over helpers: `ConvertFrom-AgiShellPath`, `Read-AgiTsWrapper`,
+`Test-AgiHandoffPartial`, the wrapper backup and restore, and `Find-AgiTsInstall`
+(on Windows only).
+
+The `takeover-windows` job of `.github/workflows/handoff.yml` runs on
+GitHub-hosted `windows-latest` with `pwsh`, on pull requests and by hand. It
+builds the snapshot and the release server and runs
+`tests/install-windows/handoff.ps1`, once under PowerShell 7 and once under
+Windows PowerShell 5.1. The script installs TypeScript
+agent-config at `TS_REF` with its `install.sh` under Git Bash into a temporary
+profile (`USERPROFILE`, and `HOME` for Git Bash), then installs `model-ladder`,
+`commit`, `statusline` and `planning` at user scope. It checks four cases:
+
+1. With `settings.json` read-only, `finish-upgrade` fails: `install.ps1 -Pre`
+   exits 1, settings, `.mjs` hooks and wrappers are unchanged, there is no
+   `agi.exe`, receipt or `agi.target`, and the TypeScript CLI still runs.
+2. `install.ps1 -Pre` takes the install over: the hooks run `agi.exe`, no `.mjs`
+   is left, the checkout's `dist\cli.mjs` and `.git` and the wrappers are gone,
+   and `agi.exe`, the launcher, `agi.target` and an `install.ps1` receipt exist.
+   `agi --version` works, `agi doctor` no longer sees a TypeScript install and a
+   second `finish-upgrade --dry-run` succeeds.
+3. A reinstall finds nothing to take over.
+4. `-Uninstall` removes `agi.exe` and `agi.target`.
+
+The script restores the user `PATH` registry value. `TestPRWorkflowRunners` in
+`tools/release/config_test.go` pins the job to `windows-latest` and requires it
+to run `handoff.ps1`.
 
 `.github/workflows/handoff.yml` runs on every pull request on GitHub-hosted
 `ubuntu-latest` and `macos-latest`. It builds the snapshot and installs
