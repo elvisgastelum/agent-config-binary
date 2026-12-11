@@ -46,6 +46,10 @@ const (
 	OrderInstallLocation = 500
 	// OrderGentleAI is the gentle-ai line.
 	OrderGentleAI = 600
+	// OrderGitBash is the git bash line; Windows only (RIG-107).
+	OrderGitBash = 650
+	// OrderSQLite is the sqlite line; Windows only (RIG-107).
+	OrderSQLite = 660
 	// OrderManagedFiles is the managed files line.
 	OrderManagedFiles = 700
 	// OrderInstalledVersion is the installed version line.
@@ -95,6 +99,9 @@ func (a *App) Doctor() ([]Check, error) {
 	}
 	env := DoctorEnv{App: a, Config: cfg, Status: status, Records: records}
 	sorted := slices.Clone(checks)
+	if a.goos() == "windows" {
+		sorted = append(sorted, windowsChecks...)
+	}
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].order < sorted[j].order })
 	var out []Check
 	for _, c := range sorted {

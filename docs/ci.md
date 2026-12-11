@@ -60,6 +60,8 @@ jobs above:
   - the self-update swap test `TestWindowsSwapRunningExe` 20 times (RIG-65);
   - `TestStoreCommands`, which runs the skills' `sqlite3`, `python -m sqlite3` and
     `py -3 -m sqlite3` store commands against the plan schema (RIG-63);
+  - the doctor Windows checks tests `TestDoctorWindows*` in `internal/app`
+    (git bash and the sqlite runner, RIG-107);
   - `TestInstallWindowsExe`, which runs `make install` with `OS=Windows_NT` and
     checks that `agi.exe` and the `.exe` aliases install (RIG-62).
 

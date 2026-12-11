@@ -125,6 +125,10 @@ jobs:
       - name: Store commands
         run: go test -count=1 -v -run '^TestStoreCommands$' ./internal/items/planning/
 
+      # git bash and sqlite runner doctor checks (RIG-107).
+      - name: Doctor Windows checks
+        run: go test -count=1 -v -run '^TestDoctorWindows' ./internal/app/
+
       # make install with OS=Windows_NT installs agi.exe and the .exe aliases (RIG-62).
       - name: make install
         run: go test -count=1 -v -run '^TestInstallWindowsExe$' ./tests/make/
