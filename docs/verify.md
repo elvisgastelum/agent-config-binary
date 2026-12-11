@@ -17,8 +17,8 @@ These names are a contract. `internal/verify` (RIG-52) and `install.sh`
 | Checksums signature bundle asset | `checksums.txt.sigstore.json`: cosign keyless `sign-blob` of `checksums.txt`, Sigstore bundle format |
 | Attestation bundle asset | `attestation.sigstore.json`: SLSA build provenance, one attestation whose subjects are every archive in `checksums.txt`; also stored in GitHub's attestation store |
 | OIDC issuer | `https://token.actions.githubusercontent.com` |
-| Certificate identity for pre-releases and pre-merge builds | `https://github.com/elvisgastelum/agent-config-binary/.github/workflows/release.yml@refs/heads/main` |
-| Certificate identity after the cutover merge (stable releases) | `https://github.com/elvisgastelum/agent-config/.github/workflows/release.yml@refs/heads/main` |
+| Certificate identity for pre-releases made before the cutover (agent-config-binary, archived) | `https://github.com/elvisgastelum/agent-config-binary/.github/workflows/release.yml@refs/heads/main` |
+| Certificate identity for releases after the cutover (stable and pre-releases) | `https://github.com/elvisgastelum/agent-config/.github/workflows/release.yml@refs/heads/main` |
 
 Accept exactly these two identities, by exact match (no regexp), with that
 issuer.
@@ -49,29 +49,31 @@ one per tag. Then:
 
 ## Verify a release
 
-Pre-releases live on `agent-config-binary`. For stable releases, use
-`elvisgastelum/agent-config` in the repository and in the identity instead.
+Releases live on `elvisgastelum/agent-config`. A pre-release made before the
+cutover, such as `0.30.0-alpha.1`, lives on the archived `agent-config-binary`:
+use `elvisgastelum/agent-config-binary` in the repository and in the identity
+instead.
 cosign v3 or later is needed (the bundle is written by cosign v3.1.5).
 
 ```sh
-VERSION=0.30.0-alpha.1
-gh release download "v$VERSION" -R elvisgastelum/agent-config-binary -p 'agent-config_*' -p 'checksums.txt*' -p 'attestation.sigstore.json'
+VERSION=0.30.0 # the release to verify
+gh release download "v$VERSION" -R elvisgastelum/agent-config -p 'agent-config_*' -p 'checksums.txt*' -p 'attestation.sigstore.json'
 cosign verify-blob \
   --bundle checksums.txt.sigstore.json \
-  --certificate-identity https://github.com/elvisgastelum/agent-config-binary/.github/workflows/release.yml@refs/heads/main \
+  --certificate-identity https://github.com/elvisgastelum/agent-config/.github/workflows/release.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   checksums.txt
 sha256sum --check --ignore-missing checksums.txt
 gh attestation verify agent-config_${VERSION}_linux_amd64.tar.gz \
-  --repo elvisgastelum/agent-config-binary \
-  --cert-identity https://github.com/elvisgastelum/agent-config-binary/.github/workflows/release.yml@refs/heads/main \
+  --repo elvisgastelum/agent-config \
+  --cert-identity https://github.com/elvisgastelum/agent-config/.github/workflows/release.yml@refs/heads/main \
   --cert-oidc-issuer https://token.actions.githubusercontent.com
 # without the attestation API, with the bundle from the release
 # (Sigstore's trust root is still fetched):
 gh attestation verify agent-config_${VERSION}_linux_amd64.tar.gz \
   --bundle attestation.sigstore.json \
-  --repo elvisgastelum/agent-config-binary \
-  --cert-identity https://github.com/elvisgastelum/agent-config-binary/.github/workflows/release.yml@refs/heads/main
+  --repo elvisgastelum/agent-config \
+  --cert-identity https://github.com/elvisgastelum/agent-config/.github/workflows/release.yml@refs/heads/main
 ```
 
 Order matters: verify the signature on `checksums.txt` first, then check the

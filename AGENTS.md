@@ -1,6 +1,6 @@
-# agent-config-binary
+# agent-config
 
-Go rewrite of agent-config (`agi`) with strict parity to the TypeScript 0.26.x CLI in elvisgastelum/agent-config. Temporary repo: the `agent-config` name moves here once the TypeScript repo is deprecated.
+Go rewrite of agent-config (`agi`) with strict parity to the TypeScript 0.26.x CLI. Developed in the temporary repo elvisgastelum/agent-config-binary and merged into elvisgastelum/agent-config at the cutover; that repo is archived.
 
 - Go module path: `github.com/elvisgastelum/agent-config` (set from day one so the rename needs no import rewrite).
 - Work is tracked in Kaneo project RIG. The plan lives as text under `.plans`; SQLite files (`.plans/**/*.sqlite*`) are never committed.

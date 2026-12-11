@@ -23,13 +23,13 @@ or `shasum`. It never uses `sudo`.
 Install the newest stable release:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh | sh
 ```
 
 Install the newest release, pre-releases included:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.sh | sh -s -- --pre
+curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.sh | sh -s -- --pre
 ```
 
 Run `install.sh --help` for the options. To see what would happen without
@@ -46,14 +46,14 @@ goes to stderr and starts with `install.ps1: `.
 Download the script, read it, then run it:
 
 ```powershell
-irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1 -OutFile $env:TEMP\install.ps1
+irm https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.ps1 -OutFile $env:TEMP\install.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\install.ps1
 ```
 
 To run it in one line, with pre-releases included:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1))) -Pre
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.ps1))) -Pre
 ```
 
 Run `install.ps1 -Help` for the options. To see what would happen without
@@ -126,8 +126,8 @@ install: use `--pre` above, or install with `git clone` + `make install`. The
 clone needs Go (the version in `go.mod`), `git` and `make`:
 
 ```sh
-git clone https://github.com/elvisgastelum/agent-config-binary
-cd agent-config-binary
+git clone https://github.com/elvisgastelum/agent-config
+cd agent-config
 git checkout <tag or main>
 make install
 ```
@@ -190,14 +190,16 @@ Production never sets it. See [release.md](release.md).
   that is not a pre-release and is at least 0.30.0. Older tags are the
   TypeScript CLI and are never installed. If no stable release exists yet, the
   script exits non-zero and names `--pre` in its message.
-- `--pre`: the newest of two sets. One is the pre-releases of
-  `elvisgastelum/agent-config-binary`. The other is the stable releases of
-  `elvisgastelum/agent-config`. The higher version wins.
+- `--pre`: the newest release in `elvisgastelum/agent-config`, pre-releases
+  included, unless the newest release in the archived
+  `elvisgastelum/agent-config-binary` (pre-cutover pre-releases) is strictly
+  newer. A tie stays on `agent-config`.
 - Pinned version (`--version` or `AGI_VERSION`): a version with a pre-release
-  part, such as `0.31.0-rc.1`, comes from `elvisgastelum/agent-config-binary`
-  and sets the channel to `pre`. Any other version comes from
-  `elvisgastelum/agent-config`. A leading `v` is allowed. A version below
-  0.30.0 is refused.
+  part, such as `0.31.0-rc.1`, sets the channel to `pre` and comes from
+  `elvisgastelum/agent-config` when listed there, else from the archived
+  `elvisgastelum/agent-config-binary` (pre-cutover pre-releases). Any other
+  version comes from `elvisgastelum/agent-config`. A leading `v` is allowed. A
+  version below 0.30.0 is refused.
 
 The release listing comes from the GitHub API, which limits anonymous requests
 per IP address; shared CI runners often hit that limit (HTTP 403). When
@@ -228,8 +230,9 @@ Every download is checked in this order:
    with CRLF endings or a malformed line makes the entry invalid.
 
 The certificate identities and the OIDC issuer are the ones listed in
-[verify.md](verify.md). Pre-releases come from the `agent-config-binary`
-workflow, and stable releases come from the `agent-config` workflow.
+[verify.md](verify.md). The identity follows the repository the release
+came from: the `agent-config` workflow for releases on `agent-config`, and the
+`agent-config-binary` workflow for its pre-cutover pre-releases.
 
 `--require-signature` turns the warning into a failure. A signature that fails
 to verify is always a failure.
