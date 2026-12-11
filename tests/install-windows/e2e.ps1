@@ -263,6 +263,106 @@ try {
     Confirm-That ((Get-UserPathCount $bin) -eq 1) 'second install duplicated the bin dir in the user PATH'
     Confirm-OutputText $r.Output 'is already on your user PATH' 'second install'
 
+    # 2a. reinstall while agi.exe runs: `agi hook read-guard` blocks in io.ReadAll(stdin)
+    # until stdin closes, so the process holds <bin>\agi.exe for as long as we want.
+    Write-Step '2a. reinstall while agi.exe runs'
+    $agiExe = Join-Path $bin 'agi.exe'
+    $holdInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $holdInfo.FileName = $agiExe
+    $holdInfo.Arguments = 'hook read-guard'
+    $holdInfo.UseShellExecute = $false
+    $holdInfo.CreateNoWindow = $true
+    $holdInfo.RedirectStandardInput = $true
+    $holdInfo.RedirectStandardOutput = $true
+    $holdInfo.RedirectStandardError = $true
+    $holdInfo.EnvironmentVariables['XDG_DATA_HOME'] = (Join-Path $root 'data')
+    $holder = [System.Diagnostics.Process]::Start($holdInfo)
+    try {
+        Start-Sleep -Milliseconds 500
+        Confirm-That (-not $holder.HasExited) "the agi hook process exited early (exit $($holder.ExitCode)); it must hold agi.exe"
+        $r = Invoke-Installer @('-Pre', '-BinDir', $bin) $preUrl
+        Confirm-That ($r.Code -eq 0) "reinstall while agi.exe runs exited $($r.Code)"
+        $v = Invoke-Native $agiExe @('--version') @{}
+        Confirm-That ($v.Stdout -ceq $WantPre) "agi --version after the reinstall is [$($v.Stdout)], want [$WantPre]"
+        Confirm-Path ($agiExe + '.old')
+        $targetBytes = [IO.File]::ReadAllBytes($targetFile)
+        $wantTarget = $utf8NoBom.GetBytes($agiExe + "`n")
+        Confirm-That ([Convert]::ToBase64String($targetBytes) -ceq [Convert]::ToBase64String($wantTarget)) 'agi.target changed after the reinstall'
+        $lv = Invoke-Native $launcher @('--version') @{}
+        Confirm-That ($lv.Code -eq 0 -and $lv.Stdout -ceq $WantPre) "launcher --version after the reinstall is [$($lv.Stdout)], want [$WantPre]"
+        foreach ($dir in @($bin, $dataBin)) {
+            $junk = @(Get-ChildItem -LiteralPath $dir -Force | Where-Object {
+                    $_.Name -like '*.new' -or $_.Name -like 'agi.exe.old.*' -or $_.Name -like '.agi.install.*' -or
+                    $_.Name -like '*.install-backup.*' -or $_.Name -like '*.install.*' -or $_.Name -like '*.updating'
+                })
+            Confirm-That ($junk.Count -eq 0) "leftover files in ${dir}: $(($junk | ForEach-Object { $_.Name }) -join ', ')"
+        }
+    }
+    finally {
+        if (-not $holder.HasExited) {
+            $holder.StandardInput.Close()
+            if (-not $holder.WaitForExit(5000)) { $holder.Kill() }
+        }
+        $holder.WaitForExit()
+        $holder.Dispose()
+    }
+    # agi removes agi.exe.old at its next start; allow a moment for the handle to release.
+    $cleanDeadline = (Get-Date).AddSeconds(3)
+    do {
+        $v = Invoke-Native $agiExe @('--version') @{}
+        if (-not (Test-Path -LiteralPath ($agiExe + '.old'))) { break }
+        Start-Sleep -Milliseconds 200
+    } while ((Get-Date) -lt $cleanDeadline)
+    Confirm-NoPath ($agiExe + '.old')
+
+    # 2b. reinstall while agi.exe is locked (no FILE_SHARE_DELETE, so it cannot be renamed)
+    Write-Step '2b. reinstall while agi.exe is locked'
+    $hashBefore = Get-FileSha256 $agiExe
+    $receiptBefore = [Convert]::ToBase64String([IO.File]::ReadAllBytes($receiptPath))
+    $targetBefore = [Convert]::ToBase64String([IO.File]::ReadAllBytes($targetFile))
+    $lock = [IO.File]::Open($agiExe, 'Open', 'Read', 'Read')
+    try {
+        $r = Invoke-Installer @('-Pre', '-BinDir', $bin) $preUrl
+    }
+    finally {
+        $lock.Dispose()
+    }
+    Confirm-That ($r.Code -ne 0) 'reinstall over a locked agi.exe succeeded'
+    Confirm-OutputText $r.Output 'close agi and run the installer again' 'locked reinstall'
+    Confirm-That ((Get-FileSha256 $agiExe) -ceq $hashBefore) 'agi.exe changed after the failed reinstall'
+    Confirm-That ([Convert]::ToBase64String([IO.File]::ReadAllBytes($receiptPath)) -ceq $receiptBefore) 'the receipt changed after the failed reinstall'
+    Confirm-That ([Convert]::ToBase64String([IO.File]::ReadAllBytes($targetFile)) -ceq $targetBefore) 'agi.target changed after the failed reinstall'
+    foreach ($dir in @($bin, $dataBin)) {
+        $left = @(Get-ChildItem -LiteralPath $dir -Filter '*.new' -Force)
+        Confirm-That ($left.Count -eq 0) "a .new file remains in $dir after the failed reinstall"
+    }
+
+    # 2c. the launcher is locked: agi.exe is swapped first, then the launcher swap
+    # fails, so agi.exe must be rolled back to the previous binary.
+    Write-Step '2c. reinstall while the hook launcher is locked'
+    $hashBefore = Get-FileSha256 $agiExe
+    $launcherHashBefore = Get-FileSha256 $launcher
+    $receiptBefore = [Convert]::ToBase64String([IO.File]::ReadAllBytes($receiptPath))
+    $targetBefore = [Convert]::ToBase64String([IO.File]::ReadAllBytes($targetFile))
+    $lock = [IO.File]::Open($launcher, 'Open', 'Read', 'Read')
+    try {
+        $r = Invoke-Installer @('-Pre', '-BinDir', $bin) $preUrl
+    }
+    finally {
+        $lock.Dispose()
+    }
+    Confirm-That ($r.Code -ne 0) 'reinstall over a locked launcher succeeded'
+    Confirm-OutputText $r.Output 'close agi and run the installer again' 'locked launcher reinstall'
+    Confirm-That ((Get-FileSha256 $agiExe) -ceq $hashBefore) 'agi.exe was not rolled back after the failed launcher swap'
+    Confirm-That ((Get-FileSha256 $launcher) -ceq $launcherHashBefore) 'the launcher changed after the failed reinstall'
+    Confirm-That ([Convert]::ToBase64String([IO.File]::ReadAllBytes($receiptPath)) -ceq $receiptBefore) 'the receipt changed after the failed launcher swap'
+    Confirm-That ([Convert]::ToBase64String([IO.File]::ReadAllBytes($targetFile)) -ceq $targetBefore) 'agi.target changed after the failed launcher swap'
+    Confirm-NoPath ($agiExe + '.old')
+    foreach ($dir in @($bin, $dataBin)) {
+        $left = @(Get-ChildItem -LiteralPath $dir -Filter '*.new' -Force)
+        Confirm-That ($left.Count -eq 0) "a .new file remains in $dir after the rolled-back reinstall"
+    }
+
     # 3. hook launcher contract: without agi.target the launcher fails with exit 2
     Write-Step '3. hook launcher without agi.target'
     $away = $targetFile + '.away'

@@ -30,10 +30,16 @@ function Confirm-Equal {
 }
 
 # The block must throw (install.ps1 reports bad input by throwing).
+# With $Contains the error message must contain that text too.
 function Confirm-Throw {
-    param([string]$Name, [scriptblock]$Block)
+    param([string]$Name, [scriptblock]$Block, [string[]]$Contains = @())
     $threw = $false
-    try { & $Block | Out-Null } catch { $threw = $true }
+    try { & $Block | Out-Null } catch {
+        $threw = $true
+        foreach ($text in $Contains) {
+            if (-not $_.Exception.Message.Contains($text)) { $threw = $false }
+        }
+    }
     if ($threw) {
         $script:Passed++
         Write-Host "ok   $Name"
@@ -111,6 +117,97 @@ Confirm-Equal 'token: allowed punctuation' 'ghp_ab-c.d' (Get-AgiListingToken -Ap
 Confirm-Equal 'token: none set' $null (Get-AgiListingToken -ApiBase $api -Env @{})
 Confirm-Equal 'token: never sent to another base' $null (Get-AgiListingToken -ApiBase 'http://127.0.0.1:1' -Env @{ GH_TOKEN = 'tok_a' })
 Confirm-Equal 'token: bad characters go anonymous' $null (Get-AgiListingToken -ApiBase $api -Env @{ GH_TOKEN = 'bad token!' })
+
+# ---- Select-AgiArch (native, registry, OS, WOW64 env, process env)
+Confirm-Equal 'arch: AMD64 process env' 'amd64' (Select-AgiArch '' '' '' '' 'AMD64')
+Confirm-Equal 'arch: ARM64 process env' 'arm64' (Select-AgiArch '' '' '' '' 'ARM64')
+Confirm-Equal 'arch: x86 process under WOW64' 'amd64' (Select-AgiArch '' '' '' 'AMD64' 'x86')
+Confirm-Equal 'arch: ARM64 emulating AMD64 via native' 'arm64' (Select-AgiArch 'ARM64' '' 'X64' '' 'AMD64')
+Confirm-Equal 'arch: ARM64 emulating AMD64 via registry' 'arm64' (Select-AgiArch '' 'ARM64' 'X64' '' 'AMD64')
+Confirm-Equal 'arch: OSArchitecture Arm64' 'arm64' (Select-AgiArch '' '' 'Arm64' '' 'AMD64')
+Confirm-Equal 'arch: x86_64' 'amd64' (Select-AgiArch '' '' 'x86_64' '' '')
+Confirm-Equal 'arch: aarch64' 'arm64' (Select-AgiArch 'aarch64' '' '' '' '')
+Confirm-Throw 'arch: x86 unsupported' { Select-AgiArch '' '' '' '' 'x86' } @('unsupported architecture: x86', 'amd64 and arm64')
+Confirm-Throw 'arch: all empty' { Select-AgiArch '' '' '' '' '' } @('could not detect the architecture')
+
+# ---- Test-AgiTransientError
+Confirm-Equal 'transient: sharing violation' $true (Test-AgiTransientError (New-Object System.IO.IOException('x', -2147024864)))
+Confirm-Equal 'transient: lock violation' $true (Test-AgiTransientError (New-Object System.IO.IOException('x', -2147024863)))
+Confirm-Equal 'transient: access denied exception' $true (Test-AgiTransientError (New-Object System.UnauthorizedAccessException('x')))
+Confirm-Equal 'transient: file not found' $false (Test-AgiTransientError (New-Object System.IO.IOException('x', -2147024894)))
+$innerShare = New-Object System.IO.IOException('x', -2147024864)
+Confirm-Equal 'transient: wrapped sharing violation' $true (Test-AgiTransientError (New-Object System.Management.Automation.MethodInvocationException('m', $innerShare)))
+
+# ---- Invoke-AgiRetry
+$script:RetryCalls = 0
+Invoke-AgiRetry {
+    $script:RetryCalls++
+    if ($script:RetryCalls -lt 3) { throw (New-Object System.IO.IOException('busy', -2147024864)) }
+}
+Confirm-Equal 'retry: transient error is retried until it passes' 3 $script:RetryCalls
+$script:RetryCalls = 0
+Confirm-Throw 'retry: non-transient error is rethrown at once' {
+    Invoke-AgiRetry {
+        $script:RetryCalls++
+        throw (New-Object System.IO.IOException('gone', -2147024894))
+    }
+}
+Confirm-Equal 'retry: non-transient error runs once' 1 $script:RetryCalls
+
+# ---- update lock (agi.exe.updating, as self-update's acquireUpdateLock)
+$lockDir = Join-Path ([IO.Path]::GetTempPath()) ('agi-unit.' + [IO.Path]::GetRandomFileName())
+New-Item -ItemType Directory -Path $lockDir | Out-Null
+try {
+    $lock = Join-Path $lockDir 'agi.exe.updating'
+    Enter-AgiUpdateLock $lock
+    Confirm-Equal 'update lock: created' $true ([IO.File]::Exists($lock))
+    Confirm-Throw 'update lock: a fresh lock refuses a second update' { Enter-AgiUpdateLock $lock } @('another agi update is running')
+    Exit-AgiUpdateLock $lock
+    Confirm-Equal 'update lock: released' $false ([IO.File]::Exists($lock))
+    [IO.File]::WriteAllText($lock, '')
+    [IO.File]::SetLastWriteTimeUtc($lock, [datetime]::UtcNow.AddMinutes(-11))
+    Enter-AgiUpdateLock $lock
+    Confirm-Equal 'update lock: a stale lock is taken over' $true (([datetime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($lock)).TotalMinutes -lt 1)
+    Exit-AgiUpdateLock $lock
+}
+finally {
+    Remove-Item -LiteralPath $lockDir -Recurse -Force
+}
+
+# ---- Install-AgiFileSet (works on any OS: plain file renames)
+$setDir = Join-Path ([IO.Path]::GetTempPath()) ('agi-unit.' + [IO.Path]::GetRandomFileName().Replace('.', ''))
+[void](New-Item -ItemType Directory -Path (Join-Path $setDir 'src') -Force)
+[void](New-Item -ItemType Directory -Path (Join-Path $setDir 'a') -Force)
+[void](New-Item -ItemType Directory -Path (Join-Path $setDir 'b') -Force)
+try {
+    $srcA = Join-Path (Join-Path $setDir 'src') 'agi.exe'
+    $srcB = Join-Path (Join-Path $setDir 'src') 'shim.exe'
+    $tgtA = Join-Path (Join-Path $setDir 'a') 'agi.exe'
+    $tgtB = Join-Path (Join-Path $setDir 'b') 'agi.exe'
+    [IO.File]::WriteAllText($srcA, 'new-a')
+    [IO.File]::WriteAllText($srcB, 'new-b')
+    [IO.File]::WriteAllText($tgtA, 'old-a')
+    [IO.File]::WriteAllText($tgtB, 'old-b')
+    [IO.File]::WriteAllText($tgtA + '.old', 'stale')
+    Install-AgiFileSet @(@($srcA, $tgtA), @($srcB, $tgtB))
+    Confirm-Equal 'fileset: first target replaced' 'new-a' ([IO.File]::ReadAllText($tgtA))
+    Confirm-Equal 'fileset: second target replaced' 'new-b' ([IO.File]::ReadAllText($tgtB))
+    Confirm-Equal 'fileset: no .old left' 0 @(Get-ChildItem -LiteralPath (Join-Path $setDir 'a'), (Join-Path $setDir 'b') -Force | Where-Object { $_.Name -ne 'agi.exe' }).Count
+
+    # A missing second source fails during staging, before anything is swapped;
+    # the swap rollback itself is covered by e2e scenario 2c (a locked launcher).
+    [IO.File]::WriteAllText($tgtA, 'keep-a')
+    [IO.File]::WriteAllText($tgtB, 'keep-b')
+    Confirm-Throw 'fileset: a missing source aborts' {
+        Install-AgiFileSet @(@($srcA, $tgtA), @((Join-Path (Join-Path $setDir 'src') 'missing.exe'), $tgtB))
+    } @('could not write to')
+    Confirm-Equal 'fileset: abort keeps the first target' 'keep-a' ([IO.File]::ReadAllText($tgtA))
+    Confirm-Equal 'fileset: abort keeps the second target' 'keep-b' ([IO.File]::ReadAllText($tgtB))
+    Confirm-Equal 'fileset: abort leaves no .new' 0 @(Get-ChildItem -LiteralPath (Join-Path $setDir 'a'), (Join-Path $setDir 'b') -Force | Where-Object { $_.Name -ne 'agi.exe' }).Count
+}
+finally {
+    Remove-Item -LiteralPath $setDir -Recurse -Force -ErrorAction SilentlyContinue
+}
 
 # ---- asset and URL
 Confirm-Equal 'asset name amd64' 'agent-config_0.30.0_windows_amd64.zip' (Get-AgiAssetName -Version '0.30.0' -Arch 'amd64')

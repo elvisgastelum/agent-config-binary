@@ -243,30 +243,91 @@ function Get-AgiDownloadUrl {
     return "$WebBase/$Repo/releases/download/v$Version/$File"
 }
 
-# Resolve-AgiArch maps an OS architecture name to the asset architecture.
-function Resolve-AgiArch {
-    param([string]$Name)
-    $n = ''
-    if ($null -ne $Name) { $n = $Name.ToLowerInvariant() }
+# Select-AgiArch maps the first non-empty architecture name, in the order the
+# parameters are listed (native first), to the asset architecture. Pure.
+function Select-AgiArch {
+    param(
+        [string]$NativeMachine, [string]$MachineEnvArch, [string]$OSArchitecture,
+        [string]$ProcessorArchiteW6432, [string]$ProcessorArchitecture
+    )
+    $name = ''
+    foreach ($candidate in @($NativeMachine, $MachineEnvArch, $OSArchitecture, $ProcessorArchiteW6432, $ProcessorArchitecture)) {
+        if (-not [string]::IsNullOrEmpty($candidate)) {
+            $name = $candidate
+            break
+        }
+    }
+    if ($name -eq '') {
+        Stop-AgiInstall 'could not detect the architecture (install.ps1 supports amd64 and arm64)'
+    }
+    $n = $name.ToLowerInvariant()
     if ($n -eq 'x64' -or $n -eq 'amd64' -or $n -eq 'x86_64') { return 'amd64' }
     if ($n -eq 'arm64' -or $n -eq 'aarch64') { return 'arm64' }
-    Stop-AgiInstall "unsupported architecture: $Name (install.ps1 supports amd64 and arm64)"
+    Stop-AgiInstall "unsupported architecture: $name (install.ps1 supports amd64 and arm64)"
 }
 
-function Get-AgiArchName {
-    $name = $null
+# Get-AgiNativeMachine asks kernel32!IsWow64Process2 for the machine the OS
+# runs on, which an emulated x64 process on ARM64 still sees as ARM64. It
+# returns '' off Windows and before Windows 10 1709.
+function Get-AgiNativeMachine {
+    if (-not (Test-AgiWindows)) { return '' }
     try {
-        $name = [string][System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+        if (-not ('AgiNative' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class AgiNative {
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool IsWow64Process2(IntPtr process, out ushort processMachine, out ushort nativeMachine);
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCurrentProcess();
+    public static int NativeMachine() {
+        ushort processMachine;
+        ushort nativeMachine;
+        if (!IsWow64Process2(GetCurrentProcess(), out processMachine, out nativeMachine)) { return 0; }
+        return nativeMachine;
+    }
+}
+'@
+        }
+        $code = [int][AgiNative]::NativeMachine()
+        if ($code -eq 0x8664) { return 'AMD64' }
+        if ($code -eq 0xAA64) { return 'ARM64' }
+        if ($code -eq 0x014C) { return 'x86' }
+        if ($code -eq 0x01C4) { return 'ARM' }
+        if ($code -ne 0) { return ('0x{0:X4}' -f $code) }
     } catch {
-        $name = $null
+        return ''
     }
-    if ([string]::IsNullOrEmpty($name)) {
-        $name = [Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITEW6432')
+    return ''
+}
+
+# Get-AgiArchName gathers the architecture names and lets Select-AgiArch pick
+# the native one (install.sh does the same under Rosetta).
+function Get-AgiArchName {
+    $machineEnv = ''
+    try {
+        $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SYSTEM\CurrentControlSet\Control\Session Manager\Environment')
+        if ($null -ne $key) {
+            try {
+                $value = $key.GetValue('PROCESSOR_ARCHITECTURE')
+                if ($null -ne $value) { $machineEnv = [string]$value }
+            } finally {
+                $key.Dispose()
+            }
+        }
+    } catch {
+        $machineEnv = ''
     }
-    if ([string]::IsNullOrEmpty($name)) {
-        $name = [Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE')
+    $osArch = ''
+    try {
+        $osArch = [string][System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+    } catch {
+        $osArch = ''
     }
-    return $name
+    return Select-AgiArch (Get-AgiNativeMachine) $machineEnv $osArch `
+        ([Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITEW6432')) `
+        ([Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE'))
 }
 
 # ---- checksums, receipt and launcher target --------------------------------
@@ -746,53 +807,169 @@ function Expand-AgiZipEntry {
     return $false
 }
 
-# Remove-AgiStaleFile deletes a leftover; a locked one (a running old agi) is
-# moved aside to <path>.<random> instead.
-function Remove-AgiStaleFile {
-    param([string]$Path)
-    if (-not (Test-Path -LiteralPath $Path)) { return }
-    try {
-        Remove-Item -LiteralPath $Path -Force
-    } catch {
-        Move-Item -LiteralPath $Path -Destination ($Path + '.' + [IO.Path]::GetRandomFileName()) -Force
+# Test-AgiTransientError is true for the errors a running or scanned file gives
+# on Windows: access denied, sharing violation, lock violation (winswap.go).
+function Test-AgiTransientError {
+    param([System.Exception]$Exception)
+    $e = $Exception
+    while (($null -ne $e) -and ($null -ne $e.InnerException)) { $e = $e.InnerException }
+    if ($null -eq $e) { return $false }
+    if ($e -is [System.UnauthorizedAccessException]) { return $true }
+    $code = $e.HResult -band 0xFFFF
+    return (($code -eq 5) -or ($code -eq 32) -or ($code -eq 33))
+}
+
+# Invoke-AgiRetry runs $Operation and retries a transient error for up to 3 s
+# (10 ms doubling to 50 ms, as retryTransient in winswap.go); other errors and
+# the last transient one are rethrown.
+function Invoke-AgiRetry {
+    param([scriptblock]$Operation)
+    $clock = [System.Diagnostics.Stopwatch]::StartNew()
+    $delay = 10
+    while ($true) {
+        try {
+            & $Operation
+            return
+        } catch {
+            if (-not (Test-AgiTransientError $_.Exception)) { throw }
+            if ($clock.ElapsedMilliseconds -ge 3000) { throw }
+        }
+        Start-Sleep -Milliseconds $delay
+        $delay = [Math]::Min($delay * 2, 50)
     }
 }
 
-# Install-AgiFile replaces $Target with $Source. A running exe can be renamed
-# but not overwritten on Windows, so the old one moves to <target>.old first
-# and moves back if the new one cannot be put in place.
-function Install-AgiFile {
-    param([string]$Source, [string]$Target)
-    $dir = Split-Path -Parent $Target
-    $stage = $dir + '\.agi.install.' + $PID + '.exe'
-    $old = $Target + '.old'
-    if (Test-Path -LiteralPath $Target -PathType Container) {
-        Stop-AgiInstall "$Target exists and is not a regular file; remove it or pass another -BinDir"
-    }
-    try {
-        Copy-Item -LiteralPath $Source -Destination $stage -Force
-    } catch {
-        Stop-AgiInstall "could not write to $dir"
-    }
-    $hadOld = $false
-    try {
-        if (Test-Path -LiteralPath $Target) {
-            Remove-AgiStaleFile $old
-            Move-Item -LiteralPath $Target -Destination $old -Force
-            $hadOld = $true
+# Remove-AgiFileQuietly deletes a file and ignores every failure.
+function Remove-AgiFileQuietly {
+    param([string]$Path)
+    try { [System.IO.File]::Delete($Path) } catch { $null = $_ }
+}
+
+# Install-AgiFileSet replaces each Target with its Source, all or nothing.
+# $Pairs is an ordered list of @(Source, Target). A running exe can be renamed
+# but not overwritten on Windows, so every target is staged as <target>.new,
+# the old one moves to <target>.old and the new one takes its place. Any
+# failure rolls the swapped targets back. The .old files are deleted at the
+# end; a running one stays (agi removes agi.exe.old at its next start).
+function Install-AgiFileSet {
+    param([object[]]$Pairs)
+    foreach ($pair in $Pairs) {
+        $t = [string]$pair[1]
+        if (Test-Path -LiteralPath $t -PathType Container) {
+            Stop-AgiInstall "$t exists and is not a regular file; remove it or pass another -BinDir"
         }
-        Move-Item -LiteralPath $stage -Destination $Target -Force
-    } catch {
-        if ($hadOld -and -not (Test-Path -LiteralPath $Target)) {
-            Move-Item -LiteralPath $old -Destination $Target -Force -ErrorAction SilentlyContinue
+    }
+    $staged = @()
+    foreach ($pair in $Pairs) {
+        $src = [string]$pair[0]
+        $new = [string]$pair[1] + '.new'
+        try {
+            Invoke-AgiRetry { [System.IO.File]::Copy($src, $new, $true) }
+            $staged += $new
+        } catch {
+            foreach ($s in $staged) { Remove-AgiFileQuietly $s }
+            Remove-AgiFileQuietly $new
+            Stop-AgiInstall ('could not write to ' + (Split-Path -Parent $new))
         }
-        Remove-Item -LiteralPath $stage -Force -ErrorAction SilentlyContinue
-        Stop-AgiInstall "could not install $Target"
+    }
+    $swapped = @()
+    $failure = $null
+    $failedTarget = ''
+    foreach ($pair in $Pairs) {
+        $target = [string]$pair[1]
+        $new = $target + '.new'
+        $old = $target + '.old'
+        $failedTarget = $target
+        try {
+            if ([System.IO.File]::Exists($old)) {
+                try {
+                    Invoke-AgiRetry { [System.IO.File]::Delete($old) }
+                } catch {
+                    $aside = $old + '.' + [IO.Path]::GetRandomFileName()
+                    Invoke-AgiRetry { [System.IO.File]::Move($old, $aside) }
+                }
+            }
+            $hadOld = [System.IO.File]::Exists($target)
+            if ($hadOld) {
+                Invoke-AgiRetry { [System.IO.File]::Move($target, $old) }
+            }
+            $swapped += , @($target, $hadOld)
+            Invoke-AgiRetry { [System.IO.File]::Move($new, $target) }
+        } catch {
+            $failure = $_.Exception
+            break
+        }
+    }
+    if ($null -ne $failure) {
+        for ($i = @($swapped).Count - 1; $i -ge 0; $i--) {
+            $target = [string]$swapped[$i][0]
+            $old = $target + '.old'
+            $back = $target + '.new'
+            try {
+                # Rename, not delete: a hook may already run the new binary, and
+                # a running exe can be renamed. The .new is removed below, or by
+                # agi's start-up cleanup once it is free.
+                if ([System.IO.File]::Exists($target)) {
+                    Remove-AgiFileQuietly $back
+                    Invoke-AgiRetry { [System.IO.File]::Move($target, $back) }
+                }
+                if ([bool]$swapped[$i][1]) {
+                    Invoke-AgiRetry { [System.IO.File]::Move($old, $target) }
+                }
+            } catch {
+                $null = $_
+            }
+        }
+        foreach ($pair in $Pairs) { Remove-AgiFileQuietly ([string]$pair[1] + '.new') }
+        if (Test-AgiTransientError $failure) {
+            Stop-AgiInstall "could not replace ${failedTarget}: it is in use; close agi and run the installer again"
+        }
+        Stop-AgiInstall "could not install $failedTarget"
+    }
+    foreach ($pair in $Pairs) {
+        $target = [string]$pair[1]
+        $old = $target + '.old'
+        try {
+            [System.IO.File]::Delete($old)
+        } catch {
+            if ($target -eq [string]$Pairs[0][1]) {
+                Write-AgiLog "kept $old while it is in use; agi removes it at its next start"
+            }
+        }
     }
 }
 
 # Write-AgiTextFile writes $Text as UTF-8 without a BOM to a temporary file
 # next to $Path, then replaces $Path with it.
+# Enter-AgiUpdateLock creates <agi.exe>.updating like self-update's
+# acquireUpdateLock (internal/selfupdate/winswap.go): while it is fresh, an agi
+# that starts mid-swap skips its start-up cleanup (CleanupAfterUpdate), which
+# would otherwise move agi.exe.old back over a missing agi.exe. A lock older
+# than 10 minutes is left by a crash and is taken over.
+function Enter-AgiUpdateLock {
+    param([string]$Lock)
+    for ($attempt = 0; $attempt -lt 2; $attempt++) {
+        try {
+            $stream = [System.IO.File]::Open($Lock, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
+            $stream.Dispose()
+            return
+        } catch {
+            if (-not [System.IO.File]::Exists($Lock)) { Stop-AgiInstall "could not create $Lock" }
+        }
+        $age = [datetime]::UtcNow - [System.IO.File]::GetLastWriteTimeUtc($Lock)
+        if ($age -lt [TimeSpan]::FromMinutes(10)) {
+            Stop-AgiInstall "another agi update is running (remove $Lock if none is)"
+        }
+        try { [System.IO.File]::Delete($Lock) } catch { Stop-AgiInstall "could not remove the stale $Lock" }
+    }
+    Stop-AgiInstall "could not create $Lock"
+}
+
+function Exit-AgiUpdateLock {
+    param([string]$Lock)
+    try { [System.IO.File]::Delete($Lock) } catch { $null = $_ }
+}
+
 function Write-AgiTextFile {
     param([string]$Path, [string]$Text, [string]$FailureMessage)
     $tmp = $Path + '.install.' + $PID
@@ -905,7 +1082,7 @@ function Invoke-AgiUninstall {
     $launcherDir = $DataDir + '\bin'
     $targetFile = $launcherDir + '\agi.target'
     $paths = @($agi, ($agi + '.old'), ($agi + '.new'))
-    # Old binaries Remove-AgiStaleFile moved aside because they were running.
+    # Old binaries Install-AgiFileSet moved aside because they were running.
     $paths += @(Get-ChildItem -LiteralPath $BinPath -Filter 'agi.exe.old.*' -File -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
     # The launcher may belong to another channel (for example Scoop): it is
     # removed only when agi.target names this install.
@@ -917,7 +1094,9 @@ function Invoke-AgiUninstall {
             $named = $null
         }
         if (($null -ne $named) -and ((Get-AgiNormalPath $named) -eq (Get-AgiNormalPath $agi))) {
-            $paths += @(($launcherDir + '\agi.exe'), ($launcherDir + '\agi.exe.old'), $targetFile)
+            $paths += @(($launcherDir + '\agi.exe'), ($launcherDir + '\agi.exe.old'), ($launcherDir + '\agi.exe.new'))
+            $paths += @(Get-ChildItem -LiteralPath $launcherDir -Filter 'agi.exe.old.*' -File -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+            $paths += $targetFile
         } else {
             Write-AgiLog "left the hook launcher $launcherDir in place: agi.target does not name $agi"
         }
@@ -973,7 +1152,7 @@ function Invoke-AgiRun {
         return
     }
 
-    $arch = Resolve-AgiArch (Get-AgiArchName)
+    $arch = Get-AgiArchName
     $webBase = 'https://github.com'
     $apiBase = 'https://api.github.com'
     $override = $envMap['AGI_RELEASE_BASE_URL']
@@ -1059,18 +1238,24 @@ function Invoke-AgiRun {
             Stop-AgiInstall "$receiptPath exists and is not a regular file; remove it or pass another -BinDir"
         }
 
-        Install-AgiFile $newAgi $agiPath
-        Write-AgiLog "installed $agiPath ($ver)"
-
-        # The receipt comes before the launcher so -Uninstall can always clean up.
-        $receiptText = Format-AgiReceipt $channel $ver $repo $asset $got $signature ([datetime]::UtcNow)
-        Write-AgiTextFile $receiptPath $receiptText "could not write the install receipt $receiptPath"
-
+        # Both binaries are swapped together; the receipt, agi.target and PATH
+        # are written only after that succeeded, so a failure keeps the old install.
         $launcherPath = $launcherDir + '\agi.exe'
-        Install-AgiFile $newShim $launcherPath
         $targetPath = $launcherDir + '\agi.target'
-        Write-AgiTextFile $targetPath (Format-AgiTarget $agiPath) "could not write the hook launcher target $targetPath"
-        Write-AgiLog "installed the hook launcher $launcherPath"
+        $updateLock = $agiPath + '.updating'
+        Enter-AgiUpdateLock $updateLock
+        try {
+            Install-AgiFileSet @(@($newAgi, $agiPath), @($newShim, $launcherPath))
+            Write-AgiLog "installed $agiPath ($ver)"
+
+            $receiptText = Format-AgiReceipt $channel $ver $repo $asset $got $signature ([datetime]::UtcNow)
+            Write-AgiTextFile $receiptPath $receiptText "could not write the install receipt $receiptPath"
+
+            Write-AgiTextFile $targetPath (Format-AgiTarget $agiPath) "could not write the hook launcher target $targetPath"
+            Write-AgiLog "installed the hook launcher $launcherPath"
+        } finally {
+            Exit-AgiUpdateLock $updateLock
+        }
 
         if (Update-AgiUserPath -Dir $binPath -Add $true) {
             Write-AgiLog "added $binPath to your user PATH; open a new terminal to use agi"

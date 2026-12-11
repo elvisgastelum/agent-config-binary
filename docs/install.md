@@ -75,14 +75,22 @@ What gets installed:
 
 - `<bin dir>\agi.exe` and `<bin dir>\agi.receipt.json`. There are no
   `agent-config` or `model-ladder` aliases on Windows, and no TypeScript
-  take-over.
+  take-over: a symlink needs Developer Mode or an administrator, and a copy
+  would go stale when `agi self-update` replaces `agi.exe`.
 - The hook launcher `<data dir>\bin\agi.exe`, a copy of `agi-hook-shim.exe` from
   the zip, and `<data dir>\bin\agi.target`, one line with the full path of
   `<bin dir>\agi.exe`. The data dir is `%XDG_DATA_HOME%\agent-config` when
   `XDG_DATA_HOME` is set, else `%USERPROFILE%\.local\share\agent-config`. The bin
   dir must not be the launcher dir.
-- A running `agi.exe` cannot be overwritten on Windows, so the script moves the
-  old file to `agi.exe.old` and puts the new one in place.
+- A running `agi.exe` cannot be overwritten on Windows, so the script stages
+  both binaries as `.new` files, renames the old ones to `.old` and puts the new
+  ones in place. If the old `agi.exe` is still running, `agi.exe.old` stays and
+  `agi` removes it at its next start. When a binary is locked and cannot be
+  renamed (after retrying for 3 seconds), the script rolls back, changes
+  nothing and asks you to close agi and run the installer again; the receipt,
+  `agi.target` and `PATH` are written only after both binaries are in place.
+- The architecture is the native one of the machine, so an emulated x64 shell on
+  ARM64 gets the `windows_arm64` build.
 
 The script checks the SHA-256 of the zip against `checksums.txt` on every run,
 and the signature as `install.sh` does. It runs the downloaded `agi.exe
