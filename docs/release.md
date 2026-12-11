@@ -386,6 +386,8 @@ deleted) for as long as such installs exist.
 | Tag | Date | Commit | Run | Result |
 | --- | --- | --- | --- | --- |
 | `v0.30.0-alpha.1` | 2026-12-09 | `b032a32` (main after RIG-100) | [48390276328](https://github.com/elvisgastelum/agent-config-binary/actions/runs/48390276328) | [Pre-release](https://github.com/elvisgastelum/agent-config-binary/releases/tag/v0.30.0-alpha.1) |
+| `v0.30.0-beta.1` | 2026-12-10 | `ac279ab` (main after RIG-73) | [48656502417](https://github.com/elvisgastelum/agent-config-binary/actions/runs/48656502417) | [Pre-release](https://github.com/elvisgastelum/agent-config-binary/releases/tag/v0.30.0-beta.1) |
+| `v0.30.0-beta.2` | 2026-12-11 | `8ec6d6c` (main after RIG-115 and RIG-114) | [48857092799](https://github.com/elvisgastelum/agent-config-binary/actions/runs/48857092799) | [Pre-release](https://github.com/elvisgastelum/agent-config-binary/releases/tag/v0.30.0-beta.2) |
 
 `v0.30.0-alpha.1` was first tagged on `021d633`, never released from there, and
 moved to `b032a32` before the first dispatch (RIG-95). The run took 9 minutes on
@@ -408,6 +410,29 @@ gh attestation verify <archive> -R elvisgastelum/agent-config-binary \
 sh install.sh --pre --require-signature --bin-dir <dir>
 <dir>/agi --version                               # 0.30.0-alpha.1
 ```
+
+`v0.30.0-beta.1` is the Linux and macOS parity milestone (RIG-73, see the
+changelog). Its run took 5 minutes and published the same nine assets.
+
+`v0.30.0-beta.2` is the last pre-release on agent-config-binary before it is
+archived (RIG-117). It is tagged on main after RIG-115, so it carries the
+channel rule in
+[The pre-release channel after the cutover](#the-pre-release-channel-after-the-cutover):
+earlier binaries list only agent-config-binary for pre-releases, and this one
+also lists agent-config. The run took 10 minutes and published the same nine
+assets, and agent-config again got no tag or release. It was verified with a
+`--pre` install of `v0.30.0-beta.1` in a scratch `HOME` (the beta.1
+`install.sh`, `--version 0.30.0-beta.1`):
+
+```sh
+<dir>/agi self-update --pre --yes                 # beta.1 -> beta.2, signature verified
+<dir>/agi --version                               # 0.30.0-beta.2
+```
+
+Against a stub releases API (`AGI_RELEASE_BASE_URL`) that lists a newer
+`v0.30.0-beta.3` pre-release on agent-config only, `agi self-update --pre
+--dry-run --json` picks agent-config-binary's `v0.30.0-beta.2` from the
+beta.1 binary and agent-config's `v0.30.0-beta.3` from the beta.2 binary.
 
 ## Package managers
 
