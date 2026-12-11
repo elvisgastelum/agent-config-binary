@@ -490,7 +490,7 @@ function Invoke-AgiHttp {
         if ($status -eq 200) {
             if ($OutFile -ne '') {
                 $stream = [System.IO.File]::Create($OutFile)
-                $response.Content.CopyToAsync($stream).GetAwaiter().GetResult()
+                $null = $response.Content.CopyToAsync($stream).GetAwaiter().GetResult()
                 $stream.Dispose()
                 $stream = $null
             } else {
