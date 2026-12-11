@@ -56,7 +56,8 @@ jobs above:
   `internal/shellsplit`, `cmd/agi-hook-shim` (the hook launcher, RIG-105) and
   `internal/hooks/planningguard` (RIG-63), `TestStoreCommands`, which runs the
   skills' `sqlite3`, `python -m sqlite3` and `py -3 -m sqlite3` store commands
-  against the plan schema (RIG-63), and `TestInstallWindowsExe`, which runs `make install`
+  against the plan schema (RIG-63), the doctor Windows checks tests in
+  `internal/app` (RIG-107), and `TestInstallWindowsExe`, which runs `make install`
   with `OS=Windows_NT` and checks that `agi.exe` and the `.exe` aliases install.
   The full Windows runner is RIG-64.
 - `cutover.yml`, job `rehearsal`, the cutover merge rehearsal, on `ubuntu-latest`
@@ -87,7 +88,7 @@ The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
 `gh workflow run install.yml -f source=published-pre`. The only Windows jobs in
 CI are `windows.yml` `go-test` (pull requests only, four packages),
-`windows-hooks.yml` `go-test` (pull requests only, hook, launcher, splitter and make-install
+`windows-hooks.yml` `go-test` (pull requests only, hook, launcher, splitter, doctor and make-install
 checks) and `windows-tui.yml` `tui` (pull requests only, `internal/tui/app`);
 the full Windows CI is RIG-64. Windows builds from a clone ([windows.md](windows.md)), and
 every OS can install from a git clone with `make install`, which needs Go and git
