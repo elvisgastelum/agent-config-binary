@@ -6,6 +6,7 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"net/http"
@@ -104,6 +105,7 @@ type release struct {
 	dir        string
 	archive    string
 	archiveSHA string
+	version    string
 }
 
 // writeRelease writes a GoReleaser-like dist dir for spec, signed (fake) as repo.
@@ -132,7 +134,7 @@ func writeRelease(t *testing.T, spec relSpec, repo string) release {
 	archiveSHA := sha256Hex(archive)
 	checksums := []byte(archiveSHA + "  " + name + "\n")
 	identity := verify.IdentityStable
-	if repo == PreRepo {
+	if repo == LegacyPreRepo {
 		identity = verify.IdentityBinary
 	}
 	bundle := fakeBundle(identity, checksums)
@@ -157,48 +159,103 @@ func writeRelease(t *testing.T, spec relSpec, repo string) release {
 			t.Fatal(err)
 		}
 	}
-	return release{dir: dir, archive: name, archiveSHA: archiveSHA}
+	return release{dir: dir, archive: name, archiveSHA: archiveSHA, version: spec.version}
 }
 
-// newWorld serves a stable and a pre repo behind one URL; a nil spec means the
-// repo has no release (its listing is []).
+// newWorld serves a stable release on Repo and a pre release on LegacyPreRepo
+// (the pre-cutover world) behind one URL; a nil spec means no release there.
 func newWorld(t *testing.T, stable, pre *relSpec) string {
 	t.Helper()
 	var s, p *release
 	if stable != nil {
-		r := writeRelease(t, *stable, StableRepo)
+		r := writeRelease(t, *stable, Repo)
 		s = &r
 	}
 	if pre != nil {
-		r := writeRelease(t, *pre, PreRepo)
+		r := writeRelease(t, *pre, LegacyPreRepo)
 		p = &r
 	}
 	return serveReleases(t, s, p)
 }
 
-// serveReleases serves written releases; nil means the repo has none.
+// serveReleases serves written releases: stable on Repo, pre on LegacyPreRepo;
+// nil means that repo has none.
 func serveReleases(t *testing.T, stable, pre *release) string {
 	t.Helper()
-	var stableH, preH http.Handler
+	var pairs []served
 	if stable != nil {
-		stableH = releaseserver.StartT(t, releaseserver.Options{Dir: stable.dir, Repos: []string{StableRepo}, Stable: true}).Handler()
+		pairs = append(pairs, served{Repo, *stable})
 	}
 	if pre != nil {
-		preH = releaseserver.StartT(t, releaseserver.Options{Dir: pre.dir, Repos: []string{PreRepo}}).Handler()
+		pairs = append(pairs, served{LegacyPreRepo, *pre})
+	}
+	return serveWorld(t, pairs...)
+}
+
+// served is one release held by one repo.
+type served struct {
+	repo string
+	rel  release
+}
+
+// world writes specs as releases of repo, for serveWorld.
+func world(t *testing.T, repo string, specs ...string) []served {
+	t.Helper()
+	var out []served
+	for _, v := range specs {
+		out = append(out, served{repo, writeRelease(t, relSpec{version: v}, repo)})
+	}
+	return out
+}
+
+// serveWorld serves any number of releases per repo behind one URL. A repo's
+// listing is the concatenation of its releases' listings ([] when none); a
+// per-tag path goes to the server holding that version on that repo.
+func serveWorld(t *testing.T, pairs ...served) string {
+	t.Helper()
+	type entry struct {
+		served
+		h http.Handler
+	}
+	var entries []entry
+	for _, p := range pairs {
+		h := releaseserver.StartT(t, releaseserver.Options{
+			Dir: p.rel.dir, Repos: []string{p.repo}, Stable: !strings.Contains(p.rel.version, "-"),
+		}).Handler()
+		entries = append(entries, entry{p, h})
 	}
 	front := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		h, repo := stableH, StableRepo
-		if strings.Contains(r.URL.Path, "/elvisgastelum/agent-config-binary/") {
-			h, repo = preH, PreRepo
+		path := r.URL.Path
+		for _, repo := range []string{Repo, LegacyPreRepo} {
+			if path != "/repos/"+repo+"/releases" {
+				continue
+			}
+			all := []json.RawMessage{}
+			for _, e := range entries {
+				if e.repo != repo {
+					continue
+				}
+				rec := httptest.NewRecorder()
+				e.h.ServeHTTP(rec, r)
+				var one []json.RawMessage
+				if err := json.Unmarshal(rec.Body.Bytes(), &one); err != nil {
+					http.Error(w, err.Error(), http.StatusInternalServerError)
+					return
+				}
+				all = append(all, one...)
+			}
+			_ = json.NewEncoder(w).Encode(all)
+			return
 		}
-		switch {
-		case h != nil:
-			h.ServeHTTP(w, r)
-		case r.URL.Path == "/repos/"+repo+"/releases":
-			_, _ = w.Write([]byte("[]"))
-		default:
-			http.NotFound(w, r)
+		for _, e := range entries {
+			if strings.HasPrefix(path, "/"+e.repo+"/") || strings.HasPrefix(path, "/repos/"+e.repo+"/") {
+				if strings.Contains(path, "/v"+e.rel.version+"/") || strings.HasSuffix(path, "/tags/v"+e.rel.version) {
+					e.h.ServeHTTP(w, r)
+					return
+				}
+			}
 		}
+		http.NotFound(w, r)
 	}))
 	t.Cleanup(front.Close)
 	return front.URL

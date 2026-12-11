@@ -26,8 +26,9 @@ $shell = (Get-Process -Id $PID).Path
 $shellName = [IO.Path]::GetFileNameWithoutExtension($shell)
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
-$preRepo = 'elvisgastelum/agent-config-binary'
-$stableRepo = 'elvisgastelum/agent-config'
+# The release server serves the snapshot under both repositories; -Pre takes
+# agent-config on a tie with the legacy binary repo (docs/release.md).
+$agiRepo = 'elvisgastelum/agent-config'
 $preAsset = "agent-config_${WantPre}_windows_amd64.zip"
 
 # ---- small helpers
@@ -235,7 +236,7 @@ try {
     # Exact layout and key order from the spec; only installed_at is a pattern.
     $layout = '^\{\n  "schema": 1,\n  "method": "install\.ps1",\n  "channel": "pre",\n' +
         '  "version": "' + [regex]::Escape($WantPre) + '",\n' +
-        '  "repo": "' + [regex]::Escape($preRepo) + '",\n' +
+        '  "repo": "' + [regex]::Escape($agiRepo) + '",\n' +
         '  "asset": "' + [regex]::Escape($preAsset) + '",\n' +
         '  "sha256": "' + $sha + '",\n  "signature": "none",\n' +
         '  "installed_at": "\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ"\n\}\n\z'
@@ -419,7 +420,7 @@ try {
     Confirm-That ($v.Stdout -ceq $WantStable) "stable agi --version is [$($v.Stdout)], want [$WantStable]"
     $stableReceipt = [IO.File]::ReadAllText((Join-Path $binStable 'agi.receipt.json')) | ConvertFrom-Json
     Confirm-That ($stableReceipt.channel -ceq 'stable') "stable receipt channel is [$($stableReceipt.channel)]"
-    Confirm-That ($stableReceipt.repo -ceq $stableRepo) "stable receipt repo is [$($stableReceipt.repo)]"
+    Confirm-That ($stableReceipt.repo -ceq $agiRepo) "stable receipt repo is [$($stableReceipt.repo)]"
 
     # 9. uninstall the pre install while agi.target names the stable one: launcher stays
     Write-Step '9. uninstall the pre install, launcher owned by the stable install'

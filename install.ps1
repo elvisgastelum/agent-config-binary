@@ -1,7 +1,7 @@
 # install.ps1: install a verified agi (agent-config) on Windows.
 #
-#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1)))
-#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1))) -Pre
+#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.ps1)))
+#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.ps1))) -Pre
 #   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -Pre
 #
 # Port of install.sh for Windows PowerShell 5.1 and PowerShell 7+. It needs no
@@ -23,8 +23,10 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 # Release sources (docs/release.md) and signing identities (docs/verify.md).
-$script:AgiStableRepo = 'elvisgastelum/agent-config'
-$script:AgiPreRepo = 'elvisgastelum/agent-config-binary'
+$script:AgiRepo = 'elvisgastelum/agent-config'
+# Pre-cutover pre-releases: archived, still listed by -Pre so it keeps working
+# until the first pre-release lands on AgiRepo.
+$script:AgiLegacyPreRepo = 'elvisgastelum/agent-config-binary'
 $script:AgiOidcIssuer = 'https://token.actions.githubusercontent.com'
 $script:AgiIdentitySuffix = '/.github/workflows/release.yml@refs/heads/main'
 # Go releases start at 0.30.0 (0.30.0-0 is the lowest semver of it, so its
@@ -65,7 +67,7 @@ Install agi from GitHub releases into a per-user directory, with a hook
 launcher for the agi hooks. It needs no admin rights.
 
 Run it in one of two ways:
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1))) [options]
+  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config/main/install.ps1))) [options]
   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 [options]
 
 Options:
@@ -643,8 +645,8 @@ function Get-AgiReleaseTag {
 # resolve_version).
 function Resolve-AgiVersion {
     param([string]$Pin, [bool]$Pre, [string]$ApiBase, [string]$Token)
-    $stableRepo = $script:AgiStableRepo
-    $preRepo = $script:AgiPreRepo
+    $repo = $script:AgiRepo
+    $legacyRepo = $script:AgiLegacyPreRepo
     if (-not [string]::IsNullOrEmpty($Pin)) {
         $v = $Pin
         if ($v.StartsWith('v', [StringComparison]::Ordinal)) { $v = $v.Substring(1) }
@@ -653,27 +655,39 @@ function Resolve-AgiVersion {
             Stop-AgiInstall "version $v predates the Go agi (0.30.0); TypeScript versions are not installed by this script"
         }
         if (Test-AgiPrerelease $v) {
-            return [pscustomobject]@{ Version = $v; Repo = $preRepo; Channel = 'pre' }
+            # A pre-release lives on AgiRepo, or only on the archived legacy repo.
+            $pickRepo = $repo
+            # Get-AgiReleaseTag returns its array wrapped (, @(...)): assign the
+            # result, never wrap it in @() again, or -ccontains sees a nested array.
+            $mainTags = Get-AgiReleaseTag $ApiBase $repo $Token
+            if (-not ($mainTags -ccontains "v$v")) {
+                $legacyTags = Get-AgiReleaseTag $ApiBase $legacyRepo $Token
+                if ($legacyTags -ccontains "v$v") { $pickRepo = $legacyRepo }
+            }
+            return [pscustomobject]@{ Version = $v; Repo = $pickRepo; Channel = 'pre' }
         }
         $channel = 'stable'
         if ($Pre) { $channel = 'pre' }
-        return [pscustomobject]@{ Version = $v; Repo = $stableRepo; Channel = $channel }
+        return [pscustomobject]@{ Version = $v; Repo = $repo; Channel = $channel }
     }
-    $stable = Select-AgiNewest (Get-AgiReleaseTag $ApiBase $stableRepo $Token) $false
+    $tags = Get-AgiReleaseTag $ApiBase $repo $Token
     if (-not $Pre) {
+        $stable = Select-AgiNewest $tags $false
         if ($null -eq $stable) {
-            Stop-AgiInstall "no stable agi release exists yet in $stableRepo; run with -Pre to install the newest pre-release"
+            Stop-AgiInstall "no stable agi release exists yet in $repo; run with -Pre to install the newest pre-release"
         }
-        return [pscustomobject]@{ Version = $stable; Repo = $stableRepo; Channel = 'stable' }
+        return [pscustomobject]@{ Version = $stable; Repo = $repo; Channel = 'stable' }
     }
-    $newestPre = Select-AgiNewest (Get-AgiReleaseTag $ApiBase $preRepo $Token) $true
-    if (($null -ne $newestPre) -and (($null -eq $stable) -or ((Compare-AgiSemver $newestPre $stable) -gt 0))) {
-        return [pscustomobject]@{ Version = $newestPre; Repo = $preRepo; Channel = 'pre' }
+    $best = Select-AgiNewest $tags $true
+    $legacy = Select-AgiNewest (Get-AgiReleaseTag $ApiBase $legacyRepo $Token) $true
+    # The legacy repo wins only when strictly newer.
+    if (($null -ne $legacy) -and (($null -eq $best) -or ((Compare-AgiSemver $legacy $best) -gt 0))) {
+        return [pscustomobject]@{ Version = $legacy; Repo = $legacyRepo; Channel = 'pre' }
     }
-    if ($null -ne $stable) {
-        return [pscustomobject]@{ Version = $stable; Repo = $stableRepo; Channel = 'pre' }
+    if ($null -ne $best) {
+        return [pscustomobject]@{ Version = $best; Repo = $repo; Channel = 'pre' }
     }
-    Stop-AgiInstall "no agi release found in $preRepo or $stableRepo"
+    Stop-AgiInstall "no agi release found in $repo or $legacyRepo"
 }
 
 # Invoke-AgiNative runs an external program and returns its exit code and

@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -27,8 +28,8 @@ import (
 )
 
 const (
-	repoStable = "elvisgastelum/agent-config"
-	repoPre    = "elvisgastelum/agent-config-binary"
+	repoStable    = "elvisgastelum/agent-config"
+	repoLegacyPre = "elvisgastelum/agent-config-binary"
 )
 
 // sanitizedSet is a shared directory of symlinks to host executables.
@@ -228,28 +229,90 @@ func serve(t *testing.T, d dist, stable bool) *releaseserver.Server {
 	return releaseserver.StartT(t, releaseserver.Options{Dir: d.dir, Stable: stable})
 }
 
-// serveSplit serves stable (repoStable, marked stable) and pre (repoPre) from
-// different dists behind one URL. overrides maps an exact path to a JSON body.
-func serveSplit(t *testing.T, stable, pre dist, overrides map[string]string) string {
+// repoRelease is one release held by a repo of serveRepos.
+type repoRelease struct {
+	d      dist
+	stable bool
+}
+
+// serveRepos serves several releases per repo behind one URL. A repo listing is
+// the concatenation of the JSON arrays of its releases (an empty repo lists
+// none); every other path goes to the release server holding the tag in it.
+// overrides maps an exact path to a JSON body.
+func serveRepos(t *testing.T, repos map[string][]repoRelease, overrides map[string]string) string {
 	t.Helper()
-	a := releaseserver.StartT(t, releaseserver.Options{Dir: stable.dir, Repos: []string{repoStable}, Stable: true})
-	b := releaseserver.StartT(t, releaseserver.Options{Dir: pre.dir, Repos: []string{repoPre}})
-	ha, hb := a.Handler(), b.Handler()
+	type held struct {
+		repo, version string
+		h             http.Handler
+	}
+	var all []held
+	for repo, rels := range repos {
+		for _, rel := range rels {
+			s := releaseserver.StartT(t, releaseserver.Options{Dir: rel.d.dir, Repos: []string{repo}, Stable: rel.stable})
+			all = append(all, held{repo, rel.d.version, s.Handler()})
+		}
+	}
 	front := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if body, ok := overrides[r.URL.Path]; ok {
+		p := r.URL.Path
+		if body, ok := overrides[p]; ok {
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = io.WriteString(w, body)
 			return
 		}
-		if strings.Contains(r.URL.Path, "/"+repoPre+"/") {
-			hb.ServeHTTP(w, r)
+		for repo := range repos {
+			if p != "/repos/"+repo+"/releases" {
+				continue
+			}
+			list := []json.RawMessage{}
+			for _, h := range all {
+				if h.repo != repo {
+					continue
+				}
+				rec := httptest.NewRecorder()
+				h.h.ServeHTTP(rec, r)
+				var one []json.RawMessage
+				if err := json.Unmarshal(rec.Body.Bytes(), &one); err != nil {
+					http.Error(w, err.Error(), http.StatusInternalServerError)
+					return
+				}
+				list = append(list, one...)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(list)
 			return
 		}
-		ha.ServeHTTP(w, r)
+		for _, h := range all {
+			tag := "/v" + h.version
+			if strings.Contains(p, "/"+h.repo+"/") && (strings.Contains(p, tag+"/") || strings.HasSuffix(p, tag)) {
+				h.h.ServeHTTP(w, r)
+				return
+			}
+		}
+		http.NotFound(w, r)
 	}))
 	t.Cleanup(front.Close)
 	// httptest listens on 127.0.0.1 with a port, which install.sh accepts.
 	return front.URL
+}
+
+// serveSplit serves stable (repoStable, marked stable) and pre (repoLegacyPre)
+// from different dists behind one URL: the world before the cutover.
+func serveSplit(t *testing.T, stable, pre dist, overrides map[string]string) string {
+	t.Helper()
+	return serveRepos(t, map[string][]repoRelease{
+		repoStable:    {{stable, true}},
+		repoLegacyPre: {{pre, false}},
+	}, overrides)
+}
+
+// servePreCutover serves one pre-release on repoLegacyPre and nothing on
+// repoStable.
+func servePreCutover(t *testing.T, pre dist) string {
+	t.Helper()
+	return serveRepos(t, map[string][]repoRelease{
+		repoStable:    nil,
+		repoLegacyPre: {{pre, false}},
+	}, nil)
 }
 
 // --- runner ---
