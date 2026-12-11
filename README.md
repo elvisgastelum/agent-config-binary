@@ -1,11 +1,10 @@
-# agent-config-binary
+# agent-config
 
-agent-config (`agi`) rewritten in Go, with strict parity to the TypeScript 0.26.x CLI in
-[elvisgastelum/agent-config](https://github.com/elvisgastelum/agent-config).
+agent-config (`agi`) rewritten in Go, with strict parity to the TypeScript 0.26.x CLI.
 
-This repository is temporary: once the TypeScript repository is deprecated, the
-`agent-config` name moves to the Go version. The Go module path is already
-`github.com/elvisgastelum/agent-config`, so that rename needs no import rewrite.
+It was developed in the temporary repository elvisgastelum/agent-config-binary and
+merged into elvisgastelum/agent-config at the cutover (RIG-76). The Go module path is
+`github.com/elvisgastelum/agent-config`.
 
 Work is tracked in the Kaneo project RIG. Plan knowledge lives as text under `.plans`;
 SQLite files are never committed. To reach Kaneo from an agent in a clone, run
@@ -21,7 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/elvisgastelum/agent-config/main/ins
 
 https://github.com/elvisgastelum/agent-config#install
 
-Until the cutover (RIG-76) that line installs the TypeScript CLI, which needs Node.
+Before the cutover (RIG-76) that line installed the TypeScript CLI, which needs Node.
 
 ### From a git clone
 
@@ -29,8 +28,8 @@ The Go `agi` is built and installed from a clone with `make install`. It needs G
 version in `go.mod`), `git` and `make`:
 
 ```sh
-git clone https://github.com/elvisgastelum/agent-config-binary
-cd agent-config-binary
+git clone https://github.com/elvisgastelum/agent-config
+cd agent-config
 git checkout <tag or main>
 make install
 ```
