@@ -82,8 +82,12 @@ func TestScoopHandoff(t *testing.T) {
 	if err != nil {
 		t.Fatalf("scoop prefix: %v\n%s", err, prefixOut)
 	}
-	wantAgi := filepath.Join(scoopRoot(t, lastLine(prefixOut)), "shims", "agi.exe")
-	agi := tshandoff.CheckMessage(t, installOut, wantAgi)
+	root := scoopRoot(t, lastLine(prefixOut))
+	// The shim directory goes on PATH; the post-install message names the
+	// app's own current\agi.exe, an absolute path that needs no PATH.
+	wantAgi := filepath.Join(root, "shims", "agi.exe")
+	wantMessage := filepath.Join(root, "apps", "agent-config", "current", "agi.exe")
+	agi := tshandoff.CheckMessage(t, installOut, wantMessage)
 
 	clone := tshandoff.Clone(t, *tsRepo, *tsRef)
 	tshandoff.CheckHandoff(t, agi, version, func() *tshandoff.Scenario {
