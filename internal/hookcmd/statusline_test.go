@@ -60,6 +60,7 @@ func statusLineRecord(t *testing.T, e *ops.Engine) *manifest.Record {
 }
 
 func TestStatusLineCommand(t *testing.T) {
+	setGoos(t, "linux")
 	if got := StatusLineCommand("/x/agi"); got != `"/x/agi" statusline` {
 		t.Errorf("command = %q", got)
 	}
