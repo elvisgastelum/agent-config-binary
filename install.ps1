@@ -657,9 +657,12 @@ function Resolve-AgiVersion {
         if (Test-AgiPrerelease $v) {
             # A pre-release lives on AgiRepo, or only on the archived legacy repo.
             $pickRepo = $repo
-            if ((-not (@(Get-AgiReleaseTag $ApiBase $repo $Token) -ccontains "v$v")) -and
-                (@(Get-AgiReleaseTag $ApiBase $legacyRepo $Token) -ccontains "v$v")) {
-                $pickRepo = $legacyRepo
+            # Get-AgiReleaseTag returns its array wrapped (, @(...)): assign the
+            # result, never wrap it in @() again, or -ccontains sees a nested array.
+            $mainTags = Get-AgiReleaseTag $ApiBase $repo $Token
+            if (-not ($mainTags -ccontains "v$v")) {
+                $legacyTags = Get-AgiReleaseTag $ApiBase $legacyRepo $Token
+                if ($legacyTags -ccontains "v$v") { $pickRepo = $legacyRepo }
             }
             return [pscustomobject]@{ Version = $v; Repo = $pickRepo; Channel = 'pre' }
         }
