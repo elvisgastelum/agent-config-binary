@@ -62,13 +62,14 @@ function Invoke-Native([string]$Exe, [string[]]$ArgList, [hashtable]$EnvVars) {
         $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
         [Environment]::SetEnvironmentVariable($name, $EnvVars[$name], 'Process')
     }
-    $errFile = Join-Path $script:Root ('stderr.' + [IO.Path]::GetRandomFileName())
-    # Windows PowerShell 5.1 turns redirected native stderr into error records,
-    # which throw under ErrorActionPreference Stop; Continue keeps them as text.
+    # stderr is merged as error records (2>&1) and split off again below: a file
+    # redirect in Windows PowerShell 5.1 wraps each stderr line at the console
+    # width. 5.1 also throws on those records under ErrorActionPreference Stop,
+    # so Continue is set around the call.
     $savedPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-        $out = & $Exe @ArgList 2>$errFile
+        $out = & $Exe @ArgList 2>&1
         $code = $LASTEXITCODE
     }
     finally {
@@ -77,12 +78,17 @@ function Invoke-Native([string]$Exe, [string[]]$ArgList, [hashtable]$EnvVars) {
             [Environment]::SetEnvironmentVariable($name, $saved[$name], 'Process')
         }
     }
-    $stdout = (@($out) | ForEach-Object { "$_" }) -join "`n"
-    $stderr = ''
-    if (Test-Path -LiteralPath $errFile) {
-        $stderr = [IO.File]::ReadAllText($errFile)
-        Remove-Item -LiteralPath $errFile -Force
+    $outLines = @()
+    $errLines = @()
+    foreach ($item in @($out)) {
+        if ($item -is [System.Management.Automation.ErrorRecord]) {
+            $errLines += $item.Exception.Message
+        } else {
+            $outLines += "$item"
+        }
     }
+    $stdout = $outLines -join "`n"
+    $stderr = $errLines -join "`n"
     $combined = $stdout + "`n" + $stderr
     Write-Host "--- $Exe $($ArgList -join ' ') (exit $code)"
     Write-Host $combined
