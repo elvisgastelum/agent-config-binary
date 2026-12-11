@@ -189,7 +189,7 @@ Guards that act on commands (planning-guard, brief guard) treat as opaque, and d
 
 Guard matchers are `Bash|PowerShell`. Command names are matched case-insensitively with an optional `.exe` on Windows.
 
-On Windows, planning and brief (and any action whose guard reads shell commands) require Git for Windows, so store commands come through the Bash tool (Git Bash). Without Git Bash every command arrives through the PowerShell tool, so every PowerShell tool call is denied while a guard is active, with a message to install Git for Windows. `agi doctor` on Windows warns when Git Bash is not found, and the planning skill text says Git for Windows is required on Windows.
+On Windows, planning and brief (and any action whose guard reads shell commands) require Git for Windows, so store commands come through the Bash tool (Git Bash). Without Git Bash every command arrives through the PowerShell tool, so every PowerShell tool call is denied while a guard is active, with a message to install Git for Windows. `agi doctor` on Windows warns when Git Bash is not found. The `git bash` line looks at `CLAUDE_CODE_GIT_BASH_PATH`, then `Git\bin\bash.exe` and `Git\usr\bin\bash.exe` under `ProgramFiles`, `ProgramW6432`, `ProgramFiles(x86)` and `LocalAppData\Programs`, then `bash` on PATH, ignoring the WSL launcher in `System32` and `WindowsApps` (RIG-107). The planning skill text also says Git for Windows is required on Windows.
 
 **Windows test (RIG-62)**
 
@@ -214,7 +214,7 @@ Skills keep `sqlite3` first and `python3 -m sqlite3` second. On Windows the text
 
 planning-guard on Windows accepts `sqlite3` and `sqlite3.exe`, `python`, `python3` and `python3.x` (with `.exe`), and `py -3[.x]`, as Bash tool input (Git Bash; see the shell splitter topic). It treats `.plans\` and drive-letter paths under the repo's `.plans` as inside (RIG-63). The same commands sent through the PowerShell tool are denied, not accepted.
 
-`agi doctor` on Windows checks that one of these runs `SELECT 1`. It reports the Store stub as missing Python.
+`agi doctor` on Windows checks that one of these runs `SELECT 1`. It reports the Store stub as missing Python. The `sqlite` line tries `sqlite3`, `python3 -m sqlite3`, `python -m sqlite3` and `py -3 -m sqlite3` in that order, each with `:memory:` and `SELECT 1;`, and stops at the first that prints a `1` (RIG-107).
 
 **Windows test (RIG-63)**
 

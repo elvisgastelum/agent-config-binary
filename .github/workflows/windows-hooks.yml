@@ -52,13 +52,16 @@ jobs:
         run: command -v make || choco install make -y --no-progress
 
       - name: Vet
-        run: go vet ./internal/hookcmd/... ./internal/shellsplit/... ./cmd/agi-hook-shim/... ./internal/hooks/planningguard/... ./internal/items/planning/...
+        run: go vet ./internal/hookcmd/... ./internal/shellsplit/... ./cmd/agi-hook-shim/... ./internal/hooks/planningguard/... ./internal/items/planning/... ./internal/app/
 
       - name: Test hook command and shell splitter
         run: go test ./internal/hookcmd/... ./internal/shellsplit/... ./cmd/agi-hook-shim/... ./internal/hooks/planningguard/... -count=1
 
       - name: Test store commands
         run: go test ./internal/items/planning/ -run '^TestStoreCommands$' -count=1 -v
+
+      - name: Test doctor Windows checks
+        run: go test ./internal/app/ -run '^TestDoctorWindows' -count=1 -v
 
       - name: Test make install
         run: go test ./tests/make/ -run '^TestInstallWindowsExe$' -count=1 -v
