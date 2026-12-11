@@ -208,6 +208,36 @@ func TestLoadDifferences(t *testing.T) {
 	}
 }
 
+func TestLoadDifferencesGOOS(t *testing.T) {
+	const body = "differences:\n  - path: a/b\n    reason: r\n    decision: d\n"
+	load := func(t *testing.T, head, osName string) ([]Entry, error) {
+		t.Helper()
+		old := goos
+		goos = osName
+		t.Cleanup(func() { goos = old })
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, "a.yaml"), []byte(head+body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return LoadDifferences(dir)
+	}
+	if entries, err := load(t, "", "linux"); err != nil || len(entries) != 1 {
+		t.Errorf("no goos: %+v, %v", entries, err)
+	}
+	if entries, err := load(t, "goos: [windows, linux]\n", "linux"); err != nil || len(entries) != 1 {
+		t.Errorf("matching goos: %+v, %v", entries, err)
+	}
+	if entries, err := load(t, "goos: [windows]\n", "linux"); err != nil || len(entries) != 0 {
+		t.Errorf("other goos: %+v, %v", entries, err)
+	}
+	if _, err := load(t, "goos: [plan9]\n", "linux"); err == nil || !strings.Contains(err.Error(), "plan9") {
+		t.Errorf("invalid goos: err = %v", err)
+	}
+	if _, err := load(t, "goos: [plan9]\n", "plan9"); err == nil {
+		t.Error("invalid goos on a matching OS: no error")
+	}
+}
+
 func TestMatchPath(t *testing.T) {
 	cases := []struct {
 		pattern, key string

@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -19,11 +20,20 @@ import (
 // shell returns the absolute path of sh or bash, skipping the test when it is missing.
 func shell(t *testing.T, name string) string {
 	t.Helper()
+	skipOnWindows(t)
 	path, err := exec.LookPath(name)
 	if err != nil {
 		t.Skipf("%s not found", name)
 	}
 	return path
+}
+
+// skipOnWindows skips a test that needs /bin/sh or POSIX paths.
+func skipOnWindows(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("needs a POSIX sh and POSIX paths")
+	}
 }
 
 func writeExec(t *testing.T, path, text string) {
@@ -211,6 +221,7 @@ func TestShimSelfSpellings(t *testing.T) {
 }
 
 func TestShimReentryGuard(t *testing.T) {
+	skipOnWindows(t)
 	root := t.TempDir()
 	shim := filepath.Join(root, "bin", "agi")
 	writeExec(t, shim, ShimScript(shim, nil))
@@ -242,6 +253,7 @@ func TestShimQuotesPath(t *testing.T) {
 }
 
 func TestShimScriptIsFixed(t *testing.T) {
+	setGoos(t, "linux")
 	a := ShimScript("/s/agi", []string{"/a", "/b"})
 	if a != ShimScript("/s/agi", []string{"/a", "/b"}) {
 		t.Error("not deterministic")
@@ -265,8 +277,7 @@ func TestShimOp(t *testing.T) {
 	if op.Content != ShimScript(ShimPath(p), DefaultBinDirs(p)) {
 		t.Error("content is not the default shim")
 	}
-	defer func(old string) { goos = old }(goos)
-	goos = "windows"
+	setGoos(t, "windows")
 	if _, err := ShimOp(p); !errors.Is(err, ErrWindowsShim) {
 		t.Errorf("windows err = %v", err)
 	}
@@ -382,7 +393,8 @@ func TestShimLifetime(t *testing.T) {
 	}
 	shim := ShimPath(p)
 	info, err := os.Stat(shim)
-	if err != nil || info.Mode().Perm()&0o100 == 0 {
+	// Windows has no execute bit.
+	if err != nil || (runtime.GOOS != "windows" && info.Mode().Perm()&0o100 == 0) {
 		t.Fatalf("shim not written executable: %v", err)
 	}
 

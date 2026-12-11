@@ -24,12 +24,13 @@ Every job uses `runs-on: [self-hosted, Linux, X64, homelab-lxc]`.
 
 Pull requests also run the snapshot build (`snapshot.yml`) and the Linux install
 test (`install.yml`, job `snapshot-linux`) on the same runner. `snapshot.yml`,
-`install.yml`, `packages.yml`, `parity.yml`, `windows.yml` and `windows-tui.yml`
-trigger on `pull_request` and `workflow_dispatch`, and nothing else. Jobs in
-those workflows run on the homelab runner or on the GitHub-hosted labels
-`ubuntu-latest` or `macos-latest`; the exceptions are the `windows.yml` job
-`go-test` and the `windows-tui.yml` job `tui`, which run on `windows-latest`
-and no other job may.
+`install.yml`, `packages.yml`, `parity.yml`, `windows.yml`, `windows-hooks.yml`
+and `windows-tui.yml` trigger on `pull_request` and `workflow_dispatch`, and
+nothing else. Jobs in those workflows run on the homelab runner or on the
+GitHub-hosted labels `ubuntu-latest` or `macos-latest`; the exceptions are the
+`windows.yml` job `go-test`, the `windows-hooks.yml` job `go-test` and the
+`windows-tui.yml` job `tui`, which run on `windows-latest`, and no other job may
+(`TestWindowsHooksWorkflow`).
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
 (`TestReleaseWorkflowSelfHosted`); no job in any other workflow may name that
@@ -49,6 +50,11 @@ jobs above:
   `internal/paths`, `internal/manifest` and `internal/ops`: the Windows
   platform-mapping, backup and symlink-fallback tests (RIG-61). It runs on pull
   requests and by hand only.
+- `windows-hooks.yml`, job `go-test`, on `windows-latest` with `bash` as the
+  shell (RIG-62): `go vet` and `go test` over `internal/hookcmd` and
+  `internal/shellsplit`, and `TestInstallWindowsExe`, which runs `make install`
+  with `OS=Windows_NT` and checks that `agi.exe` and the `.exe` aliases install.
+  The full Windows runner is RIG-64.
 - `cutover.yml`, job `rehearsal`, the cutover merge rehearsal, on `ubuntu-latest`
   and `macos-latest`.
 - `windows-tui.yml`, job `tui`, on `windows-latest`, `go vet` and `go test` on
@@ -76,9 +82,10 @@ pull request cancels the superseded run.
 The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
 `gh workflow run install.yml -f source=published-pre`. The only Windows jobs in
-CI are `windows.yml` `go-test` (three packages) and `windows-tui.yml` `tui`
-(`internal/tui/app`), pull requests only; the full Windows CI is RIG-64.
-Windows builds from a clone ([windows.md](windows.md)), and
+CI are `windows.yml` `go-test` (pull requests only, three packages),
+`windows-hooks.yml` `go-test` (pull requests only, hook, splitter and make-install
+checks) and `windows-tui.yml` `tui` (pull requests only, `internal/tui/app`);
+the full Windows CI is RIG-64. Windows builds from a clone ([windows.md](windows.md)), and
 every OS can install from a git clone with `make install`, which needs Go and git
 ([Build](build.md#make)).
 

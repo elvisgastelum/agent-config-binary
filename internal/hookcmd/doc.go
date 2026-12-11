@@ -7,6 +7,11 @@
 // whichever agi is installed. At project scope the committed entry calls "agi" on PATH, and
 // onFailure "block" on guard events makes a missing agi fail closed.
 //
+// On Windows the shim at ShimPath is the launcher .exe from the release zip. It runs the
+// agi.exe named in ShimTargetPath, which the Windows install channels and self-update write;
+// apply writes neither (ShimOp returns ErrWindowsShim). When no agi is found the launcher
+// (RIG-105) prints NotFoundLine and exits 2. Project-scope entries are the same on every OS.
+//
 // The package is the shared contract for the hook-writing commands and for agi doctor:
 // Hook builds the json-hook op, ShimOp the file op for the shim, ReconcilePlan and
 // PruneShim keep the shim for exactly as long as an installed hook needs it, and

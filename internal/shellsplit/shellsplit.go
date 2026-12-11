@@ -244,3 +244,40 @@ func basename(p string) string {
 	start := strings.LastIndexByte(p[:end], '/') + 1
 	return p[start:end]
 }
+
+// CommandBase is a command name reduced for matching: the directory removed on both "/" and
+// "\", ASCII letters lowercased, and one trailing ".exe" trimmed, so CMD.EXE under any
+// directory is "cmd".
+func CommandBase(name string) string {
+	if i := strings.LastIndexAny(name, `/\`); i >= 0 {
+		name = name[i+1:]
+	}
+	b := []byte(name)
+	for i, c := range b {
+		if c >= 'A' && c <= 'Z' {
+			b[i] = c + ('a' - 'A')
+		}
+	}
+	return strings.TrimSuffix(string(b), ".exe")
+}
+
+// Opaque reports whether a command runs another shell whose syntax this POSIX splitter does
+// not read: its command is powershell, pwsh or cmd (any directory, case, optional ".exe"), or
+// a word after the first is "-command" or "/c" (ASCII case-insensitive). Guards that read shell
+// commands (planning-guard, brief guard) treat such commands as opaque and deny them while
+// active, per docs/windows.md; wiring them into the guards is a separate story.
+func Opaque(c Command) bool {
+	switch CommandBase(CommandName(c)) {
+	case "powershell", "pwsh", "cmd":
+		return true
+	}
+	for i, w := range c {
+		if i == 0 {
+			continue
+		}
+		if t := strings.ToLower(w.Text); t == "-command" || t == "/c" {
+			return true
+		}
+	}
+	return false
+}
