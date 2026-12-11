@@ -47,8 +47,9 @@ jobs above:
   tests) for the Linux + macOS parity milestone. It skips the hook timing test,
   which `ci.yml` measures on the homelab runner.
 - `windows.yml`, job `go-test`, on `windows-latest`, `go vet` and `go test` for
-  `internal/paths`, `internal/manifest` and `internal/ops`: the Windows
-  platform-mapping, backup and symlink-fallback tests (RIG-61). It runs on pull
+  `internal/paths`, `internal/manifest`, `internal/ops` and `internal/selfupdate`:
+  the Windows platform-mapping, backup and symlink-fallback tests (RIG-61) and
+  the self-update swap tests (RIG-65). It runs on pull
   requests and by hand only.
 - `windows-hooks.yml`, job `go-test`, on `windows-latest` with `bash` as the
   shell (RIG-62): `go vet` and `go test` over `internal/hookcmd` and
@@ -82,7 +83,7 @@ pull request cancels the superseded run.
 The `published-pre` job of `install.yml` (the newest published pre-release, on
 `ubuntu-latest` and `macos-latest`) stays `workflow_dispatch` only:
 `gh workflow run install.yml -f source=published-pre`. The only Windows jobs in
-CI are `windows.yml` `go-test` (pull requests only, three packages),
+CI are `windows.yml` `go-test` (pull requests only, four packages),
 `windows-hooks.yml` `go-test` (pull requests only, hook, splitter and make-install
 checks) and `windows-tui.yml` `tui` (pull requests only, `internal/tui/app`);
 the full Windows CI is RIG-64. Windows builds from a clone ([windows.md](windows.md)), and

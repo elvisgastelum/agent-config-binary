@@ -15,21 +15,13 @@ import (
 // On Linux and macOS the previous binary is hard-linked (or copied) to backup
 // first and newBin is then renamed over exe, so exe always names a complete
 // binary. Windows cannot rename over a running executable, but it can rename
-// the running one aside: exe moves to backup, newBin moves to exe, and the
-// first move is undone if the second fails.
+// the running one aside: windowsSwap stages newBin, moves exe to backup and
+// moves the staged binary in, keeping the launcher target (when not "")
+// pointed at a runnable binary throughout.
 // backup must not exist (see stashBackup).
-func swap(exe, newBin, backup string) error {
+func swap(exe, newBin, backup, target string) error {
 	if runtime.GOOS == "windows" {
-		if err := os.Rename(exe, backup); err != nil {
-			return fmt.Errorf("could not move %s aside: %w", exe, err)
-		}
-		if err := os.Rename(newBin, exe); err != nil {
-			if rerr := os.Rename(backup, exe); rerr != nil {
-				return fmt.Errorf("could not install %s: %w (and restoring it failed: %v)", exe, err, rerr)
-			}
-			return fmt.Errorf("could not install %s: %w", exe, err)
-		}
-		return nil
+		return windowsSwap(osFS{}, exe, newBin, backup, target)
 	}
 	if err := os.Link(exe, backup); err != nil {
 		if cerr := copyFile(exe, backup); cerr != nil {
@@ -45,12 +37,9 @@ func swap(exe, newBin, backup string) error {
 
 // restore puts backup back at exe after a failed swap. The backup is moved,
 // so it is gone afterwards.
-func restore(exe, backup string) error {
+func restore(exe, backup, target string) error {
 	if runtime.GOOS == "windows" {
-		// The new exe is not running, so it can be removed before the move.
-		if err := os.Remove(exe); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return err
-		}
+		return windowsRestore(osFS{}, exe, backup, target)
 	}
 	return os.Rename(backup, exe)
 }

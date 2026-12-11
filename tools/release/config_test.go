@@ -394,7 +394,7 @@ func assertMatrixBothOS(t *testing.T, file, name string, job map[string]any) {
 // test with -handoff on both hosted labels, the cutover rehearsal job runs
 // scripts/cutover/merge-rehearsal.sh on both hosted labels, the parity go-test
 // job runs go test ./... on both hosted labels, the windows go-test job runs go
-// test on internal/paths, internal/manifest and internal/ops and the
+// test on internal/paths, internal/manifest, internal/ops and internal/selfupdate and the
 // windows-tui tui job runs go test on internal/tui/app, each on exactly
 // windows-latest (with windows-hooks.yml, pinned by TestWindowsHooksWorkflow,
 // the only workflows allowed that label), and every job of the other six runs
@@ -599,12 +599,13 @@ func TestPRWorkflowRunners(t *testing.T) {
 			step, _ := s.(map[string]any)
 			run, _ := step["run"].(string)
 			if strings.Contains(run, "go test") && strings.Contains(run, "./internal/paths/...") &&
-				strings.Contains(run, "./internal/manifest/...") && strings.Contains(run, "./internal/ops/...") {
+				strings.Contains(run, "./internal/manifest/...") && strings.Contains(run, "./internal/ops/...") &&
+				strings.Contains(run, "./internal/selfupdate/...") {
 				test = true
 			}
 		}
 		if !test {
-			t.Errorf("windows.yml job go-test must run go test on ./internal/paths/..., ./internal/manifest/... and ./internal/ops/...")
+			t.Errorf("windows.yml job go-test must run go test on ./internal/paths/..., ./internal/manifest/..., ./internal/ops/... and ./internal/selfupdate/...")
 		}
 	}
 
