@@ -3,7 +3,9 @@
 # hook shim: the user-scope shim is the agi.exe launcher from the release zip. So the plan and
 # status output of the user-scope Claude scenarios has no hook-shim line, one change fewer in
 # "Applied N change(s)", and the manifest has no hook-shim record. Each entry below was checked
-# by hand: no other line differs. Only TestWindowsGoldensJustified reads this directory.
+# by hand: no other line differs, apart from the PowerShell matcher of content-windows.yaml in
+# the brief, planning, combo and handoff scenarios. Only TestWindowsGoldensJustified reads this
+# directory.
 goos: [windows]
 differences:
   - path: "bad-flags/*/stderr"
@@ -91,5 +93,26 @@ differences:
     reason: "The manifest has no hook-shim file record: agi writes no shim on Windows."
     decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"
   - path: "uninstall-runtime-exit-3/*/stdout"
+    reason: "The hook-shim plan or status line (or its --json record) is absent, and `Applied N change(s)` counts one change fewer: agi writes no shim on Windows."
+    decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"
+  - path: "brief-user-claude/*/stdout"
+    reason: "The hook-shim plan or status line (or its --json record) is absent, and `Applied N change(s)` counts one change fewer: agi writes no shim on Windows."
+    decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"
+  - path: "combo-figma-on-off/*/stdout"
+    reason: "The hook-shim plan or status line (or its --json record) is absent, and `Applied N change(s)` counts one change fewer: agi writes no shim on Windows."
+    decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"
+  - path: "combo-shared-files-user/*/stdout"
+    reason: "The hook-shim plan or status line (or its --json record) is absent, and `Applied N change(s)` counts one change fewer: agi writes no shim on Windows."
+    decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"
+  - path: "combo-t3-composed-user-claude/*/stdout"
+    reason: "The hook-shim plan or status line (or its --json record) is absent, and `Applied N change(s)` counts one change fewer: agi writes no shim on Windows."
+    decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"
+  - path: "handoff-project-full/*/stdout"
+    reason: "The hook-shim plan or status line (or its --json record) is absent, and `Applied N change(s)` counts one change fewer: agi writes no shim on Windows."
+    decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"
+  - path: "handoff-user-full/*/stdout"
+    reason: "The hook-shim plan or status line (or its --json record) is absent, and `Applied N change(s)` counts one change fewer: agi writes no shim on Windows."
+    decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"
+  - path: "planning-user-claude/*/stdout"
     reason: "The hook-shim plan or status line (or its --json record) is absent, and `Applied N change(s)` counts one change fewer: agi writes no shim on Windows."
     decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"

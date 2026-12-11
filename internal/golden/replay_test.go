@@ -250,9 +250,32 @@ func TestWindowsDifferences(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// dir/windows holds entries only the Windows cross-check reads.
+	if err := os.Mkdir(filepath.Join(dir, "windows"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "windows", "sub.yaml"), []byte("goos: [windows]\n"+fmt.Sprintf(body, "sub/x")), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	entries, err := WindowsDifferences(dir)
-	if err != nil || len(entries) != 1 || entries[0].Path != "win/x" {
+	if err != nil || len(entries) != 2 || entries[0].Path != "win/x" || entries[1].Path != "sub/x" {
 		t.Errorf("entries = %+v, err = %v", entries, err)
+	}
+	// LoadDifferences on Windows loads the goos files here but never dir/windows.
+	saved := goos
+	goos = "windows"
+	t.Cleanup(func() { goos = saved })
+	loaded, err := LoadDifferences(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var paths []string
+	for _, e := range loaded {
+		paths = append(paths, e.Path)
+	}
+	slices.Sort(paths)
+	if want := []string{"both/x", "plain/x", "win/x"}; !slices.Equal(paths, want) {
+		t.Errorf("LoadDifferences on windows = %v, want %v", paths, want)
 	}
 	if entries, err := WindowsDifferences(filepath.Join(dir, "missing")); err != nil || entries != nil {
 		t.Errorf("missing dir: %+v, %v", entries, err)
