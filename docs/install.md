@@ -46,7 +46,7 @@ Download the script, read it, then run it:
 
 ```powershell
 irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1 -OutFile $env:TEMP\install.ps1
-& $env:TEMP\install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\install.ps1
 ```
 
 To run it in one line, with pre-releases included:

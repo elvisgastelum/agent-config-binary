@@ -63,11 +63,16 @@ function Invoke-Native([string]$Exe, [string[]]$ArgList, [hashtable]$EnvVars) {
         [Environment]::SetEnvironmentVariable($name, $EnvVars[$name], 'Process')
     }
     $errFile = Join-Path $script:Root ('stderr.' + [IO.Path]::GetRandomFileName())
+    # Windows PowerShell 5.1 turns redirected native stderr into error records,
+    # which throw under ErrorActionPreference Stop; Continue keeps them as text.
+    $savedPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     try {
         $out = & $Exe @ArgList 2>$errFile
         $code = $LASTEXITCODE
     }
     finally {
+        $ErrorActionPreference = $savedPreference
         foreach ($name in $saved.Keys) {
             [Environment]::SetEnvironmentVariable($name, $saved[$name], 'Process')
         }

@@ -211,6 +211,21 @@ finally {
     $env:AGI_UNIT_TOOLS = $savedVar
 }
 
+# ---- Write-AgiTextFile replaces an existing file (receipt and agi.target on reinstall)
+$wtDir = Join-Path ([IO.Path]::GetTempPath()) ('agi-unit.' + [IO.Path]::GetRandomFileName())
+New-Item -ItemType Directory -Path $wtDir | Out-Null
+try {
+    $wtFile = Join-Path $wtDir 'agi.target'
+    Write-AgiTextFile -Path $wtFile -Text "first`n" -FailureMessage 'write failed'
+    Write-AgiTextFile -Path $wtFile -Text "second`n" -FailureMessage 'write failed'
+    Confirm-Equal 'write text file: replaces existing' "second`n" ([IO.File]::ReadAllText($wtFile))
+    Confirm-Equal 'write text file: no BOM' 's' ([string][char]([IO.File]::ReadAllBytes($wtFile)[0]))
+    Confirm-Equal 'write text file: no temp left' 1 @(Get-ChildItem -LiteralPath $wtDir -Force).Count
+}
+finally {
+    Remove-Item -LiteralPath $wtDir -Recurse -Force
+}
+
 # ---- static checks on install.ps1
 $bytes = [IO.File]::ReadAllBytes($installer)
 $badBytes = 0

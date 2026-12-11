@@ -796,11 +796,10 @@ function Write-AgiTextFile {
     try {
         $bytes = (New-Object System.Text.UTF8Encoding($false)).GetBytes($Text)
         [System.IO.File]::WriteAllBytes($tmp, $bytes)
-        if (Test-Path -LiteralPath $Path) {
-            [System.IO.File]::Replace($tmp, $Path, $null)
-        } else {
-            Move-Item -LiteralPath $tmp -Destination $Path -Force
-        }
+        # Move-Item -Force replaces an existing file in one rename (MoveFileEx
+        # with MOVEFILE_REPLACE_EXISTING); [IO.File]::Replace would need a real
+        # backup path, since PowerShell passes $null to it as "".
+        Move-Item -LiteralPath $tmp -Destination $Path -Force
     } catch {
         Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
         Stop-AgiInstall $FailureMessage
