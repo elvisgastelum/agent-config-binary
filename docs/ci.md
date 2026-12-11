@@ -29,8 +29,9 @@ and `windows-tui.yml` trigger on `pull_request` and `workflow_dispatch`, and
 nothing else. Jobs in those workflows run on the homelab runner or on the
 GitHub-hosted labels `ubuntu-latest` or `macos-latest`; the exceptions are the
 `windows.yml` job `go-test`, the `windows-hooks.yml` job `go-test` and the
-`windows-tui.yml` job `tui`, the `install.yml` job `snapshot-windows` and the
-`packages.yml` job `scoop`, which run on `windows-latest`, and no other job may
+`windows-tui.yml` job `tui`, the `install.yml` job `snapshot-windows`, the
+`packages.yml` job `scoop` and the `handoff.yml` job `takeover-windows`, which
+run on `windows-latest`, and no other job may
 (`TestWindowsHooksWorkflow`).
 `release.yml` runs only when dispatched by
 hand, and only on the dedicated release runner, `runs-on: [homelab-release]`
@@ -74,6 +75,13 @@ jobs above:
   1.25.0, and runs `tests/install-windows/unit.ps1` and `e2e.ps1` under `pwsh` and
   under Windows PowerShell 5.1 (RIG-67). `e2e.ps1` starts the release servers
   itself and installs through both channels.
+- `handoff.yml`, job `takeover-windows`, on `windows-latest` with `pwsh` as the
+  shell. It builds the snapshot and the release server, then runs
+  `tests/install-windows/handoff.ps1`: TypeScript agent-config is installed with
+  its `install.sh` under Git Bash into a temporary profile, and `install.ps1`
+  takes it over (a failed `finish-upgrade` changes nothing, then the take-over,
+  a reinstall and `-Uninstall`), once under `pwsh` and once under Windows
+  PowerShell 5.1. It runs on pull requests and by hand.
 - `packages.yml`, job `homebrew`, the Homebrew cask install test. It builds an
   unsigned snapshot, serves it from the local release server, points the rendered
   cask at it, runs `brew install --cask` from a throwaway tap, then checks that

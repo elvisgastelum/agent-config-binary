@@ -22,7 +22,7 @@ Any of these prints one stderr line, `agent-config: notice: a TypeScript agent-c
 
 - manifest records whose `version` is below `0.30.0-0` (`version.IsTSEra`); records written by Go releases and pre-releases (`0.30.0-alpha.N` and later) are not;
 - json-hook or `statusLine` records whose command runs `node` or a `.mjs` file;
-- the TypeScript checkout, found through a TypeScript wrapper (`agent-config`, `model-ladder` or the `agi` symlink) in any `PATH` directory, from its exported `AGENT_CONFIG_HOME` and `AGENT_CONFIG_BIN_DIR`, else `~/.local/share/agent-config` holding `dist/cli.mjs`. This works whatever channel installed agi (install.sh, Homebrew, AUR, Scoop), and also when TypeScript wrappers shadow a package-manager `agi` on `PATH`. Go's own shim under `~/.local/share/agent-config/bin` is not a checkout: it has no `dist/cli.mjs`.
+- the TypeScript checkout, found through a TypeScript wrapper (`agent-config`, `model-ladder` or the `agi` symlink) in any `PATH` directory, from its exported `AGENT_CONFIG_HOME` and `AGENT_CONFIG_BIN_DIR`, else `~/.local/share/agent-config` holding `dist/cli.mjs`. This works whatever channel installed agi (install.sh, Homebrew, AUR, Scoop), and also when TypeScript wrappers shadow a package-manager `agi` on `PATH`. Go's own shim under `~/.local/share/agent-config/bin` is not a checkout: it has no `dist/cli.mjs`. On Windows, a wrapper written by the TypeScript `install.sh` under Git Bash exports Git Bash paths (`/c/Users/...`); they are read as Windows paths (`C:\Users\...`).
 - the TypeScript wrappers themselves.
 
 `agi doctor` adds a `warn typescript install` line and exits 1 while any of them remains; on a clean install its output is unchanged.
@@ -49,6 +49,6 @@ Any of these prints one stderr line, `agent-config: notice: a TypeScript agent-c
 - Any failure in those steps puts every snapshotted file, the manifest and the configuration back and removes what the run created, so the `.mjs` hooks keep running.
 - Only after all of that succeeded does it plan the checkout removal again and run it (`internal/handoff/tscheckout`); a plan that differs from the confirmed one is refused. A failure there leaves the take-over done and prints the commands that finish the job.
 - A second run finds nothing to take over and changes nothing.
-- install.sh runs `agi finish-upgrade --yes` itself when it finds a TypeScript install (see [install.md](install.md)).
+- install.sh runs `agi finish-upgrade --yes` itself when it finds a TypeScript install, and `install.ps1` does the same on Windows (see [install.md](install.md)).
 
 `TestFinishUpgradeGoldens` takes over every TypeScript tree the base, seeded and hand-off goldens recorded before their first uninstall, then checks that a re-apply changes nothing, doctor and the notice no longer see TypeScript, a second run changes nothing, and the uninstalls TypeScript recorded next leave the same files (TypeScript can leave an empty hooks folder that the take-over prunes).
