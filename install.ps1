@@ -2,7 +2,7 @@
 #
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1)))
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1))) -Pre
-#   powershell -NoProfile -File install.ps1 -Pre
+#   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -Pre
 #
 # Port of install.sh for Windows PowerShell 5.1 and PowerShell 7+. It needs no
 # admin rights and never evaluates downloaded content. The checksum is always
@@ -63,7 +63,7 @@ launcher for the agi hooks. It needs no admin rights.
 
 Run it in one of two ways:
   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/elvisgastelum/agent-config-binary/main/install.ps1))) [options]
-  powershell -NoProfile -File install.ps1 [options]
+  powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 [options]
 
 Options:
   -Pre                  Install the newest release, pre-releases included.
@@ -476,6 +476,9 @@ function Invoke-AgiHttp {
     try {
         $handler = New-Object System.Net.Http.HttpClientHandler
         $handler.AllowAutoRedirect = $Follow
+        # Authenticating corporate proxies: send the user's Windows credentials
+        # to the system proxy only (not to the server). Older .NET lacks the property.
+        try { $handler.DefaultProxyCredentials = [System.Net.CredentialCache]::DefaultCredentials } catch { Write-Verbose 'no DefaultProxyCredentials' }
         $handler.AutomaticDecompression = [System.Net.DecompressionMethods]'GZip, Deflate'
         $client = New-Object System.Net.Http.HttpClient($handler)
         $client.Timeout = [TimeSpan]::FromMinutes(10)
@@ -796,10 +799,16 @@ function Write-AgiTextFile {
     try {
         $bytes = (New-Object System.Text.UTF8Encoding($false)).GetBytes($Text)
         [System.IO.File]::WriteAllBytes($tmp, $bytes)
-        # Move-Item -Force replaces an existing file in one rename (MoveFileEx
-        # with MOVEFILE_REPLACE_EXISTING); [IO.File]::Replace would need a real
-        # backup path, since PowerShell passes $null to it as "".
-        Move-Item -LiteralPath $tmp -Destination $Path -Force
+        if (Test-Path -LiteralPath $Path -PathType Leaf) {
+            # File.Replace swaps the file in one step on both 5.1 and 7, so a hook
+            # launcher never sees agi.target missing. It needs a real backup path:
+            # PowerShell passes $null to it as "", which it rejects.
+            $bak = $Path + '.install-backup.' + $PID
+            [System.IO.File]::Replace($tmp, $Path, $bak)
+            Remove-Item -LiteralPath $bak -Force -ErrorAction SilentlyContinue
+        } else {
+            Move-Item -LiteralPath $tmp -Destination $Path -Force
+        }
     } catch {
         Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
         Stop-AgiInstall $FailureMessage
@@ -896,6 +905,8 @@ function Invoke-AgiUninstall {
     $launcherDir = $DataDir + '\bin'
     $targetFile = $launcherDir + '\agi.target'
     $paths = @($agi, ($agi + '.old'), ($agi + '.new'))
+    # Old binaries Remove-AgiStaleFile moved aside because they were running.
+    $paths += @(Get-ChildItem -LiteralPath $BinPath -Filter 'agi.exe.old.*' -File -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
     # The launcher may belong to another channel (for example Scoop): it is
     # removed only when agi.target names this install.
     if (Test-Path -LiteralPath $targetFile -PathType Leaf) {
