@@ -266,7 +266,9 @@ func (s *Scenario) lookPath(env []string, name string) string {
 	}
 	for _, dir := range filepath.SplitList(pathVar) {
 		if runtime.GOOS == "windows" {
-			for _, ext := range []string{"", ".exe"} {
+			// Only runnable extensions: a Scoop shims directory also holds an
+			// extensionless sh shim for Git Bash that exec cannot run.
+			for _, ext := range []string{".exe", ".cmd", ".bat"} {
 				candidate := filepath.Join(dir, name+ext)
 				if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
 					return candidate

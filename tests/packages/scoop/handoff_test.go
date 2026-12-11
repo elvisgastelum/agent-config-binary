@@ -59,9 +59,14 @@ func TestScoopHandoff(t *testing.T) {
 	// XDG_DATA_HOME of the scenario, which is where post_install puts the
 	// launcher and agi.target and where the TypeScript checkout lives.
 	uninstall := func() { _, _ = ps("scoop uninstall agent-config") }
+	// lastData is the data dir of the latest install. The final uninstall runs
+	// after the t.Setenv restores, so it sets XDG_DATA_HOME back to lastData
+	// itself: an uninstall hook must never see the real user's data dir.
+	lastData := ""
 	install := func(dataHome string) string {
 		t.Helper()
 		uninstall()
+		lastData = dataHome
 		t.Setenv("XDG_DATA_HOME", dataHome)
 		out, err := ps("scoop install '" + file + "'")
 		if err != nil {
@@ -69,7 +74,19 @@ func TestScoopHandoff(t *testing.T) {
 		}
 		return out
 	}
-	t.Cleanup(uninstall)
+	t.Cleanup(func() {
+		if lastData == "" {
+			return
+		}
+		prev, had := os.LookupEnv("XDG_DATA_HOME")
+		_ = os.Setenv("XDG_DATA_HOME", lastData)
+		uninstall()
+		if had {
+			_ = os.Setenv("XDG_DATA_HOME", prev)
+		} else {
+			_ = os.Unsetenv("XDG_DATA_HOME")
+		}
+	})
 
 	// A first install in a throwaway data dir gives the install message and
 	// the Scoop root; each scenario then installs again over its own HOME.
