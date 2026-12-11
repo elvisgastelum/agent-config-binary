@@ -1,0 +1,1 @@
+agent-config uninstall figma-source-of-truth --project <PROJECT> --yes

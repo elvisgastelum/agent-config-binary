@@ -3,6 +3,7 @@ package golden
 import (
 	"bytes"
 	"errors"
+	"flag"
 	"fmt"
 	"io/fs"
 	"os"
@@ -11,8 +12,13 @@ import (
 	"runtime"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 )
+
+// recordFlag makes TestReplayRealAgi write what agi produced, per group, for hand review:
+// go test ./internal/golden/ -run '^TestReplayRealAgi$' -args -record=<dir>
+var recordFlag = flag.String("record", "", "directory to write the produced replay output into, per group, for hand review (the Windows goldens are recorded with it)")
 
 // replayVersion is the version stamped into the binary built for the replay.
 const replayVersion = "0.30.0-replay"
@@ -150,13 +156,23 @@ func TestJudgeReplay(t *testing.T) {
 // TestReplayRealAgi replays every recorded scenario against the built agi with the real
 // per-item differences. Scenarios that cannot pass yet are listed in replaySkips, which is
 // enforced both ways: a listed scenario that passes fails as a stale skip, and an unlisted
-// scenario that fails is a failure.
+// scenario that fails is a failure. On Windows, once testdata/golden/windows exists, it replays
+// those goldens, which are Go's own hand-reviewed Windows output, with no differences list.
 func TestReplayRealAgi(t *testing.T) {
 	repo, bin := buildReplayAgi(t)
+	goldenRoot := filepath.Join(repo, "testdata", "golden")
+	winGoldens := false
+	// A recording run (-record) replays the base goldens, so every step runs and is recorded.
+	if runtime.GOOS == "windows" && *recordFlag == "" {
+		if _, err := os.Stat(windowsGoldenRoot(repo)); err == nil {
+			winGoldens = true
+			goldenRoot = windowsGoldenRoot(repo)
+		}
+	}
 
 	seen := map[string]bool{}
-	for _, group := range []string{"base", "seeded", "cli", "handoff"} {
-		goldenDir := filepath.Join(repo, "testdata", "golden", group)
+	for _, group := range windowsGoldenGroups {
+		goldenDir := filepath.Join(goldenRoot, group)
 		dirs, err := os.ReadDir(goldenDir)
 		if err != nil {
 			t.Fatal(err)
@@ -170,13 +186,24 @@ func TestReplayRealAgi(t *testing.T) {
 			seen[key] = true
 			t.Run(key, func(t *testing.T) {
 				t.Parallel()
-				rep, err := Replay(Options{
+				// -record dumps what Go produced, for hand review.
+				record := ""
+				if *recordFlag != "" {
+					record = filepath.Join(*recordFlag, group)
+				}
+				opts := Options{
+					Record:         record,
 					GoldenDir:      goldenDir,
 					DifferencesDir: filepath.Join(repo, "testdata", "differences"),
 					Scenario:       scenario,
 					Run:            agiRunner(bin),
 					Version:        replayVersion,
-				})
+				}
+				if winGoldens {
+					opts.Differences = []Entry{}
+					opts.SeedDir = filepath.Join(repo, "testdata", "golden", group)
+				}
+				rep, err := Replay(opts)
 				reason, skipped := replaySkips[key]
 				verdict, msg := judgeReplay(key, reason, skipped, rep, err)
 				switch verdict {
@@ -188,8 +215,10 @@ func TestReplayRealAgi(t *testing.T) {
 				case verdictFail:
 					t.Fatal(msg)
 				}
-				for _, p := range checkDoctorOutput(goldenDir, rep) {
-					t.Error(p)
+				if !winGoldens {
+					for _, p := range checkDoctorOutput(goldenDir, rep) {
+						t.Error(p)
+					}
 				}
 				for _, dd := range rep.Differences {
 					t.Logf("listed difference %s (%s): %s [decision: %s]", dd.Key, dd.Kind, dd.Entry.Reason, dd.Entry.Decision)
@@ -209,6 +238,91 @@ func TestReplayRealAgi(t *testing.T) {
 		}
 		if replaySkips[key] == "" {
 			t.Errorf("replaySkips entry %s has no reason", key)
+		}
+	}
+}
+
+// TestWindowsGoldensJustified proves every place the hand-reviewed Windows goldens differ from
+// what Go produces on Linux and macOS is listed with a reason in a *-windows.yaml file. An
+// unlisted difference fails its scenario; an entry is stale only when it matches no difference
+// in any scenario, so one entry can cover a cause shared by many scenarios.
+func TestWindowsGoldensJustified(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the Windows goldens are replayed with no differences by TestReplayRealAgi")
+	}
+	repo, err := RepoRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := windowsGoldenRoot(repo)
+	if _, err := os.Stat(root); err != nil {
+		t.Skip("no Windows goldens recorded yet")
+	}
+	entries, err := WindowsDifferences(filepath.Join(repo, "testdata", "differences"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if entries == nil {
+		entries = []Entry{}
+	}
+	repo, bin := buildReplayAgi(t)
+	var mu sync.Mutex
+	used := map[string]bool{}
+	entryKey := func(e Entry) string { return e.File + "\x00" + e.Path }
+	t.Run("scenarios", func(t *testing.T) {
+		for _, group := range windowsGoldenGroups {
+			goldenDir := filepath.Join(root, group)
+			dirs, err := os.ReadDir(goldenDir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, d := range dirs {
+				if !d.IsDir() || d.Name() == "_blobs" {
+					continue
+				}
+				scenario := d.Name()
+				t.Run(group+"/"+scenario, func(t *testing.T) {
+					t.Parallel()
+					rep, err := Replay(Options{
+						GoldenDir:   goldenDir,
+						SeedDir:     filepath.Join(repo, "testdata", "golden", group),
+						Canonical:   windowsCanonical,
+						Differences: entries,
+						Scenario:    scenario,
+						Run:         agiRunner(bin),
+						Version:     replayVersion,
+					})
+					if err != nil {
+						t.Fatal(err)
+					}
+					// An entry is used when it matches any listed difference, not only the ones it
+					// explains first: one file can differ for two listed causes (the launcher path
+					// and the PowerShell matcher in settings.json).
+					mu.Lock()
+					for _, dd := range rep.Differences {
+						for _, e := range entries {
+							if e.inScope(rep.Scenario) && MatchPath(e.Path, dd.Key) {
+								used[entryKey(e)] = true
+							}
+						}
+					}
+					mu.Unlock()
+					if unlisted := rep.Unlisted(); len(unlisted) > 0 {
+						t.Fatal((&Report{Scenario: rep.Scenario, Differences: unlisted}).String())
+					}
+					for _, dd := range rep.Differences {
+						t.Logf("listed difference %s (%s): %s [decision: %s]", dd.Key, dd.Kind, dd.Entry.Reason, dd.Entry.Decision)
+					}
+				})
+			}
+		}
+	})
+	if t.Failed() {
+		return
+	}
+	for _, e := range entries {
+		if !used[entryKey(e)] {
+			t.Errorf("stale entry %s: path %q matches no difference between the Windows goldens and Go's output here; delete it", e.File, e.Path)
 		}
 	}
 }

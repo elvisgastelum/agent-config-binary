@@ -1,0 +1,5 @@
+removed       planning instructions block  ~\.pi\agent\AGENTS.md
+removed       planning agent planner-deep (anthropic/claude-opus-5-5)  ~\.pi\agent\agents\planner-deep.md
+removed       planning agent planner-balanced (anthropic/claude-sonnet-5-5)  ~\.pi\agent\agents\planner-balanced.md
+removed       planning agent planner-fast (anthropic/claude-haiku-5-5)  ~\.pi\agent\agents\planner-fast.md
+removed       planning action  ~\.pi\agent\prompts\planning.md

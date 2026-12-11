@@ -3,10 +3,17 @@
 # Linux, X64, homelab-lxc). It runs on every pull request and every push to
 # main.
 #
-# This workflow tests Linux only. macOS is covered by GitHub-hosted jobs in
-# install.yml and packages.yml (the Homebrew cask), and every OS can build from
-# a git clone with `make install`, which needs Go and git.
-# docs/ci.md describes the runner and how to rebuild it.
+# The windows job is the one exception: it runs on GitHub-hosted windows-latest,
+# on pull requests only (the repository is public, so hosted runners are free;
+# a push to main never waits on hosted capacity). It replays the Windows goldens
+# (testdata/golden/windows, RIG-64) and runs every package that passes on
+# Windows, plus the Windows self-update, store-command and make install checks
+# that windows.yml, windows-hooks.yml and windows-tui.yml ran before RIG-64.
+#
+# macOS is covered by GitHub-hosted jobs in parity.yml, install.yml and
+# packages.yml, and every OS can build from a git clone with `make install`,
+# which needs Go and git. docs/ci.md describes the runners and how to rebuild
+# the homelab one.
 name: ci
 
 on:
@@ -60,3 +67,85 @@ jobs:
           make uninstall PREFIX="$prefix"
           test ! -e "$prefix/bin/agi"
           rm -rf "$prefix"
+
+  # GitHub-hosted, pull requests only (tools/release/config_test.go,
+  # TestCIWorkflowWindowsJob). The packages listed under "Test" are the ones that
+  # pass on Windows; widening it to ./... is a follow-up (docs/ci.md).
+  windows:
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Before checkout. .gitattributes already checks text out with LF; this
+      # keeps a runner-wide core.autocrlf=true from touching anything else.
+      - name: Keep LF line endings
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Ensure make
+        run: command -v make || choco install make -y --no-progress
+
+      - name: Vet
+        run: go vet ./...
+
+      # TestReplayRealAgi (internal/golden) replays testdata/golden/windows with no
+      # differences list; TestWindowsGoldensComplete checks they cover every scenario.
+      - name: Test
+        run: |
+          go test -count=1 \
+            ./cmd/agi-hook-shim/ ./internal/app/ ./internal/content/ ./internal/golden/ \
+            ./internal/handoff/upgrade/ ./internal/hookcmd/ ./internal/hooks/commitguard/ \
+            ./internal/hooks/planningguard/ ./internal/items/all/ ./internal/items/bypass/ \
+            ./internal/items/commit/ ./internal/items/macfixskill/ ./internal/jsonc/ \
+            ./internal/macfix/ ./internal/manifest/ ./internal/ops/ ./internal/paths/ \
+            ./internal/runtimes/ ./internal/selfupdate/... ./internal/shellsplit/ \
+            ./internal/textedit/ ./internal/tiers/ ./internal/tui/app/ ./internal/tui/apptest/ \
+            ./internal/tui/macfix/ ./internal/verify/ ./internal/version/ \
+            ./tests/install/... ./tests/packages/... ./tools/releaseserver/
+
+      # Verbose, so the log shows whether the real running-exe rename ran or
+      # skipped, and 20 times, so a flaky rename shows up (RIG-65).
+      - name: Self-update swap
+        run: go test -count=20 -v -run '^TestWindowsSwapRunningExe$' ./internal/selfupdate/
+
+      # The skills' sqlite3, python -m sqlite3 and py -3 -m sqlite3 store commands
+      # against the plan schema (RIG-63).
+      - name: Store commands
+        run: go test -count=1 -v -run '^TestStoreCommands$' ./internal/items/planning/
+
+      # git bash and sqlite runner doctor checks (RIG-107).
+      - name: Doctor Windows checks
+        run: go test -count=1 -v -run '^TestDoctorWindows' ./internal/app/
+
+      # make install with OS=Windows_NT installs agi.exe and the .exe aliases (RIG-62).
+      - name: make install
+        run: go test -count=1 -v -run '^TestInstallWindowsExe$' ./tests/make/
+
+      # What agi produces on this runner, in the golden layout, for re-reviewing
+      # the Windows goldens (testdata/golden/windows/README.md). It replays the base
+      # goldens, so it never fails the job.
+      - name: Record the Windows replay
+        if: always()
+        run: |
+          rec="$(cygpath -m "$RUNNER_TEMP")/golden-windows"
+          go test -count=1 -run '^TestReplayRealAgi$' ./internal/golden/ -args -record="$rec" > /dev/null 2>&1 || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: golden-windows
+          path: ${{ runner.temp }}/golden-windows
+          if-no-files-found: ignore
+          retention-days: 14

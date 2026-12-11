@@ -1,0 +1,34 @@
+<!-- BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten -->
+## Kaneo work tracking
+
+Kaneo is the work tracker, reached through the `kaneo` MCP server. Use the `kaneo-work-tracking` skill before planning, creating, estimating, splitting, or updating Kaneo tickets, and before creating a branch or PR for ticket work.
+
+- A ticket identifier is the project slug plus the task number, such as `FEX-2`. Read both from Kaneo; never guess them.
+- Name a branch for ticket work `<IDENTIFIER>/<short-kebab-description>`, such as `FEX-2/some-feature-getting-done`, created from the up-to-date default branch unless another base is named.
+- A PR for ticket work starts its body with `Kaneo: [<IDENTIFIER> — <ticket title>](<ticket URL>)`, linking the ticket's Kaneo page, and links every other ticket it touches the same way. Build each URL from IDs read from Kaneo, as the `kaneo-work-tracking` skill describes; never guess them. After opening it, comment the PR URL on the Kaneo task.
+- Save and read tickets through the `kaneo-scribe` agent (OpenCode: the task tool with the `kaneo-scribe` agent; Codex: a spawned sub-agent with `kaneo-scribe` as its role; Pi: the subagent tool with the `kaneo-scribe` agent), a cheap agent, and gather ticket context with ladder read agents, so Kaneo output stays out of this session.
+<!-- END agent-config:kaneo -->
+
+<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->
+## Planning stays planning
+
+While a `planning` run is active:
+
+- This run is read-only: it changes no file outside .plans/ and no tracker item except this plan's own epics and stories.
+- A planning report is not authorization to implement; its next command belongs to a fresh session.
+- After the report, stop: do not edit files, run commands that change the repository, or start writer agents.
+<!-- END agent-config:planning -->
+
+<!-- BEGIN agent-config:t3-code-integration: managed by agent-config, edits inside this block are overwritten -->
+## In T3 Code
+
+Only when the `t3-code` MCP tools are available (T3 Code also sets `T3CODE_THREAD_ID`) does this apply; otherwise skip it and work exactly as the rest of these instructions say.
+
+Inside T3 Code, load the `t3-code` skill before delegating, running background work, creating worktrees, messaging another thread or session, or delivering a PR. Where T3 Code's own harness rules are stricter, they win.
+
+- **Questions**: ask with the question tool (OpenCode: `question`; Codex: `request_user_input`; Pi: numbered options when it has no question tool), as selectable options, the recommended one first, multi-select when choices combine; never as plain text when a question tool exists.
+- **Visuals**: When coordination has several parts (waves, dependencies, parallel tickets, merge order, a status board), show it as a diagram or table: check the page with `html_preview`, then show it with `html_render`, and keep a one-line text summary beside it.
+- **Agents**: a same-provider sub-agent that finishes in this turn keeps the native agent tool. `delegate_task` is for another provider's model, a separate worktree, or background work. Follow its `next`; never poll `task_status`.
+- **Worktrees**: T3 Code manages them. A child that needs its own checkout gets `delegate_task` with `isolation:"worktree"`, never `git worktree add`, and its checkout is never removed with `git worktree remove`.
+- **Threads and sessions**: `t3_thread_read` a thread before answering about it. A new top-level thread (`t3_thread_launch`) is started only when the user picks it.
+<!-- END agent-config:t3-code-integration -->

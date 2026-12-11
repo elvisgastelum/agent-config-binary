@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "agents",
+      "path": "<HOME>\\.claude\\agents\\ladder-read-fast.md",
+      "label": "ladder-read-fast (claude-haiku-5-5)",
+      "item": "model-ladder@user",
+      "createdDirs": [
+        "<HOME>\\.claude\\agents",
+        "<HOME>\\.claude"
+      ],
+      "sha": "fce4ae4846ce8524c0067c84c93f48145c89d02b9c0fb679de47a00af4bc4531",
+      "version": "<VERSION>"
+    }
+  ]
+}

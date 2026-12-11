@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\skills\\fix-claude-code-permissions\\SKILL.md",
+      "label": "fix claude code permissions skill fix-claude-code-permissions",
+      "item": "fix-claude-code-permissions@user",
+      "createdDirs": [
+        "<HOME>\\.claude\\skills\\fix-claude-code-permissions",
+        "<HOME>\\.claude\\skills",
+        "<HOME>\\.claude"
+      ],
+      "sha": "25f3b052fbc9988f06bb04b6cbbdfd17321bc060dab326e8dce49f9e28c9f73b",
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

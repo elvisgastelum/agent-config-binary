@@ -1,0 +1,10 @@
+{
+  "name": "statusline-user-codex",
+  "item": "statusline",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

@@ -1,0 +1,18 @@
+{
+  "name": "handoff-project-full",
+  "group": "handoff",
+  "seed": [],
+  "steps": [
+    "01-install-model-ladder",
+    "02-install-kaneo",
+    "03-install-commit",
+    "04-install-continue",
+    "05-install-brief",
+    "06-install-planning",
+    "07-install-t3-code-integration",
+    "08-install-figma-source-of-truth",
+    "09-reapply-commit",
+    "10-status-json",
+    "11-catalog-json"
+  ]
+}

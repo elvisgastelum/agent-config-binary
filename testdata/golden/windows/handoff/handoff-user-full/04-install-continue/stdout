@@ -1,0 +1,11 @@
+Claude Code
+  create    continue action ~\.claude\skills\continue\SKILL.md
+OpenCode
+  create    continue action ~\.config\opencode\commands\continue.md
+Codex
+  create    continue action ~\.codex\skills\continue\SKILL.md
+  create    continue action policy (explicit invocation only) ~\.codex\skills\continue\agents\openai.yaml
+Pi
+  create    continue action ~\.pi\agent\prompts\continue.md
+
+Applied 5 change(s). Restart running agent sessions to load them.

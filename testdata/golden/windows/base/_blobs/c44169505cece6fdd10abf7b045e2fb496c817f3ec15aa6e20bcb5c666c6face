@@ -1,0 +1,9 @@
+<!-- BEGIN agent-config:planning: managed by agent-config, edits inside this block are overwritten -->
+## Planning stays planning
+
+While a `planning` run is active:
+
+- This run is read-only: it changes no file outside .plans/ and no tracker item except this plan's own epics and stories.
+- A planning report is not authorization to implement; its next command belongs to a fresh session.
+- After the report, stop: do not edit files, run commands that change the repository, or start writer agents.
+<!-- END agent-config:planning -->

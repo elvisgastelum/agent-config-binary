@@ -1,0 +1,38 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	4fd21bd13df35dfee354bea242ebc1feffe4f3c7f8fce66b82ebf43e9a239166
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	9e88492162bda6c1a873e93884f045e70b27c776788e5a0ee78c63f430989a10
+PROJECT/.agents/	dir
+PROJECT/.agents/skills/	dir
+PROJECT/.agents/skills/kaneo-work-tracking/	dir
+PROJECT/.agents/skills/kaneo-work-tracking/SKILL.md	0644	6f3633e1e94fbc86e9c4afd899556b5933e0db7c4ccdd931c48b2d62978c2fce
+PROJECT/.claude/	dir
+PROJECT/.claude/agents/	dir
+PROJECT/.claude/agents/kaneo-scribe.md	0644	31a0900c71a1003f34cf14ff5bf90a8d6d8a407815410a58f6de1aba44def33f
+PROJECT/.claude/skills/	dir
+PROJECT/.claude/skills/kaneo-work-tracking/	dir
+PROJECT/.claude/skills/kaneo-work-tracking/SKILL.md	0644	acae953ba60d1078e9f2579fb15e2914c474ed1f64cf339e99876b89cb40ccc2
+PROJECT/.codex/	dir
+PROJECT/.codex/agents/	dir
+PROJECT/.codex/agents/kaneo-scribe.toml	0644	b332d70b8f99ea25489520f938bff6e901222e7677d5e4e607131731a3b24cd3
+PROJECT/.codex/config.toml	0644	0abfe6e80e2c378bb6e74c684df9a6f11f4c68a341d4d16c0195368129e651a7
+PROJECT/.mcp.json	0644	682ad139198ae362bad046e8865591768aed0e6a9ec7722639886d19c7fa5022
+PROJECT/.opencode/	dir
+PROJECT/.opencode/agents/	dir
+PROJECT/.opencode/agents/kaneo-scribe.md	0644	6006b57c4209ad2e224ee5f564fd7c78e90cab9cde31db5158ebb53d6f947239
+PROJECT/.opencode/skills/	dir
+PROJECT/.opencode/skills/kaneo-work-tracking/	dir
+PROJECT/.opencode/skills/kaneo-work-tracking/SKILL.md	0644	77b5326873f9366286714d5a3316015995b62fc9f8aa4ea4a92ec7a6cb015566
+PROJECT/.pi/	dir
+PROJECT/.pi/agents/	dir
+PROJECT/.pi/agents/kaneo-scribe.md	0644	35440b1054e079d23a19e6880838547fe1d869dce3213d8f82cab326b20352eb
+PROJECT/.pi/mcp.json	0644	7c375ac8c3bab24671968ac602b8e01212d860d1f67bccb194a3896079090f0e
+PROJECT/.pi/skills/	dir
+PROJECT/.pi/skills/kaneo-work-tracking/	dir
+PROJECT/.pi/skills/kaneo-work-tracking/SKILL.md	0644	56af416c9236a9390257f48c44d441fe35762288c060afeac5b17c3e4a8105de
+PROJECT/AGENTS.md	0644	ca3d998c7e92427840ef1aacc3734079bc96afb485b33f72feb1e8688825829d
+PROJECT/CLAUDE.md	0644	0b6f507f66055656b6042a0b01b909948a9eb3d36d8e4c1b863668f03754e30a
+PROJECT/opencode.json	0644	58b1d98e6886e0ba0d0e0732ae43e3160037d99da2b1f383e4172132069f5cb1

@@ -1,0 +1,7 @@
+Codex
+  create    kaneo skill kaneo-work-tracking ~\.codex\skills\kaneo-work-tracking\SKILL.md
+  create    kaneo agent kaneo-scribe (session model, low effort) ~\.codex\agents\kaneo-scribe.toml
+  create    kaneo instructions block ~\.codex\AGENTS.md
+  create    kaneo MCP server https://kaneo.example.com/api/mcp ~\.codex\config.toml
+
+Applied 4 change(s). Restart running agent sessions to load them.

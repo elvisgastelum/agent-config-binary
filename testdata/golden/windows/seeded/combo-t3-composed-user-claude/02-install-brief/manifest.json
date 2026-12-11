@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\skills\\continue\\SKILL.md",
+      "label": "continue action",
+      "item": "continue@user",
+      "createdDirs": [
+        "<HOME>\\.claude\\skills\\continue",
+        "<HOME>\\.claude\\skills",
+        "<HOME>\\.claude"
+      ],
+      "sha": "f5b32eb6e0f8e550f748fb374091a07693edd32f6ecc3e3d41d48404a41e35d6",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\skills\\brief\\SKILL.md",
+      "label": "brief action",
+      "item": "brief@user",
+      "createdDirs": [
+        "<HOME>\\.claude\\skills\\brief"
+      ],
+      "sha": "012f816cd372723a924863a39daa2deb82b618fec90d4eb5f1b2b03a99bf7422",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-hook",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\settings.json",
+      "label": "PreToolUse hook (^(?:Agent|Task|Bash|PowerShell|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$) brief guard",
+      "item": "brief@user",
+      "createdDirs": [],
+      "event": "PreToolUse",
+      "command": "<HOME>\\.local\\share\\agent-config\\bin\\agi.exe",
+      "args": [
+        "hook",
+        "brief-guard"
+      ],
+      "createdFile": true,
+      "hookCreated": "hooks",
+      "version": "<VERSION>"
+    }
+  ]
+}

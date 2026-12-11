@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<PROJECT>\\.opencode\\skills\\figma-source-of-truth\\SKILL.md",
+      "label": "figma source of truth skill figma-source-of-truth",
+      "item": "figma-source-of-truth@<PROJECT>",
+      "createdDirs": [
+        "<PROJECT>\\.opencode\\skills\\figma-source-of-truth",
+        "<PROJECT>\\.opencode\\skills",
+        "<PROJECT>\\.opencode"
+      ],
+      "sha": "f6f74d0da12145924004524953a8d77c6d7d7efbde5f9f80fa1c4db8f0013842",
+      "version": "<VERSION>",
+      "state": "ok"
+    }
+  ]
+}

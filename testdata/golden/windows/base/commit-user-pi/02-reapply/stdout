@@ -1,0 +1,29 @@
+{
+  "plan": [
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit skill commit",
+      "path": "<HOME>\\.pi\\agent\\skills\\commit\\SKILL.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit agent commit-writer (anthropic/claude-haiku-5-5)",
+      "path": "<HOME>\\.pi\\agent\\agents\\commit-writer.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "pi",
+      "component": "catalog",
+      "item": "commit@user",
+      "label": "commit instructions block",
+      "path": "<HOME>\\.pi\\agent\\AGENTS.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

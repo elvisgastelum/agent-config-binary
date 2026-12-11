@@ -1,0 +1,4 @@
+Claude Code
+  create    statusLine command ~\.claude\settings.json
+
+Applied 1 change(s). Restart running agent sessions to load them.

@@ -1,0 +1,8 @@
+// my opencode config
+{
+  "$schema": "https://opencode.ai/config.json",
+  /* an existing MCP server */
+  "mcp": {
+    "mine": { "type": "remote", "url": "https://mine.example.com/mcp", },
+  },
+}

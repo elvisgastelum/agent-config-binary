@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>\\.codex\\skills\\kaneo-work-tracking\\SKILL.md",
+      "label": "kaneo skill kaneo-work-tracking",
+      "item": "kaneo@user",
+      "createdDirs": [
+        "<HOME>\\.codex\\skills\\kaneo-work-tracking",
+        "<HOME>\\.codex\\skills",
+        "<HOME>\\.codex"
+      ],
+      "sha": "6f3633e1e94fbc86e9c4afd899556b5933e0db7c4ccdd931c48b2d62978c2fce",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "file",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>\\.codex\\agents\\kaneo-scribe.toml",
+      "label": "kaneo agent kaneo-scribe (session model, low effort)",
+      "item": "kaneo@user",
+      "createdDirs": [
+        "<HOME>\\.codex\\agents"
+      ],
+      "sha": "b332d70b8f99ea25489520f938bff6e901222e7677d5e4e607131731a3b24cd3",
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>\\.codex\\AGENTS.md",
+      "label": "kaneo instructions block",
+      "item": "kaneo@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "<!-- BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten -->",
+          "<!-- END agent-config:kaneo -->"
+        ],
+        [
+          "<!-- BEGIN kaneo-work-tracking-skill: managed by install.sh, edits inside this block are overwritten -->",
+          "<!-- END kaneo-work-tracking-skill -->"
+        ]
+      ],
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "block",
+      "runtime": "codex",
+      "component": "catalog",
+      "path": "<HOME>\\.codex\\config.toml",
+      "label": "kaneo MCP server https://kaneo.example.com/api/mcp",
+      "item": "kaneo@user",
+      "createdDirs": [],
+      "createdFile": true,
+      "trailingNewline": true,
+      "markers": [
+        [
+          "# BEGIN agent-config:kaneo: managed by agent-config, edits inside this block are overwritten",
+          "# END agent-config:kaneo"
+        ]
+      ],
+      "version": "<VERSION>"
+    }
+  ]
+}

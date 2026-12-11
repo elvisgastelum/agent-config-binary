@@ -1,0 +1,10 @@
+{
+  "name": "planning-project-opencode",
+  "item": "planning",
+  "scope": "project",
+  "runtimes": [
+    "opencode"
+  ],
+  "settings": [],
+  "seed": []
+}

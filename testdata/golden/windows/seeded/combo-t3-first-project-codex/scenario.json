@@ -1,0 +1,15 @@
+{
+  "name": "combo-t3-first-project-codex",
+  "group": "seeded",
+  "seed": [],
+  "steps": [
+    "01-install-t3-code-integration",
+    "02-install-continue",
+    "03-install-brief",
+    "04-install-planning",
+    "05-install-kaneo",
+    "06-reapply-t3-code-integration",
+    "07-uninstall-t3-code-integration",
+    "08-status-json"
+  ]
+}

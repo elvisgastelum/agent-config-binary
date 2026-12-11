@@ -1,0 +1,10 @@
+{
+  "name": "commit-project-pi",
+  "item": "commit",
+  "scope": "project",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [],
+  "seed": []
+}

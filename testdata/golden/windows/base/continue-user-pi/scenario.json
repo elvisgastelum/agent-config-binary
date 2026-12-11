@@ -1,0 +1,10 @@
+{
+  "name": "continue-user-pi",
+  "item": "continue",
+  "scope": "user",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [],
+  "seed": []
+}

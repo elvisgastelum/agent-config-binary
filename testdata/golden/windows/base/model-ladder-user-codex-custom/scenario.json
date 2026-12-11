@@ -1,0 +1,21 @@
+{
+  "name": "model-ladder-user-codex-custom",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [
+    "--model",
+    "codex:fast=custom-fast",
+    "--model",
+    "codex:deep=custom-deep",
+    "--effort",
+    "codex:balanced=high",
+    "--review",
+    "review-risk=deep",
+    "--min-lines",
+    "200"
+  ],
+  "seed": []
+}

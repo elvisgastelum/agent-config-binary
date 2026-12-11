@@ -1,0 +1,10 @@
+{
+  "name": "brief-user-codex",
+  "item": "brief",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

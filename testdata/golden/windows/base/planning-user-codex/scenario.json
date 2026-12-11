@@ -1,0 +1,10 @@
+{
+  "name": "planning-user-codex",
+  "item": "planning",
+  "scope": "user",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

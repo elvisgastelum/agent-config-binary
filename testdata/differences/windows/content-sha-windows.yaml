@@ -1,0 +1,27 @@
+# The Windows skill text (RIG-63) as TestWindowsGoldensJustified sees it in `status --json`: the
+# brief, continue and planning texts end their store fallback with the Windows commands
+# (content-windows.yaml), so the sha agi reports for those files differs. Checked by hand: only
+# the sha lines differ. Only TestWindowsGoldensJustified reads this directory.
+goos: [windows]
+differences:
+  - path: "brief-*/*-status-json/stdout"
+    reason: "The sha of the brief skill, command or prompt is the Windows text's (content.PythonFallbackWindows, RIG-63)."
+    decision: "docs/windows.md (RIG-60): Skills calling sqlite3 or python3"
+  - path: "continue-*/*-status-json/stdout"
+    reason: "The sha of the continue skill, command or prompt is the Windows text's (content.PythonFallbackWindows, RIG-63)."
+    decision: "docs/windows.md (RIG-60): Skills calling sqlite3 or python3"
+  - path: "planning-*/*-status-json/stdout"
+    reason: "The sha of the planning skill, command or prompt is the Windows text's (content.PythonFallbackWindows, RIG-63)."
+    decision: "docs/windows.md (RIG-60): Skills calling sqlite3 or python3"
+  - path: "combo-t3-first-project-codex/*-status-json/stdout"
+    reason: "The sha of the brief, continue and planning skills is the Windows text's (content.PythonFallbackWindows, RIG-63)."
+    decision: "docs/windows.md (RIG-60): Skills calling sqlite3 or python3"
+  - path: "combo-shared-files-user/*-status-json/stdout"
+    reason: "The sha of the planning skill, command or prompt is the Windows text's (content.PythonFallbackWindows, RIG-63)."
+    decision: "docs/windows.md (RIG-60): Skills calling sqlite3 or python3"
+  - path: "combo-t3-composed-user-claude/*-status-json/stdout"
+    reason: "The sha of the brief, continue and planning skills is the Windows text's (content.PythonFallbackWindows, RIG-63)."
+    decision: "docs/windows.md (RIG-60): Skills calling sqlite3 or python3"
+  - path: "handoff-*-full/*-status-json/stdout"
+    reason: "The sha of the brief, continue and planning skills is the Windows text's (content.PythonFallbackWindows, RIG-63)."
+    decision: "docs/windows.md (RIG-60): Skills calling sqlite3 or python3"

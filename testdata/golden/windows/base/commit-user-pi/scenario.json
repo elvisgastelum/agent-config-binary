@@ -1,0 +1,10 @@
+{
+  "name": "commit-user-pi",
+  "item": "commit",
+  "scope": "user",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [],
+  "seed": []
+}

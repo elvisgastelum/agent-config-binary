@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<HOME>\\.config\\opencode\\commands\\brief.md",
+      "label": "brief action",
+      "item": "brief@user",
+      "createdDirs": [
+        "<HOME>\\.config\\opencode\\commands",
+        "<HOME>\\.config\\opencode",
+        "<HOME>\\.config"
+      ],
+      "sha": "07a46b1f8f4c86f3811bd4f02bd7be6ce655b92da61842c21172c58ad81c86d4",
+      "version": "<VERSION>"
+    }
+  ]
+}

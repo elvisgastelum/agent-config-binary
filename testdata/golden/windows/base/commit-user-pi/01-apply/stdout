@@ -1,0 +1,6 @@
+Pi
+  create    commit skill commit ~\.pi\agent\skills\commit\SKILL.md
+  create    commit agent commit-writer (anthropic/claude-haiku-5-5) ~\.pi\agent\agents\commit-writer.md
+  create    commit instructions block ~\.pi\agent\AGENTS.md
+
+Applied 3 change(s). Restart running agent sessions to load them.

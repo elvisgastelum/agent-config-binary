@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(?:Agent|Task|Bash|PowerShell|Write|mcp__t3-code__delegate_task|mcp__t3-code__t3_thread_launch|mcp__t3-code__create_threads)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "<HOME>\\.local\\share\\agent-config\\bin\\agi.exe",
+            "args": [
+              "hook",
+              "brief-guard"
+            ],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

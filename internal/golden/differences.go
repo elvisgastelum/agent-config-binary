@@ -38,6 +38,34 @@ var knownGOOS = []string{"linux", "darwin", "windows"}
 // A file with a non-empty top-level goos list is validated on every OS but
 // contributes entries only when the running OS is in the list.
 func LoadDifferences(dir string) ([]Entry, error) {
+	return loadDifferences(dir, func(list []string) bool {
+		return len(list) == 0 || slices.Contains(list, goos)
+	})
+}
+
+// WindowsDifferences reads dir and dir/windows like LoadDifferences but returns only the entries
+// of files whose goos list is exactly [windows], whatever the running OS. They list how the
+// Windows goldens differ from Go's output on Linux and macOS (TestWindowsGoldensJustified).
+func WindowsDifferences(dir string) ([]Entry, error) {
+	windowsOnly := func(list []string) bool { return slices.Equal(list, []string{"windows"}) }
+	entries, err := loadDifferences(dir, windowsOnly)
+	if err != nil {
+		return nil, err
+	}
+	// dir/windows holds the entries only the Windows cross-check reads: LoadDifferences skips
+	// subdirectories, so they never explain a difference against the TypeScript goldens. They
+	// come first, so their step-specific paths (doctor, status --json) win over the broad
+	// <scenario>/*/stdout entries of dir (first match wins).
+	first, err := loadDifferences(filepath.Join(dir, "windows"), windowsOnly)
+	if err != nil {
+		return nil, err
+	}
+	return append(first, entries...), nil
+}
+
+// loadDifferences validates every *.yaml file in dir and returns the entries of the files whose
+// goos list keep accepts.
+func loadDifferences(dir string, keep func(goosList []string) bool) ([]Entry, error) {
 	files, err := os.ReadDir(dir)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -69,13 +97,12 @@ func LoadDifferences(dir string) ([]Entry, error) {
 				return nil, fmt.Errorf("%s: goos %q must be one of %s", file, name, strings.Join(knownGOOS, ", "))
 			}
 		}
-		skip := len(doc.GOOS) > 0 && !slices.Contains(doc.GOOS, goos)
 		for i, e := range doc.Differences {
 			e.File = file
 			if err := e.validate(); err != nil {
 				return nil, fmt.Errorf("%s: entry %d: %w", file, i+1, err)
 			}
-			if !skip {
+			if keep(doc.GOOS) {
 				entries = append(entries, e)
 			}
 		}

@@ -10,10 +10,14 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
+
+	"github.com/elvisgastelum/agent-config/internal/paths"
 )
 
 // Env is the isolated environment of one replayed CLI session.
@@ -28,9 +32,18 @@ type Env struct {
 	Bin string
 }
 
-// Vars returns the environment variables the recorder gave the TypeScript CLI.
+// Vars returns the environment variables the recorder gave the TypeScript CLI. On Windows it
+// adds USERPROFILE (agi reads it and ignores HOME there) and, when the host has one, SystemRoot,
+// which Windows processes need to start.
 func (e Env) Vars() []string {
-	return []string{"PATH=" + e.Bin, "HOME=" + e.Home, "NO_COLOR=1", "TZ=UTC", "LC_ALL=C"}
+	vars := []string{"PATH=" + e.Bin, "HOME=" + e.Home, "NO_COLOR=1", "TZ=UTC", "LC_ALL=C"}
+	if runtime.GOOS == "windows" {
+		vars = append(vars, "USERPROFILE="+e.Home)
+		if sr := paths.FromOS().Var("SystemRoot"); sr != "" {
+			vars = append(vars, "SystemRoot="+sr)
+		}
+	}
+	return vars
 }
 
 // Result is the observable outcome of one CLI invocation.
@@ -48,12 +61,27 @@ type Options struct {
 	GoldenDir string
 	// DifferencesDir holds the *.yaml lists of known differences. Default <repo>/testdata/differences.
 	DifferencesDir string
+	// SeedDir, when non-empty, is the golden group whose <scenario>/00-seed/tree.txt and _blobs
+	// seed the sandbox instead of GoldenDir's. The seed is input: the Windows goldens record the
+	// seed as Windows sees it (backslash link targets), so they are seeded from the base group.
+	SeedDir string
+	// Differences, when non-nil, is used instead of loading DifferencesDir (an empty non-nil
+	// slice means no known differences).
+	Differences []Entry
 	// Scenario is the scenario directory name to replay.
 	Scenario string
 	// Run executes the CLI under test.
 	Run RunFunc
 	// Version is the Go CLI version for the <VERSION> rule; "" disables it.
 	Version string
+	// Record, when non-empty, makes Replay also write what the CLI under test produced into
+	// Record in the golden layout, for review; it never changes the comparison.
+	Record string
+	// Canonical, when non-nil, rewrites the text of both the golden and the produced item named
+	// key (stdout, manifest.json, HOME/<rel>, ...) before they are compared, after Record. The
+	// Windows cross-check uses it to set path separators aside, so its differences list holds
+	// only what is left.
+	Canonical func(key, text string) string
 }
 
 // Difference is one place where Go output deviates from the golden.
@@ -233,9 +261,12 @@ type replayer struct {
 	opts  Options
 	scDir string
 	blobs string
-	env   Env
-	norm  *Normalizer
-	paths *strings.Replacer
+	// seedScDir and seedBlobs hold the seed tree and its blobs (Options.SeedDir, else GoldenDir).
+	seedScDir string
+	seedBlobs string
+	env       Env
+	norm      *Normalizer
+	paths     *strings.Replacer
 }
 
 // Replay runs one golden scenario through opts.Run and reports every difference.
@@ -257,9 +288,12 @@ func Replay(opts Options) (report *Report, err error) {
 			opts.DifferencesDir = filepath.Join(repo, "testdata", "differences")
 		}
 	}
-	entries, err := LoadDifferences(opts.DifferencesDir)
-	if err != nil {
-		return nil, err
+	entries := opts.Differences
+	if entries == nil {
+		var err error
+		if entries, err = LoadDifferences(opts.DifferencesDir); err != nil {
+			return nil, err
+		}
 	}
 	scDir := filepath.Join(opts.GoldenDir, opts.Scenario)
 	sc, err := loadScenario(scDir)
@@ -282,12 +316,27 @@ func Replay(opts Options) (report *Report, err error) {
 		}
 	}
 	r := &replayer{
-		opts:  opts,
-		scDir: scDir,
-		blobs: filepath.Join(opts.GoldenDir, "_blobs"),
-		env:   env,
-		norm:  NewNormalizer(root, "", "", opts.Version, ""),
-		paths: denormalizer(env),
+		opts:      opts,
+		scDir:     scDir,
+		blobs:     filepath.Join(opts.GoldenDir, "_blobs"),
+		seedScDir: scDir,
+		seedBlobs: filepath.Join(opts.GoldenDir, "_blobs"),
+		env:       env,
+		norm:      NewNormalizer(root, "", "", opts.Version, ""),
+		paths:     denormalizer(env),
+	}
+	if opts.SeedDir != "" {
+		r.seedScDir = filepath.Join(opts.SeedDir, opts.Scenario)
+		r.seedBlobs = filepath.Join(opts.SeedDir, "_blobs")
+	}
+	if opts.Record != "" {
+		data, err := os.ReadFile(filepath.Join(scDir, "scenario.json"))
+		if err != nil {
+			return nil, err
+		}
+		if err := writeRecord(filepath.Join(opts.Record, opts.Scenario, "scenario.json"), data); err != nil {
+			return nil, err
+		}
 	}
 	if err := r.materialiseSeed(sc.Seed); err != nil {
 		return nil, err
@@ -394,7 +443,7 @@ func (r *replayer) materialiseSeed(seed []string) error {
 	if len(seed) == 0 {
 		return nil
 	}
-	text, err := os.ReadFile(filepath.Join(r.scDir, "00-seed", "tree.txt"))
+	text, err := os.ReadFile(filepath.Join(r.seedScDir, "00-seed", "tree.txt"))
 	if err != nil {
 		return fmt.Errorf("seed: %w", err)
 	}
@@ -406,10 +455,17 @@ func (r *replayer) materialiseSeed(seed []string) error {
 	for _, l := range lines {
 		byPath[l.path] = l
 	}
+	// Symlinks are created in a second pass: on Windows os.Symlink makes a file symlink when
+	// the target does not exist yet, so a link to a directory must follow its target.
+	var links []treeLine
 	for _, key := range seed {
 		l, ok := byPath[key]
 		if !ok {
 			return fmt.Errorf("seed key %q is missing from 00-seed/tree.txt", key)
+		}
+		if l.kind == "symlink" {
+			links = append(links, l)
+			continue
 		}
 		p, err := r.hostPath(r.denormalise(key))
 		if err != nil {
@@ -421,13 +477,12 @@ func (r *replayer) materialiseSeed(seed []string) error {
 		switch l.kind {
 		case "dir":
 			err = os.MkdirAll(p, 0o755)
-		case "symlink":
-			err = os.Symlink(r.denormalise(l.target), p)
 		default:
-			var content string
-			if content, err = r.blob(l.sha); err != nil {
-				return err
+			var data []byte
+			if data, err = os.ReadFile(filepath.Join(r.seedBlobs, l.sha)); err != nil {
+				return fmt.Errorf("seed blob %s: %w", l.sha, err)
 			}
+			content := string(data)
 			mode := fs.FileMode(0o644)
 			if l.mode == "0755" {
 				mode = 0o755
@@ -437,6 +492,18 @@ func (r *replayer) materialiseSeed(seed []string) error {
 			}
 		}
 		if err != nil {
+			return err
+		}
+	}
+	for _, l := range links {
+		p, err := r.hostPath(r.denormalise(l.path))
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return err
+		}
+		if err := os.Symlink(r.denormalise(l.target), p); err != nil {
 			return err
 		}
 	}
@@ -615,7 +682,107 @@ func (r *replayer) replayStep(step string) ([]Difference, error) {
 			produced[r.norm.Text(e.path)] = it
 		}
 	}
+	if r.opts.Record != "" {
+		if err := r.record(step, stepDir, hasCmd, res, hasTree, snap, produced); err != nil {
+			return nil, fmt.Errorf("record: %w", err)
+		}
+	}
+	if r.opts.Canonical != nil {
+		for _, m := range []map[string]item{golden, produced} {
+			for k, it := range m {
+				if it.hasText() {
+					it.text = r.opts.Canonical(k, it.text)
+					m[k] = it
+				}
+			}
+		}
+	}
 	return compareItems(prefix, golden, produced), nil
+}
+
+// recordMu guards the shared _blobs directory: scenarios replay in parallel.
+var recordMu sync.Mutex
+
+func writeRecord(p string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(p, data, 0o644)
+}
+
+// record writes what one step produced under opts.Record in the golden layout.
+func (r *replayer) record(step, stepDir string, hasCmd bool, res Result, hasTree bool, snap []snapEntry, produced map[string]item) error {
+	out := filepath.Join(r.opts.Record, r.opts.Scenario, step)
+	if err := os.MkdirAll(out, 0o755); err != nil {
+		return err
+	}
+	for _, name := range []string{"cmd", "edits.json"} {
+		data, err := os.ReadFile(filepath.Join(stepDir, name))
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if err := writeRecord(filepath.Join(out, name), data); err != nil {
+			return err
+		}
+	}
+	names := []string{}
+	if hasCmd {
+		names = append(names, "stdout", "stderr", "exit_code")
+	}
+	if hasTree {
+		names = append(names, "config.json", "manifest.json")
+	}
+	for _, name := range names {
+		if it, ok := produced[name]; ok {
+			if err := writeRecord(filepath.Join(out, name), []byte(it.text)); err != nil {
+				return err
+			}
+		}
+	}
+	if !hasTree {
+		return nil
+	}
+	lines := make([]string, 0, len(snap))
+	for _, e := range snap {
+		path := r.norm.Text(e.path)
+		switch e.kind {
+		case "dir":
+			lines = append(lines, path+"/\tdir")
+		case "symlink":
+			lines = append(lines, path+"\tsymlink\t"+r.norm.Text(e.target))
+		default:
+			content := []byte(r.norm.Text(string(e.raw)))
+			sum := sha256Hex(content)
+			if err := r.putRecordBlob(sum, content); err != nil {
+				return err
+			}
+			mode := "0644"
+			if e.exec {
+				mode = "0755"
+			}
+			lines = append(lines, path+"\t"+mode+"\t"+sum)
+		}
+	}
+	slices.Sort(lines)
+	lines = slices.Compact(lines)
+	treeText := strings.Join(lines, "\n")
+	if len(lines) > 0 {
+		treeText += "\n"
+	}
+	return writeRecord(filepath.Join(out, "tree.txt"), []byte(treeText))
+}
+
+func (r *replayer) putRecordBlob(sum string, content []byte) error {
+	recordMu.Lock()
+	defer recordMu.Unlock()
+	p := filepath.Join(r.opts.Record, "_blobs", sum)
+	if _, err := os.Stat(p); err == nil {
+		return nil
+	}
+	return writeRecord(p, content)
 }
 
 func compareItems(prefix string, golden, produced map[string]item) []Difference {
@@ -688,8 +855,19 @@ func (r *replayer) hostBackupAncestor(rel string) bool {
 	if real, err := filepath.EvalSymlinks(r.env.Root); err == nil {
 		roots = append(roots, real)
 	}
+	var mirrors []string
 	for _, root := range roots {
-		root = strings.TrimPrefix(filepath.ToSlash(root), "/")
+		mirrors = append(mirrors, strings.TrimPrefix(filepath.ToSlash(root), "/"))
+		if runtime.GOOS == "windows" {
+			// agi mirrors C:\x\y under a stamp as <volume>\<rest>, i.e. C/x/y.
+			for _, f := range WindowsPathForms(root) {
+				if !strings.ContainsAny(f, `\:`) {
+					mirrors = append(mirrors, f)
+				}
+			}
+		}
+	}
+	for _, root := range mirrors {
 		if root == mirrored || strings.HasPrefix(root, mirrored+"/") {
 			return true
 		}

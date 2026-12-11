@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "file",
+      "runtime": "opencode",
+      "component": "catalog",
+      "path": "<HOME>\\.config\\opencode\\skills\\fix-claude-code-permissions\\SKILL.md",
+      "label": "fix claude code permissions skill fix-claude-code-permissions",
+      "item": "fix-claude-code-permissions@user",
+      "createdDirs": [
+        "<HOME>\\.config\\opencode\\skills\\fix-claude-code-permissions",
+        "<HOME>\\.config\\opencode\\skills",
+        "<HOME>\\.config\\opencode",
+        "<HOME>\\.config"
+      ],
+      "sha": "25f3b052fbc9988f06bb04b6cbbdfd17321bc060dab326e8dce49f9e28c9f73b",
+      "version": "<VERSION>"
+    }
+  ]
+}

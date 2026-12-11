@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "components": [
+    "agents",
+    "skill",
+    "instructions",
+    "read-guard",
+    "review-models"
+  ],
+  "tiers": {
+    "claude": {
+      "fast": {
+        "model": "claude-haiku-5-5",
+        "effort": "low"
+      },
+      "balanced": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
+      },
+      "deep": {
+        "model": "claude-opus-5-5",
+        "effort": "high"
+      }
+    },
+    "opencode": {
+      "fast": {
+        "model": "anthropic/claude-haiku-5-5",
+        "effort": "low"
+      },
+      "balanced": {
+        "model": "anthropic/claude-sonnet-5-5",
+        "effort": "medium"
+      },
+      "deep": {
+        "model": "anthropic/claude-opus-5-5",
+        "effort": "high"
+      }
+    },
+    "codex": {
+      "fast": {
+        "model": "",
+        "effort": "low"
+      },
+      "balanced": {
+        "model": "",
+        "effort": "medium"
+      },
+      "deep": {
+        "model": "",
+        "effort": "high"
+      }
+    },
+    "pi": {
+      "fast": {
+        "model": "anthropic/claude-haiku-5-5",
+        "effort": "low"
+      },
+      "balanced": {
+        "model": "anthropic/claude-sonnet-5-5",
+        "effort": "medium"
+      },
+      "deep": {
+        "model": "anthropic/claude-opus-5-5",
+        "effort": "high"
+      }
+    }
+  },
+  "reviewTiers": {
+    "review-risk": "balanced",
+    "review-resilience": "balanced",
+    "review-readability": "fast",
+    "review-reliability": "balanced",
+    "review-refuter": "balanced"
+  },
+  "minLines": 350,
+  "catalog": [
+    {
+      "item": "fix-claude-code-permissions",
+      "runtimes": [
+        "pi"
+      ],
+      "settings": {}
+    }
+  ]
+}

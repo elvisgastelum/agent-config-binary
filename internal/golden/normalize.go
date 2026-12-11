@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -30,6 +32,8 @@ func Rules() []Rule {
 		{"<TIMESTAMP>", "ISO 8601 timestamp"},
 		{"<VERSION>", "TypeScript package version in version fields and 'at <version>' text"},
 		{"<NODE_VERSION>", "node --version string"},
+		{"<GIT_BASH_PATH>", "the Git Bash path the Windows doctor check found (RIG-107)"},
+		{"<SQLITE_RUNNER>", "the sqlite runner the Windows doctor check ran (RIG-107)"},
 		{"<sha256>", "raw file digests replaced by digests of normalised content"},
 	}
 }
@@ -37,6 +41,10 @@ func Rules() []Rule {
 var (
 	stampRe     = regexp.MustCompile(`\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z`)
 	timestampRe = regexp.MustCompile(`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})`)
+	// The Windows doctor checks (RIG-107) print the machine's Git Bash path and sqlite runner:
+	// "found, C:\Program Files\Git\usr\bin\bash.exe" and "`python3 -m sqlite3` runs SELECT 1".
+	gitBashPathRe  = regexp.MustCompile(`found, (?:[A-Za-z]:|/)[^\n"]*`)
+	sqliteRunnerRe = regexp.MustCompile("`(?:sqlite3|python3 -m sqlite3|python -m sqlite3|py -3 -m sqlite3)` runs SELECT 1")
 )
 
 // Normalizer rewrites recorded text into environment-independent form.
@@ -52,6 +60,40 @@ type Normalizer struct {
 	stampGroups int
 }
 
+// WindowsPathForms returns the extra spellings a Windows program may print for the
+// absolute path p, in order and without duplicates or p itself: the forward-slash form,
+// the JSON-escaped form (every backslash doubled), and the backup volume forms (drive
+// letter without the colon, then the rest, with slashes, with backslashes and JSON-escaped). A path
+// without an "X:" drive prefix gets only the slash and JSON forms. Both \ and / are
+// separators whatever the host OS, so this is testable anywhere.
+func WindowsPathForms(p string) []string {
+	if p == "" {
+		return nil
+	}
+	back := strings.ReplaceAll(p, "/", `\`)
+	fwd := strings.ReplaceAll(p, `\`, "/")
+	cands := []string{fwd, strings.ReplaceAll(back, `\`, `\\`)}
+	if len(p) >= 2 && p[1] == ':' && (p[0] >= 'a' && p[0] <= 'z' || p[0] >= 'A' && p[0] <= 'Z') {
+		rest := strings.TrimLeft(fwd[2:], "/")
+		vol := string(p[0])
+		if rest != "" {
+			back := strings.ReplaceAll(rest, "/", `\`)
+			// The backslash volume form also appears JSON-escaped, in the manifest and in
+			// --json output (backups\\<stamp>\\C\\Users\\...).
+			cands = append(cands, vol+"/"+rest, vol+`\`+back, vol+`\\`+strings.ReplaceAll(back, `\`, `\\`))
+		} else {
+			cands = append(cands, vol)
+		}
+	}
+	var out []string
+	for _, c := range cands {
+		if c != p && !slices.Contains(out, c) {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
 // NewNormalizer builds a normaliser for one sandbox root. An empty tsVersion
 // disables the <VERSION> rules.
 func NewNormalizer(root, tsDir, nodeBin, tsVersion, nodeVersion string) *Normalizer {
@@ -65,6 +107,11 @@ func NewNormalizer(root, tsDir, nodeBin, tsVersion, nodeVersion string) *Normali
 		forms := []string{p}
 		if real, err := filepath.EvalSymlinks(p); err == nil {
 			forms = append(forms, real)
+		}
+		if runtime.GOOS == "windows" {
+			for _, f := range forms {
+				forms = append(forms, WindowsPathForms(f)...)
+			}
 		}
 		for _, f := range forms {
 			for _, n := range []string{f, strings.TrimPrefix(f, "/")} {
@@ -110,6 +157,8 @@ func (n *Normalizer) base(s string) string {
 	s = n.paths.Replace(s)
 	s = stampRe.ReplaceAllStringFunc(s, n.stampToken)
 	s = timestampRe.ReplaceAllString(s, "<TIMESTAMP>")
+	s = gitBashPathRe.ReplaceAllString(s, "found, <GIT_BASH_PATH>")
+	s = sqliteRunnerRe.ReplaceAllString(s, "`<SQLITE_RUNNER>` runs SELECT 1")
 	if n.versionJSON != nil {
 		s = n.versionJSON.ReplaceAllString(s, `"version": "<VERSION>"`)
 		s = n.versionAt.ReplaceAllString(s, "at <VERSION>")

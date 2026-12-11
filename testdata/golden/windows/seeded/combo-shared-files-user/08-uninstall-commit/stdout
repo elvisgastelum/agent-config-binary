@@ -1,0 +1,10 @@
+removed       commit instructions block  ~\.codex\AGENTS.md
+removed       commit agent commit-writer (session model, low effort)  ~\.codex\agents\commit-writer.toml
+removed       commit skill commit  ~\.codex\skills\commit\SKILL.md
+removed       includeCoAuthoredBy = false  ~\.claude\settings.json
+removed       attribution.pr = ""  ~\.claude\settings.json
+removed       attribution.commit = ""  ~\.claude\settings.json
+removed       PreToolUse hook (Bash) commit guard  ~\.claude\settings.json
+removed       commit instructions block  ~\.claude\CLAUDE.md
+removed       commit agent commit-writer (claude-haiku-5-5)  ~\.claude\agents\commit-writer.md
+removed       commit skill commit  ~\.claude\skills\commit\SKILL.md

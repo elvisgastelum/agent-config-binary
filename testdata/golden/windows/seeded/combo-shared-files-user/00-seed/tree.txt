@@ -1,0 +1,5 @@
+HOME/.claude/	dir
+HOME/.claude/CLAUDE.md	0644	8c7039accb1323ba34a9374facee4e33fbe043d2f9c2d39e728f91e666f30b9b
+HOME/.codex/	dir
+HOME/.codex/AGENTS.md	0644	b7c15b5e2d3109291b6eea30fef58bc5603652e551490737986d4beed10b862c
+HOME/.codex/config.toml	0644	466d46a332d749b09cd94f63e90e11dc5ff1af07c99fd38b4dfa32f5d94eb506

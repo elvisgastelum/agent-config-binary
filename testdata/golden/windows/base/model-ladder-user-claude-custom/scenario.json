@@ -1,0 +1,21 @@
+{
+  "name": "model-ladder-user-claude-custom",
+  "item": "model-ladder",
+  "scope": "user",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [
+    "--model",
+    "claude:fast=custom-fast",
+    "--model",
+    "claude:deep=custom-deep",
+    "--effort",
+    "claude:balanced=high",
+    "--review",
+    "review-risk=deep",
+    "--min-lines",
+    "200"
+  ],
+  "seed": []
+}

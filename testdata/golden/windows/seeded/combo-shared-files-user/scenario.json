@@ -1,0 +1,24 @@
+{
+  "name": "combo-shared-files-user",
+  "group": "seeded",
+  "seed": [
+    "HOME/.claude/CLAUDE.md",
+    "HOME/.codex/AGENTS.md",
+    "HOME/.codex/config.toml"
+  ],
+  "steps": [
+    "00-seed",
+    "01-install-model-ladder",
+    "02-install-kaneo",
+    "03-install-commit",
+    "04-install-planning",
+    "05-install-t3-code-integration",
+    "06-reapply-kaneo",
+    "07-uninstall-kaneo",
+    "08-uninstall-commit",
+    "09-status-json",
+    "10-uninstall-planning",
+    "11-uninstall-t3-code-integration",
+    "12-uninstall-model-ladder"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "seeded-jsonc-project-claude-settings",
+  "group": "seeded",
+  "seed": [
+    "PROJECT/.claude/settings.json"
+  ],
+  "steps": [
+    "00-seed",
+    "01-install-commit",
+    "02-reapply-commit",
+    "03-uninstall-commit"
+  ]
+}

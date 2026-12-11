@@ -1,0 +1,29 @@
+HOME/.config/	dir
+HOME/.config/agent-config/	dir
+HOME/.config/agent-config/config.json	0644	4bb6319174badba0f1fd60a3d55a8139046ae0c5f4d9ac32bee038b6d86c3e10
+HOME/.local/	dir
+HOME/.local/state/	dir
+HOME/.local/state/agent-config/	dir
+HOME/.local/state/agent-config/manifest.json	0644	f6a609ec617d762a00d96ffda1bb13a2a7ce1fe4e3c183b1a46fe52855fbeb0f
+PROJECT/.agents/	dir
+PROJECT/.agents/skills/	dir
+PROJECT/.agents/skills/brief/	dir
+PROJECT/.agents/skills/brief/SKILL.md	0644	11c50b4d86fbc28025fd8eb61afe0cbc538a62ef34b6fd5c5c19cbc0704d8861
+PROJECT/.agents/skills/brief/agents/	dir
+PROJECT/.agents/skills/brief/agents/openai.yaml	0644	a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+PROJECT/.agents/skills/continue/	dir
+PROJECT/.agents/skills/continue/SKILL.md	0644	e2e8047d29d6c937aa171b4b0c82cd0d8e08d0d76875d2249380a612fd9f49e5
+PROJECT/.agents/skills/continue/agents/	dir
+PROJECT/.agents/skills/continue/agents/openai.yaml	0644	a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+PROJECT/.agents/skills/planning/	dir
+PROJECT/.agents/skills/planning/SKILL.md	0644	bc0d2709c57812e5cec83f33c4604598a23f02374d425f70c508695469981787
+PROJECT/.agents/skills/planning/agents/	dir
+PROJECT/.agents/skills/planning/agents/openai.yaml	0644	a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+PROJECT/.agents/skills/t3-code/	dir
+PROJECT/.agents/skills/t3-code/SKILL.md	0644	d02dae63faa2bc8e0fa72ebd81977681c61a3a2d50517095c7cb0555b83e504a
+PROJECT/.codex/	dir
+PROJECT/.codex/agents/	dir
+PROJECT/.codex/agents/planner-balanced.toml	0644	f8212110d334d1e98d9f2c7ea8efdfe480c46691cbd4f795e752d70962f6cdd5
+PROJECT/.codex/agents/planner-deep.toml	0644	e8910d8eaa77f74b07a84534211578d5a73333e331d2acaeaedc7ad4f0dace86
+PROJECT/.codex/agents/planner-fast.toml	0644	ec065bb774d262526c8d7660dfb15dd8e611a087a71eb716ad8f3278d8f8fe0b
+PROJECT/AGENTS.md	0644	8c237e28d4fb823addc78a901d91c37448c223f7938648732164057035c3c97c

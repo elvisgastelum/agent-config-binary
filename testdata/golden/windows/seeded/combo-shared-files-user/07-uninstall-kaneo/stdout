@@ -1,0 +1,8 @@
+removed       kaneo MCP server https://kaneo.example.com/api/mcp  ~\.codex\config.toml
+removed       kaneo instructions block  ~\.codex\AGENTS.md
+removed       kaneo agent kaneo-scribe (session model, low effort)  ~\.codex\agents\kaneo-scribe.toml
+removed       kaneo skill kaneo-work-tracking  ~\.codex\skills\kaneo-work-tracking\SKILL.md
+removed       kaneo MCP server https://kaneo.example.com/api/mcp  ~\.claude.json
+removed       kaneo instructions block  ~\.claude\CLAUDE.md
+removed       kaneo agent kaneo-scribe (claude-haiku-5-5)  ~\.claude\agents\kaneo-scribe.md
+removed       kaneo skill kaneo-work-tracking  ~\.claude\skills\kaneo-work-tracking\SKILL.md

@@ -100,8 +100,8 @@ trigger but `pull_request` and `workflow_dispatch` in `snapshot.yml`,
 not run on `macos-latest`, on a `packages.yml` `aur` job that does not run on
 `ubuntu-latest` or does not run the AUR test with `-aur-container`, on a
 `packages.yml` `scoop` job that does not run on `windows-latest` (the only
-`windows-latest` job outside `windows.yml`, `windows-hooks.yml` and
-`windows-tui.yml`), on an
+`windows-latest` job besides the `ci.yml` `windows` job and the `install.yml`
+`snapshot-windows` job), on an
 `install.yml` `snapshot-macos` job that does not run on `macos-latest` or whose `if` does not allow `pull_request`, on a
 `published-pre` job that runs on pull requests, on a `ci.yml` or `snapshot.yml`
 job or the `install.yml` `snapshot-linux` job that does not run on the homelab

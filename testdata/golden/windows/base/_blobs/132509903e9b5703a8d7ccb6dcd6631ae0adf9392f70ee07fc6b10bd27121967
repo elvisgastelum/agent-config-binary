@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\settings.json",
+      "label": "permissions.defaultMode = \"bypassPermissions\"",
+      "item": "bypass-permissions@user",
+      "createdDirs": [
+        "<HOME>\\.claude"
+      ],
+      "pointer": [
+        "permissions",
+        "defaultMode"
+      ],
+      "value": "bypassPermissions",
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": true,
+      "version": "<VERSION>"
+    },
+    {
+      "kind": "json-set",
+      "runtime": "claude",
+      "component": "catalog",
+      "path": "<HOME>\\.claude\\settings.json",
+      "label": "skipDangerousModePermissionPrompt = true",
+      "item": "bypass-permissions@user",
+      "createdDirs": [],
+      "pointer": [
+        "skipDangerousModePermissionPrompt"
+      ],
+      "value": true,
+      "prev": {
+        "present": false
+      },
+      "existingDepth": 0,
+      "createdFile": false,
+      "version": "<VERSION>"
+    }
+  ]
+}

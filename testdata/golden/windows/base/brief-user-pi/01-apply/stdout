@@ -1,0 +1,4 @@
+Pi
+  create    brief action ~\.pi\agent\prompts\brief.md
+
+Applied 1 change(s). Restart running agent sessions to load them.

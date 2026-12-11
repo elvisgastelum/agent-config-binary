@@ -1,1 +1,6 @@
+# Every text file checks out with LF on every OS, so a Windows clone with core.autocrlf=true
+# keeps the goldens, testdata and embedded content byte-identical to Linux and macOS (RIG-64).
+# testdata/jsonc/.gitattributes keeps its CRLF fixtures as they are (-text).
+* text=auto eol=lf
+# install.ps1 is served as is: LF on every checkout (RIG-67).
 *.ps1 text eol=lf

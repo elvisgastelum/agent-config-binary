@@ -1,0 +1,45 @@
+{
+  "plan": [
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning action",
+      "path": "<PROJECT>\\.opencode\\commands\\planning.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-fast (anthropic/claude-haiku-5-5)",
+      "path": "<PROJECT>\\.opencode\\agents\\planner-fast.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-balanced (anthropic/claude-sonnet-5-5)",
+      "path": "<PROJECT>\\.opencode\\agents\\planner-balanced.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning agent planner-deep (anthropic/claude-opus-5-5)",
+      "path": "<PROJECT>\\.opencode\\agents\\planner-deep.md",
+      "action": "unchanged"
+    },
+    {
+      "runtime": "opencode",
+      "component": "catalog",
+      "item": "planning@<PROJECT>",
+      "label": "planning instructions block",
+      "path": "<PROJECT>\\AGENTS.md",
+      "action": "unchanged"
+    }
+  ],
+  "applied": false
+}

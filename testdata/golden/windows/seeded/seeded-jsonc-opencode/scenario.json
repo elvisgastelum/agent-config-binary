@@ -1,0 +1,15 @@
+{
+  "name": "seeded-jsonc-opencode",
+  "group": "seeded",
+  "seed": [
+    "HOME/.config/opencode/opencode.jsonc"
+  ],
+  "steps": [
+    "00-seed",
+    "01-install-model-ladder",
+    "02-install-kaneo",
+    "03-reapply-kaneo",
+    "04-uninstall-kaneo",
+    "05-uninstall-model-ladder"
+  ]
+}

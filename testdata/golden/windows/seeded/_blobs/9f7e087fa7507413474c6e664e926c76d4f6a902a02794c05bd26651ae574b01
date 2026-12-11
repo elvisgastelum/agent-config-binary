@@ -1,0 +1,30 @@
+{
+  "theme": "dark",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "<HOME>\\.local\\share\\agent-config\\bin\\agi.exe",
+            "args": [
+              "hook",
+              "read-guard"
+            ],
+            "onFailure": "block"
+          }
+        ]
+      },
+      {"matcher":"Bash","hooks":[{"type":"command","command":"<HOME>\\.local\\share\\agent-config\\bin\\agi.exe","args":["hook","commit-guard"],"onFailure":"block"}]}
+    ]
+  },
+  "env": {
+    "AGENT_CONFIG_MIN_LINES": "350"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "includeCoAuthoredBy": false
+}

@@ -405,7 +405,7 @@ func (s *sandbox) checkClaudeUninstall(p paths.Paths, treeFile string) {
 
 func TestLadderGoldens(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("the goldens record POSIX paths")
+		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences (the goldens record POSIX paths)")
 	}
 	repo, err := golden.RepoRoot()
 	must(t, err)

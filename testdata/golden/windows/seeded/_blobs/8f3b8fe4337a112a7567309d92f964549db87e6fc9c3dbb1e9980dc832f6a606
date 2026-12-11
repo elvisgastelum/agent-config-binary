@@ -1,0 +1,236 @@
+---
+name: figma-source-of-truth
+description: Use in this project's /planning, /brief and /continue runs, and before any product decision or code for work that has a Figma design. Figma is the source of truth here; this skill finds and asks for the designs, runs the design questions, traces every requirement to a Figma node or marks it "not in Figma", checks that nothing is missing, keeps designs fresh and compares the result against Figma. Figma is only read, never changed.
+---
+
+# Figma source of truth
+
+Figma holds this project's product decisions: flows, screens, states, edge cases and copy. Read it before you decide or build, and trace every requirement to the node it comes from. Never invent a design decision Figma does not contain: ask. Never change Figma.
+
+## Modes
+
+| Track | Mode | Human design review (F6) |
+| --- | --- | --- |
+| design-led | `off` | no |
+| frontend | `off` | no |
+| backend | `off` | no |
+| other | `off` | no |
+
+- **required**: every gate blocks until it passes, or until the user waives it with a reason (recorded `waived`, decided by the user).
+- **suggested**: ask once. When no design is given or Figma cannot be read, record `skipped` or `degraded` with the reason and go on; trace and check whatever designs were given.
+- **off**: no gates for that track; record its track and go on.
+
+A run's argument may tighten a mode (`figma=required`); loosening one takes the user's waiver.
+
+## Tracks
+
+Every ticket has a track; the plan's track is its tickets' default.
+
+- **design-led**: the work starts in Figma; planning reads the designs first.
+- **frontend**: screens, components or flows a user sees.
+- **backend**: the data, contracts and rules those screens use.
+- **other**: no screen is involved (infra, refactors, jobs, hotfixes that change no UI).
+
+Record each in `figma_tracks` with its reason. Putting work in `other` while any track is `required` needs the user's confirmation (decided by the user); otherwise record your reason (decided by recommendation). A ticket's mode is its track's mode.
+
+## Figma references
+
+- **URLs**: `figma.com/design/<fileKey>/<name>?node-id=<a>-<b>` is node `<a>:<b>` of file `<fileKey>`; a `/branch/<branchKey>/` URL uses the branch key; `/board/` is a FigJam board, `/spec/` a Figma spec document.
+- **Minimum**: a frame, section or node. A whole-file link is refused: ask for the section or frames.
+- A design-system or library file is a source of tokens and components, not of requirements.
+- Two versions of one screen (`v2`, `final`): ask which is current and mark the other `superseded`.
+- Mobile and desktop frames of one screen are one screen with breakpoint variants.
+
+## Reading Figma
+
+- **Who reads**: `ladder-designer-balanced` reads Figma (`ladder-designer-fast` for one value or token, `ladder-designer-deep` when balanced missed values); `ladder-user-experience-balanced` analyzes flows across screens. Each handoff starts with `Phase: design` and names the file key and node IDs. Raw Figma output stays in the agent; it replies with element rows. When those agents are not installed, read Figma yourself under the same rules.
+- **Read only**: never call a Figma tool that changes a file (`use_figma`, `generate_figma_design`, `upload_assets`, `add_code_connect_map`, `send_code_connect_mappings`), and never ask an agent to change a design. What Figma should fix goes to the report's **Design follow-ups**.
+- **Cost**: `get_metadata` for structure, only on the referenced nodes and never on a whole page or file; `get_design_context` only on the nodes of the ticket being built; `get_screenshot` only for the design check and the human review; `get_variable_defs` for tokens. Elements are cached in the store, so later steps read the store instead of Figma.
+- **Availability**: before the first gate, have the designer read one referenced node. When Figma cannot be read in a required track, stop before any product decision, say what is missing (the Figma MCP server installed and authorized for this agent) and offer the waiver. In a suggested track, record `degraded`, put the warning on the brief's `Figma gate:` line and mark design checks `unverifiable`. Never guess a design from a URL or a frame name.
+
+## Gates
+
+| Gate | When | Passes when | Blocks when |
+| --- | --- | --- | --- |
+| F1 Inventory | the first of planning or brief that can get the designs | every ticket in a gated track has its designs or a recorded waiver | a required-track ticket without designs, a whole-file link, Figma unreadable |
+| F2 Design Q&A | planning step 3, or brief step 1 when planning had no designs | every question is answered and every in-scope screen has its four states | a question open, a state undecided |
+| F3 Coverage | planning step 6, and the brief before it writes | `SELECT * FROM figma_coverage;` returns no row | any row |
+| F4 Freshness | the brief, each ticket before Explore, the epic close | the re-read elements equal the stored ones | a pinned node changed or is gone |
+| F5 Design check | each ticket after Review, and the whole epic at its close | no open gap whose action is fix or ask | an open ask gap |
+| F6 Human design review | the epic close, for the tracks marked yes above | the user approves | feedback still open |
+
+Record every outcome in `figma_gates`: the gate, its scope (`plan`, an epic ID or a ticket ID), its status (`passed`, `blocked`, `waived`, `skipped`, `degraded`), the reason and who decided. A `waived` gate is always decided by the user.
+
+### F1 Inventory
+
+1. Collect the references from the request, the epic, its tickets and the store. For each ticket in a gated track without one, ask for its Figma frame or node URLs, several tickets per question.
+2. Have the designer list the structure of each reference: frames, text, components and prototype links. Store each reference in `figma_designs` (D1, D2, …) and each element in `figma_elements` (E1, E2, …), with copy word for word in `value`.
+3. **Neighbors**: have the designer list sibling frames of each referenced frame that look related (the same name stem, state names) and the frames a prototype link leads to. Store them as `candidate` designs and ask the user which are in scope.
+
+### F2 Design Q&A
+
+For every in-scope screen and flow, go through the flows and how the user moves between screens, the states (empty, loading, error, success), edge cases, validation, permissions, copy, and the data each screen needs. Read what the design already answers; ask only where it is silent, ambiguous or contradicts itself. Each question names its node, shows what Figma has and carries a recommended answer. Record the answers in `decisions`, and each screen state in `figma_states` as a `node`, a `decision` or `not_applicable`. A state Figma lacks is never invented: it is a question.
+
+### F3 Coverage: nothing missing
+
+Every "done when" criterion of a ticket in a gated track is one row in `figma_requirements` (R1, R2, …), traced in `figma_trace` to the elements it implements, or `origin = 'not_in_figma'` with who decided it. Every in-scope element is traced, or set `out_of_scope` or `deferred` (to a ticket) with a reason. `figma_coverage` lists what is still missing, one row per problem: unconfirmed neighbors, stale designs, untraced elements, untraced requirements and missing screen states. It passes with no row. In a suggested track each row becomes an open item in the brief's `## Gaps` instead of blocking.
+
+### F4 Freshness
+
+The stored element rows are the pin; `figma_designs.version` holds the file version when the tools return one. To check, the designer re-reads the pinned nodes and replies with the elements added, removed or changed. On any change, mark the design `stale`, list the affected R# and tickets, record a `change` gap, and stop the ticket until the user chooses: adopt the change (update the elements and the trace, reopen the affected tickets) or keep the pin (record it). Never adopt a change in the middle of a ticket on your own.
+
+### F5 Design check
+
+After the ticket's Review, compare the result against Figma, not only against the brief:
+
+- Code with no requirement behind it is an `extra` gap.
+
+Write each gap to `figma_gaps` and report:
+
+```
+Design gap report: <ticket or epic> (<track>). Pins: D3 fresh, D4 fresh
+Verdict: gaps (<n> fix, <n> ask, <n> defer) | clean
+
+| Gap | Element | Figma | Expected (Figma) | Actual (code) | Kind | Severity | Action |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| X1 | E14 empty state | <node URL> | "No invoices yet" and a "Create invoice" button | missing | missing | high | fix |
+
+Not checked: <element, why>
+```
+
+Kinds: `missing`, `differs`, `extra`, `stale`, `unverifiable`. Actions: **fix** goes to the Fix phase like a review finding, then back to Review; **ask** is a design-versus-code decision for the user, which stops a required-track ticket and is reported for a suggested one; **defer** becomes a gap ticket. The ticket's Final check needs no open fix or ask gap.
+
+### F6 Human design review
+
+At the epic close, after the closing review passes and before the epic PR or Done, show the user each screen side by side (the Figma screenshot, and the built screen when the app can run) with the epic's gap report, and ask them to approve or give feedback. Feedback becomes gap tickets that name their node, or an accepted deviation recorded in `decisions`. Until the user approves, the epic's status is `awaiting design review`.
+
+## Conflicts and incomplete designs
+
+Figma wins by default. When the design and the code (or a constraint) disagree, or the design is incomplete, record a `conflict` gap, ask the user and record the answer. A deviation the user approves is marked in the brief "deviates from Figma: <reason>, approved by the user" and listed under **Design follow-ups**.
+
+## Plan store tables
+
+Create them in the plan store before its first Figma write. Every statement is safe to repeat, and no existing table changes. Start every write with `PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;`.
+
+```sql
+CREATE TABLE IF NOT EXISTS figma_tracks (
+  scope TEXT PRIMARY KEY,
+  track TEXT NOT NULL CHECK (track IN ('design-led', 'frontend', 'backend', 'other')),
+  reason TEXT NOT NULL,
+  decided_by TEXT NOT NULL CHECK (decided_by IN ('user', 'recommendation'))
+);
+CREATE TABLE IF NOT EXISTS figma_designs (
+  id TEXT PRIMARY KEY,
+  url TEXT NOT NULL,
+  file_key TEXT NOT NULL,
+  node_id TEXT,
+  scope_kind TEXT NOT NULL CHECK (scope_kind IN ('page', 'section', 'frame', 'node', 'board', 'spec')),
+  name TEXT NOT NULL,
+  version TEXT,
+  checked_at TEXT NOT NULL DEFAULT (datetime('now')),
+  status TEXT NOT NULL DEFAULT 'in_scope' CHECK (status IN ('candidate', 'in_scope', 'out_of_scope', 'stale', 'superseded')),
+  reason TEXT
+);
+CREATE TABLE IF NOT EXISTS figma_elements (
+  id TEXT PRIMARY KEY,
+  design_id TEXT NOT NULL REFERENCES figma_designs(id),
+  node_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('screen', 'state', 'transition', 'copy', 'field', 'action', 'validation', 'permission', 'data', 'component', 'token')),
+  screen_id TEXT REFERENCES figma_elements(id),
+  label TEXT NOT NULL,
+  value TEXT,
+  status TEXT NOT NULL DEFAULT 'in_scope' CHECK (status IN ('in_scope', 'out_of_scope', 'deferred')),
+  reason TEXT,
+  deferred_to TEXT REFERENCES tickets(id) ON DELETE SET NULL,
+  CHECK (status = 'in_scope' OR reason IS NOT NULL)
+);
+CREATE TABLE IF NOT EXISTS figma_states (
+  screen_id TEXT NOT NULL REFERENCES figma_elements(id),
+  state TEXT NOT NULL CHECK (state IN ('empty', 'loading', 'error', 'success')),
+  source TEXT NOT NULL CHECK (source IN ('node', 'decision', 'not_applicable')),
+  element_id TEXT REFERENCES figma_elements(id),
+  decision_id INTEGER REFERENCES decisions(id),
+  PRIMARY KEY (screen_id, state)
+);
+CREATE TABLE IF NOT EXISTS figma_requirements (
+  id TEXT PRIMARY KEY,
+  ticket_id TEXT REFERENCES tickets(id) ON DELETE CASCADE,
+  statement TEXT NOT NULL,
+  origin TEXT NOT NULL CHECK (origin IN ('figma', 'not_in_figma')),
+  decided_by TEXT CHECK (decided_by IN ('user', 'recommendation')),
+  decision_id INTEGER REFERENCES decisions(id),
+  CHECK (origin = 'figma' OR decided_by IS NOT NULL)
+);
+CREATE TABLE IF NOT EXISTS figma_trace (
+  requirement_id TEXT NOT NULL REFERENCES figma_requirements(id) ON DELETE CASCADE,
+  element_id TEXT NOT NULL REFERENCES figma_elements(id),
+  PRIMARY KEY (requirement_id, element_id)
+);
+CREATE TABLE IF NOT EXISTS figma_gates (
+  id INTEGER PRIMARY KEY,
+  gate TEXT NOT NULL CHECK (gate IN ('F1', 'F2', 'F3', 'F4', 'F5', 'F6')),
+  scope TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('passed', 'blocked', 'waived', 'skipped', 'degraded')),
+  reason TEXT,
+  decided_by TEXT CHECK (decided_by IN ('user', 'recommendation', 'check')),
+  at TEXT NOT NULL DEFAULT (datetime('now')),
+  CHECK (status <> 'waived' OR decided_by = 'user')
+);
+CREATE TABLE IF NOT EXISTS figma_gaps (
+  id INTEGER PRIMARY KEY,
+  ticket_id TEXT REFERENCES tickets(id) ON DELETE CASCADE,
+  epic_id TEXT REFERENCES epics(id) ON DELETE CASCADE,
+  element_id TEXT REFERENCES figma_elements(id),
+  kind TEXT NOT NULL CHECK (kind IN ('missing', 'differs', 'extra', 'stale', 'unverifiable', 'conflict', 'change')),
+  expected TEXT,
+  actual TEXT,
+  severity TEXT NOT NULL CHECK (severity IN ('low', 'medium', 'high')),
+  action TEXT NOT NULL CHECK (action IN ('fix', 'ask', 'defer')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'fixed', 'accepted', 'ticketed', 'dismissed')),
+  resolution TEXT
+);
+CREATE VIEW IF NOT EXISTS figma_coverage AS
+SELECT 'unconfirmed_design' AS problem, d.id AS item, d.name AS detail
+FROM figma_designs d WHERE d.status = 'candidate'
+UNION ALL
+SELECT 'stale_design', d.id, d.name FROM figma_designs d WHERE d.status = 'stale'
+UNION ALL
+SELECT 'untraced_element', e.id, e.label FROM figma_elements e
+JOIN figma_designs d ON d.id = e.design_id AND d.status IN ('in_scope', 'stale')
+WHERE e.status = 'in_scope'
+  AND NOT EXISTS (SELECT 1 FROM figma_trace t WHERE t.element_id = e.id)
+UNION ALL
+SELECT 'untraced_requirement', r.id, r.statement FROM figma_requirements r
+WHERE r.origin = 'figma'
+  AND NOT EXISTS (SELECT 1 FROM figma_trace t WHERE t.requirement_id = r.id)
+UNION ALL
+SELECT 'missing_state', s.id || ':' || st.state, s.label
+FROM figma_elements s
+JOIN figma_designs d ON d.id = s.design_id AND d.status IN ('in_scope', 'stale')
+CROSS JOIN (SELECT 'empty' AS state UNION ALL SELECT 'loading' UNION ALL SELECT 'error' UNION ALL SELECT 'success') st
+WHERE s.kind = 'screen' AND s.status = 'in_scope'
+  AND NOT EXISTS (SELECT 1 FROM figma_states x WHERE x.screen_id = s.id AND x.state = st.state);
+```
+
+A Kaneo epic without a plan store keeps its references and its trace in the brief's `## Design` section, and each of its tickets in a gated track gets a `Figma: <node URLs>` line.
+
+## The brief's Design section
+
+```markdown
+## Design
+
+Figma gate: passed | waived (<reason>) | skipped (<reason>) | degraded (<reason>)
+Pins: D1 <name> <node URL> (fresh), ...
+Design coverage: <traced>/<in scope> elements · <traced>/<from Figma> requirements · <n> stale · <n> unconfirmed neighbors
+
+| R# | Requirement | Ticket | Figma node | Status |
+| --- | --- | --- | --- | --- |
+
+### Not in Figma
+
+- R7 <requirement>: decided by the user (<decision>)
+
+### Design follow-ups
+
+- <what Figma should fix or add, with its node>
+```

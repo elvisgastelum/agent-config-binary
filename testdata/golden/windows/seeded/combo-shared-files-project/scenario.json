@@ -1,0 +1,16 @@
+{
+  "name": "combo-shared-files-project",
+  "group": "seeded",
+  "seed": [],
+  "steps": [
+    "01-install-kaneo",
+    "02-install-commit",
+    "03-install-planning",
+    "04-install-t3-code-integration",
+    "05-reapply-commit",
+    "06-uninstall-commit",
+    "07-uninstall-t3-code-integration",
+    "08-uninstall-kaneo",
+    "09-uninstall-planning"
+  ]
+}

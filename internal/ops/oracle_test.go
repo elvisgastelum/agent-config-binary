@@ -371,7 +371,7 @@ func (f *filterSpec) match(home string) func(*manifest.Record) bool {
 
 func TestMatchesTypeScript(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("TypeScript parity goldens on Windows are RIG-64")
+		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences")
 	}
 	var scenarios []scenarioSpec
 	var want map[string][]any

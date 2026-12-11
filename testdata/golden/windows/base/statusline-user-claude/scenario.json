@@ -1,0 +1,10 @@
+{
+  "name": "statusline-user-claude",
+  "item": "statusline",
+  "scope": "user",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

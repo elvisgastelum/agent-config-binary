@@ -33,17 +33,17 @@ func newTestNormalizer(t *testing.T) (*Normalizer, string) {
 func TestNormalizerPaths(t *testing.T) {
 	n, root := newTestNormalizer(t)
 	cases := map[string]string{
-		root + "/home/.claude/x":                       "<HOME>/.claude/x",
-		root + "/project/a":                            "<PROJECT>/a",
-		root + "/bin:" + root + "/other":               "<BIN>:<TMP>/other",
-		strings.TrimPrefix(root, "/") + "/home/backup": "<HOME>/backup",
+		filepath.Join(root, "home") + "/.claude/x":                       "<HOME>/.claude/x",
+		filepath.Join(root, "project") + "/a":                            "<PROJECT>/a",
+		filepath.Join(root, "bin") + ":" + root + "/other":               "<BIN>:<TMP>/other",
+		strings.TrimPrefix(filepath.Join(root, "home"), "/") + "/backup": "<HOME>/backup",
 	}
 	for in, want := range cases {
 		if got := n.Text(in); got != want {
 			t.Errorf("Text(%q) = %q, want %q", in, got, want)
 		}
 	}
-	if got := n.Text("run " + filepath.Join(filepath.Dir(root), "ts", "dist", "cli.mjs")); got != "run <TS>/dist/cli.mjs" {
+	if got := n.Text("run " + filepath.Join(filepath.Dir(root), "ts", "dist", "cli.mjs")); got != "run "+filepath.Join("<TS>", "dist", "cli.mjs") {
 		t.Errorf("ts dir: %q", got)
 	}
 	if got := n.Text(filepath.Join(filepath.Dir(root), "nodebin", "node")); got != "<NODE>" {
@@ -63,10 +63,11 @@ func TestNormalizerSymlinkForm(t *testing.T) {
 	}
 	n := NewNormalizer(link, "", "", "0.26.0", "")
 	realResolved, _ := filepath.EvalSymlinks(real)
-	if got := n.Text(filepath.Join(realResolved, "home", "f")); got != "<HOME>/f" {
+	want := filepath.Join("<HOME>", "f")
+	if got := n.Text(filepath.Join(realResolved, "home", "f")); got != want {
 		t.Errorf("resolved form: %q", got)
 	}
-	if got := n.Text(filepath.Join(link, "home", "f")); got != "<HOME>/f" {
+	if got := n.Text(filepath.Join(link, "home", "f")); got != want {
 		t.Errorf("given form: %q", got)
 	}
 }
@@ -102,7 +103,7 @@ func TestNormalizerVersionOnlyTargeted(t *testing.T) {
 
 func TestNormalizerSHAMap(t *testing.T) {
 	n, root := newTestNormalizer(t)
-	raw := []byte("path " + root + "/home/x\n")
+	raw := []byte("path " + filepath.Join(root, "home") + "/x\n")
 	rawSum := sha256Hex(raw)
 	normSum := sha256Hex([]byte("path <HOME>/x\n"))
 	if got := n.Text(`{"sha256": "` + rawSum + `"}`); !strings.Contains(got, rawSum) {
@@ -125,6 +126,62 @@ func TestRulesTokens(t *testing.T) {
 	for _, r := range Rules() {
 		if r.Token == "" || r.Description == "" {
 			t.Errorf("incomplete rule %+v", r)
+		}
+	}
+}
+
+func TestDoctorWindowsPlaceholders(t *testing.T) {
+	n := NewNormalizer(t.TempDir(), "", "", "", "")
+	cases := map[string]string{
+		"ok   git bash           found, C:\\Program Files\\Git\\usr\\bin\\bash.exe\n": "ok   git bash           found, <GIT_BASH_PATH>\n",
+		`"detail": "found, C:\\Program Files\\Git\\bin\\bash.exe",`:                   `"detail": "found, <GIT_BASH_PATH>",`,
+		"ok   sqlite             `python3 -m sqlite3` runs SELECT 1\n":                "ok   sqlite             `<SQLITE_RUNNER>` runs SELECT 1\n",
+		`"detail": "` + "`py -3 -m sqlite3`" + ` runs SELECT 1"`:                      `"detail": "` + "`<SQLITE_RUNNER>`" + ` runs SELECT 1"`,
+		"warn git bash           not found (looked for bash.exe)\n":                   "warn git bash           not found (looked for bash.exe)\n",
+	}
+	for in, want := range cases {
+		if got := n.Text(in); got != want {
+			t.Errorf("Text(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestWindowsPathForms(t *testing.T) {
+	cases := []struct {
+		in   string
+		want []string
+	}{
+		{`C:\Users\me\Temp\agi-replay-1\home`, []string{
+			`C:/Users/me/Temp/agi-replay-1/home`,
+			`C:\\Users\\me\\Temp\\agi-replay-1\\home`,
+			`C/Users/me/Temp/agi-replay-1/home`,
+			`C\Users\me\Temp\agi-replay-1\home`,
+			`C\\Users\\me\\Temp\\agi-replay-1\\home`,
+		}},
+		{`C:/Users/me/home`, []string{
+			`C:\\Users\\me\\home`,
+			`C/Users/me/home`,
+			`C\Users\me\home`,
+			`C\\Users\\me\\home`,
+		}},
+		{`\\server\share\dir`, []string{
+			`//server/share/dir`,
+			`\\\\server\\share\\dir`,
+		}},
+		{`/tmp/x`, []string{`\\tmp\\x`}},
+		{`tmp`, nil},
+		{``, nil},
+	}
+	for _, c := range cases {
+		got := WindowsPathForms(c.in)
+		if len(got) != len(c.want) {
+			t.Errorf("WindowsPathForms(%q) = %q, want %q", c.in, got, c.want)
+			continue
+		}
+		for i := range got {
+			if got[i] != c.want[i] {
+				t.Errorf("WindowsPathForms(%q)[%d] = %q, want %q", c.in, i, got[i], c.want[i])
+			}
 		}
 	}
 }

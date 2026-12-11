@@ -1,0 +1,11 @@
+{
+  "name": "uninstall-runtime-exit-3",
+  "group": "cli",
+  "seed": [],
+  "steps": [
+    "01-install",
+    "02-edit",
+    "03-uninstall-codex",
+    "04-uninstall-codex-force"
+  ]
+}

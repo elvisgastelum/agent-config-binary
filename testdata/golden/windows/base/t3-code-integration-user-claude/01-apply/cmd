@@ -1,0 +1,1 @@
+agent-config install t3-code-integration --runtime claude --yes

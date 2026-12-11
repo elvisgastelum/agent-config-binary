@@ -1,0 +1,10 @@
+{
+  "name": "continue-project-codex",
+  "item": "continue",
+  "scope": "project",
+  "runtimes": [
+    "codex"
+  ],
+  "settings": [],
+  "seed": []
+}

@@ -1,0 +1,2 @@
+error: --url expects a value like https://kaneo.example.com
+Run agent-config --help for usage.

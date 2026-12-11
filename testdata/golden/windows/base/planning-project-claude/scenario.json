@@ -1,0 +1,10 @@
+{
+  "name": "planning-project-claude",
+  "item": "planning",
+  "scope": "project",
+  "runtimes": [
+    "claude"
+  ],
+  "settings": [],
+  "seed": []
+}

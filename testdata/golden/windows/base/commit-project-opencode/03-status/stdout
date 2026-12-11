@@ -1,0 +1,3 @@
+ok       opencode  commit skill commit  <PROJECT>\.opencode\skills\commit\SKILL.md
+ok       opencode  commit agent commit-writer (anthropic/claude-haiku-5-5)  <PROJECT>\.opencode\agents\commit-writer.md
+ok       opencode  commit instructions block  <PROJECT>\AGENTS.md

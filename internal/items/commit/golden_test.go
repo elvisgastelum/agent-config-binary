@@ -160,7 +160,7 @@ func settingsChecker(t *testing.T, wantCommand string) func(want, got string) {
 
 func TestGoldenParity(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("posix paths")
+		t.Skip("RIG-109: this test compares against the Linux-recorded goldens; on Windows it needs testdata/golden/windows or the *-windows.yaml differences (posix paths)")
 	}
 	for _, scope := range []string{"user", "project"} {
 		for _, rt := range tiers.Runtimes {

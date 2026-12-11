@@ -1,0 +1,10 @@
+{
+  "name": "t3-code-integration-user-pi",
+  "item": "t3-code-integration",
+  "scope": "user",
+  "runtimes": [
+    "pi"
+  ],
+  "settings": [],
+  "seed": []
+}

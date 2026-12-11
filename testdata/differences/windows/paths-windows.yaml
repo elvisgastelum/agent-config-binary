@@ -1,0 +1,29 @@
+# Windows paths (RIG-61, docs/windows.md "Home and config folders" and "Backup paths for drive
+# letters"). On Windows agi joins paths with a backslash, so every path it prints or records is
+# native: `~\.claude\...` and `<HOME>\...` in text, `<HOME>\\...` (JSON-escaped) in --json output
+# and in the manifest. A file it backs up is mirrored as <backups>\<stamp>\<volume>\<rest>
+# (C\Users\...), where Linux and macOS append the absolute path to the stamp.
+#
+# TestWindowsGoldensJustified sets both aside in stdout, stderr and the manifests before it
+# compares (windowsCanonical in internal/golden/windows_goldens_test.go): \\ and \ become /, and
+# <STAMP>/<HOME> becomes <STAMP><HOME>. So no entry covers those files for paths, and every
+# other difference in them must be listed (shim-windows.yaml, content-sha-windows.yaml). The
+# entries below are the path differences outside those files: the backup tree itself and the
+# seeded symlink targets.
+#
+# This directory is read only by TestWindowsGoldensJustified (WindowsDifferences); LoadDifferences
+# skips subdirectories, so these entries never explain a difference against the TypeScript goldens.
+goos: [windows]
+differences:
+  - path: "*/*/HOME/.local/state/agent-config/backups/**"
+    reason: "Backups mirror the original's absolute path as <stamp>\\<volume>\\<rest> (C\\Users\\...\\home\\...), which normalises to <STAMP>/<HOME>/...; Linux and macOS append the absolute path to the stamp (<STAMP><HOME>/...)."
+    decision: "docs/windows.md (RIG-60): Backup paths for drive letters"
+  - path: "seeded-broken-links/*/HOME/.claude/**"
+    reason: "The seeded symlinks read back with backslash targets (..\\nowhere): Go's os.Symlink writes Windows separators."
+    decision: "docs/windows.md (RIG-60): Symlink privileges and the restore fallback"
+  - path: "seeded-symlinked-dotfiles/*/HOME/.claude/*"
+    reason: "The seeded symlinks read back with backslash targets (..\\dotfiles\\claude\\skills, <HOME>\\dotfiles\\claude\\CLAUDE.md): Go's os.Symlink writes Windows separators."
+    decision: "docs/windows.md (RIG-60): Symlink privileges and the restore fallback"
+  - path: "seeded-symlinked-dotfiles/*/HOME/dotfiles/claude/settings.json"
+    reason: "The settings.json written through the ~/.claude/settings.json symlink: its user-scope hook commands name the agi.exe launcher, as in hooks-windows.yaml."
+    decision: "docs/windows.md (RIG-60): Hook shell, entry form and the fixed shim"
