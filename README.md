@@ -1,5 +1,12 @@
 # agent-config
 
+> **This repository is archived. agent-config now lives at
+> https://github.com/elvisgastelum/agent-config.** The stable `v0.30.0` and every
+> later release are published there. Install with the one-liner under
+> [Install](#install). Pre-releases `v0.30.0-alpha.1` to `v0.30.0-beta.2` stay on this
+> repository's releases page, and a `--pre` install made from them keeps updating from
+> agent-config.
+
 agent-config (`agi`) rewritten in Go, with strict parity to the TypeScript 0.26.x CLI.
 
 It was developed in the temporary repository elvisgastelum/agent-config-binary and
@@ -36,8 +43,9 @@ make install
 
 The version comes from the git tag, so a clone needs its tags (`git fetch --tags`). See
 [Build](docs/build.md) for the details and [Release](docs/release.md) for the release flow.
-There is no stable release yet, so for now install a pre-release with
-`install.sh --pre`, or with `git clone` + `make install`.
+The stable `v0.30.0` is published on agent-config: install it with the `install.sh`
+one-liner above. `install.sh --pre` installs the newest pre-release, and `git clone` +
+`make install` builds from source.
 
 | Platform | `git clone` + `make install` | Homebrew cask | `install.sh` |
 | --- | --- | --- | --- |
